@@ -58,7 +58,7 @@ Singleton {
     // new ones keep the place they got, gone ones are forgotten
     function keep() {
         if (!file.ready || !room || !state.items || !on) return
-        const p = {}; for (const i of items) { if (places[i.id]) p[i.id] = places[i.id]; else if (cells[i.id] !== undefined) p[i.id] = at(cells[i.id]) }
+        const p = {}; for (const i of items) { if (Array.isArray(places[i.id])) p[i.id] = places[i.id]; else if (cells[i.id] !== undefined) p[i.id] = at(cells[i.id]) }
         for (const id of ahead) if (places[id]) p[id] = places[id]
         ahead = ahead.filter(id => !byId[id])
         save(p)
@@ -81,7 +81,8 @@ Singleton {
     }
     function sorted(l, byType) {
         const rank = i => i.what === "folder" ? 0 : 1, kind = i => i.what === "program" ? "" : i.type
-        return l.slice().sort((a, b) => rank(a) - rank(b) || (byType ? kind(a).localeCompare(kind(b)) : 0) || label(a).localeCompare(label(b), undefined, { numeric: true })).map(i => i.id)
+        const name = i => label(i).replace(/\d+/g, n => n.padStart(12, "0"))      // 9 comes before 10
+        return l.slice().sort((a, b) => rank(a) - rank(b) || (byType ? kind(a).localeCompare(kind(b)) : 0) || name(a).localeCompare(name(b))).map(i => i.id)
     }
     function sort(byType) { const p = {}; sorted(items, byType).forEach((id, n) => { if (n < room - (more ? 1 : 0)) p[id] = at(n) }); save(p) }
 

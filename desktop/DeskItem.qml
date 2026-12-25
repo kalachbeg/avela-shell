@@ -35,10 +35,12 @@ MouseArea {
             Text { id: many; anchors.centerIn: parent; text: tile.count; color: Theme.dark; font.pixelSize: 12; font.weight: Font.DemiBold }
         }
     }
+    Rectangle {      // the name is readable on light pictures too
+        anchors.horizontalCenter: name.horizontalCenter; y: name.y - 2; width: Math.min(tile.width, name.contentWidth + 14); height: name.contentHeight + 4; radius: 8; color: Qt.alpha(Theme.base, .5)
+    }
     Text {
-        anchors { left: parent.left; right: parent.right; leftMargin: 4; rightMargin: 4 } y: 68; height: 36
+        id: name; anchors { left: parent.left; right: parent.right; leftMargin: 6; rightMargin: 6 } y: 69
         text: Desk.label(tile.it); textFormat: Text.PlainText; color: Theme.ink; font.pixelSize: 12; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
-        style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, .3)
-        layer.enabled: true; layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: 1; shadowBlur: .3; shadowVerticalOffset: 1; autoPaddingEnabled: true }
+        layer.enabled: true; layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: .8; shadowBlur: .2; shadowVerticalOffset: 1; autoPaddingEnabled: true }
     }
 }
