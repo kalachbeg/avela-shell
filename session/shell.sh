@@ -24,9 +24,9 @@ mine() { case $(who) in avela) return 0 ;; plasma) return 1 ;; *) [ -e "$keep" ]
 
 # DIR: writes the units there. They ask at every start whose turn it is, and without Avela's files the answer is always Plasma.
 units() {
-  case $dir$HOME in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir, $HOME" ;; esac
-  local d=$1
-  mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" || return 1
+  case $dir in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir" ;; esac
+  local d=$1 qs; qs=$(command -v quickshell) || die "quickshell is missing."
+  mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/plasma-kwin_wayland.service.d" || return 1
   cat > "$d/avela-shell.service" <<U
 # written by Avela
 [Unit]
@@ -41,7 +41,7 @@ Type=exec
 Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20}
 ExecCondition="$self" mine
 ExecStartPre="$self" clear
-ExecStart="$HOME/.local/lib/avela/avela-shell" -p "$dir/desktop/shell.qml"
+ExecStart=$qs -p "$dir/desktop/shell.qml"
 ExecStartPost="$self" wait
 ExecStopPost=-"$self" sweep
 Restart=always
@@ -64,12 +64,19 @@ ExecStart="$self" back
 U
   local ask="ExecCondition=/bin/sh -c '[ ! -x \"\$\$0\" ] || ! \"\$\$0\" mine' \"$self\""
   printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself
+  # KDE's lock screen with Avela's face; the name of the package is written anew at every start of the window manager, or not
+  cat > "$d/plasma-kwin_wayland.service.d/avela.conf" <<U
+# written by Avela
+[Service]
+ExecStartPre=-/bin/sh -c 'rm -f "%t/avela/kwin.env"; [ -x "\$\$0" ] && "\$\$0" mine && [ -d "%h/.local/share/plasma/shells/avela.lock/" ] && echo PLASMA_DEFAULT_SHELL=avela.lock > "%t/avela/kwin.env"' "$self"
+EnvironmentFile=-%t/avela/kwin.env
+U
   ln -sfn ../avela-shell.service "$d/plasma-core.target.wants/avela-shell.service"
 }
 no_units() {
   local d=$1; grep -qs '^# written by Avela' "$d/avela-shell.service" || return 0
-  rm -f "$d/avela-shell.service" "$d/avela-shell-back.service" "$d/plasma-core.target.wants/avela-shell.service" "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-weather.service.d/avela.conf"
-  rmdir "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" 2>/dev/null; return 0
+  rm -f "$d/avela-shell.service" "$d/avela-shell-back.service" "$d/plasma-core.target.wants/avela-shell.service" "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-weather.service.d/avela.conf" "$d/plasma-kwin_wayland.service.d/avela.conf"
+  rmdir "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/plasma-kwin_wayland.service.d" 2>/dev/null; return 0
 }
 stop_timer() { ctl stop avela-shell-try.timer 2>/dev/null; return 0; }
 
@@ -80,16 +87,13 @@ checks() {
   for f in quickshell pgrep python3 magick; do command -v $f >/dev/null || die "$f is missing."; done
   for f in desktop/shell.qml desktop/Ui.qml desktop/TopBar.qml desktop/Dock.qml desktop/I18n.js desktop/settings.qml session/prepare color/avela-color icons/build.py; do [ -r "$dir/$f" ] || die "$dir/$f is missing."; done
   f=$(find "$dir/desktop" -xtype l | head -1); [ -z "$f" ] || die "$f points to nothing."
-  permit || die "KWin would not let Avela see the windows: its permission file could not be written."
+  sees || die "Avela's shell would not work here, so nothing was switched."
 }
-# KWin tells about windows only to a program that a .desktop file names. So the shell runs from a copy of Quickshell of its own:
-# naming the common one would let every program written for it see them. After an update of Quickshell it is copied again.
-permit() {
-  local from bin=$HOME/.local/lib/avela/avela-shell entry=${XDG_DATA_HOME:-$HOME/.local/share}/applications/avela-shell.desktop text
-  from=$(readlink -f "$(command -v quickshell)") || return 1
-  text=$(printf '[Desktop Entry]\nType=Application\nName=Avela\nExec=%s\nIcon=avela-start\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management,zkde_screencast_unstable_v1' "$bin")
-  cmp -s "$from" "$bin" || { mkdir -p "${bin%/*}" && cp "$from" "$bin.new" && chmod 755 "$bin.new" && mv "$bin.new" "$bin"; } || return 1
-  [ "$(cat "$entry" 2>/dev/null)" = "$text" ] || { mkdir -p "${entry%/*}" && printf '%s\n' "$text" > "$entry.new" && mv "$entry.new" "$entry" && { kbuildsycoca6 >/dev/null 2>&1; true; }; }
+# a first run of Quickshell without anything to see: does it start here, and does KWin tell it about the windows?
+sees() {
+  local out w=${WAYLAND_DISPLAY:-}; [ -n "$w" ] || w=$(ctl show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')
+  out=$(WAYLAND_DISPLAY=$w QT_QPA_PLATFORM=wayland WAYLAND_DEBUG=1 timeout 10 quickshell -p "$dir/session/probe.qml" 2>&1) || { printf '%s\n' "$out" | grep -E 'ERROR|error' | grep -v '\[ *[0-9.]*\]' | head -3 >&2; return 1; }
+  for w in zwlr_layer_shell_v1 org_kde_plasma_window_management; do [[ $out = *'"'$w'"'* ]] || { say "KWin does not offer $w." >&2; return 1; }; done
 }
 
 on() {
@@ -162,6 +166,6 @@ case ${1:-} in
   status) if ctl is-active -q avela-shell.service; then say "on$([ ! -e "$keep" ] || echo ", also after the next login")"; elif mine; then say "starting or stopped"; else say off; fi ;;
   mine) mine; exit $(($? ? 1 : 0)) ;;
   clear) clear_way ;; wait) wait_bar ;; back) back ;; sweep) sweep ;;
-  units) units "$run/systemd/user" ;; login) write_mark "$2" avela ;; permit) permit ;;
+  units) units "$run/systemd/user" ;; login) write_mark "$2" avela ;;
   *) sed -n '2,5p' "$0" | cut -c3-; exit 1 ;;
 esac
