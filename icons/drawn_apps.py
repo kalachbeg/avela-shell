@@ -6,10 +6,10 @@ from drawn_mimes import PAGE, page, calendar, zipbox
 
 def big(prop, k=2.0, y=126, sh=84, x=128, *a, **kw): return shadow(128, 230, sh, 9) + at(prop, x, y, k, 0, *a, **kw)
 def terminal():
-    bar = fill(rrect(10, 30, 240, 58, 2), CHAR[0]) + dots([(54, 67)], 7.5, TERRA[1]) + dots([(78, 67)], 7.5, OCHRE[1]) + dots([(102, 67)], 7.5, GREEN[1]) + line('M24 88h208', D())
-    win = form(rrect(24, 44, 208, 172, 22), T('#4a4e36', '#34372a', '#26281c'), bar, s=11, l=0)
-    txt = line('M58 120l28 22-28 22', 12, GREEN[0]) + line('M104 166h44', 12, CREAM[1]) + line('M58 190h30M100 190h60', 6, CHAR[0])
-    return shadow(128, 224, 104, 9) + win + txt + sprout(206, 212, .62, 8)
+    bar = (fill(rrect(10, 14, 240, 64, 2), A3) + fill(rrect(10, 14, 240, 28, 2), A1, .55) + dots([(54, 56)], 8.5, BRICK[1]) + dots([(80, 56)], 8.5, OCHRE[0]) + dots([(106, 56)], 8.5, CREAM[1]) + line('M24 78h208', D()))
+    win = form(rrect(24, 32, 208, 188, 24), T('#565b40', '#40442f', '#2e3122'), bar, s=11, l=0)
+    txt = line('M58 114l30 24-30 24', 13, GREEN[0]) + line('M108 164h46', 13, CREAM[1]) + line('M58 192h30M100 192h60', 6, '#6d7350')
+    return shadow(128, 228, 104, 9) + win + txt + sprout(206, 214, .62, 8)
 def calculator():
     keys = ''.join(form(rrect(74 + c * 38, 110 + r * 30, 30, 23, 7), TERRA if (r, c) == (3, 2) else CREAM, s=3, l=0, w=D(), heavy=False) for r in range(4) for c in range(3))
     return (shadow(128, 234, 76, 8) + form(rrect(56, 22, 144, 210, 22), METAL, s=10, l=6) + flat(rrect(72, 40, 112, 52, 9), NIGHT, at(P.text_label, 150, 68, 1, 0, '42', GREEN[0], 34)) + keys)

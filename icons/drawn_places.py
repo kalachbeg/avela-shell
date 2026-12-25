@@ -48,7 +48,7 @@ def bin_(full=False, glyph=True):
     b2 = crumple([(118, 70), (122, 44), (142, 26), (168, 30), (184, 50), (186, 74), (168, 92), (138, 92)], 'M138 46l16 10 18-10M154 56l2 22')
     b3 = crumple([(92, 98), (88, 78), (104, 66), (126, 68), (138, 84), (132, 102), (110, 108)], 'M102 82l12 6 12-8')
     lf = leaf(182, 98, 1.0, 38, TERRA)
-    return shadow(128, 226, 78, 10) + body + inside + lf + b1 + b2 + b3 + rim + lab
+    return shadow(128, 226, 78, 10) + body + inside + g(lf + b1 + b2 + b3, 'translate(0 24)') + rim + lab
 
 def desktop_scene():
     return (fill(ell(-22, -22, 9), '#e9dca4') + fill(ell(-18, -25, 8), NIGHT) + dots([(4, -26), (26, -14), (-4, -6), (34, -30)], 1.6, '#f4ecd0', .8) +

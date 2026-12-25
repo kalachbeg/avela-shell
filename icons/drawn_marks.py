@@ -37,4 +37,4 @@ def leafy():
 MARKS = {'block': block, 'pear': pear, 'fold': fold, 'leaf': leafy}
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../color/templates/marks')
-    for n, m in MARKS.items(): open(f'{out}/{n}.svg', 'w').write(svg(m()))
+    for n, m in MARKS.items(): open(f'{out}/{n}.svg', 'w').write(svg(m()).replace('viewBox="0 0 256 256"', 'viewBox="8 -6 240 240"', 1))
