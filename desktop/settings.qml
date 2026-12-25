@@ -71,16 +71,13 @@ ShellRoot {
     }
 
     Component.onCompleted: Quickshell.watchFiles = false      // an update of the files must not interrupt a screen change
-    // the shell and this window both set the night light; after quick clicks the last word counts
-    Connections { target: Prefs; function onNightChanged() { settle.restart() } function onWarmthChanged() { settle.restart() } }
-    Timer { id: settle; interval: 600; onTriggered: Prefs.showNight() }
 
     // finish what was clicked, then leave
     property bool leaving: false
-    onLeavingChanged: if (SetHypr.trial) SetHypr.undo()
+    onLeavingChanged: if (SetKde.trial) SetKde.undo()
     property bool painting: false      // the colour engine is at work
     Connections { target: Colours; function onStChanged() { root.painting = true } function onRead() { root.painting = false } }
-    readonly property bool done: leaving && !SetHypr.busy && !SetHypr.trial && !painting && !settle.running
+    readonly property bool done: leaving && !SetKde.busy && !SetKde.trial && !Night.busy && !painting
     onDoneChanged: if (done) Qt.callLater(Qt.quit)
 
     FloatingWindow {

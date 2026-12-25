@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""What the settings app needs to know about Hyprland and the computer, and the way to change it.
+"""What the settings app needs to know about the computer and KDE's settings, and the way to change them. The values live where KDE keeps them, so they are the same in Plasma.
 settings.py state | info | layouts | pictures      read, as JSON
-settings.py set KEY VALUE                           change at once, and keep it in ~/.config/avela/settings.lua
-settings.py set screen NAME MODE SCALE              the same for a screen
-settings.py try screen NAME MODE SCALE              change a screen without keeping it
+settings.py set KEY VALUE                           KEY: animations, speed, accel, natural, touchnatural, layout
+settings.py screen NAME MODE SCALE                  MODE as in 1920x1080@60
 """
-import fcntl, gettext, hashlib, json, os, platform, re, subprocess, sys
+import gettext, hashlib, json, os, platform, re, subprocess, sys
 from urllib.parse import quote
-HOME = os.path.expanduser('~'); FILE = HOME + '/.config/avela/settings.lua'
+HOME = os.path.expanduser('~'); CONFIG = os.environ.get('XDG_CONFIG_HOME') or HOME + '/.config'
+KWIN = os.environ.get('AVELA_KWIN', 'org.kde.KWin')      # another name only in tests
 
 def out(*c):
     try: return subprocess.run(c, capture_output=True, text=True, timeout=6).stdout.strip()
@@ -15,9 +15,12 @@ def out(*c):
 def read(p):
     try: return open(p, errors='replace').read()
     except OSError: return ''
-def ask(*c):
-    try: return json.loads(out('hyprctl', '-j', *c))
-    except ValueError: return None
+def conf(file, group, key):
+    m = re.search(rf'(?ms)^\[{re.escape(group)}\]\n(.*?)(?=^\[|\Z)', read(f'{CONFIG}/{file}')); m = m and re.search(rf'(?m)^{key}=(.*)$', m[1])
+    return m[1].strip() if m else ''
+def keep(file, group, key, value):      # --notify: the programs that run hear of it
+    r = subprocess.run(['kwriteconfig6', '--file', file, '--group', group, '--notify', '--key', key, *(['--', value] if value is not None else ['--delete', ''])], capture_output=True, text=True)
+    if r.returncode: sys.exit(r.stderr.strip() or 'not saved')
 
 def layouts():
     """[id, name], a variant is written as in dk(mac)"""
@@ -30,69 +33,99 @@ def layouts():
             r.append([m[0], tr(m[1])] if part == 'layout' else [f'{m[1]}({m[0]})', tr(m[2])])
     return sorted((x for x in r if x[0] != 'custom'), key=lambda x: x[1].lower())
 
-# ---- what may be changed: a check of the value, and the Lua for it
-def flag(v): return v in ('true', 'false')
-def speed(v): return re.fullmatch(r'-?[01](\.[0-9]{1,2})?', v) and abs(float(v)) <= 1
-def layout(v): return re.fullmatch(r'\w+(\([\w-]+\))?', v, re.A) and any(x[0] == v for x in layouts())
-def keyboard(v): a, _, b = v.rstrip(')').partition('('); return f'hl.config({{ input = {{ kb_layout = "{a}", kb_variant = "{b}" }} }})'
-KEYS = {
-    'animations': (flag, lambda v: f'hl.config({{ animations = {{ enabled = {v} }} }})'),
-    'speed': (speed, lambda v: f'hl.config({{ input = {{ sensitivity = {float(v):.2f} }} }})'),
-    'accel': (flag, lambda v: 'hl.config({ input = { accel_profile = "%s" } })' % ('adaptive' if v == 'true' else 'flat')),
-    'natural': (flag, lambda v: f'hl.config({{ input = {{ natural_scroll = {v} }} }})'),
-    'touchnatural': (flag, lambda v: f'hl.config({{ input = {{ touchpad = {{ natural_scroll = {v} }} }} }})'),
-    'layout': (layout, keyboard),
-}
-def screen_ok(n, m, s): return bool(re.fullmatch(r'[A-Za-z0-9._-]{1,64}', n) and re.fullmatch(r'[0-9]{3,5}x[0-9]{3,5}@[0-9]{1,3}(\.[0-9]{1,3})?', m) and re.fullmatch(r'[1-4](\.[0-9]{1,6})?', s))
-def screen_lua(n, m, s): return f'hl.monitor({{ output = "{n}", mode = "{m}", position = "auto", scale = {s} }})'
-
-def load():
-    """the kept choices; they stand as JSON in the second line of the file"""
-    try: d = json.loads(read(FILE).split('\n')[1][3:])
-    except (ValueError, IndexError): d = {}
-    if not isinstance(d, dict): d = {}
-    r = {k: v for k, v in d.items() if k in KEYS and isinstance(v, str) and KEYS[k][0](v)}
-    s = d.get('screens'); s = s if isinstance(s, dict) else {}
-    r['screens'] = {n: v for n, v in s.items() if isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) for x in v) and screen_ok(n, *v)}
+# ---- mice and touchpads: KWin changes them at once and remembers each one in kcminputrc
+AT = '/org/kde/KWin/InputDevice'
+def props(path, iface, *names):
+    r = subprocess.run(['busctl', '--user', '--json=short', 'get-property', KWIN, path, iface, *names], capture_output=True, text=True, timeout=6).stdout.split('\n')
+    try: return [json.loads(x)['data'] for x in r if x]
+    except ValueError: return []
+def devices():
+    """[path, is it a touchpad]"""
+    r = []
+    for n in (props(AT + 'Manager', 'org.kde.KWin.InputDeviceManager', 'devicesSysNames') or [[]])[0]:
+        p = props(f'{AT}/{n}', 'org.kde.KWin.InputDevice', 'pointer', 'touchpad')
+        if len(p) == 2 and any(p): r.append((f'{AT}/{n}', p[1]))
     return r
-def save(d):
-    lua = [screen_lua(n, *v) for n, v in d['screens'].items()] + [KEYS[k][1](v) for k, v in d.items() if k in KEYS]
-    with open(FILE + '.new', 'w') as f: f.write('-- Written by the settings app. Your own changes go in windows.lua.\n-- ' + json.dumps(d) + '\n' + '\n'.join(lua) + '\n')
-    os.replace(FILE + '.new', FILE)
-def change(keep, key, *v):
-    if key == 'screen' and len(v) == 3 and screen_ok(*v): lua = screen_lua(*v)
-    elif key in KEYS and len(v) == 1 and KEYS[key][0](v[0]): lua = KEYS[key][1](v[0])
-    else: sys.exit('unknown key or invalid value')
-    os.makedirs(os.path.dirname(FILE), exist_ok=True)
-    with open(FILE + '.lock', 'w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        said = out('hyprctl', 'eval', lua)
-        if said != 'ok': sys.exit(f'Hyprland did not accept it: {said}')
-        if keep:
-            d = load()
-            if key == 'screen': d['screens'][v[0]] = list(v[1:])
-            else: d[key] = v[0]
-            save(d)
+def device(touchpad, **values):
+    sig = {bool: 'b', float: 'd'}
+    for path, pad in devices():
+        if pad != touchpad: continue
+        for k, v in values.items():
+            r = subprocess.run(['busctl', '--user', 'set-property', '--', KWIN, path, 'org.kde.KWin.InputDevice', k, sig[type(v)], str(v).lower()], capture_output=True, text=True)
+            if r.returncode and 'upport' not in r.stderr: print(r.stderr.strip(), file=sys.stderr)      # some cannot do it
 
-# ---- reading
-def option(name):
-    d = ask('getoption', name) or {}
-    return next((v for k, v in d.items() if k not in ('option', 'set')), None)
+# ---- the keyboard: kxkbrc, as KDE's own page writes it. Other languages in the list stay, the chosen one becomes the first
+def keyboard():
+    if conf('kxkbrc', 'Layout', 'Use') == 'true': lay, var = conf('kxkbrc', 'Layout', 'LayoutList'), conf('kxkbrc', 'Layout', 'VariantList')
+    else: v = lambda k: (re.search(rf'(?m)^{k}="?([\w,-]*)', read('/etc/vconsole.conf')) or ['', ''])[1]; lay, var = v('XKBLAYOUT'), v('XKBVARIANT')
+    lay = [x for x in lay.split(',') if x] or ['us']; var = (var.split(',') + [''] * len(lay))[:len(lay)]
+    return list(zip(lay, var))
+def layout(v):
+    a, _, b = v.rstrip(')').partition('('); now = keyboard(); new = (a, b)
+    if new in now: now.remove(new)
+    elif len(now) == 1: now = []      # only one: it is replaced
+    now = [new, *now][:4]
+    for k, x in ('LayoutList', ','.join(l for l, _ in now)), ('VariantList', ','.join(v for _, v in now)), ('DisplayNames', ',' * (len(now) - 1)), ('Use', 'true'): keep('kxkbrc', 'Layout', k, x)
+    subprocess.run(['busctl', '--user', 'emit', '/Layouts', 'org.kde.keyboard', 'reloadConfig'])
+
+# ---- movement: KDE's own speed of animations; 0 is off. The speed from before comes back
+SPEED = (os.environ.get('XDG_STATE_HOME') or HOME + '/.local/state') + '/avela/animation-speed'
+def factor():
+    try: return float(conf('kdeglobals', 'KDE', 'AnimationDurationFactor') or 1)
+    except ValueError: return 1.0
+def animations(v):
+    if v == 'false':
+        if factor(): os.makedirs(os.path.dirname(SPEED), exist_ok=True); open(SPEED, 'w').write(conf('kdeglobals', 'KDE', 'AnimationDurationFactor'))
+        keep('kdeglobals', 'KDE', 'AnimationDurationFactor', '0')
+    elif not factor(): keep('kdeglobals', 'KDE', 'AnimationDurationFactor', read(SPEED).strip() or None)
+
+def flag(v): return v in ('true', 'false')
+KEYS = {
+    'animations': (flag, animations),
+    'speed': (lambda v: re.fullmatch(r'-?[01](\.[0-9]{1,2})?', v) and abs(float(v)) <= 1, lambda v: device(False, pointerAcceleration=float(v))),
+    'accel': (flag, lambda v: device(False, **{'pointerAccelerationProfileAdaptive' if v == 'true' else 'pointerAccelerationProfileFlat': True})),
+    'natural': (flag, lambda v: device(False, naturalScroll=v == 'true')),
+    'touchnatural': (flag, lambda v: device(True, naturalScroll=v == 'true')),
+    'layout': (lambda v: re.fullmatch(r'\w+(\([\w-]+\))?', v, re.A) and any(x[0] == v for x in layouts()), layout),
+}
+def change(key, v):
+    if key not in KEYS or not KEYS[key][0](v): sys.exit('unknown key or invalid value')
+    KEYS[key][1](v)
+
+# ---- screens, through KDE's own tool; KWin remembers them for this set of screens
+def screens():
+    try: return [o for o in json.loads(out('kscreen-doctor', '-j')).get('outputs', []) if o.get('enabled') and o.get('connected')]
+    except ValueError: return []
+def mode_of(o): return next((m for m in o['modes'] if m['id'] == o['currentModeId']), {'size': {'width': 0, 'height': 0}, 'refreshRate': 0})
+def spell(m): return f"{m['size']['width']}x{m['size']['height']}@{round(m['refreshRate'], 2):g}"
+def screen(name, mode, scale):
+    if not re.fullmatch(r'[1-4](\.[0-9]{1,6})?', scale): sys.exit('invalid scale')
+    all = screens(); o = next((o for o in all if o['name'] == name), None); m = o and next((m for m in o['modes'] if spell(m) == mode), None)
+    if not m: sys.exit('no such screen or mode')
+    was = mode_of(o)['size']; turned = o.get('rotation') in (2, 8); w, h = ('height', 'width') if turned else ('width', 'height')
+    dx, dy = (round(m['size'][k] / float(scale)) - round(was[k] / o['scale']) for k in (w, h))
+    do = [f"output.{name}.mode.{m['id']}", f'output.{name}.scale.{scale}']
+    for x in all:      # what stands beside it moves along
+        p = x['pos']; right = p['x'] >= o['pos']['x'] + round(was[w] / o['scale']); below = p['y'] >= o['pos']['y'] + round(was[h] / o['scale'])
+        if x is not o and (right and dx or below and dy): do.append(f"output.{x['name']}.position.{p['x'] + dx * right},{p['y'] + dy * (below and not right)}")
+    r = subprocess.run(['kscreen-doctor', *do], capture_output=True, text=True, timeout=15)
+    if r.returncode: sys.exit(r.stderr.strip() or 'the screen did not change')
+
 def state():
-    dev = ask('devices') or {}; lay = option('input:kb_layout') or 'us'; var = option('input:kb_variant') or ''
-    screens = [{'name': m['name'], 'title': ' '.join(x for x in (m.get('make'), m.get('model')) if x) or m['name'], 'width': m['width'], 'height': m['height'],
-                'rate': round(m['refreshRate'], 2), 'scale': m['scale'], 'modes': [x.removesuffix('Hz') for x in m.get('availableModes', [])]} for m in ask('monitors') or []]
-    return {'ready': bool(screens), 'screens': screens, 'animations': bool(option('animations:enabled')), 'speed': float(option('input:sensitivity') or 0), 'accel': option('input:accel_profile') != 'flat',
-            'natural': bool(option('input:natural_scroll')), 'touchnatural': bool(option('input:touchpad:natural_scroll')), 'touchpad': any('touchpad' in m['name'].lower() for m in dev.get('mice', [])),
-            'layout': f'{lay}({var})' if var and ',' not in lay else lay}
+    s = [{'name': o['name'], 'width': (m := mode_of(o))['size']['width'], 'height': m['size']['height'], 'rate': round(m['refreshRate'], 2), 'scale': o['scale'], 'modes': list(dict.fromkeys(map(spell, o['modes'])))} for o in screens()]
+    d = devices(); one = lambda pad: next((p for p, q in d if q == pad), None); lay, var = keyboard()[0]
+    get = lambda p, *n: (props(p, 'org.kde.KWin.InputDevice', *n) if p else []) or [0.0] * len(n)
+    speed, flat, natural = get(one(False), 'pointerAcceleration', 'pointerAccelerationProfileFlat', 'naturalScroll')
+    return {'ready': True, 'screens': s, 'animations': factor() > 0, 'speed': speed, 'accel': not flat, 'natural': bool(natural), 'touchnatural': bool(get(one(True), 'naturalScroll')[0]), 'touchpad': bool(one(True)),
+            'layout': f'{lay}({var})' if var else lay}
 def info():
     cpu = re.search(r'model name\s*: (.*)', read('/proc/cpuinfo')); mem = re.search(r'MemTotal:\s+(\d+)', read('/proc/meminfo')); st = os.statvfs('/')
     name = re.search(r'(?m)^PRETTY_NAME="?(.*?)"?$', read('/etc/os-release')); up = int(float(read('/proc/uptime').split()[0]))
     gpu = out('nvidia-smi', '--query-gpu=name', '--format=csv,noheader').split('\n')[0]
     if not gpu or 'failed' in gpu: gpu = ', '.join(re.findall(r'(?:VGA|3D|Display)[^"]*" "[^"]*" "([^"]*)"', out('lspci', '-mm')))
-    ver = re.search(r'\d+\.\d+\.\d+', out('hyprctl', 'version'))
+    ver = re.search(r'\d+\.\d+\.\d+', out('kwin_wayland', '--version'))
     return [['Computer', platform.node()], ['System', name[1] if name else ''], ['Processor', re.sub(r'\((R|TM)\)', '', cpu[1]) if cpu else ''], ['Graphics', gpu], ['Memory', f'{int(mem[1]) / 1048576:.0f} GB' if mem else ''],
-            ['Disk', f'{(st.f_blocks - st.f_bfree) * st.f_frsize / 1e9:.0f} / {st.f_blocks * st.f_frsize / 1e9:.0f} GB'], ['Kernel', platform.release()], ['Hyprland', ver[0] if ver else ''], ['Uptime', f'{up // 3600} h {up % 3600 // 60} min']]
+            ['Disk', f'{(st.f_blocks - st.f_bfree) * st.f_frsize / 1e9:.0f} / {st.f_blocks * st.f_frsize / 1e9:.0f} GB'], ['Kernel', platform.release()], ['KWin', ver[0] if ver else ''], ['Uptime', f'{up // 3600} h {up % 3600 // 60} min']]
 def pictures():
     """[file, small picture]: Avela's own, your pictures, then those of the system"""
     good = ('.png', '.jpg', '.jpeg', '.webp', '.jxl', '.avif'); r = []
@@ -122,6 +155,7 @@ def pictures():
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] in (['set'], ['try']) and len(a) > 2: change(a[0] == 'set', *a[1:])
+    if a[:1] == ['set'] and len(a) == 3: change(*a[1:])
+    elif a[:1] == ['screen'] and len(a) == 4: screen(*a[1:])
     elif len(a) == 1 and a[0] in ('state', 'info', 'layouts', 'pictures'): print(json.dumps(globals()[a[0]]()))
     else: sys.exit(__doc__)

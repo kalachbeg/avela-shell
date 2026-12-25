@@ -28,7 +28,7 @@ Item {
         if (dy) { do r += dy; while (rows[r] && !rows[r].items); if (!rows[r]) { if (dy < 0) view.positionViewAtBeginning(); return } }
         row = r; col = Math.min(c, rows[r].items.length - 1); view.positionViewAtIndex(r, ListView.Contain)
     }
-    Process { running: true; command: ["python3", "-I", SetHypr.helper, "pictures"]; stdout: StdioCollector { onStreamFinished: { try { pg.list = JSON.parse(text) } catch (e) { console.warn("pictures:", e) } } } }
+    Process { running: true; command: ["python3", "-I", SetKde.helper, "pictures"]; stdout: StdioCollector { onStreamFinished: { try { pg.list = JSON.parse(text) } catch (e) { console.warn("pictures:", e) } } } }
     FileDialog {
         id: ask; title: T.tr("Choose a picture"); nameFilters: [T.tr("Pictures") + " (*.png *.jpg *.jpeg *.webp *.jxl *.avif)"]
         currentFolder: Picture.link(Picture.file.replace(/\/[^\/]*$/, "")); onAccepted: pg.pick(decodeURIComponent(selectedFile.toString().replace("file://", "")))
