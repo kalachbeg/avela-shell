@@ -433,8 +433,12 @@ def login(f=''):
         if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
     c=conf(); mark=swap(mapper(c['accent'])[0])(read(OWNMARK) if c['mark']=='own' else tpl(f"marks/{c['mark']}.svg"))
     if mark: put(LOGIN+'/sign.svg',mark); os.chmod(LOGIN+'/sign.svg',0o644)
-    keys=dict(re.findall(r'(?m)^(LayoutList|VariantList|Options)=(.*)',read(H('~/.config/kxkbrc'))))
-    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','layout':keys.get('LayoutList',''),'variant':keys.get('VariantList',''),'options':keys.get('Options',''),'session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
+    # the keyboard, and how the screens stand: a password typed in another layout never fits
+    keep=[(H('~/.config/kwinoutputconfig.json'),'kwinoutputconfig.json')]+[(H('~/.config/kxkbrc'),'kxkbrc')]*bool(re.search(r'(?mi)^Use=true',read(H('~/.config/kxkbrc'))))
+    for src,name in keep:
+        if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
+    if len(keep)<2 and os.path.exists(LOGIN+'/kxkbrc'): os.remove(LOGIN+'/kxkbrc')
+    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
 def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]

@@ -25,7 +25,6 @@ Item {
     signal submit(string password)
     signal edited()
     signal power(string what)
-    signal capsPressed()
     signal nextLayout()
     signal nextUser(int step)
     function clear() { field.text = "" }
@@ -173,8 +172,6 @@ Item {
                 onTextEdited: face.edited()
                 onAccepted: face.send()
                 Keys.onEscapePressed: { face.sure = ""; if (text) { text = ""; face.edited() } }
-                Keys.onPressed: e => { if (e.key === Qt.Key_CapsLock) face.capsPressed(); e.accepted = false }      // only this key: nothing may tell how a password is typed
-                Keys.onReleased: e => { if (e.key === Qt.Key_CapsLock) face.capsPressed(); e.accepted = false }
                 Behavior on opacity { NumberAnimation { duration: 120 } }
                 Text { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; text: T.tr("Password"); color: Theme.soft; font.pixelSize: 15 }
             }

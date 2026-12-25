@@ -32,7 +32,7 @@ ShellRoot {
             .map(p => ({ name: p[0], full: p[4].split(",")[0], avatar: "" })) }
     }
     function nextUser(step) { if (busy || people.length < 2) return; last.user = people[(person + step + people.length) % people.length].name; memory.writeAdapter(); wrong = false; message = ""; emptied() }
-    KeyState { id: keys }
+    Loader { id: keys; source: "KeyState.qml" }      // KDE tells; without its parts the screen works, only the signs are missing
 
     // tells session/avela-login that this screen works: it is shown, somebody can log in and there is something to start
     readonly property string ready: Quickshell.env("AVELA_READY") ?? ""
@@ -46,7 +46,7 @@ ShellRoot {
         command: ["sh", "-c", "for f in /usr/share/wayland-sessions/*.desktop /usr/local/share/wayland-sessions/*.desktop; do [ -e \"$f\" ] || continue; g() { sed -n '/^\\[Desktop Entry\\]/,/^\\[Desktop [^E]/p' \"$f\" | sed -n \"s/^$1=//p\" | head -1; }; t=$(g TryExec); [ -z \"$t\" ] || command -v \"$t\" >/dev/null || continue; [ \"$(g Hidden)$(g NoDisplay)\" = \"\" ] || continue; printf '%s\\t%s\\t%s\\n' \"$(g Name)\" \"$(g Exec)\" \"$(g DesktopNames)\"; done"]
         stdout: StdioCollector { onStreamFinished: root.sessions = text.trim().split("\n").filter(l => l).map(l => { const [n, e, d] = l.split("\t"); return { name: n, exec: e.replace(/ ?%[a-zA-Z]/g, ""), desktop: (d ?? "").replace(/;$/, "").replace(/;/g, ":") } }) }
     }
-    readonly property int chosen: Math.max(0, sessions.findIndex(s => s.name === (last.session || who.session)))
+    readonly property int chosen: Math.max(0, [last.session || who.session, "Avela", "Plasma (Wayland)"].map(n => sessions.findIndex(s => s.name === n)).find(i => i >= 0) ?? 0)
 
     function fail(text) { busy = false; secret = ""; wrong = true; message = text ?? ""; emptied() }
     function submit(password) { if (busy || user === "") return; busy = true; wrong = false; message = ""; secret = password; Greetd.createSession(user) }
@@ -81,12 +81,11 @@ ShellRoot {
             LockFace {
                 id: face; anchors.fill: parent; login: true
                 picture: who.picture ? "file://" + who.picture : ""; user: root.user; fullName: root.people[root.person]?.full ?? ""; avatar: root.people[root.person]?.avatar ?? ""
-                art: root.folder + "/assets"; sign: who.sign || root.folder + "/color/templates/marks/pear.svg"; caps: keys.caps; layout: keys.layout; people: root.people.length
+                art: root.folder + "/assets"; sign: who.sign || root.folder + "/color/templates/marks/pear.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.length
                 busy: root.busy; wrong: root.wrong; message: root.message
                 sessions: root.sessions.map(s => s.name); session: root.chosen
                 onSubmit: password => root.submit(password)
-                onCapsPressed: keys.look()
-                onNextLayout: keys.next()
+                onNextLayout: keys.item?.next()
                 onNextUser: step => root.nextUser(step)
                 onEdited: { root.wrong = false; root.message = "" }
                 onSessionChanged: { const s = root.sessions[session]; if (s && session !== root.chosen) { last.session = s.name; memory.writeAdapter() } }
