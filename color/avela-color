@@ -9,7 +9,7 @@ avela-color part NAME #hex one part in a colour of its own: folders, icons, text
 avela-color set NAME       a ready set: main colour and parts at once
 avela-color reset          every part follows the main colour again
 avela-color style NAME     how the icons are drawn: matte, gloss or drawn
-avela-color mark NAME      the sign of the start button: block, pear, fold, avocado, or own (~/.config/avela/hicolor/avela-start.svg)
+avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
@@ -64,7 +64,7 @@ def conf():
     return r
 def styles(): return ['matte']+[n for n in ('gloss','drawn') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
-def marks(): return ['own']*os.path.exists(OWNMARK)+['block','pear','fold','avocado']      # the first one is used until another is chosen
+def marks(): return ['own']*os.path.exists(OWNMARK)+['pear','fold','block','leaf']      # the first one is used until another is chosen
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
     def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
