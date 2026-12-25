@@ -56,7 +56,7 @@ PanelWindow {
                 DockButton {
                     required property var modelData
                     readonly property var entry: DesktopEntries.applications.values.find(a => a.id === modelData.id) ?? null
-                    icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; active: modelData.windows.some(w => w.active)
+                    icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
                     // every window shrinks to its icon
                     readonly property string where: x + " " + dock.width + modelData.windows.map(w => w.id)
                     onWhereChanged: Qt.callLater(() => { for (const w of modelData.windows) Windows.home(w, this) })
