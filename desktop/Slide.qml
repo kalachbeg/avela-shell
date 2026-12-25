@@ -5,13 +5,17 @@ Rectangle {
     property real value: 0
     property bool muted: false
     property bool clickable: false
+    property bool soft: false      // one of several below a main one
+    property real by: .05      // one step
+    property string label: Math.round(shown * 100) + "%"
+    readonly property bool held: drag.pressed
     signal moved(real v)
     signal iconClicked()
     readonly property real shown: drag.pressed && !drag.onIcon ? drag.v : value
     implicitHeight: 36; radius: 12; color: Qt.alpha(Theme.ink, .12)
-    Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? "#5c5148" : Theme.fill }
-    Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: bar.icon; dark: !bar.muted }
-    Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? Theme.dark : Theme.ink; font.pixelSize: 12; font.features: { "tnum": 1 } }
+    Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? "#5c5148" : bar.soft ? Qt.alpha(Theme.fill, .45) : Theme.fill }
+    Icon { visible: bar.icon !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: bar.icon; dark: !bar.muted && !bar.soft }
+    Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: bar.label; color: bar.shown > .88 && !bar.muted && !bar.soft ? Theme.dark : Theme.ink; font.pixelSize: 12; font.features: { "tnum": 1 } }
     MouseArea {
         id: drag; anchors.fill: parent; preventStealing: true
         property real v: 0; property int sum: 0; property bool onIcon: false
@@ -19,6 +23,6 @@ Rectangle {
         onPressed: e => { onIcon = bar.clickable && e.x < 34; v = onIcon ? bar.value : at(e.x); if (!onIcon) bar.moved(v) }
         onPositionChanged: e => { if (!onIcon) { v = at(e.x); bar.moved(v) } }
         onReleased: if (onIcon) bar.iconClicked()
-        onWheel: e => { sum += e.angleDelta.y; const n = Math.trunc(sum / 120); if (n) { sum -= n * 120; bar.moved(Math.max(0, Math.min(1, bar.value + n * .05))) } }
+        onWheel: e => { sum += e.angleDelta.y; const n = Math.trunc(sum / 120); if (n) { sum -= n * 120; bar.moved(Math.max(0, Math.min(1, bar.value + n * bar.by))) } }
     }
 }

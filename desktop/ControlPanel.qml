@@ -59,7 +59,7 @@ PanelWindow {
         id: box; anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
         MouseArea { anchors.fill: parent }
         ColumnLayout {
-            id: col; x: 22; y: 22; width: 344; spacing: 10
+            id: col; x: 22; y: 22; width: 344; spacing: 10; Keys.onEscapePressed: Ui.close()
             GridLayout {
                 Layout.fillWidth: true; columns: 2; columnSpacing: 10; rowSpacing: 10; uniformCellWidths: true
                 Tile { icon: "network-wireless-symbolic"; title: "Wi-Fi"; usable: !!win.wifi && Networking.wifiHardwareEnabled; on: usable && Networking.wifiEnabled
@@ -71,8 +71,16 @@ PanelWindow {
                 FocusTile {}
                 GameTile {}
             }
-            FocusCard {}
-            Slide { Layout.fillWidth: true; visible: !!Sound.out; icon: Sound.icon; clickable: true; value: Sound.volume; muted: Sound.muted; onMoved: v => Sound.set(Sound.out, v); onIconClicked: Sound.out.muted = !Sound.out.muted }
+            FocusCard { id: time }
+            RowLayout {
+                visible: !!Sound.out; Layout.fillWidth: true; spacing: 8
+                Slide { Layout.fillWidth: true; icon: Sound.icon; clickable: true; value: Sound.volume; muted: Sound.muted; onMoved: v => Sound.set(Sound.out, v); onIconClicked: Sound.out.muted = !Sound.out.muted }
+                Round {
+                    icon: "go-down-symbolic"; rotation: Prefs.mixer ? 180 : 0; tip: activeFocus ? "" : T.tr("Volume of each program"); Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    onHit: Prefs.set("mixer", !Prefs.mixer); activeFocusOnTab: true; border { width: activeFocus ? 2 : 0; color: Theme.ink } Accessible.name: T.tr("Volume of each program"); Accessible.checkable: true; Accessible.checked: Prefs.mixer; Accessible.onPressAction: hit(); Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit()
+                }
+            }
+            SoundMore { Layout.fillWidth: true; shown: win.visible; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 704 - (time.visible ? time.height + 10 : 0); Layout.topMargin: visible ? 0 : -10 }
             Slide { Layout.fillWidth: true; visible: !!Sound.mic; icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: Sound.mic?.volume ?? 0; muted: Sound.mic?.muted ?? false; onMoved: v => Sound.set(Sound.mic, v); onIconClicked: Sound.mic.muted = !Sound.mic.muted }
             Slide { Layout.fillWidth: true; visible: Screens.kind !== ""; icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) }
 
