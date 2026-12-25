@@ -1,0 +1,8 @@
+#!/bin/bash
+# Started by greetd before anyone is logged in: a small window manager with the login screen on it.
+export AVELA_DIR=/usr/share/avela AVELA_LOGIN=/var/lib/avela-login/look HOME=/var/lib/avela-login/home
+unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
+if [ -z "${LANG:-}" ] && [ -r /etc/locale.conf ]; then . /etc/locale.conf; export LANG; fi
+export QT_QPA_PLATFORM=wayland
+cd "$HOME" || exit 1
+exec systemd-cat -t avela-login start-hyprland -- --config $AVELA_DIR/session/login.lua

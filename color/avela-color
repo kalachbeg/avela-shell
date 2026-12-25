@@ -6,6 +6,7 @@ avela-color palette [hex]  a ready colour, without hex the last one used
 avela-color custom [hex]   own colour, without hex the last one used ('#rrggbb' alone does the same)
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
+avela-color login [file]   give the login screen the same colours and wallpaper
 """
 import colorsys, fcntl, json, os, re, subprocess, sys, time
 H=os.path.expanduser; D=H('~/.local/share/avela/color'); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
@@ -215,10 +216,30 @@ def picture():
         m=re.search(r'(?m)^Image=(?:file://)?(/.*)',read(H('~/.config/kscreenlockerrc')))
         if m and os.path.isfile(m[1]): return m[1]
     return f
+LOGIN='/var/lib/avela-login/look'
+def login(f=''):
+    """gives the login screen a copy of the colours and the wallpaper; does nothing when it is not installed"""
+    if not os.access(LOGIN,os.W_OK): return
+    import pwd,shutil
+    u=pwd.getpwuid(os.getuid()); f=f or picture(); pic=''; face=''
+    def small(src,name,size):
+        tmp=f'{LOGIN}/.{os.getpid()}.{name}'
+        ok=subprocess.run(['magick',src+'[0]','-auto-orient','-resize',size,'-strip','-quality','90',tmp],capture_output=True).returncode==0
+        if ok: os.chmod(tmp,0o644); os.replace(tmp,f'{LOGIN}/{name}')
+        elif os.path.exists(tmp): os.remove(tmp)
+        return f'{LOGIN}/{name}' if ok else ''
+    if os.path.isfile(f): pic=small(f,'picture.jpg','1920x1920>')
+    for x in (H('~/.face'),H('~/.face.icon'),'/var/lib/AccountsService/icons/'+u.pw_name):
+        if os.path.isfile(x): face=small(x,'face.png','256x256^'); break
+    for src,name in ((CONF,'avela-color.json'),(H('~/.config/kdeglobals'),'kdeglobals')):
+        if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
+    keys=dict(re.findall(r'(?m)^(LayoutList|VariantList|Options)=(.*)',read(H('~/.config/kxkbrc'))))
+    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'layout':keys.get('LayoutList',''),'variant':keys.get('VariantList',''),'options':keys.get('Options',''),'session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
 def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]
     if a==['wallpaper']: print(picture()); return
+    if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
     if a and a[0] not in ('status','auto','palette','custom'): sys.exit(__doc__)
     if a[:1]==['status']:
         with Lock('choice.lock'):
@@ -247,4 +268,5 @@ def main():
             if not force and w==read(ST+'/applied') and w==live() and not os.path.exists(ST+'/unfinished'): break
             open(ST+'/unfinished','w').close(); force=False; apply(w)
             if wanted()==w: os.remove(ST+'/unfinished'); break
+    if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP',''): login()      # Avela's own shell does this itself
 main()

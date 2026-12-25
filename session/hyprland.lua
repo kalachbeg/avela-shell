@@ -18,6 +18,16 @@ hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")      -- the title bars are ours
 hl.env("XCURSOR_SIZE", "24")
 
+-- the keyboard you chose: from Plasma's settings, else the one of the whole system
+local function keyboard(file)
+    local got, f = {}, file and io.open(file)
+    if f then for l in f:lines() do local k, v = l:match("^(%w+)=([%w,_:()%-]*)$"); if k then got[k] = v end end f:close() end
+    return got
+end
+local mine, all = keyboard(home .. "/.config/kxkbrc"), keyboard("/etc/vconsole.conf")
+local own = mine.Use == "true" and mine.LayoutList or ""
+local has = own ~= ""
+
 ---- look
 hl.config({
     general = {
@@ -32,7 +42,8 @@ hl.config({
         blur = { enabled = true, size = 8, passes = 3, noise = 0.02, vibrancy = 0.15, popups = true },
     },
     animations = { enabled = true },
-    input = { follow_mouse = 2, touchpad = { natural_scroll = true } },      -- a click gives focus, not the pointer passing by
+    input = { kb_layout = has and own or all.XKBLAYOUT or "us", kb_variant = has and (mine.VariantList or "") or all.XKBVARIANT or "", kb_options = has and (mine.Options or "") or all.XKBOPTIONS or "",
+        follow_mouse = 2, touchpad = { natural_scroll = true } },      -- a click gives focus, not the pointer passing by
     misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)", focus_on_activate = true, allow_session_lock_restore = true },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
