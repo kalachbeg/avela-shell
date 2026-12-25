@@ -62,7 +62,7 @@ cp shell/ControlPanel.qml shell/ColorPicker.qml "$data/plasma/plasmoids/avela.co
 theme=$data/plasma/desktoptheme/avela
 mkdir -p "$theme"; cp theme/metadata.json theme/plasmarc "$theme/"; python3 theme/build.py "$theme"
 cp color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"       # your own versions go in ~/.config/avela/hicolor
-cp assets/wallpapers/*.png "$data/wallpapers/" 2>/dev/null || true
+cp assets/wallpapers/*.{png,jpg} "$data/wallpapers/" 2>/dev/null || true
 cp systemd/* "$HOME/.config/systemd/user/"
 # the colour engine writes these two later, so an update must not reset them
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp color/templates/AvelaMat.colors "$data/color-schemes/"

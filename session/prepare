@@ -2,12 +2,12 @@
 # Gives this user what Avela draws with: icons, signs, wallpapers and terminal colours. Does nothing when all is up to date.
 set -u
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
-now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-color "$src"/color/templates/hicolor/*.svg | sha256sum | cut -c1-16)
+now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-color "$src"/color/templates/hicolor/*.svg <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 mkdir -p "$state" "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
 cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
 if [ -d "$HOME/.config/avela/hicolor" ]; then cp "$HOME"/.config/avela/hicolor/*.svg "$data/icons/hicolor/scalable/apps/" 2>/dev/null; fi
-for f in "$src"/assets/wallpapers/*.png; do [ -e "$data/wallpapers/${f##*/}" ] || cp "$f" "$data/wallpapers/"; done
+for f in "$src"/assets/wallpapers/*.{png,jpg}; do [ -e "$data/wallpapers/${f##*/}" ] || cp "$f" "$data/wallpapers/"; done
 # the colour engine writes these later, so what is there stays
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp "$src/color/templates/AvelaMat.colors" "$data/color-schemes/"
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
