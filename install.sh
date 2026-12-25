@@ -118,10 +118,11 @@ if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/n
       else cp "$appletsrc" "$state/panels-before"; fi
     fi
     script "$(cat lib/layout.js)" >/dev/null || note "The panels could not be created. Add the Avela widgets by right-clicking a panel."
-    if [ -e "$data/wallpapers/avela-dark.png" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-dark.png" >/dev/null || true; fi
+    if [ -e "$data/wallpapers/avela-night-forest.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-night-forest.jpg" >/dev/null || true; fi
   fi
 fi
 
+[ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "drawn"}' > "$HOME/.config/avela-color.json"      # a new user starts with the hand-drawn icons
 "$app/color/avela-color" --force || note "The colours could not be applied. Try: avela color palette"
 systemctl --user daemon-reload
 systemctl --user enable --now avela-color.path 2>/dev/null || note "The colour service did not start. Log out and in, then run the installer again."

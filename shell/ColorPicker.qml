@@ -39,6 +39,7 @@ ColumnLayout {
         pending++
         sh.connectSource(cmd + mode + (arg === "" ? "" : " '" + arg + "'") + "; : #set" + (++serial))
     }
+    function pick(key, value) { st = Object.assign({}, st, { [key]: value }); pending++; sh.connectSource(cmd + key + " " + value + "; : #set" + (++serial)) }
     function chooseCustom() { const c = Qt.hsla(hue, sat, .7, 1).toString(); choose("custom", c, { custom: c, accent: c }) }
     Component.onCompleted: refresh()
 
@@ -96,5 +97,25 @@ ColumnLayout {
             Tab { text: T.tr("Matte"); on: f.sat < .42; onHit: { f.sat = .3; f.chooseCustom() } }
             Tab { text: T.tr("Vivid"); on: f.sat >= .42; onHit: { f.sat = .55; f.chooseCustom() } }
         }
+    }
+    RowLayout {
+        visible: f.big && (f.st.styles ?? []).length > 1; Layout.fillWidth: true; spacing: 6
+        Text { text: T.tr("Icon style"); color: f.dim; font.pixelSize: 14; Layout.fillWidth: true }
+        Repeater { model: [["drawn", T.tr("Hand-drawn")], ["gloss", T.tr("Glossy")], ["matte", T.tr("Matte")]].filter(m => (f.st.styles ?? []).includes(m[0]))
+            Tab { required property var modelData; text: modelData[1]; on: f.st.style === modelData[0]; onHit: f.pick("style", modelData[0]) } }
+    }
+    RowLayout {
+        visible: f.big && (f.st.marks ?? []).length > 1; Layout.fillWidth: true; spacing: 6
+        Text { text: T.tr("Start button"); color: f.dim; font.pixelSize: 14; Layout.fillWidth: true }
+        Repeater { model: f.big ? f.st.marks ?? [] : []
+            Rectangle {
+                id: mk
+                required property string modelData; required property int index
+                readonly property bool on: f.st.mark === modelData
+                implicitWidth: 40; implicitHeight: 40; radius: 12; color: Qt.alpha(f.fg, mm.containsMouse ? .14 : .06); border.width: on || activeFocus ? 2 : 0; border.color: activeFocus ? f.fg : f.accent
+                activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Start button") + " " + (index + 1); Accessible.checked: on; Keys.onSpacePressed: if (!on) f.pick("mark", modelData)
+                Image { anchors.centerIn: parent; width: 26; height: 26; sourceSize: Qt.size(52, 52); cache: false; source: StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.local/state/avela/marks/" + mk.modelData + ".svg" }
+                MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!mk.on) f.pick("mark", mk.modelData) }
+            } }
     }
 }
