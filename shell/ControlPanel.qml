@@ -42,10 +42,9 @@ Item {
 
     // ---- network
     Net.Handler { id: net }
-    Net.NetworkStatus { id: netStatus }
     Net.EnabledConnections { id: enabledCon }
     Net.AvailableDevices { id: netDev }
-    Net.ConnectionIcon { id: netIcon }
+    Net.WirelessStatus { id: wifi }
 
     // ---- brightness
     Bri.ScreenBrightnessControl { id: bri; isSilent: true }
@@ -155,7 +154,7 @@ Item {
         GridLayout {
             Layout.fillWidth: true; columns: 2; columnSpacing: 10; rowSpacing: 10; uniformCellWidths: true
             Tile { icon: "network-wireless-symbolic"; title: "Wi-Fi"; usable: netDev.wirelessDeviceAvailable; on: usable && enabledCon.wirelessEnabled
-                sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : netIcon.connectionIcon.indexOf("network-wireless") === 0 && netStatus.activeConnections ? netStatus.activeConnections : T.tr("On"); onToggled: net.enableWireless(!enabledCon.wirelessEnabled); onMore: root.open("systemsettings kcm_networkmanagement") }
+                sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : wifi.wifiSSID || T.tr("On"); onToggled: net.enableWireless(!enabledCon.wirelessEnabled); onMore: root.open("systemsettings kcm_networkmanagement") }
             Tile { icon: "network-bluetooth-symbolic"; title: "Bluetooth"; usable: root.bt.adapters.length > 0 || root.bt.bluetoothBlocked; on: root.btOn
                 sub: !on ? T.tr("Off") : root.btNames || T.tr("On"); onToggled: root.toggleBt(); onMore: root.open("systemsettings kcm_bluetooth") }
             Tile { icon: root.dnd ? "notification-disabled-symbolic" : "notification-inactive-symbolic"; title: T.tr("Do not disturb"); on: root.dnd; sub: on ? T.tr("On") : T.tr("Off"); onToggled: root.toggleDnd(); onMore: root.open("systemsettings kcm_notifications") }

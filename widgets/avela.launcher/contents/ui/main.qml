@@ -51,7 +51,7 @@ PlasmoidItem {
         function run() { GridView.view.model.trigger(index, "", null); root.expanded = false }
         Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 14; color: "#f7f5f1"; opacity: tile.here ? .16 : ma.containsMouse ? .09 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
         Kirigami.Icon { id: ic; anchors.horizontalCenter: parent.horizontalCenter; y: 13; width: 42; height: 42; roundToIconSize: false; source: tile.model.decoration; scale: ma.pressed ? .92 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
-        Text { anchors { top: ic.bottom; topMargin: 7; left: parent.left; right: parent.right; margins: 8 } text: tile.model.display ?? ""; color: root.ink; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; maximumLineCount: 1 }
+        Text { anchors { top: ic.bottom; topMargin: 7; left: parent.left; right: parent.right; margins: 2 } text: tile.model.display ?? ""; color: root.ink; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; maximumLineCount: 1 }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: e => { if (e.button === Qt.LeftButton) tile.run(); else { pin.fav = tile.model.favoriteId ?? ""; if (pin.fav) pin.popup() } } }
     }

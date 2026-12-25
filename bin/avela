@@ -25,6 +25,6 @@ case "$1 $2" in
 "all ") exec python3 -I $D/settings.py ;;
 "set "*) exec python3 -I $D/settings.py "$2" "$3" ;;
 "color "*) shift; exec ~/.local/share/avela/color/avela-color "$@" ;;
-"settings ") exec /usr/bin/qml6 $D/Settings.qml ;;
+"settings ") exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
 *) echo "avela status | bar full|hidden | weather off|snow|rain | color auto|palette|custom | settings" >&2; exit 1 ;;
 esac

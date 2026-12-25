@@ -50,6 +50,10 @@ def live():
     return '#%02x%02x%02x'%tuple(min(255,int(x)) for x in m.groups()) if m else None
 
 # ---- wallpaper
+def default_wall():            # Plasma writes no image until the wallpaper is changed once
+    laf=re.search(r'(?m)^LookAndFeelPackage=(.*)',section(read(H('~/.config/kdeglobals')),'[KDE]'))
+    m=re.search(r'(?m)^Image=(.*)',section(read(f'/usr/share/plasma/look-and-feel/{laf[1] if laf else "org.kde.breeze.desktop"}/contents/defaults'),'[Wallpaper]'))
+    return '/usr/share/wallpapers/'+(m[1] if m else 'Next')
 def wallpaper():
     t=read(H('~/.config/plasma-org.kde.plasma.desktop-appletsrc'))
     for n in re.findall(r'(?m)^\[Containments\]\[(\d+)\]$',t):
@@ -57,8 +61,8 @@ def wallpaper():
         if not p or re.search(r'(?m)^plugin=org\.kde\.(panel|plasma\.private)',section(t,f'[Containments][{n}]')): continue
         g=section(t,f'[Containments][{n}][Wallpaper][{p[1]}][General]')
         m=re.search(r'(?m)^(?:WallpaperSource|Image|LastVideo)=(.*)',g)
-        if not m: continue
-        f=re.sub(r'^file://','',m[1]).split('+')[0]
+        if not m and p[1]!='org.kde.image': continue
+        f=re.sub(r'^file://','',m[1] if m else default_wall()).split('+')[0]
         d=f if os.path.isdir(f) else os.path.dirname(f)
         if p[1].endswith('wallpaperEngineKde'):
             for x in ('preview.jpg','preview.png','preview.gif'):
