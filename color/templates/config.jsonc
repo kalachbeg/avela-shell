@@ -1,0 +1,6 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": { "type": "file-raw", "source": "AVELA_SIGN", "width": 30, "height": 15, "padding": { "top": 1, "left": 2, "right": 4 } },
+  "display": { "color": { "keys": "38;2;211;180;146", "title": "38;2;211;180;146" } },
+  "modules": ["title", "separator", "os", "host", "kernel", "uptime", "packages", "de", "wm", "terminal", "cpu", "gpu", "memory", "disk", "break", "colors"]
+}

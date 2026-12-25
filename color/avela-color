@@ -217,6 +217,15 @@ def swap(M): return lambda t:rx.sub(lambda m:M[m[0].lower()],t)
 def paint_start(acc,mark):
     for m in marks(): put(f'{ST}/marks/{m}.svg',swap(mapper(acc)[0])(read(OWNMARK) if m=='own' else tpl(f'marks/{m}.svg')))      # the settings show them all
     put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),read(f'{ST}/marks/{mark}.svg'))
+def sign(acc):
+    """the start sign for the terminal, two points of the template in each letter"""
+    a=ints(acc); ink={'a':a,'h':mix([255]*3,a,.35),'d':mix([0]*3,a,.28),'l':[93,125,46],'c':[240,231,148],'b':[150,95,55],'k':[205,160,120]}; rows=tpl('terminal-sign.txt').split(); out=''
+    for up,low in zip(rows[::2],rows[1::2]):
+        for u,d in zip(up,low):
+            f,b=ink.get(u),ink.get(d); c=lambda n,v:f'\x1b[{n};2;'+';'.join(map(str,v))+'m'
+            out+=c(38,f)+c(48,b)+'▀\x1b[0m' if f and b else c(38,f or b)+('▀' if f else '▄')+'\x1b[0m' if f or b else ' '
+        out+='\n'
+    return out
 def paint_terminal(own,surface):
     acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme')
     colour=re.compile(r'(?m)^\[(\w+)\]\nColor=(\d+),(\d+),(\d+)'); new={}; ink=written(acc)
@@ -239,7 +248,8 @@ def paint_terminal(own,surface):
     tri=re.compile(r'(?<=38;2;)(\d+);(\d+);(\d+)')
     def subrgb(m):
         x='%02x%02x%02x'%tuple(map(int,m.groups())); return ';'.join(map(str,fit(ints(M[x]),[ground]))) if x in M else m[0]
-    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc')))
+    put(ST+'/terminal-sign',sign(acc))
+    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign')
     if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
 def paint_gtk(acc,text,surface):
     k=mapper(acc)[2]; grounds=[]

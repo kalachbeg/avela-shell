@@ -1,0 +1,8 @@
+#!/bin/sh
+# Konsole's Avela profile starts here: the Avela sign with a few facts, then your own shell.
+# Says nothing when your shell already takes care of fastfetch, or has been told not to.
+shell=${SHELL:-/bin/sh}
+if command -v fastfetch >/dev/null; then
+  grep -qs fastfetch "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile" "$HOME/.config/fish/config.fish" "$HOME"/.config/fish/conf.d/*.fish /etc/bash.bashrc /usr/share/cachyos-"${shell##*/}"-config/* || fastfetch
+fi
+exec "$shell"

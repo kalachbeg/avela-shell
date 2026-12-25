@@ -11,7 +11,9 @@ for f in "$src"/assets/wallpapers/*.{png,jpg}; do [ -e "$data/wallpapers/${f##*/
 # the colour engine writes these later, so what is there stays
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp "$src/color/templates/AvelaMat.colors" "$data/color-schemes/"
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
-[ -e "$data/konsole/Avela.profile" ] || cp "$src/color/templates/Avela.profile" "$data/konsole/"
+[ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" "$src/color/templates/Avela.profile" > "$data/konsole/Avela.profile"
+cp "$src/color/templates/avela-terminal" "$data/konsole/"
+if ! grep -qs '^DefaultProfile=' "$HOME/.config/konsolerc"; then kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Avela.profile 2>/dev/null; fi
 # programs get the same look, but only where you have not chosen one
 python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" /usr/lib/qt6/plugins/styles/darkly6.so <<'P'
 import configparser,os,sys

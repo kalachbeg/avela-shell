@@ -67,7 +67,8 @@ cp systemd/* "$HOME/.config/systemd/user/"
 # the colour engine writes these two later, so an update must not reset them
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp color/templates/AvelaMat.colors "$data/color-schemes/"
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp color/templates/konsole.colorscheme "$data/konsole/AvelaMat.colorscheme"
-[ -e "$data/konsole/Avela.profile" ] || cp color/templates/Avela.profile "$data/konsole/"
+[ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" color/templates/Avela.profile > "$data/konsole/Avela.profile"
+cp color/templates/avela-terminal "$data/konsole/"
 entry() { printf '[Desktop Entry]\nType=Application\nName=Settings\nName[da]=Indstillinger\nName[tr]=Ayarlar\nExec=%s settings\nIcon=avela-settings\nCategories=Settings;\n%s\n' "$app/bin/avela" "$1"; }
 entry "StartupWMClass=local.avela.qml" > "$data/applications/avela-settings.desktop"
 entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gives the window its icon
