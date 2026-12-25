@@ -8,4 +8,5 @@ Parent=FALLBACK/
 TerminalMargin=12
 
 [Scrolling]
+HighlightScrolledLines=false
 ScrollBarPosition=2
