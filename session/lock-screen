@@ -8,7 +8,14 @@ set -eu
 src=$(dirname "$(dirname "$(readlink -f "$0")")") to=$HOME/.local/share/plasma/shells/avela.lock unit=$HOME/.config/systemd/user/plasma-kwin_wayland.service.d/avela-lock.conf
 link() {
   if [ -e "$to" ] && [ ! -L "$to" ]; then echo "$to is not from Avela, it stays as it is." >&2; return 1; fi
+  # when this one file cannot be read, KDE shows a plain screen that no password opens (a fault in KDE up to 6.8.4 at least); without our folder it shows Plasma's own
+  if ! whole; then rm -f "$to"; echo "Avela's lock screen is damaged: Plasma's own is used. Install Avela again to repair it." >&2; return 1; fi
   mkdir -p "${to%/*}"; ln -sfn "$src/lockscreen" "$to"
+}
+whole() {
+  local f=$src/lockscreen/contents/lockscreen/LockScreen.qml lint=/usr/lib/qt6/bin/qmllint
+  [ -s "$f" ] && [ -s "$src/lockscreen/metadata.json" ] || return 1
+  [ ! -x $lint ] || $lint "$f" >/dev/null 2>&1
 }
 case ${1:-} in
   link) link ;;
