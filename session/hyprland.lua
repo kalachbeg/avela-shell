@@ -13,7 +13,7 @@ local shell  = "quickshell ipc -p " .. avela .. "/desktop/shell.qml call ui "
 local surface, line = "1a1915", "rgba(f6f4ed21)"
 local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = os.getenv("AVELA_WINDOW") and 1 or "auto" })
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")      -- the title bars are ours
 hl.env("XCURSOR_SIZE", "24")
