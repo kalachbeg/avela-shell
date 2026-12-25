@@ -36,6 +36,10 @@ PanelWindow {
         else { const i = w.findIndex(x => x.active); Windows.click(i < 0 ? w[0] : w[(i + 1) % w.length]) }
     }
 
+    // Meta+1 to Meta+9, as in Plasma: the programs from the left
+    Variants { model: dock.screen === Quickshell.screens[0] ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : []
+        Hotkey { required property int modelData; owner: "plasmashell"; name: "activate task manager entry " + modelData; text: name; keys: ["Meta+" + modelData]; onHit: if (dock.apps[modelData - 1]) dock.hit(dock.apps[modelData - 1]) } }
+
     Surface {
         id: face; width: parent.width; height: 52
         y: dock.away ? 62 : 0

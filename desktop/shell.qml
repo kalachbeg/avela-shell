@@ -22,6 +22,8 @@ ShellRoot {
     Welcome {}
     ControlPanel {}
     VolumeHint {}
+    Hint {}
+    PlasmaKeys {}
     Lock {}
     Notifications {}
     History {}
