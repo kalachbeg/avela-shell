@@ -18,7 +18,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    onVisibleChanged: if (visible) { sure = ""; Colours.refresh(); Screens.look(); keys.forceActiveFocus() }
+    onVisibleChanged: if (visible) { sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); keys.forceActiveFocus() }
 
     property string sure: ""
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -68,7 +68,10 @@ PanelWindow {
                     sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.bt.devices.values.filter(d => d.connected).map(d => d.name).join(", ") || T.tr("On"); onToggled: win.bt.enabled = !win.bt.enabled; onMore: win.settings("bluetooth") }
                 Tile { icon: on ? "notification-disabled-symbolic" : "notification-inactive-symbolic"; title: T.tr("Do not disturb"); on: Prefs.quiet; sub: on ? T.tr("On") : T.tr("Off"); onToggled: Prefs.set("quiet", !on) }
                 Tile { icon: "redshift-status-on-symbolic"; title: T.tr("Night light"); on: Prefs.night; sub: on ? T.tr("Warmer colours") : T.tr("Off"); onToggled: Prefs.set("night", !on) }
+                FocusTile {}
+                GameTile {}
             }
+            FocusCard {}
             Slide { Layout.fillWidth: true; visible: !!Sound.out; icon: Sound.icon; clickable: true; value: Sound.volume; muted: Sound.muted; onMoved: v => Sound.set(Sound.out, v); onIconClicked: Sound.out.muted = !Sound.out.muted }
             Slide { Layout.fillWidth: true; visible: !!Sound.mic; icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: Sound.mic?.volume ?? 0; muted: Sound.mic?.muted ?? false; onMoved: v => Sound.set(Sound.mic, v); onIconClicked: Sound.mic.muted = !Sound.mic.muted }
             Slide { Layout.fillWidth: true; visible: Screens.kind !== ""; icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) }

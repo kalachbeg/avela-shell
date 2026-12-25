@@ -116,12 +116,12 @@ PanelWindow {
             // ---- greeting
             Item {
                 id: hello; x: 18; y: 18; width: parent.width - 36; height: 86
-                SystemMascot { id: face; mood: win.mood; awake: win.open }
+                SystemMascot { id: face; mood: Mascot.under(win.mood); awake: win.open }
                 Column {
                     anchors { left: face.right; leftMargin: 16; right: parent.right; verticalCenter: parent.verticalCenter } spacing: 1
                     Text { width: parent.width; text: T.tr(win.hour >= 5 && win.hour < 11 ? "Good morning" : win.hour >= 11 && win.hour < 18 ? "Good afternoon" : "Good evening"); color: Theme.dim; font.pixelSize: 13; elide: Text.ElideRight }
                     Text { width: parent.width; text: win.who.user || Quickshell.env("USER"); color: Theme.ink; font.pixelSize: 21; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
-                    Text { width: parent.width; topPadding: 4; elide: Text.ElideRight; font.pixelSize: 12; color: win.mood === "hot" ? "#ff8a7a" : Theme.accent; text: T.tr(win.mood === "hot" ? "It is getting hot" : win.mood === "busy" ? "Working hard" : "All is calm") }
+                    Text { width: parent.width; topPadding: 4; elide: Text.ElideRight; font.pixelSize: 12; color: ["hot", "low"].includes(face.mood) ? "#ff8a7a" : Theme.accent; text: Mascot.words(face.mood) }
                 }
                 Column {
                     anchors { right: parent.right; rightMargin: 4; bottom: parent.bottom; bottomMargin: 9 } visible: win.info.up !== undefined

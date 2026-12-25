@@ -17,7 +17,7 @@ PanelWindow {
     margins { top: 50; right: 8 }
     implicitWidth: 360; implicitHeight: Math.max(1, list.implicitHeight)
     color: "transparent"
-    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { HistoryLog.add(n); n.tracked = !Prefs.quiet || n.urgency === NotificationUrgency.Critical } }
+    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { HistoryLog.add(n); n.tracked = !(Prefs.quiet || Focus.quiet || Game.on) || n.urgency === NotificationUrgency.Critical } }
     Column {
         id: list; width: parent.width; spacing: 8
         Repeater {
