@@ -1,5 +1,6 @@
 #!/bin/bash
 # curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
+#   ... | bash -s -- --session     Avela as a desktop of its own on the login screen (options go to install.sh)
 # Downloads Avela to ~/.local/share/avela-source and runs the installer. Run it again to update.
 set -euo pipefail
 main() {
