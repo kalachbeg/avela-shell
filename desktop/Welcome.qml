@@ -91,6 +91,7 @@ PanelWindow {
                     }
                 }
                 WelcomeButton { id: skip; anchors { left: parent.left; leftMargin: -14; bottom: parent.bottom } quiet: true; text: T.tr("Skip"); visible: win.step < win.steps - 1; onHit: win.finish() }
+                WelcomeButton { anchors { left: parent.left; leftMargin: -14; bottom: parent.bottom } quiet: true; text: T.tr("Is anything missing?"); visible: win.step === win.steps - 1; onHit: { win.finish(); Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", "ready"]) } }
                 Row {
                     anchors { right: parent.right; bottom: parent.bottom } spacing: 10; layoutDirection: Qt.RightToLeft
                     WelcomeButton { id: next; focus: true; main: true; text: win.step === 0 ? T.tr("Let's start") : win.step === win.steps - 1 ? T.tr("Start using Avela") : T.tr("Continue"); onHit: win.go(1) }

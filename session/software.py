@@ -112,7 +112,9 @@ def leavings(x, all_, installed, gone):
         if x['from'] != 'appimage': r.append(f'{P.DATA[0]}/applications/{x["id"]}')      # a changed copy of its menu entry
     out = []
     for p in r:
-        if mine(p): n, more = weigh(p); out.append({'path': p, 'name': x['name'], 'size': n, 'more': more})
+        if mine(p):
+            n, more = weigh(p)
+            if n or more: out.append({'path': p, 'name': x['name'], 'size': n, 'more': more})      # an empty folder is not worth a question
     return out
 
 def left(change=None):

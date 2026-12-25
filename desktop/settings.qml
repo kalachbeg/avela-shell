@@ -17,6 +17,7 @@ ShellRoot {
         ["wallpaper", "preferences-desktop-wallpaper", T.tr("Wallpaper image"), T.tr("The picture behind everything"), "SetWallpapers.qml"],
         ["desktop", "preferences-desktop-plasma", T.tr("Desktop"), T.tr("Bar, dock, weather and messages"), "SetDesktop.qml"],
         ["programs", "preferences-desktop-default-applications", T.tr("Default programs"), T.tr("What opens your files, links and mail"), "SetPrograms.qml"],
+        ["software", "applications-other", T.tr("Programs"), T.tr("What is installed, and how to remove it"), "SetSoftware.qml"],
         ["account", "preferences-system-users", T.tr("Your account"), T.tr("Picture, name, password and language"), "SetAccount.qml"],
         ["screen", "video-display", T.tr("Display"), T.tr("Resolution, size and brightness"), "SetScreens.qml", T.tr("Devices")],
         ["sound", "audio-card", T.tr("Sound"), T.tr("Loudspeakers and microphone"), "SetSound.qml"],
@@ -24,15 +25,17 @@ ShellRoot {
         ["printers", "printer", T.tr("Printers"), T.tr("What prints, and what waits to be printed"), "SetPrinters.qml"],
         ["network", "network-wireless", T.tr("Network"), T.tr("Cable, Wi-Fi and VPN"), "SetNetwork.qml", T.tr("Connections")],
         ["bluetooth", "preferences-system-bluetooth", "Bluetooth", T.tr("Headphones, mice and other wireless devices"), "SetBluetooth.qml"],
-        ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml", T.tr("Computer")]]
+        ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml", T.tr("Computer")],
+        ["ready", "emblem-checked", T.tr("Ready to use"), T.tr("Whether anything important is missing"), "SetReady.qml"]]
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
         ...["Colours", "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
-    readonly property var moreWords: [...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"]]
-    property int page: Math.max(0, pages.findIndex(p => p[0] === Quickshell.env("AVELA_PAGE")))
+    readonly property var moreWords: [...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"], ...["Remove programs", "Left behind"].map(t => [T.tr(t), "software"]), ...["Graphics driver", "Films and music", "Games from Steam", "Emoji", "Asian fonts", "Flathub"].map(t => [T.tr(t), "ready"])]
+    property string want: (Quickshell.env("AVELA_PAGE") ?? "").split("/").slice(1).join("/")      // software/ID opens that program
+    property int page: Math.max(0, pages.findIndex(p => p[0] === (Quickshell.env("AVELA_PAGE") ?? "").split("/")[0]))
     function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }      // Turkish i
     readonly property var found: {
         const t = fold(q.text.trim()); if (!t) return []
@@ -41,9 +44,9 @@ ShellRoot {
     }
     onFoundChanged: at = 0
     property int at: 0      // the one Enter opens
-    function open(name, text) {
-        const i = pages.findIndex(p => p[0] === name); if (i < 0) return
-        q.text = ""; page = i; hunt.stop()
+    function open(way, text) {
+        const [name, ...rest] = way.split("/"), i = pages.findIndex(p => p[0] === name); if (i < 0) return
+        q.text = ""; want = rest.join("/"); page = i; hunt.stop(); if (want && place.item?.want !== undefined) place.item.want = want
         if (text && text !== pages[i][2]) { hunt.text = text; hunt.tries = 40; hunt.start() }
     }
 
@@ -150,7 +153,7 @@ ShellRoot {
         Loader {
             id: place
             x: side.width; width: parent.width - side.width; height: parent.height; visible: !q.text; source: root.pages[root.page][4]
-            onLoaded: { item.head = root.pages[root.page]; if (item.follow) item.follow.connect(root.open); come.restart() }
+            onLoaded: { item.head = root.pages[root.page]; if (root.want && item.want !== undefined) item.want = root.want; if (item.follow) item.follow.connect(root.open); come.restart() }
             transform: Translate { id: shift }
             ParallelAnimation { id: come; NumberAnimation { target: place; property: "opacity"; from: 0; to: 1; duration: 160 } NumberAnimation { target: shift; property: "y"; from: 10; to: 0; duration: 200; easing.type: Easing.OutCubic } }
         }

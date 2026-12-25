@@ -39,13 +39,7 @@ SetPage {
             icon: "printer"; title: pg.d.service === "off" ? T.tr("The print service is not running") : T.tr("Printing is not set up on this computer")
             text: pg.d.service === "off" ? T.tr("CUPS is installed but turned off. Once it is started, your printers appear here by themselves.") : T.tr("The print service CUPS is missing. Install the package cups and start its service, then your printers appear here by themselves.")
         }
-        Text { visible: pg.todo !== ""; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: T.tr("Type this in a terminal, it asks for your password:"); color: Theme.dim; font.pixelSize: 12 }
-        Rectangle {
-            visible: pg.todo !== ""; Layout.fillWidth: true; implicitHeight: Math.max(48, line.implicitHeight + 24); radius: 14; color: Qt.alpha(Theme.ink, .06)
-            TextEdit { id: line; anchors { left: parent.left; leftMargin: 16; right: copy.left; rightMargin: 12; verticalCenter: parent.verticalCenter } readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; text: pg.todo; color: Theme.ink; selectionColor: Theme.fill; font { family: "monospace"; pixelSize: 13 } Accessible.name: text }
-            SetPill { id: copy; property bool did: false; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: did ? T.tr("Copied") : T.tr("Copy"); on: did; onHit: { Quickshell.clipboardText = pg.todo; did = true; back.restart() }
-                Timer { id: back; interval: 1800; onTriggered: copy.did = false } }
-        }
+        SetCommand { text: pg.todo }
     }
     SetNote { text: T.tr(pg.error) }
     SetNote { bad: false; text: T.tr(pg.good) }
