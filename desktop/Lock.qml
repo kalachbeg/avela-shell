@@ -19,8 +19,8 @@ Scope {
     function attempt() { if (busy || typed === "") return; busy = true; wrong = false; if (!pam.start()) { busy = false; wrong = true } }
     PamContext {
         id: pam
-        configDirectory: Qt.resolvedUrl("pam").toString().replace("file://", ""); config: "avela"
-        onResponseRequiredChanged: if (responseRequired) respond(root.typed)
+        config: "system-auth"      // the same check as when you log in
+        onPamMessage: if (responseRequired) respond(root.typed)      // comes at every try, also when nothing changed since the last
         onCompleted: result => { root.busy = false; root.typed = ""; if (result === PamResult.Success) Ui.locked = false; else { root.wrong = true; root.refused() } }
         onError: { root.busy = false; root.typed = ""; root.wrong = true; root.refused() }
     }

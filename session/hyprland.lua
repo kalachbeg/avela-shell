@@ -98,7 +98,7 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 
-hl.on("hyprland.start", function() hl.exec_cmd("quickshell -p " .. avela .. "/desktop/shell.qml") end)
+hl.on("hyprland.start", function() hl.exec_cmd("until quickshell -p " .. avela .. "/desktop/shell.qml; do sleep 1; done") end)      -- comes back after a crash, also while locked
 
 local own = home .. "/.config/avela/windows.lua"
 local o = io.open(own); if o then o:close(); dofile(own) end

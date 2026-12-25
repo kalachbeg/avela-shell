@@ -1,4 +1,0 @@
-#%PAM-1.0
-# Who may open the lock screen: the same check as when you log in.
-auth    include  system-auth
-account include  system-auth
