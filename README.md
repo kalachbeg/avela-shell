@@ -15,10 +15,9 @@
 
 <p align="center">
   <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <img alt="Wayland, Arch-based" src="https://img.shields.io/badge/Wayland-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
-  <a href="https://github.com/kalachbeg/avela-shell/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/kalachbeg/avela-shell?style=for-the-badge&amp;labelColor=1c1b15&amp;color=777b22"></a>
 </p>
 
 <p align="center">
@@ -149,7 +148,7 @@ The default is, of course, avocado 🥑
 
 Everything is in the settings window. If you prefer the terminal:
 
-| | |
+| Command | Effect |
 | :-- | :-- |
 | <code>avela settings</code> | open the settings |
 | <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
