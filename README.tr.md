@@ -186,6 +186,9 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </tr>
 </table>
 
+> [!NOTE]
+> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar.
+
 Arch tabanlı bir sistemde böyle kurulur. Paket kurmadan önce sorar:
 
 ```sh
@@ -214,7 +217,7 @@ Plasma'nın panellerine göre henüz olmayanlar: Plasma araç takımları, birde
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --login
 ```
 
-Önce sorar ve bir şeyi değiştirmeden önce yeni ekranı kısaca gösterir. Plasma ve diğer masaüstleri orada yine seçilebilir. Eski giriş ekranı kurulu kalır. Avela'nınki beş dakika içinde üç kez açılamazsa eskisi kendiliğinden geri gelmeli; `~/.local/share/avela-source/uninstall.sh --login` ile de geri alabilirsin.
+Bu komut da giriş ekranı `main` dalına ulaşınca çalışır. Önce sorar ve bir şeyi değiştirmeden önce yeni ekranı kısaca gösterir. Plasma ve diğer masaüstleri orada yine seçilebilir. Eski giriş ekranı kurulu kalır. Avela'nınki beş dakika içinde üç kez açılamazsa eskisi kendiliğinden geri gelmeli; `~/.local/share/avela-source/uninstall.sh --login` ile de geri alabilirsin.
 
 Hiç giriş yapamazsan: Ctrl+Alt+F3'e bas, orada giriş yap, `sudo /var/lib/avela-login/back.sh off` çalıştır ve yeniden başlat.
 

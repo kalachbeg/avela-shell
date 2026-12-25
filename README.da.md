@@ -186,6 +186,9 @@ Første start spørger om din farve, dine ikoner og din baggrund.
 </tr>
 </table>
 
+> [!NOTE]
+> Kommandoerne med `--session` og `--login` henter Avela fra grenen `main`. De virker, når denne del er kommet med der.
+
 Sådan installerer du den på et Arch-baseret system. Den spørger, før den installerer pakker:
 
 ```sh
@@ -214,7 +217,7 @@ Det mangler endnu i forhold til Plasmas egne paneler: Plasma-widgets, flere pane
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --login
 ```
 
-Den spørger først og viser den nye skærm et øjeblik, før noget skiftes. Du kan stadig vælge Plasma og andre skriveborde der. Den gamle loginskærm bliver på computeren. Den bør komme tilbage af sig selv, hvis Avelas fejler tre gange inden for fem minutter, og du kan hente den tilbage med `~/.local/share/avela-source/uninstall.sh --login`.
+Også denne kommando virker først, når loginskærmen er på `main`. Den spørger først og viser den nye skærm et øjeblik, før noget skiftes. Du kan stadig vælge Plasma og andre skriveborde der. Den gamle loginskærm bliver på computeren. Den bør komme tilbage af sig selv, hvis Avelas fejler tre gange inden for fem minutter, og du kan hente den tilbage med `~/.local/share/avela-source/uninstall.sh --login`.
 
 Kan du slet ikke logge ind: Tryk Ctrl+Alt+F3, log ind der, kør `sudo /var/lib/avela-login/back.sh off`, og genstart.
 

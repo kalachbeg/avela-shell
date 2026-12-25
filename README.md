@@ -186,6 +186,9 @@ The first start asks for your colour, icons and wallpaper.
 </tr>
 </table>
 
+> [!NOTE]
+> The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there.
+
 Install it on an Arch-based system. It asks before it installs packages:
 
 ```sh
@@ -214,7 +217,7 @@ Not there yet, compared with Plasma's own panels: Plasma widgets, several panels
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --login
 ```
 
-It asks first and shows the new screen for a moment before it switches anything. You can still choose Plasma and other desktops there. The old login screen stays installed. It should come back by itself when Avela's fails three times within five minutes, and you can bring it back with `~/.local/share/avela-source/uninstall.sh --login`.
+This command, too, works once the login screen is on `main`. It asks first and shows the new screen for a moment before it switches anything. You can still choose Plasma and other desktops there. The old login screen stays installed. It should come back by itself when Avela's fails three times within five minutes, and you can bring it back with `~/.local/share/avela-source/uninstall.sh --login`.
 
 If you cannot log in at all: press Ctrl+Alt+F3, log in there, run `sudo /var/lib/avela-login/back.sh off` and restart.
 
