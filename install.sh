@@ -24,7 +24,7 @@ ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty |
 
 # ---- packages
 # what Avela needs, then the programs that make a new system ready to use
-need=(python python-gobject imagemagick librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support kscreen)
+need=(python python-gobject imagemagick librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support kscreen qt6-multimedia qt6-imageformats ffmpeg)
 apps=(dolphin konsole kate ark gwenview okular spectacle discover btop fastfetch ttf-jetbrains-mono)
 aur=(darkly-bin kwin-effects-better-blur-dx)       # application style and window blur
 has_aur() { case $1 in darkly-bin) pacman -Qq darkly >/dev/null 2>&1 || pacman -Qq darkly-bin >/dev/null 2>&1 ;; *) pacman -Qq "$1" >/dev/null 2>&1 ;; esac; }
