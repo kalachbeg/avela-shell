@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import QtQuick.Controls as QQC
 import "I18n.js" as T
 
@@ -63,5 +64,26 @@ ColumnLayout {
         Layout.fillWidth: true; spacing: 6; visible: f.st.styles.length > 1
         Text { text: T.tr("Icon style"); color: Theme.dim; font.pixelSize: 14; Layout.fillWidth: true }
         SetChoice { model: [["gloss", T.tr("Glossy")], ["drawn", T.tr("Hand-drawn")], ["matte", T.tr("Matte")]].filter(s => f.st.styles.includes(s[0])); value: f.st.style; onPick: v => Colours.style(v) }
+    }
+    RowLayout {
+        Layout.fillWidth: true; spacing: 6; visible: f.st.marks.length > 1
+        Text { text: T.tr("Start button"); color: Theme.dim; font.pixelSize: 14; Layout.fillWidth: true }
+        Repeater {
+            model: f.st.marks
+            MouseArea {
+                id: mk
+                required property string modelData
+                readonly property bool current: f.st.mark === modelData
+                implicitWidth: 44; implicitHeight: 44; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; activeFocusOnTab: true
+                Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Start button") + " " + (index + 1); Accessible.checkable: true; Accessible.checked: current; Accessible.focusable: true
+                Accessible.onPressAction: pick()
+                required property int index
+                Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick()
+                onClicked: pick()
+                function pick() { if (!current) Colours.mark(modelData) }
+                Rectangle { anchors.fill: parent; radius: 12; color: Qt.alpha(Theme.ink, mk.containsMouse ? .12 : .05); border { width: mk.current || mk.activeFocus ? 2 : 0; color: mk.activeFocus ? Theme.ink : Theme.accent } }
+                Icon { anchors.centerIn: parent; implicitSize: 28; name: Quickshell.env("HOME") + "/.local/state/avela/marks/" + mk.modelData + ".svg" }
+            }
+        }
     }
 }

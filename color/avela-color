@@ -9,6 +9,7 @@ avela-color part NAME #hex one part in a colour of its own: folders, icons, text
 avela-color set NAME       a ready set: main colour and parts at once
 avela-color reset          every part follows the main colour again
 avela-color style NAME     how the icons are drawn: matte, gloss or drawn
+avela-color mark NAME      the sign of the start button: block, pear, fold, avocado, or own (~/.config/avela/hicolor/avela-start.svg)
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
@@ -54,13 +55,16 @@ def conf():
     try: c=json.loads(read(CONF))
     except ValueError: c={}
     if not isinstance(c,dict): c={}
-    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'style':'matte'}; r.update({k:v for k,v in c.items() if k in r and type(v) is type(r[k])})
+    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'style':'matte','mark':''}; r.update({k:v for k,v in c.items() if k in r and type(v) is type(r[k])})
     if r['mode'] not in ('auto','palette','custom'):       # file from the first version
         known=r['accent'] in [x for x,_ in PALETTE]; r['mode']='palette' if known else 'custom'; r['lastPalette' if known else 'custom']=r['accent']
     if r['style'] not in styles(): r['style']='matte'
+    if r['mark'] not in marks(): r['mark']=marks()[0]
     r['parts']={k:v.lower() for k,v in r['parts'].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
     return r
 def styles(): return ['matte']+[n for n in ('gloss','drawn') if os.path.isdir(f'{STYLES}/{n}/masters')]
+OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
+def marks(): return ['own']*os.path.exists(OWNMARK)+['block','pear','fold','avocado']      # the first one is used until another is chosen
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
     def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
@@ -72,7 +76,7 @@ def follows(acc):
 def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
     c=conf(); acc=c['accent']; g=c['parts'].get; f=lambda k:g(k) or 'follow '+acc
-    return {'start':[acc],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),g('surface') or 'follow '+acc],'gtk':[acc,g('text',''),g('surface','')],'scheme':[acc,g('text',''),g('surface','')]}
+    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),g('surface') or 'follow '+acc],'gtk':[acc,g('text',''),g('surface','')],'scheme':[acc,g('text',''),g('surface','')]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -206,8 +210,9 @@ def mapper1(x,acc):
     return hx(colorsys.hls_to_rgb((h+h1-h0)%1,l,min(1,s*min(1.35,s1/s0))))
 rx=re.compile('|'.join(FAMILY),re.I)
 def swap(M): return lambda t:rx.sub(lambda m:M[m[0].lower()],t)
-def paint_start(acc):
-    x=tpl('hicolor/avela-start.svg'); put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),swap(mapper(acc)[0])(x))
+def paint_start(acc,mark):
+    for m in marks(): put(f'{ST}/marks/{m}.svg',swap(mapper(acc)[0])(read(OWNMARK) if m=='own' else tpl(f'marks/{m}.svg')))      # the settings show them all
+    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),read(f'{ST}/marks/{mark}.svg'))
 def paint_terminal(own,surface):
     acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme')
     colour=re.compile(r'(?m)^\[(\w+)\]\nColor=(\d+),(\d+),(\d+)'); new={}; ink=written(acc)
@@ -363,7 +368,7 @@ def choose(a):
     c=conf()
     if a[0]=='part': c['parts']={k:v for k,v in {**c['parts'],**dict(zip(a[1::2],a[2::2]))}.items() if v!='follow'}
     elif a[0]=='reset': c['parts']={}
-    elif a[0]=='style': c['style']=a[1]
+    elif a[0] in ('style','mark'): c[a[0]]=a[1]
     elif a[0]=='set':
         s=SETS[a[1]]; c['parts']=dict(s['parts']); c['mode']='palette' if s['accent'] in [x for x,_ in PALETTE] else 'custom'; c['lastPalette' if c['mode']=='palette' else 'custom']=s['accent']
     else:
@@ -405,19 +410,20 @@ def main():
     if a and a[0].startswith('#'): a=['custom',a[0]]
     if a==['wallpaper']: print(picture()); return
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
-    if a and a[0] not in ('status','auto','palette','custom','part','set','reset','style'): sys.exit(__doc__)
+    if a and a[0] not in ('status','auto','palette','custom','part','set','reset','style','mark'): sys.exit(__doc__)
     if a[:1]==['status']:
         with Lock('choice.lock'):
             c=conf()
             if refresh_wall(c): save(c)
-        print(json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom','parts','style')},'styles':styles(),'palette':PALETTE,'follow':follows(c['accent']),'set':current(c),'sets':[{'name':n,**s,'shown':{**follows(s['accent']),**s['parts']}} for n,s in SETS.items()]})); return
+        print(json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom','parts','style','mark')},'styles':styles(),'marks':marks(),'palette':PALETTE,'follow':follows(c['accent']),'set':current(c),'sets':[{'name':n,**s,'shown':{**follows(s['accent']),**s['parts']}} for n,s in SETS.items()]})); return
     if a:                                       # note the choice at once, even while an older one is being applied
         hexa=r'#[0-9a-f]{6}'
         if a[0]=='set':
             a[1:]=[n for n in SETS if a[1:] and n.lower()==a[1].lower()]
             if len(a)<2: sys.exit('sets: '+', '.join(SETS))
         else: a=[x.lower() for x in a]
-        if a[0]=='style' and (len(a)!=2 or a[1] not in styles()): sys.exit('styles: '+', '.join(styles()))
+        for k,known in (('style',styles()),('mark',marks())):
+            if a[0]==k and (len(a)!=2 or a[1] not in known): sys.exit(k+'s: '+', '.join(known))
         if a[0]=='part' and (len(a)<3 or len(a)%2==0 or any(k not in PARTS or not re.fullmatch(hexa+'|follow',v) for k,v in zip(a[1::2],a[2::2]))): sys.exit('use: avela-color part '+'|'.join(PARTS)+' #rrggbb|follow')
         if a[0] in ('auto','palette','custom') and len(a)>1 and not re.fullmatch(r'\d' if a[0]=='auto' else hexa,a[1]): sys.exit('invalid colour')
         with Lock('choice.lock'): choose(a)

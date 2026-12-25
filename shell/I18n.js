@@ -277,6 +277,7 @@ const table = {
     "Humidity": ["Fugt", "Nem"],
     "No answer": ["Intet svar", "Yanıt yok"],
     "Updated": ["Opdateret", "Güncellendi:"],
+    "Start button": ["Startknap", "Başlat düğmesi"],
     "Unpin": ["Frigør", "Sabitlemeyi kaldır"],
     "Uptime": ["Oppetid", "Açık kalma"],
     "Vivid": ["Klar", "Canlı"],
