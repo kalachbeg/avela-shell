@@ -1,0 +1,20 @@
+#!/bin/bash
+# Starts Avela. Inside another desktop it opens in a window of its own, to try it out safely.
+set -u
+export AVELA_DIR; AVELA_DIR=$(dirname "$(dirname "$(readlink -f "$0")")")
+unset QT_QPA_PLATFORM
+export QT_QPA_PLATFORMTHEME=${QT_QPA_PLATFORMTHEME:-kde}
+
+# the title bars must fit this exact Hyprland and source, so each pair gets its own build
+version=$( (Hyprland --version; cat "$AVELA_DIR"/titlebar/*.[ch]pp "$AVELA_DIR/titlebar/Makefile") | sha256sum | cut -c1-16)
+dir=${XDG_CACHE_HOME:-$HOME/.cache}/avela/titlebar-$version
+if [ ! -e "$dir/avela-titlebar.so" ]; then
+  echo "Building the title bars, this takes a few seconds..."
+  mkdir -p "$dir" && cp "$AVELA_DIR"/titlebar/* "$dir/" && make -C "$dir" all > "$dir/build.log" 2>&1 || echo "The title bars could not be built, see $dir/build.log" >&2
+fi
+if [ -e "$dir/avela-titlebar.so" ]; then export AVELA_TITLEBAR=$dir/avela-titlebar.so; fi
+
+run=(start-hyprland -- --config "$AVELA_DIR/session/hyprland.lua")
+# in a window: a private bus, so that the desktop outside keeps its own tray and notifications
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then unset HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP KDE_FULL_SESSION; exec dbus-run-session -- "${run[@]}"; fi
+exec "${run[@]}"

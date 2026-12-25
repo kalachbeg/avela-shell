@@ -1,5 +1,10 @@
 -- Avela's windows: how they look, move and answer to the keyboard.
 -- Started by the Avela session. Your own changes go in ~/.config/avela/windows.lua, which is read last.
+
+-- the title bars come first: loading them further down crashed Hyprland 0.57.2
+local plugin = os.getenv("AVELA_TITLEBAR")
+if plugin then hl.plugin.load(plugin) end
+
 local home   = os.getenv("HOME")
 local avela  = os.getenv("AVELA_DIR") or (home .. "/.local/share/avela")
 local shell  = "quickshell ipc -p " .. avela .. "/desktop/shell.qml call ui "
