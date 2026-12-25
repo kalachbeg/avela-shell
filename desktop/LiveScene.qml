@@ -19,7 +19,7 @@ Item {
     readonly property real x0: (width - w) / 2
     readonly property real y0: (height - h) / 2
     property real time: 40
-    Timer { interval: Math.floor(1000 / scene.rate); running: scene.playing && scene.ready && scene.visible; repeat: true; onTriggered: { const n = Date.now(); scene.time += Math.min(.1, last ? (n - last) / 1000 : 0); last = n } property real last: 0; onRunningChanged: last = 0 }
+    Timer { interval: Math.floor(1000 / scene.rate); running: scene.playing && scene.ready && scene.visible; repeat: true; onTriggered: { const n = Date.now(); scene.time += Math.min(.1, last ? (n - last) / 1000 : 0); last = n } property real last: 0; onRunningChanged: { last = 0; if (running && scene.time > 20000) scene.time = 40 } }
     FileView { path: scene.file; printErrors: false; onLoaded: { try { scene.parts = JSON.parse(text()) } catch (e) { console.warn("scene:", e); scene.parts = [] } } onLoadFailed: scene.parts = [] }
 
     function wave(n, speed) { return Math.sin(time * speed + n * 2.399) * .6 + Math.sin(time * speed * .57 + n * 4.71) * .4 }
