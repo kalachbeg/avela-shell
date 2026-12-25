@@ -407,7 +407,8 @@ def make(sett, home, rules, tell, stop, full=False, room=lambda need, free: None
         except OSError as e: raise problem(e)
         count = copy(home, out, mine, ffd, bfd, able, sources, tell, stop)
         tell(phase='check', files=0, bytes=0); flush(bfd)
-        check(bfd, None, tell, stop, full, count); os.close(ffd)
+        bad = check(bfd, None, tell, stop, full, count); os.close(ffd)
+        if bad: me['bad'] = bad[:10000]; write_small(bfd, MARK, json.dumps(me)); raise Stop('verify', bad[0])      # the next one must not take these again
         h = hashlib.sha256()
         with os.fdopen(os.open(LIST, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=bfd), 'rb') as f:
             for b in iter(lambda: f.read(BLOCK), b''): h.update(b)
@@ -578,7 +579,7 @@ def check(bfd, mark, tell, stop, full, count=None):
             if not ok: bad.append(d['p'])
     finally: t.shut(); os.close(t.top)
     want = count or mark
-    if count is not None and bad or (n, size) != (want['files'], want['bytes']): raise Stop('verify', bad[0] if bad else 'the numbers differ')
+    if (n, size) != (want['files'], want['bytes']): raise Stop('verify', 'the numbers differ')
     return bad
 
 def thin(whole, now):
