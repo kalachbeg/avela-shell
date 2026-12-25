@@ -1,0 +1,59 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "I18n.js" as T
+
+// What the launchpad finds: programs, pages of the settings, and files by name.
+// Files are looked up only while you type: names in the home folder, five levels deep, nothing hidden, nothing kept.
+Item {
+    id: root
+    property string text
+    readonly property string q: text.trim()
+    readonly property var programs: Search.find(q).slice(0, 14)
+    readonly property var pages: q ? places.filter(p => fold(p[0]).includes(fold(q))).sort((a, b) => fold(b[0]).startsWith(fold(q)) - fold(a[0]).startsWith(fold(q))).slice(0, 5) : []
+    property var files: []        // [path, isFolder]
+    readonly property bool busy: wait.running || look.running || show.running
+    function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }
+
+    // [text, page, icon], the same pages as in settings.qml
+    readonly property var places: {
+        const look = "preferences-desktop-color", desk = "user-desktop", scr = "video-display", snd = "preferences-desktop-sound", net = "preferences-system-network", bt = "preferences-system-bluetooth", inp = "input-mouse"
+        return [["Appearance", "look", look], ["Colours", "look", look], ["Animations", "look", look], ["Wallpaper image", "wallpaper", "preferences-desktop-wallpaper"], ["Desktop", "desktop", desk], ["Top bar", "desktop", desk], ["Weather on the desktop", "desktop", desk],
+            ["Night light", "desktop", desk], ["Do not disturb", "desktop", desk], ["Notifications", "desktop", desk], ["Display", "screen", scr], ["Resolution", "screen", scr], ["Brightness", "screen", scr], ["Sound", "sound", snd], ["Microphone", "sound", snd],
+            ["Network", "network", net], ["Wi-Fi", "network", net], ["Bluetooth", "bluetooth", bt], ["Mouse and keyboard", "input", inp], ["Natural scrolling", "input", inp], ["Keyboard", "input", "input-keyboard"], ["System", "about", "computer"]].map(p => [T.tr(p[0]), p[1], p[2]])
+    }
+
+    onQChanged: { look.running = false; look.got = []; files = files.filter(f => fits(f[0])); if (q.length > 1) wait.restart(); else { wait.stop(); files = [] } }
+    function fits(path) { return q.length > 1 && fold(path.slice(path.lastIndexOf("/") + 1)).includes(fold(q)) }
+    Timer { id: wait; interval: 170; onTriggered: look.start() }
+    Process {
+        id: look
+        property var got: []
+        function start() {
+            got = []
+            exec(["timeout", "2", "stdbuf", "-oL", "find", Theme.home, "-xdev", "-mindepth", "1", "-maxdepth", "5", "(", "-name", ".*", "-o", "-name", "node_modules", "-o", "-name", "__pycache__", "-o", "-name", "*\n*", ")", "-prune",
+                "-o", "-iname", "*" + root.q.replace(/[\\*?\[\]]/g, "\\$&") + "*", "-printf", "%y %d %p\\n"])
+        }
+        stdout: SplitParser { onRead: line => {
+            const m = line.match(/^(\S) (\d+) (.+)$/); if (!m || !root.fits(m[3]) || look.got.length >= 400) return
+            look.got.push([m[3], m[1] === "d", Number(m[2])]); if (look.got.length === 400) look.running = false
+            show.start()
+        } }
+        onExited: show.start()
+    }
+    Timer {
+        id: show; interval: 40
+        onTriggered: {
+            const name = f => root.fold(f[0].slice(f[0].lastIndexOf("/") + 1)), q = root.fold(root.q), rank = f => (name(f).startsWith(q) ? 0 : 10) + f[2]
+            root.files = look.got.filter(f => root.fits(f[0])).sort((a, b) => rank(a) - rank(b) || a[0].localeCompare(b[0])).slice(0, 5)
+        }
+    }
+    function icon(f) {
+        if (f[1]) return "folder"
+        const end = f[0].slice(f[0].lastIndexOf(".") + 1).toLowerCase()
+        const kinds = { "application-pdf": "pdf", "image-x-generic": "png jpg jpeg webp gif svg avif jxl bmp heic tiff", "video-x-generic": "mp4 mkv webm mov avi m4v", "audio-x-generic": "mp3 flac ogg wav m4a opus aac", "x-office-document": "doc docx odt rtf", "x-office-spreadsheet": "xls xlsx ods csv",
+            "x-office-presentation": "ppt pptx odp", "application-zip": "zip 7z rar tar gz xz zst bz2", "text-html": "html htm", "text-css": "css", "application-json": "json", "text-markdown": "md", "text-x-python": "py", "application-x-shellscript": "sh fish", "text-javascript": "js ts", "application-x-cd-image": "iso img", "x-office-book": "epub" }
+        for (const k in kinds) if (kinds[k].split(" ").includes(end)) return k
+        return "text-x-generic"
+    }
+}

@@ -75,12 +75,7 @@ Item {
             face.light = n / (d.length / 4 * 255)
         }
     }
-    Canvas {    // fine grain against stripes in the soft colours
-        id: grain; width: 256; height: 256; opacity: 0
-        onPaint: { const c = getContext("2d"), d = c.createImageData(width, height); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() < .5 ? 0 : 255; d.data[i + 3] = Math.random() * 3.5 } c.drawImage(d, 0, 0) }
-        onPainted: if (dust.status === Image.Null) Qt.callLater(() => { if (dust.status === Image.Null) dust.source = toDataURL() })
-    }
-    Image { id: dust; anchors.fill: parent; fillMode: Image.Tile; smooth: false }
+    Image { anchors.fill: parent; source: "assets/grain.png"; fillMode: Image.Tile; smooth: false }      // fine grain against stripes in the soft colours
     MouseArea { anchors.fill: parent; onClicked: { face.sure = ""; face.focusInput() } }
 
     Column {

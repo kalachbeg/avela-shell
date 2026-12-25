@@ -17,9 +17,9 @@ ShellRoot {
             Dock { screen: screen.modelData }
         }
     }
-    StartMenu {}
     SystemPanel {}
     Launchpad {}
+    Welcome {}
     ControlPanel {}
     VolumeHint {}
     Lock {}

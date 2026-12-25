@@ -86,6 +86,7 @@ ShellRoot {
     Component { id: wallpaper; SetWallpapers {} }
 
     Component { id: desktop; SetPage {
+        SetCard { SetLine { text: T.tr("Welcome"); sub: T.tr("Colour, icons and wallpaper in a few steps"); SetPill { text: T.tr("Show it"); onHit: Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "toggle", "welcome"]) } } }
         SetCard {
             SetLine { text: T.tr("Top bar"); sub: T.tr("Hidden appears when the pointer reaches the screen edge."); SetChoice { model: [["full", T.tr("Bar")], ["hidden", T.tr("Hidden")]]; value: Prefs.bar; onPick: v => Prefs.set("bar", v) } }
             SetLine { text: T.tr("Weather on the desktop"); SetChoice { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; value: Prefs.weather; onPick: v => Prefs.set("weather", v) } } }

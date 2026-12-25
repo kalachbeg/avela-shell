@@ -11,6 +11,8 @@ PanelWindow {
     implicitHeight: 52; implicitWidth: row.implicitWidth + 20
     color: "transparent"
 
+    Binding { target: Ui; property: "padX"; value: (dock.screen.width - dock.width) / 2 + 40 }
+
     // pinned programs in their own order, then the others that are open
     readonly property var apps: {
         const open = {}, name = w => DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId

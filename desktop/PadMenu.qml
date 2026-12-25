@@ -1,0 +1,52 @@
+import QtQuick
+import "I18n.js" as T
+
+// The menu of a right click, in the look of the tray menus. entries: [{ text, icon, run }], null is a line.
+MouseArea {
+    id: menu
+    property var entries: []
+    property int at: -1
+    readonly property bool open: entries.length > 0
+    property point spot
+    anchors.fill: parent; visible: open; acceptedButtons: Qt.LeftButton | Qt.RightButton; hoverEnabled: true
+    onPressed: shut()
+    onWheel: shut()
+    function show(p, list, byKey) { spot = p; entries = list; at = byKey ? 0 : -1 }
+    function shut() { entries = [] }
+    function run(i) { const e = entries[i]; if (!e) return; shut(); e.run() }
+    function key(e) {
+        const step = d => { let i = at < 0 && d < 0 ? 0 : at; do i = (i + d + entries.length) % entries.length; while (!entries[i]); at = i }
+        if (e.key === Qt.Key_Escape || e.key === Qt.Key_Menu) shut()
+        else if (e.key === Qt.Key_Down || e.key === Qt.Key_Tab) step(1)
+        else if (e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) step(-1)
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) run(at)
+    }
+    Surface {
+        x: Math.max(8, Math.min(menu.width - width - 8, menu.spot.x)); y: Math.max(8, Math.min(menu.height - height - 8, menu.spot.y))
+        width: { let w = 178; for (let i = 0; i < list.count; i++) w = Math.max(w, list.itemAt(i)?.implicitWidth ?? 0); return Math.min(360, w + 12) }
+        height: rows.implicitHeight + 12; color: Qt.alpha(Theme.base, .97)
+        Accessible.role: Accessible.PopupMenu; Accessible.name: T.tr("Menu")
+        opacity: menu.open ? 1 : 0; scale: menu.open ? 1 : .95; transformOrigin: Item.TopLeft
+        Behavior on opacity { NumberAnimation { duration: 110 } }
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
+        Column {
+            id: rows; x: 6; y: 6; width: parent.width - 12
+            Repeater {
+                id: list; model: menu.entries
+                MouseArea {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    width: rows.width; height: modelData ? 34 : 11; implicitWidth: modelData ? label.x + label.implicitWidth + 16 : 0; hoverEnabled: true; enabled: !!modelData
+                    onEntered: menu.at = index; onClicked: menu.run(index)
+                    Accessible.ignored: !modelData; Accessible.role: Accessible.MenuItem; Accessible.name: modelData?.text ?? ""; Accessible.onPressAction: menu.run(index)
+                    Rectangle { visible: !row.modelData; anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter } height: 1; color: Theme.line }
+                    Rectangle { anchors.fill: parent; radius: 10; color: Theme.ink; opacity: row.modelData && menu.at === row.index ? .12 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                    Icon { visible: !!row.modelData; x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: row.modelData?.icon ?? ""; opacity: .85 }
+                    Text { id: label; x: 38; width: row.width - x - 10; anchors.verticalCenter: parent.verticalCenter; text: row.modelData?.text ?? ""; color: Theme.ink; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
+                }
+            }
+        }
+    }
+}

@@ -26,7 +26,7 @@ PanelWindow {
                 Accessible.role: Accessible.Button; Accessible.name: T.tr("System"); Accessible.onPressAction: Ui.toggle("system", bar.screen)
                 onClicked: Ui.toggle("system", bar.screen)
                 Icon { anchors.centerIn: parent; implicitSize: 20; name: "avela-start"; opacity: parent.pressed ? .7 : 1 }
-                Rectangle { visible: Ui.popup === "system" || Ui.popup === "start"; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: 24; height: 3; color: Theme.accent }
+                Rectangle { visible: Ui.popup === "system"; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: 24; height: 3; color: Theme.accent }
             }
             Item { width: 10; height: 1 }
             Row {

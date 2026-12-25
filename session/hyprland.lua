@@ -70,13 +70,16 @@ end
 
 ---- windows float like on any desktop; Super+T puts one in the grid
 hl.window_rule({ name = "avela-float", match = { class = ".*" }, float = true })
-for _, n in ipairs({ "bar", "dock", "start", "system", "launchpad", "control", "hint", "notifications", "history", "switcher", "tray" }) do
+for _, n in ipairs({ "bar", "dock", "system", "welcome", "control", "hint", "notifications", "history", "switcher", "tray" }) do
     hl.layer_rule({ name = "avela-" .. n, match = { namespace = "^avela-" .. n .. "$" }, blur = true, ignore_alpha = 0.4 })
 end
 
+hl.layer_rule({ name = "avela-launchpad", match = { namespace = "^avela-launchpad$" }, no_anim = true })      -- it moves and blurs by itself
+
 ---- keyboard and mouse
 local key = function(k, what, opt) hl.bind("SUPER + " .. k, what, opt) end
-hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(shell .. "toggle start"), { release = true })
+-- a tap alone opens the launchpad; a key, click or wheel in between cancels it
+for _, k in ipairs({ "SUPER_L", "SUPER_R" }) do hl.bind("SUPER + " .. k, hl.dsp.exec_cmd(shell .. "toggle launchpad"), { release = true }) end
 key("A", hl.dsp.exec_cmd(shell .. "toggle launchpad"))
 key("L", hl.dsp.exec_cmd(shell .. "lock"), { locked = true })
 key("Q", hl.dsp.window.close())
@@ -97,6 +100,8 @@ for i = 1, 9 do
 end
 key("mouse:272", hl.dsp.window.drag(), { mouse = true })
 key("mouse:273", hl.dsp.window.resize(), { mouse = true })
+key("mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+key("mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })

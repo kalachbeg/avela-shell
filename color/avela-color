@@ -98,6 +98,10 @@ def default_wall():            # Plasma writes no image until the wallpaper is c
     m=re.search(r'(?m)^Image=(.*)',section(read(f'/usr/share/plasma/look-and-feel/{laf[1] if laf else "org.kde.breeze.desktop"}/contents/defaults'),'[Wallpaper]'))
     return '/usr/share/wallpapers/'+(m[1] if m else 'Next')
 def wallpaper():
+    own='KDE' not in os.environ.get('XDG_CURRENT_DESKTOP','')      # Avela's own session keeps its choice itself
+    if own:
+        m=re.search(r'"wallpaper": *("(?:[^"\\\\]|\\\\.)*")',read(H('~/.config/avela-shell.json'))); f=json.loads(m[1]) if m else ''
+        if os.path.isfile(f): return f
     t=read(H('~/.config/plasma-org.kde.plasma.desktop-appletsrc'))
     for n in re.findall(r'(?m)^\[Containments\]\[(\d+)\]$',t):
         p=re.search(r'(?m)^wallpaperplugin=(.*)',section(t,f'[Containments][{n}]'))
@@ -115,7 +119,7 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    return ''
+    f=H('~/.local/share/wallpapers/avela-night-forest.jpg'); return f if own and os.path.isfile(f) else ''
 def soft(h,s): return hx(colorsys.hls_to_rgb(h,.70,max(.24,min(.46,s*.75))))
 def candidates(f):
     src=f+'[0]'; tmp=None

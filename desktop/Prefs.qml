@@ -12,6 +12,8 @@ Singleton {
     property alias night: store.night
     property alias quiet: store.quiet
     property alias wallpaper: store.wallpaper
+    property alias welcomed: store.welcomed
+    property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { store[key] = value; file.writeAdapter() }
     onNightChanged: showNight()
     function showNight() { Windows.filter(night ? folder + "/desktop/night.frag" : "") }
@@ -20,13 +22,15 @@ Singleton {
         path: Quickshell.env("HOME") + "/.config/avela-shell.json"
         watchChanges: true; printErrors: false
         onFileChanged: reload()
-        onLoaded: if (store.night) showNight()
+        onLoaded: { ready = true; if (store.night) showNight() }
+        onLoadFailed: ready = true
         JsonAdapter {
             id: store
             property string bar: "full"          // full, hidden
             property string weather: "off"       // off, snow, rain
             property bool night: false
             property bool quiet: false           // do not disturb
+            property bool welcomed: false        // the welcome was shown
             property string wallpaper: ""        // a picture file; empty: the one from before
         }
     }
