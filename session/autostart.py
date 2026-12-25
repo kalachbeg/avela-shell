@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""The programs that start by themselves, from the usual autostart folders.
-autostart.py run                 start them (once, when the session begins)
+"""The programs that start by themselves. The session starts them, this only keeps the list, in the same folder as Plasma.
 autostart.py list                JSON: [{id, name, icon, on, mine}]
-autostart.py set ID true|false   switch one on or off, for every desktop of this user
+autostart.py set ID true|false   switch one on or off, at the next login
 autostart.py add NAME.desktop    start this program too
 autostart.py drop ID             take out one that was added
 """
-import json, os, re, shlex, shutil, subprocess, sys
+import json, os, re, shutil, sys
 HOME = os.path.expanduser('~'); MINE = (os.environ.get('XDG_CONFIG_HOME') or HOME + '/.config') + '/autostart'
 DIRS = [MINE] + [d + '/autostart' for d in (os.environ.get('XDG_CONFIG_DIRS') or '/etc/xdg').split(':') if d]
-OURS = {'pam_kwallet_init.desktop', 'polkit-kde-authentication-agent-1.desktop', 'at-spi-dbus-bus.desktop', 'xdg-user-dirs.desktop'}      # the session does these itself, or they show nothing
-ALSO = {'org.kde.discover.notifier.desktop'}      # says KDE only, and is useful here too
+ALSO = {'org.kde.discover.notifier.desktop', 'org.kde.kdeconnect.daemon.desktop'}      # hidden by their makers, but worth a choice; the other hidden ones belong to the desktop itself
 
 def read(p):
     """the main group of a .desktop file"""
     d, here = {}, False
-    try: lines = open(p, encoding='utf-8', errors='replace').read().split('\n')
+    try:
+        if not os.path.isfile(p): return d      # a pipe would never end
+        with open(p, encoding='utf-8', errors='replace') as f: lines = f.read(1 << 20).split('\n')
     except OSError: return d
     for l in lines:
         if l.startswith('['): here = l.strip() == '[Desktop Entry]'
@@ -32,51 +32,45 @@ def entries():
         for n in found:
             if n.endswith('.desktop') and n not in seen: seen[n] = f'{d}/{n}'
     return seen
-def meant(n, d):
-    """for this desktop, and there at all"""
-    if n in OURS or d.get('Type', 'Application') != 'Application' or not d.get('Exec'): return False
-    here = {'Hyprland', 'Avela'}; words = lambda k: {x for x in d.get(k, '').split(';') if x}
-    if words('OnlyShowIn') and not words('OnlyShowIn') & here and n not in ALSO: return False
-    if words('NotShowIn') & here: return False
+def meant(n, p, d):
+    """for this desktop, there at all, and not a part of the desktop itself"""
+    if not d.get('Exec') or d.get('Type', 'Application') != 'Application' or d.get('X-systemd-skip', '').lower() == 'true': return False
+    if n not in ALSO and any(read(f'{x}/{n}').get('NoDisplay', '').lower() == 'true' for x in DIRS[1:]): return False
+    words = lambda k: {w for w in d.get(k, '').split(';') if w}
+    here = {w for w in (os.environ.get('XDG_CURRENT_DESKTOP') or 'KDE').split(':') if w}
+    if 'OnlyShowIn' in d and not words('OnlyShowIn') & here or words('NotShowIn') & here: return False
     return not d.get('TryExec') or shutil.which(d['TryExec']) is not None
-def on(d): return d.get('Hidden', '').lower() != 'true' and d.get('X-GNOME-Autostart-enabled', '').lower() != 'false'
-def command(d):
-    text = re.sub(r'\\(.)', lambda m: {'s': ' ', 'n': '\n', 't': '\t', 'r': '\r'}.get(m[1], '\\' + m[1] if m[1] != '\\' else '\\'), d['Exec'])
-    try: parts = shlex.split(text)
-    except ValueError: return []
-    return [p.replace('%c', local(d, 'Name')).replace('%%', '%') for p in parts if not re.fullmatch(r'%[a-zA-Z]', p) or p == '%c']
+def known(n, p):
+    """what is known of it, and the file with all of it: yours may say no more than that it is off"""
+    d = read(p); below = [] if d.get('Exec') else [q for q in (f'{x}/{n}' for x in DIRS[1:]) if read(q).get('Exec')]
+    return ({**read(below[0]), **d}, below[0]) if below else (d, p)
+def on(d): return d.get('Hidden', '').lower() != 'true'
 def application(n):
     for d in [os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share'] + (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') + [HOME + '/.local/share/flatpak/exports/share', '/var/lib/flatpak/exports/share']:
         p = f'{d}/applications/{n}'
         if read(p).get('Exec'): return p
 def write(n, text):
     os.makedirs(MINE, exist_ok=True); t = f'{MINE}/.{n}.new'
-    with open(t, 'w', encoding='utf-8') as f: f.write(text)
+    with open(t, 'w', encoding='utf-8', errors='surrogateescape') as f: f.write(text)
     os.replace(t, f'{MINE}/{n}')
 def change(path, value):
     """the same file with Hidden set, everything else as it was"""
     out, here, done = [], False, False
-    for l in open(path, encoding='utf-8', errors='replace').read().rstrip('\n').split('\n'):
+    for l in open(path, encoding='utf-8', errors='surrogateescape').read().rstrip('\n').split('\n'):
         if l.startswith('['): here = l.strip() == '[Desktop Entry]'
-        if here and re.match(r'(Hidden|X-GNOME-Autostart-enabled)\s*=', l): continue
+        if here and re.match(r'Hidden\s*=', l): continue
         out.append(l)
         if here and not done and l.startswith('['): out.append('Hidden=' + ('false' if value else 'true')); done = True
     return '\n'.join(out) + '\n'
 
 def main(a):
     e = entries()
-    if a == ['run']:
-        for n, p in e.items():
-            d = read(p)
-            if not meant(n, d) or not on(d): continue
-            c = command(d)
-            if c:
-                try: subprocess.Popen(c, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd=d.get('Path') if os.path.isdir(d.get('Path', '')) else HOME)
-                except OSError as x: print(f'{n}: {x}', file=sys.stderr)
-    elif a == ['list']:
-        r = [{'id': n, 'name': local(d, 'Name') or n[:-8], 'icon': d.get('Icon', ''), 'on': on(d), 'mine': p.startswith(MINE + '/') and not any(os.path.exists(f'{x}/{n}') for x in DIRS[1:])} for n, p in e.items() for d in [read(p)] if meant(n, d)]
+    if a == ['list']:
+        r = [{'id': n, 'name': local(d, 'Name') or n[:-8], 'icon': d.get('Icon', ''), 'on': on(d), 'mine': p.startswith(MINE + '/') and not any(os.path.exists(f'{x}/{n}') for x in DIRS[1:])} for n, p in e.items() for d, _ in [known(n, p)] if meant(n, p, d)]
         print(json.dumps(sorted(r, key=lambda x: x['name'].lower())))
-    elif len(a) == 3 and a[0] == 'set' and a[1] in e and a[2] in ('true', 'false'): write(a[1], change(e[a[1]], a[2] == 'true'))
+    elif len(a) == 3 and a[0] == 'set' and a[1] in e and a[2] in ('true', 'false'):
+        d, p = known(a[1], e[a[1]])
+        if meant(a[1], p, d): write(a[1], change(p, a[2] == 'true'))
     elif len(a) == 2 and a[0] == 'add' and re.fullmatch(r'[^/]+\.desktop', a[1]):
         p = application(a[1])
         if not p: sys.exit('no such program')

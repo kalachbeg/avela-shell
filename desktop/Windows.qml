@@ -27,7 +27,6 @@ Singleton {
 
     function send(lua) { Hyprland.dispatch(lua) }
     function filter(file) { Quickshell.execDetached(["hyprctl", "eval", `hl.config({ decoration = { screen_shader = "${file}" } })`]) }
-    function light(on) { send(`hl.dsp.dpms({ action = "${on ? "on" : "off"}" })`) }      // the screens
     function leave() { send("hl.dsp.exit()") }
     function goTo(w) { send(`hl.dsp.focus({ workspace = ${w.id} })`) }
     function step(d) { const i = desktops.indexOf(desktop) + d; if (i >= 0 && i < desktops.length) goTo(desktops[i]) }
