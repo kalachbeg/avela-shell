@@ -62,4 +62,5 @@ SetPage {
             }
         }
     }
+    SetVpn { visible: pg.there }
 }

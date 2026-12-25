@@ -14,6 +14,7 @@ Singleton {
     property alias warmth: store.warmth
     property alias quiet: store.quiet
     property alias wallpaper: store.wallpaper
+    property alias me: store.me
     property alias welcomed: store.welcomed
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { store[key] = value; file.writeAdapter() }
@@ -36,6 +37,7 @@ Singleton {
             property string warmth: "medium"     // of the night light: light, medium, strong
             property bool quiet: false           // do not disturb
             property bool welcomed: false        // the welcome was shown
+            property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
         }
     }
