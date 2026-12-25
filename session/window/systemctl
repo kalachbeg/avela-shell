@@ -1,0 +1,4 @@
+#!/bin/sh
+# While Avela is tried out in a window, its power buttons must not reach the real computer.
+case " $* " in *" suspend "*|*" hibernate "*|*" reboot "*|*" poweroff "*) echo "Not from the trial window: $*" >&2; exit 0 ;; esac
+exec /usr/bin/systemctl "$@"
