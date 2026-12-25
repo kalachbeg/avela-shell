@@ -9,10 +9,10 @@ import "I18n.js" as T
 
 PanelWindow {
     id: win
-    Pop { id: pop; win: win; name: "control"; onOpened: { win.sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); keys.forceActiveFocus() } }
+    Pop { id: pop; win: win; name: "control"; form: box; onOpened: { win.sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); keys.forceActiveFocus() } }
     visible: pop.there
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: pop.still ? box : null; radius: Theme.radius }
+    BackgroundEffect.blurRegion: box.region
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: pop.mask
@@ -55,9 +55,9 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Item { id: keys; focus: true; Keys.onEscapePressed: Ui.close() }
-    Surface {
-        id: box; anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
-        opacity: pop.fade; transform: Scale { origin { x: Ui.fromX < 0 ? box.width - 60 : Ui.fromX - box.x; y: 0 } xScale: pop.size; yScale: pop.size }
+    Joined {
+        id: box; x: win.width - width - 8; y: pop.edge + 12; width: 388; height: col.implicitHeight + 44
+        edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
         MouseArea { anchors.fill: parent }
         ColumnLayout {
             id: col; x: 22; y: 22; width: 344; spacing: 10; Keys.onEscapePressed: Ui.close()
@@ -72,8 +72,8 @@ PanelWindow {
                 FocusTile {}
                 GameTile {}
             }
-            FocusCard { id: time; shown: pop.on; moves: pop.still }
-            PhoneTile { id: phone; onHit: Ui.toggle("phone", win.screen, box.x + box.width / 2) }
+            FocusCard { id: time; shown: pop.on; moves: pop.shown === 1 }
+            PhoneTile { id: phone; onHit: Ui.toggle("phone", win.screen) }
             RowLayout {
                 visible: !!Sound.out; Layout.fillWidth: true; spacing: 8
                 Slide { Layout.fillWidth: true; icon: Sound.icon; clickable: true; value: Sound.volume; muted: Sound.muted; onMoved: v => Sound.set(Sound.out, v); onIconClicked: Sound.out.muted = !Sound.out.muted }
@@ -82,7 +82,7 @@ PanelWindow {
                     onHit: Prefs.set("mixer", !Prefs.mixer); activeFocusOnTab: true; border { width: activeFocus ? 2 : 0; color: Theme.ink } Accessible.name: T.tr("Volume of each program"); Accessible.checkable: true; Accessible.checked: Prefs.mixer; Accessible.onPressAction: hit(); Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit()
                 }
             }
-            SoundMore { Layout.fillWidth: true; shown: pop.on; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 704 - (time.visible ? time.height + 10 : 0) - (phone.visible ? phone.height + 10 : 0); Layout.topMargin: -10 * (1 - part) }
+            SoundMore { Layout.fillWidth: true; shown: pop.on; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 708 - (time.visible ? time.height + 10 : 0) - (phone.visible ? phone.height + 10 : 0); Layout.topMargin: -10 * (1 - part) }
             Slide { Layout.fillWidth: true; visible: !!Sound.mic; icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: Sound.mic?.volume ?? 0; muted: Sound.mic?.muted ?? false; onMoved: v => Sound.set(Sound.mic, v); onIconClicked: Sound.mic.muted = !Sound.mic.muted }
             Slide { Layout.fillWidth: true; visible: Screens.kind !== ""; icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) }
 

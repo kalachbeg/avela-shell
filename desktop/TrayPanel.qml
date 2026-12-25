@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 
 // One level of a tray menu. A submenu is another one of these beside it.
-Surface {
+Item {
     id: panel
     property var handle: null
     property string name
@@ -39,6 +39,7 @@ Surface {
         else if ((e.key === Qt.Key_Left || e.key === Qt.Key_Escape) && parentPanel) parentPanel.shut()
     }
 
+    Surface { anchors.fill: parent; visible: !!panel.parentPanel }      // the first level hangs from the bar, see TrayMenu.qml
     QsMenuOpener { id: opener; menu: panel.handle }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
     Flickable {

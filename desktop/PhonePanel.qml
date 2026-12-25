@@ -8,10 +8,10 @@ import "I18n.js" as T
 // Behind the tile of the control panel: what your phone can do from here.
 PanelWindow {
     id: win
-    Pop { id: pop; win: win; name: "phone"; onOpened: { win.answer = ""; if (win.d) Phone.at = win.d.id; list.contentY = 0; keys.forceActiveFocus() } }
+    Pop { id: pop; win: win; name: "phone"; form: box; onOpened: { win.answer = ""; if (win.d) Phone.at = win.d.id; list.contentY = 0; keys.forceActiveFocus() } }
     visible: pop.there
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: pop.still ? box : null; radius: Theme.radius }
+    BackgroundEffect.blurRegion: box.region
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: pop.mask
@@ -51,10 +51,10 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Item { id: keys; focus: true; Keys.onEscapePressed: Ui.close(); Keys.onLeftPressed: win.back() }
-    Surface {
+    Joined {
         id: box
-        anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
-        opacity: pop.fade; transform: Scale { origin { x: Ui.fromX < 0 ? box.width / 2 : Ui.fromX - box.x; y: 0 } xScale: pop.size; yScale: pop.size }
+        x: win.width - width - 8; y: pop.edge + 12; width: 388; height: col.implicitHeight + 44
+        edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
         MouseArea { anchors.fill: parent }
         ColumnLayout {
             id: col; x: 22; y: 22; width: 344; spacing: 10

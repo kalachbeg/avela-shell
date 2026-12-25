@@ -9,7 +9,6 @@ PanelWindow {
     Pop { id: pop; win: win; name: "clipboard"; place: Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
         onOpened: { find.text = ""; win.rest(); win.fresh = true; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus() } }
     visible: pop.there
-    onVisibleChanged: if (!visible) Clip.leave()
     WlrLayershell.namespace: "utility"
     BackgroundEffect.blurRegion: Region { item: pop.still ? board : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
@@ -19,7 +18,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
-    readonly property bool known: Clip.known      // Clip starts with the session, not with the first look
+    Component.onCompleted: Clip.look()      // Clip starts with the session, not with the first look
     readonly property var shown: { const q = find.text.trim().toLocaleLowerCase(); return q ? Clip.list.filter(e => (e.kind === "picture" ? T.tr("Picture") : e.text).toLocaleLowerCase().includes(q)) : Clip.list }
     onShownChanged: Qt.callLater(settle)
     property bool fresh: true      // nothing chosen yet: the newest is, also when the list changes just after opening

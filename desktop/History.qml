@@ -6,10 +6,10 @@ import "I18n.js" as T
 // Opened by the clock, a board of cards: today and the weather, the month and the chosen day, the notifications of this session.
 PanelWindow {
     id: win
-    Pop { id: pop; win: win; name: "history"; onOpened: win.start() }
+    Pop { id: pop; win: win; name: "history"; form: board; onOpened: win.start() }
     visible: pop.there
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: pop.still ? board : null; radius: Theme.radius }
+    BackgroundEffect.blurRegion: board.region
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: pop.mask
@@ -40,27 +40,29 @@ PanelWindow {
             else return
             e.accepted = true
         }
-        Surface {
+        Joined {
             id: board
-            // on a small screen the whole board gets smaller
-            scale: Math.min(1, (win.width - 16) / width, (win.height - 60) / height); transformOrigin: Item.Top
-            anchors.horizontalCenter: parent.horizontalCenter; y: 52; width: 1044; height: 656
-            opacity: pop.fade; transform: Scale { origin { x: board.width / 2; y: 0 } xScale: pop.size; yScale: pop.size }
+            // on a small screen everything on the board gets smaller
+            readonly property real fit: Math.min(1, (win.width - 16) / 1044, (win.height - y - 8) / 656)
+            x: Math.round((win.width - width) / 2); y: pop.edge + 12; width: Math.round(1044 * fit); height: Math.round(656 * fit)
+            edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
             MouseArea { anchors.fill: parent }
-            function soft(n) { return Math.max(0, Math.min(1, (pop.shown - n * .12) / (1 - n * .12))) }      // the columns come one after the other
+            function late(n) { return Math.max(0, Math.min(1, (pop.shown - n * .12) / (1 - n * .12))) }      // the columns come one after the other
 
             Item {
-                x: 18; y: 18 + 10 * (1 - board.soft(0)); width: 292; height: 620; opacity: board.soft(0)
+                width: 1044; height: 656; scale: board.fit; transformOrigin: Item.TopLeft
+            Item {
+                x: 18; y: 18 + 10 * (1 - board.late(0)); width: 292; height: 620; opacity: board.late(0)
                 CalToday { width: parent.width; height: 146; now: clock.date; onOpened: day => month.pick(day) }
                 ForecastCard { id: weather; y: 160; width: parent.width; height: 460 }
             }
             Item {
-                x: 324; y: 18 + 10 * (1 - board.soft(1)); width: 344; height: 620; opacity: board.soft(1)
+                x: 324; y: 18 + 10 * (1 - board.late(1)); width: 344; height: 620; opacity: board.late(1)
                 CalMonth { id: month; width: parent.width; today: win.today; onTyped: letter => { if (!win.edit) list2.type(letter) } onPicked: day => { if (win.edit) editor.pick(day) } }
                 CalDay { id: list2; y: month.height + 14; width: parent.width; height: parent.height - y; day: month.chosen; onDetails: title => win.change(null, title); onOpened: entry => win.change(entry, "") }
             }
             Item {
-                x: 682; y: 18 + 10 * (1 - board.soft(2)); width: 344; height: 620; opacity: board.soft(2)
+                x: 682; y: 18 + 10 * (1 - board.late(2)); width: 344; height: 620; opacity: board.late(2)
                 Item {
                     anchors.fill: parent; visible: opacity > 0; enabled: !win.edit; opacity: win.edit ? 0 : 1; Behavior on opacity { Glide { duration: Theme.quick } }
                     CalCard {
@@ -123,6 +125,7 @@ PanelWindow {
                     id: editor; width: parent.width; height: parent.height; x: win.edit ? 0 : 18; visible: opacity > 0; enabled: win.edit; opacity: win.edit ? 1 : 0; onClosed: day => win.done(day)
                     Behavior on x { Glide {} } Behavior on opacity { Glide { duration: Theme.quick } }
                 }
+            }
             }
         }
     }

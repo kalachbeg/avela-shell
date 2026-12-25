@@ -6,10 +6,10 @@ import Quickshell.Wayland
 // The menu of a program in the top bar. Ui.menu() opens it.
 PanelWindow {
     id: win
-    Pop { id: pop; win: win; name: "tray"; onOpened: keys.forceActiveFocus() }
+    Pop { id: pop; win: win; name: "tray"; form: box; onOpened: keys.forceActiveFocus() }
     visible: pop.there
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: pop.still ? first.item : null; radius: Theme.radius }
+    BackgroundEffect.blurRegion: box.region
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: pop.mask
@@ -24,12 +24,13 @@ PanelWindow {
         // the keys go to the menu that was opened last
         Keys.onPressed: e => { let p = first.item; while (p?.sub) p = p.sub; if (e.key === Qt.Key_Escape && !p?.parentPanel) Ui.close(); else p?.key(e); e.accepted = true }
     }
-    Loader {
-        id: first; active: pop.there && !!Ui.tray
-        sourceComponent: TrayPanel {
-            handle: Ui.tray?.menu ?? null; name: Ui.tray?.title || Ui.tray?.id || ""
-            x: Math.max(8, Math.min(win.width - width - 8, Ui.trayX - width / 2)); y: 52
-            opacity: pop.fade; transform: Scale { origin { x: Ui.trayX - x; y: 0 } xScale: pop.size; yScale: pop.size }
+    Joined {
+        id: box
+        x: Math.round(Math.max(8, Math.min(win.width - width - 8, Ui.trayX - width / 2))); y: pop.edge + 12; width: first.item?.width ?? 180; height: first.item?.height ?? 0
+        edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: height > 12 ? pop.shown : 0
+        Loader {
+            id: first; active: pop.there && !!Ui.tray
+            sourceComponent: TrayPanel { handle: Ui.tray?.menu ?? null; name: Ui.tray?.title || Ui.tray?.id || "" }
         }
     }
 }

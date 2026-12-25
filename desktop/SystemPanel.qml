@@ -9,10 +9,10 @@ import "I18n.js" as T
 PanelWindow {
     id: win
     readonly property bool open: pop.on
-    Pop { id: pop; win: win; name: "system" }
+    Pop { id: pop; win: win; name: "system"; form: box }
     visible: pop.there
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: pop.still ? box : null; radius: Theme.radius }
+    BackgroundEffect.blurRegion: box.region
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
@@ -96,10 +96,10 @@ PanelWindow {
     }
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
-    Surface {
+    Joined {
         id: box
-        x: 8; y: 52; width: 408; height: Math.min(win.info.up === undefined ? 1e5 : page.y + column.implicitHeight + 16, win.height - 60)
-        opacity: pop.fade; transform: Scale { origin { x: 22; y: 0 } xScale: pop.size; yScale: pop.size }
+        x: 8; y: pop.edge + 12; width: 408; height: Math.min(win.info.up === undefined ? 1e5 : page.y + column.implicitHeight + 16, win.height - y - 8)
+        edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
         MouseArea { anchors.fill: parent }
         Item {
             id: keys; focus: true; anchors.fill: parent
