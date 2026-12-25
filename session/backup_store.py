@@ -311,7 +311,11 @@ def entries(bfd, mark=None):
             if 'p' in d: parts(d['p']); yield d
 def stored(d): return parts(d.get('k') or d['p'])
 
-def pump(src, dst, stop, sums=None, size=None):
+def along(tell, n):
+    """a large file moves the bar too"""
+    def f(k): nonlocal n; n += k; tell(bytes=n)
+    return f
+def pump(src, dst, stop, moved=None):
     """copies an open file, keeps its holes, returns (bytes, check sum). dst None: only the sum"""
     h = hashlib.sha256(); pos = 0; end = os.fstat(src).st_size; zero = bytes(BLOCK)
     while True:
@@ -320,7 +324,7 @@ def pump(src, dst, stop, sums=None, size=None):
         try: hole = os.lseek(src, pos, os.SEEK_DATA)
         except OSError as e: hole = end if e.errno == errno.ENXIO else pos
         hole = min(hole, end)
-        while pos < hole: n = min(BLOCK, hole - pos); h.update(zero[:n]); pos += n; stop(); sums and sums(n)
+        while pos < hole: n = min(BLOCK, hole - pos); h.update(zero[:n]); pos += n; stop(); moved and moved(n)
         if pos >= end: break
         try: b = os.pread(src, min(BLOCK, end - pos), pos)
         except OSError as e: raise Odd('unread' if e.errno != errno.EIO else 'broken')
@@ -334,7 +338,7 @@ def pump(src, dst, stop, sums=None, size=None):
                     if e.errno == errno.EFBIG: raise Odd('big')
                     raise problem(e)
                 v = v[w:]; at += w
-        pos += len(b); sums and sums(len(b))
+        pos += len(b); moved and moved(len(b))
     if dst is not None:
         try: os.ftruncate(dst, pos)
         except OSError as e:
@@ -379,7 +383,7 @@ def make(sett, home, rules, tell, stop, full=False, room=lambda need, free: None
         stop()
         if word or not stat.S_ISREG(s.st_mode): continue
         files += 1; size += s.st_size; d = seen.find(path)[0] if seen and able['links'] else None
-        if not d or d.get('t') != 'f' or d['s'] != s.st_size or d['n'] != s.st_mtime_ns: need += min(s.st_size, s.st_blocks * 512 or s.st_size) + 4096
+        if not d or d.get('t') != 'f' or d['s'] != s.st_size or d['n'] != s.st_mtime_ns: need += (min(s.st_size, s.st_blocks * 512 or s.st_size) if able['names'] else s.st_size) + 4096      # simple disks keep no holes
         if files % 500 == 0: tell(files=files, bytes=size)
     if seen: seen.shut(); os.close(fd)
     v = os.fstatvfs(sett.fd); had = 0
@@ -476,7 +480,7 @@ def copy(home, out, mine, ffd, bfd, able, sources, tell, stop):
             try:
                 if twin and able['links'] and same_link(dst, twin, to, sn): e.update({k: twin[k] for k in ('s', 'h', 'x', 'n') if k in twin}); e['='] = twin['p']
                 elif not reuse(path, fd, n, st, e, sources, to, sn, able, stop):
-                    new_file(fd, n, e, to, sn, stop, c); c['fresh'] += 1; c['fresh_bytes'] += e['s']; wait[0] += e['s']
+                    new_file(fd, n, e, to, sn, stop, c, tell); c['fresh'] += 1; c['fresh_bytes'] += e['s']; wait[0] += e['s']
             except Odd as x:
                 try: os.unlink(sn, dir_fd=to)
                 except FileNotFoundError: pass
@@ -498,13 +502,13 @@ def same_link(dst, twin, to, sn):
         x.shut()
         if e.errno in (errno.EMLINK, errno.EPERM, errno.ENOENT): return False
         raise
-def digest(name, at, stop, fresh=False):
+def digest(name, at, stop, fresh=False, moved=None):
     try: f = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=at)
     except OSError as e: raise Odd('unread' if e.errno != errno.ENOENT else 'away')
     try:
         if not stat.S_ISREG(os.fstat(f).st_mode): raise Odd('special')
         if fresh: os.posix_fadvise(f, 0, 0, os.POSIX_FADV_DONTNEED)      # from the disk, not from memory
-        a = os.fstat(f); size, h = pump(f, None, stop); b = os.fstat(f)
+        a = os.fstat(f); size, h = pump(f, None, stop, moved); b = os.fstat(f)
         return size, h, (a.st_mtime_ns, a.st_ctime_ns, a.st_size) == (b.st_mtime_ns, b.st_ctime_ns, b.st_size), extras(f)
     finally: os.close(f)
 def reuse(path, fd, n, st, e, sources, to, sn, able, stop):
@@ -534,7 +538,7 @@ def reuse(path, fd, n, st, e, sources, to, sn, able, stop):
         if d.get('x'): e['x'] = d['x']
         return True
     return False
-def new_file(fd, n, e, to, sn, stop, c):
+def new_file(fd, n, e, to, sn, stop, c, tell):
     try: src = os.open(n, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=fd)
     except OSError as x: raise Odd('away' if x.errno in (errno.ENOENT, errno.ELOOP) else 'unread')
     try:
@@ -543,7 +547,7 @@ def new_file(fd, n, e, to, sn, stop, c):
         except OSError as x: raise problem(x)
         try:
             for turn in range(3):
-                a = os.fstat(src); os.ftruncate(dst, 0); size, h = pump(src, dst, stop); b = os.fstat(src)
+                a = os.fstat(src); os.ftruncate(dst, 0); size, h = pump(src, dst, stop, along(tell, c['bytes'])); b = os.fstat(src)
                 if (a.st_mtime_ns, a.st_ctime_ns, a.st_size) == (b.st_mtime_ns, b.st_ctime_ns, b.st_size) and size == a.st_size: break
             else: e['w'] = 1; c['changed'] += 1      # it is being written all the time
             e.update(s=size, h=h, n=b.st_mtime_ns, c=b.st_ctime_ns); x = extras(src)
@@ -567,7 +571,7 @@ def check(bfd, mark, tell, stop, full, count=None):
                 at = t.dir(p[:-1]); o = os.stat(p[-1], dir_fd=at, follow_symlinks=False)
                 if d['t'] == 'd': ok = stat.S_ISDIR(o.st_mode)
                 elif d['t'] == 'l': ok = stat.S_ISLNK(o.st_mode) and os.readlink(p[-1], dir_fd=at) == raw(d['l'])
-                else: ok = stat.S_ISREG(o.st_mode) and o.st_size == d['s'] and (not full or digest(p[-1], at, stop, True)[1] == d['h'])
+                else: ok = stat.S_ISREG(o.st_mode) and o.st_size == d['s'] and (not full or digest(p[-1], at, stop, True, along(tell, size))[1] == d['h'])
             except (OSError, Odd) as e:
                 if isinstance(e, OSError) and problem(e).args[0] == 'gone' and e.errno != errno.ENOENT and e.errno != errno.EIO: raise problem(e)
             if d['t'] == 'f': n += 1; size += d['s']; tell(files=n, bytes=size)
@@ -653,7 +657,7 @@ def restore(bfd, mark, home, wanted, replace, words, tell, stop):
                     try:
                         t = os.open(name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=at)
                         try:
-                            size, h = pump(s, t, stop)
+                            size, h = pump(s, t, stop, along(tell, seen[1]))
                             if h != d['h']: raise Odd('damaged')
                             for k, x in (d.get('x') or {}).items():
                                 try: os.setxattr(t, k, base64.b64decode(x))

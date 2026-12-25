@@ -21,7 +21,7 @@ import json, os, re, resource, signal, stat, subprocess, sys, time, hashlib
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); sys.dont_write_bytecode = True
 import backup_store as B
 from backup_store import Stop
-HOME = os.path.expanduser('~'); CONF = HOME + '/.config/avela-backup.json'; STATE = HOME + '/.local/state/avela/backup.json'; LOCK = HOME + '/.local/state/avela/backup.lock'
+HOME = os.path.expanduser('~'); CONF = HOME + '/.config/avela/backup.json'; STATE = HOME + '/.local/state/avela/backup.json'; LOCK = HOME + '/.local/state/avela/backup.lock'
 RUN = (os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}') + '/avela'; NOW = RUN + '/backup.json'; TODO = RUN + '/backup-todo.json'
 # what may stay out: [name, rules]; all of them do at first
 PARTS = {'cache': ['.cache', '.var/app/*/cache', '.local/share/baloo', '.config/*/Cache', '.config/*/Code Cache', '.config/*/GPUCache', '.config/*/*/Cache', '.config/*/*/Code Cache', '.config/*/*/GPUCache', '.npm', '.cargo/registry'],
@@ -297,18 +297,25 @@ def room(at):
     return {'free': v.f_bavail * v.f_frsize if v else -1, 'whole': v.f_blocks * v.f_frsize if v else -1}
 def follow():
     u = Udisks(); old = ''
-    signal.signal(signal.SIGPIPE, signal.SIG_DFL); parent = os.getppid(); full = 0; d = {}
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL); parent = os.getppid(); full = 0; d = {}; was = 0
+    def changed():
+        r = 0
+        for p in (CONF, STATE):
+            try: r += os.stat(p).st_mtime_ns
+            except OSError: pass
+        return r
     while os.getppid() == parent:
-        if time.monotonic() - full > 2 or not d: d = show(u); full = time.monotonic()
+        now = changed()
+        if time.monotonic() - full > 2 or not d or now != was: d = show(u); full = time.monotonic(); was = now
         else: d['job'] = running()
         t = json.dumps(d)
         if t != old: print(t, flush=True); old = t
-        if d['job'].get('ended') and d['job'] != read(NOW): full = 0
-        time.sleep(.5)
+        time.sleep(.3)
 def sizes():
     """how much there is, and how much each part takes; a file counts for the room it takes"""
-    outs = {k: B.leaves_out(v) for k, v in PARTS.items()}; got = {k: 0 for k in PARTS}; own = {x: 0 for x in conf()['out'] if x.startswith('/')}; tops = {}; whole = 0; inside = {}
+    outs = {k: B.leaves_out(v) for k, v in PARTS.items()}; got = {k: 0 for k in PARTS}; own = {x: 0 for x in conf()['out'] if x.startswith('/')}; tops = {}; whole = 0; inside = {}; parent = os.getppid()
     for path, _, _, st, word in B.walk(HOME, B.leaves_out(ALWAYS)):
+        if os.getppid() != parent: raise SystemExit      # nobody waits for it any more
         if not st: continue
         joined = b'/'.join(path); part = inside.get(path[:-1])
         if part is None: part = next((k for k, f in outs.items() if f(joined)), None) or next((x for x in own if x[1:] == B.text(joined)), None)
@@ -357,10 +364,13 @@ def versions(path):
             if d and d['t'] != '!' and (before is None or d.get('h') != before or d['t'] == 'd'): r.append({'set': s['set'], 'name': b['name'], 'when': b['when'], 'size': d.get('s', 0), 'changed': d['n'] // 10**9, 'kind': d['t']}); before = d.get('h')
     return {'path': want, 'versions': r[::-1]}
 def watch():
-    """a quiet companion of the shell: once the known disk is plugged in it starts, and an old backup is mentioned once a day"""
-    u = Udisks(); parent = os.getppid(); seen = False; told = 0; begun = time.monotonic()
+    """a quiet companion of the shell: once the known disk is plugged in it starts, an old backup is mentioned once a day, and the end of one too"""
+    u = Udisks(); parent = os.getppid(); seen = False; told = 0; begun = time.monotonic(); end = running().get('ended')
     while os.getppid() == parent:
-        c = conf(); p = c['place']
+        c = conf(); p = c['place']; j = running()
+        if j.get('ended') and j['ended'] != end:
+            end = j['ended']
+            if j.get('what') == 'make': print(json.dumps({'end': j.get('error', '')}), flush=True)
         if c['auto'] and p and p.get('uuid') and p.get('set'):
             d = u.disk(p['uuid']); here = bool(d and not d['locked'])
             if here and not seen:
