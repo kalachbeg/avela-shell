@@ -28,4 +28,5 @@ ShellRoot {
     Notifications {}
     History {}
     TrayMenu {}
+    DeskPopup {}
 }

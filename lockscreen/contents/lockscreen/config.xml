@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="avelaPicture" type="String"><label>The wallpaper; empty: the night forest.</label><default></default></entry>
+    <entry name="avelaSign" type="String"><label>File with the sign of the start button.</label><default></default></entry>
+    <entry name="avelaName" type="String"><label>The full name of the user.</label><default></default></entry>
+    <!-- Plasma's own face asks for these when it has to stand in -->
+    <entry name="alwaysShowClock" type="Bool"><default>true</default></entry>
+    <entry name="hideClockWhenIdle" type="Bool"><default>false</default></entry>
+    <entry name="showMediaControls" type="Bool"><default>true</default></entry>
+  </group>
+</kcfg>

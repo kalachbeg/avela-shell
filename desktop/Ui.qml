@@ -9,8 +9,9 @@ Singleton {
     property string popup: ""
     property var screen: null
     property real padX: 0      // the middle of the start icon in the dock: the launchpad grows from there
-    property bool locked: false
-    function lock() { popup = ""; locked = true }
+    property bool locked: false      // KDE tells, see Lock.qml
+    signal lockAsked()
+    function lock() { popup = ""; lockAsked() }
     function toggle(name, on) { if (locked) return; if (popup === name) popup = ""; else { screen = on; popup = name } }
     property var tray: null      // the tray item whose menu is open, and the middle of its icon on the screen
     property real trayX: 0

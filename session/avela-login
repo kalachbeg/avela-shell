@@ -1,8 +1,51 @@
 #!/bin/bash
 # Started by greetd before anyone is logged in: a small window manager with the login screen on it.
-export AVELA_DIR=/usr/share/avela AVELA_LOGIN=/var/lib/avela-login/look HOME=/var/lib/avela-login/home
-unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
+#   avela-login          as greetd starts it
+#   avela-login --try    shows it for a moment and ends; success when the screen came up and could be used
+export AVELA_DIR=/usr/share/avela AVELA_LOGIN=/var/lib/avela-login/look wait=30
+if [ "${1:-}" = --try ]; then
+  AVELA_DIR=$(dirname "$(dirname "$(readlink -f "$0")")"); t=$(mktemp -d) || exit 1; trap 'rm -r -- "$t"' EXIT
+  export AVELA_TRY=1 AVELA_LOGIN=$t/look AVELA_READY=$t/ready; mkdir -p "$t/look" "$t/home"
+  AVELA_LOGIN=$t/look "$AVELA_DIR/color/avela-color" login; export HOME=$t/home
+else
+  export HOME=/var/lib/avela-login/home AVELA_READY=/var/lib/avela-login/home/.ready; rm -f "$AVELA_READY"
+fi
+unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CURRENT_DESKTOP KDE_FULL_SESSION
 if [ -z "${LANG:-}" ] && [ -r /etc/locale.conf ]; then . /etc/locale.conf; export LANG; fi
-export QT_QPA_PLATFORM=wayland XDG_DATA_DIRS=$AVELA_DIR/look/.local/share:/usr/local/share:/usr/share
-cd "$HOME" || exit 1
-exec systemd-cat -t avela-login start-hyprland -- --config $AVELA_DIR/session/login.lua
+export QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_DATA_DIRS=$AVELA_DIR/look/.local/share:/usr/local/share:/usr/share
+export KWIN_WAYLAND_NO_PERMISSION_CHECKS=1      # nothing but the login screen runs here, and it asks for Caps Lock
+mkdir -p "$HOME/.config" && cd "$HOME" || exit 1
+
+# the same screens and keyboard as the desktop of the user; without a choice of theirs the keyboard of the computer
+for f in kwinoutputconfig.json kxkbrc; do rm -f ".config/$f"; [ ! -f "$AVELA_LOGIN/$f" ] || cp "$AVELA_LOGIN/$f" ".config/$f"; done
+if [ ! -e .config/kxkbrc ] && [ -r /etc/vconsole.conf ]; then
+  for k in LAYOUT VARIANT OPTIONS MODEL; do v=$(sed -n "s/^XKB$k=\"\?\([A-Za-z0-9_,:()-]*\)\"\?$/\1/p" /etc/vconsole.conf | tail -1); [ -z "$v" ] || export "XKB_DEFAULT_$k=$v"; done
+fi
+# one screen and nothing to start: no corners, no overview, no other effects that open something
+cat > .config/kwinrc <<'X'
+[Plugins]
+overviewEnabled=false
+desktopgridEnabled=false
+windowviewEnabled=false
+tileseditorEnabled=false
+[Effect-overview]
+BorderActivate=9
+[TabBox]
+BorderActivate=9
+TouchBorderActivate=9
+[Wayland]
+InputMethod=
+X
+
+# A screen that stays black must not wait for ever: without a sign of life it is ended, and after a few tries
+# greetd gives up and the login screen from before comes back (see system.sh).
+watch() {
+  local i all; for ((i = 0; i < wait; i++)); do sleep 1; [ ! -e "$AVELA_READY" ] || return 0; kill -0 "$1" 2>/dev/null || return 0; done
+  echo "The login screen did not come up in $wait seconds." | systemd-cat -t avela-login -p err
+  all=$(pgrep -P "$1" -x 'kwin_wayland|dbus-daemon'); kill -TERM $all; sleep 3; kill -KILL $all "$1" 2>/dev/null
+}
+# KWin alone, without the part that starts it again: when it stops, greetd shows a new login screen
+run=(dbus-run-session -- kwin_wayland --no-lockscreen --no-global-shortcuts --no-kactivities --socket avela-login --exit-with-session "quickshell -p $AVELA_DIR/desktop/login.qml")
+if [ -n "${AVELA_TRY:-}" ]; then wait=20; "${run[@]}" > "$t/log" 2>&1 & p=$!; watch $p; wait $p; [ -e "$AVELA_READY" ] && exit; cat "$t/log" >&2; exit 1; fi
+unset WAYLAND_DISPLAY DISPLAY; watch $$ &
+exec systemd-cat -t avela-login "${run[@]}"

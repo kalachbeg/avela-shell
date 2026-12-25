@@ -1,0 +1,20 @@
+#!/bin/bash
+# Avela's face on KDE's lock screen. KDE still locks, covers and checks the password; only the picture changes.
+#   lock-screen link     puts the face where KDE looks for it; the Avela session does this at every start
+#   lock-screen on       also use it in Plasma, from the next login on
+#   lock-screen off      Plasma shows its own again, from the next login on
+#   lock-screen status   on or off
+set -eu
+src=$(dirname "$(dirname "$(readlink -f "$0")")") to=$HOME/.local/share/plasma/shells/avela.lock unit=$HOME/.config/systemd/user/plasma-kwin_wayland.service.d/avela-lock.conf
+link() {
+  if [ -e "$to" ] && [ ! -L "$to" ]; then echo "$to is not from Avela, it stays as it is." >&2; return 1; fi
+  mkdir -p "${to%/*}"; ln -sfn "$src/lockscreen" "$to"
+}
+case ${1:-} in
+  link) link ;;
+  # only the window manager gets the name of our package: it starts the lock screen, and Plasma's panels never see it
+  on) link; mkdir -p "${unit%/*}"; printf '# written by Avela: its face on the lock screen\n[Service]\nEnvironment=PLASMA_DEFAULT_SHELL=avela.lock\n' > "$unit"; systemctl --user daemon-reload 2>/dev/null || true ;;
+  off) rm -f "$unit"; rmdir "${unit%/*}" 2>/dev/null || true; systemctl --user daemon-reload 2>/dev/null || true ;;
+  status) if [ -e "$unit" ]; then echo on; else echo off; fi ;;
+  *) sed -n '2,7p' "$0" | cut -c3-; exit 1 ;;
+esac

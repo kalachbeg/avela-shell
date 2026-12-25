@@ -13,7 +13,9 @@ Singleton {
     readonly property bool night: Night.on
     readonly property string warmth: Night.warmth
     property alias quiet: store.quiet
+    property alias icons: store.icons
     property alias wallpaper: store.wallpaper
+    property alias me: store.me
     property alias welcomed: store.welcomed
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { if (key === "night" || key === "warmth") Night.set(key, value); else { store[key] = value; file.writeAdapter() } }
@@ -30,7 +32,9 @@ Singleton {
             property string dock: "away"         // always, away (while a window fills the screen), hidden
             property string weather: "off"       // off, snow, rain
             property bool quiet: false           // do not disturb
+            property bool icons: true            // files on the desktop
             property bool welcomed: false        // the welcome was shown
+            property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
         }
     }

@@ -15,6 +15,7 @@ SetPage {
         RowLayout { Layout.fillWidth: true; Layout.topMargin: -8; Text { text: T.tr("Slow"); color: Theme.dim; font.pixelSize: 11 } Item { Layout.fillWidth: true } Text { text: T.tr("Quick"); color: Theme.dim; font.pixelSize: 11 } }
         SetLine { text: T.tr("Acceleration"); sub: T.tr("Turn off for even movement in games"); SetSwitch { name: T.tr("Acceleration"); on: SetKde.s.accel; onHit: SetKde.set("accel", !on) } }
         SetLine { text: T.tr("Natural scrolling"); sub: T.tr("Content follows the finger, as on a phone"); SetSwitch { name: T.tr("Natural scrolling"); on: SetKde.s.natural; onHit: SetKde.set("natural", !on) } } }
+    SetPointer {}
     SetCard { icon: "preferences-desktop-touchpad"; title: T.tr("Touchpad"); visible: SetKde.s.touchpad
         SetLine { text: T.tr("Natural scrolling"); sub: T.tr("Content follows the finger, as on a phone"); SetSwitch { name: T.tr("Touchpad") + ", " + T.tr("Natural scrolling"); on: SetKde.s.touchnatural; onHit: SetKde.set("touchnatural", !on) } } }
     SetCard { id: board; icon: "input-keyboard"; title: T.tr("Keyboard")
