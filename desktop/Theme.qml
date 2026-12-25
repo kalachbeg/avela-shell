@@ -18,6 +18,10 @@ Singleton {
     readonly property color surface: Qt.alpha(base, .9)
     readonly property color line: Qt.alpha(ink, .13)
     readonly property int radius: 14
+    // movement: KDE's own speed of animations, 0 is off. Durations go through ms(), "glide" is the common curve: a quick start and a long soft end
+    readonly property real pace: { const m = scheme.text().match(/^\[KDE\]\n(?:(?!\[).*\n)*?AnimationDurationFactor=([\d.]+)/m); return m && isFinite(m[1]) ? Number(m[1]) : 1 }
+    function ms(n) { return Math.round(n * pace) }
+    readonly property var glide: [.2, .85, .2, 1, 1, 1]
 
     FileView {
         path: home + "/.config/avela-color.json"
