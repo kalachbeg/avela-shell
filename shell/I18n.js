@@ -422,6 +422,7 @@ const table = {
     "Stone": ["Sten", "Taş"],
     "Strength": ["Styrke", "Yoğunluk"],
     "Strong": ["Kraftig", "Güçlü"],
+    "System panel": ["Systempanel", "Sistem paneli"],
     "System": ["System", "Sistem"],
     "Terminal here": ["Terminal her", "Burada terminal aç"],
     "Terracotta": ["Terracotta", "Kiremit"],
