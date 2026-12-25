@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A look in one file, name.avela-look: colours, icon style, start sign, bar, dock, weather and wallpaper.
+"""A look in one file, name.avela-look: colours, icon style, start sign, surfaces, bar, dock, weather and wallpaper.
 look.py save FILE [replace]    writes the look you have now
 look.py info FILE              what is in a file, checked, with its picture made small
 look.py open FILE ID           puts it on; ID as info gave it, so that it is the file you have seen
@@ -15,7 +15,8 @@ HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.dirname(os.path.r
 PREFS = HOME + '/.config/avela-shell.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
 OWN = HERE + '/assets/wallpapers/avela-night-forest.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
-SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain')}
+SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'surface': ('glass', 'noisy', 'plain')}
+SHARES = {'clear': .1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
 PARTS = ('folders', 'icons', 'text', 'terminal', 'surface'); HEX = r'#[0-9a-f]{6}'
 class Bad(Exception): pass
 BROKEN = 'This is not a look of Avela, or it is broken.'
@@ -75,6 +76,7 @@ def load(path):
     if not isinstance(d, dict) or type(d.get('avela-look')) is not int: raise Bad(BROKEN)
     if d['avela-look'] != 1: raise Bad('This look was made by a newer Avela.')
     return check(d), hashlib.sha256(raw).hexdigest()[:32]
+def share(v): return type(v) in (int, float) and 0 <= v <= 1
 def check(d):
     """only what is known, and only values that can be"""
     def colour(v):
@@ -90,6 +92,10 @@ def check(d):
         if k in d: r[k] = word(d[k])
     for k, known in SHELL.items():
         if k in d and word(d[k]) in known: r[k] = d[k]      # a word of a later version is left out
+    for k in SHARES:
+        if k in d:
+            if not share(d[k]): raise Bad(BROKEN)
+            r[k] = round(d[k], 3)
     if 'picture' in d:
         p = d['picture']
         if not isinstance(p, str) or len(p) > PICTURE * 4 // 3 + 4: raise Bad(BROKEN)
@@ -120,7 +126,7 @@ def shell(changes):
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
     st = status(); p = mine(PREFS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off'}[k] for k, v in SHELL.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
 def wear(look):
     shell(look['shell'])
     if engine('look', json.dumps(look['colour'])).returncode: raise Bad('The colours could not be applied.')
@@ -132,7 +138,7 @@ def save(path, replace=False):
     if not path.endswith('.avela-look'): path += '.avela-look'
     path = os.path.abspath(path)
     if not replace and os.path.lexists(path): raise Bad('There is already a file with this name.')
-    look, st = now(); d = {'avela-look': 1, 'name': clean(os.path.basename(path)[:-11]), 'accent': st['accent'], 'parts': st['parts'], 'style': st['style'], **{k: look['shell'][k] for k in SHELL}}
+    look, st = now(); d = {'avela-look': 1, 'name': clean(os.path.basename(path)[:-11]), 'accent': st['accent'], 'parts': st['parts'], 'style': st['style'], **{k: look['shell'][k] for k in (*SHELL, *SHARES)}}
     if st['mark'] != 'own': d['mark'] = st['mark']      # an own sign is a drawing that could hold anything: it stays here
     try:
         with open(picture(), 'rb') as f: raw = f.read(200 << 20)
@@ -148,7 +154,7 @@ def save(path, replace=False):
 def wearing(path, seen):
     d, i = load(path)
     if i != seen: raise Bad('The file has changed. Open it again.')
-    old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in SHELL if k in d})}; c = new['colour']
+    old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in (*SHELL, *SHARES) if k in d})}; c = new['colour']
     known = d['accent'] in [x[0] for x in st['palette']]; c['mode'] = 'palette' if known else 'custom'; c['lastPalette' if known else 'custom'] = d['accent']
     if d.get('style') in st['styles']: c['style'] = d['style']
     if d.get('mark') in st['marks'] and d['mark'] != 'own': c['mark'] = d['mark']
