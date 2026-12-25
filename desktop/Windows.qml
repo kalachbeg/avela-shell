@@ -4,7 +4,7 @@ import Quickshell
 import org.kde.taskmanager as Kde
 
 // The only file that talks to the window manager: KWin, through the same library as Plasma's task bar.
-// KWin shows its windows only to programs named in a .desktop file with X-KDE-Wayland-Interfaces; without that the list stays empty.
+// KWin 6.8 shows its windows to every normal program; older ones ask for a .desktop file with X-KDE-Wayland-Interfaces, without it the list stays empty.
 Singleton {
     id: root
     // ---- virtual desktops: [{ id, name }]
