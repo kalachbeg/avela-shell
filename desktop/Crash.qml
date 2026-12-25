@@ -23,7 +23,7 @@ Singleton {
         past[c.id] = [n, now]; if (n > 2) return
         const app = DesktopEntries.byId(c.id), it = { id: c.id, name: app?.name || c.name, icon: app?.icon || c.icon, why: c.why, details: c.details, again: n > 1 }
         HistoryLog.note(it.name, it.icon, title(it), T.tr(it.why))
-        if (!Prefs.quiet) list = [it, ...list.filter(x => x.id !== c.id)].slice(0, 3)
+        if (!(Prefs.quiet || Focus.quiet || Game.on)) list = [it, ...list.filter(x => x.id !== c.id)].slice(0, 3)
     }
     function title(c) { return T.tr(c.again ? "%1 closes again and again" : "%1 closed by itself").replace("%1", () => c.name) }
 

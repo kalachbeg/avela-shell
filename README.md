@@ -147,8 +147,8 @@ If the shell does not find `avela`, use `~/.local/bin/avela`.
 ## What it changes, and how to undo it
 
 - **It asks first.** Packages and panels change only after you say yes, unless you use `--yes`.
-- **It stays in your home folder.** Only the package manager asks for your password.
-- **It keeps to itself.** No account, no tracking. After the installation, Avela does not go online.
+- **It stays in your home folder.** Only the package manager asks for your password. The optional [session and login screen](#session) also copy files to the system.
+- **It keeps to itself.** No account, no tracking. After the installation, Avela does not go online, except for the weather in the session's calendar once you pick a town.
 - **It can be undone.** The uninstaller brings back your old panels, wallpaper and look. Installed packages stay until you remove them.
 
 To **update**, run the install command again. To **remove** Avela:
@@ -159,33 +159,26 @@ To **update**, run the install command again. To **remove** Avela:
 
 <a id="session"></a>
 
-## Next: a desktop of its own
+## A desktop of its own
 
-Avela is also growing into a shell that does not need Plasma, with its own bar, dock, launchpad, settings, notifications, lock screen and window title bars, on top of Hyprland and Quickshell.
+Avela can also be a desktop that you choose on the login screen. KDE's own parts still handle windows, shortcuts, screens and sound, with the settings you already have. The bar, dock, launchpad, settings, notifications and the face of the lock screen are Avela's instead of Plasma's. Plasma stays on the login screen as it was.
 
 > [!WARNING]
-> This part is **experimental**. The install command above does not set it up, and it has had little use on real screens so far. Keep Plasma as your daily desktop.
+> This part is **experimental**. So far it has only passed automatic tests on a virtual screen. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
 <b>Calendar</b><br>
 Click the clock for the weather, your plans, notes and notifications.
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
 <b>Launchpad</b><br>
 Press Super for every program and one search field.
 </td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Settings of the Avela session with a live preview" width="100%"><br>
-<b>Settings</b><br>
-Every change shows in a live preview.
-</td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/session-welcome.png" alt="Welcome window" width="100%"><br>
 <b>Welcome</b><br>
 The first start asks for your colour, icons and wallpaper.
@@ -193,14 +186,47 @@ The first start asks for your colour, icons and wallpaper.
 </tr>
 </table>
 
-With `hyprland`, `quickshell`, `make` and `gcc` installed, you can look at it in a window, without leaving your desktop:
+> [!NOTE]
+> The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there.
+
+Install it on an Arch-based system. It asks before it installs packages:
 
 ```sh
-git clone https://github.com/kalachbeg/avela-shell.git
-avela-shell/session/avela-session
+curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --session
 ```
 
-The first start prepares icons and colours in your home folder. The calendar fetches weather from Open-Meteo, but only after you pick a town.
+Then log out and choose **Avela**. Or look at it first:
+
+```sh
+/usr/share/avela/session/avela-session    # in a window; changed settings are forgotten when you close it
+/usr/share/avela/bin/avela shell on       # in the Plasma session you are in; your windows stay open
+/usr/share/avela/bin/avela shell off      # Plasma's panels again
+```
+
+Run the install command again to update. A running session keeps its version until you log in again. To remove only this part, run `~/.local/share/avela-source/uninstall.sh --session`.
+
+Not there yet, compared with Plasma's own panels: Plasma widgets, several panels, and activities. The calendar fetches weather from Open-Meteo, but only after you pick a town.
+
+<details>
+<summary><b>Login screen and lock screen</b></summary>
+<br>
+
+**Login screen.** This replaces the login screen of the whole computer, and only if you ask for it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --login
+```
+
+This command, too, works once the login screen is on `main`. It asks first and shows the new screen for a moment before it switches anything. You can still choose Plasma and other desktops there. The old login screen stays installed. It should come back by itself when Avela's fails three times within five minutes, and you can bring it back with `~/.local/share/avela-source/uninstall.sh --login`.
+
+If you cannot log in at all: press Ctrl+Alt+F3, log in there, run `sudo /var/lib/avela-login/back.sh off` and restart.
+
+> [!WARNING]
+> The login screen has only run in a test environment: never at the real start of a computer, and not with several monitors, a fingerprint reader or a smart card.
+
+**Lock screen.** The Avela session uses KDE's own lock with Avela's face on it. In Plasma it is off. `/usr/share/avela/session/lock-screen on` turns it on from the next login, `off` turns it off again.
+
+</details>
 
 <a id="questions"></a>
 

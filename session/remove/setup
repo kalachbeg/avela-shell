@@ -1,0 +1,17 @@
+#!/bin/sh
+# Puts the part that removes programs in place, or takes it away again. Run as root:
+#   setup            two files, owned by root
+#   setup --remove   takes the two files away
+# DESTDIR=folder in front puts them under that folder instead (for packages and tests).
+set -eu
+from=$(dirname "$(readlink -f "$0")"); to=${DESTDIR:-}
+own="-o root -g root"; [ -z "$to" ] || own=""
+[ -n "$to" ] || [ "$(id -u)" = 0 ] || { echo "This needs root: sudo $0" >&2; exit 1; }
+lib=$to/usr/local/lib/avela rule=$to/usr/share/polkit-1/actions/local.avela.remove.policy
+case ${1:-} in
+  "") install -d $own -m 755 "$lib" "$(dirname "$rule")"
+      install $own -m 755 "$from/remove-work" "$lib/remove-work"
+      install $own -m 644 "$from/local.avela.remove.policy" "$rule" ;;
+  --remove) rm -f "$lib/remove-work" "$rule"; rmdir "$lib" 2>/dev/null || true ;;
+  *) sed -n '2,5p' "$0" | cut -c3-; exit 2 ;;
+esac

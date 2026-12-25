@@ -1,0 +1,144 @@
+#!/usr/bin/python3 -I
+# Removes one program from the computer. Started as root through pkexec, see local.avela.remove.policy:
+#   remove-work PACKAGE [the packages that go along...]
+# The names are what was shown to the person who said yes. Nothing is taken from them but the wish: this file works out by
+# itself what would go, and stops when that is not exactly the same. It removes only a program with a window of its own, never
+# what the system needs, and never with force: only pacman -Rs or -R, and only its question about exactly these packages gets a yes.
+# The answer is one line of JSON: {} or {"error": kind, "detail": [...]}. The settings read the rules in here too, without root.
+import fcntl, json, os, re, select, signal, subprocess, sys
+
+PACMAN, CONF, RUN, SELF = "/usr/bin/pacman", "/usr/bin/pacman-conf", "/usr/bin/systemd-run", "/usr/local/lib/avela/remove-work"
+APPS, LOG, LOCK = "/usr/share/applications/", "/var/log/avela-remove.log", "/run/avela-remove.lock"
+ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin", "LC_ALL": "C.UTF-8", "HOME": "/root"}
+NAME = re.compile(r"[a-z0-9@_][a-z0-9@._+-]{0,99}")
+MOST = 200      # packages at once
+# What the computer starts with, what draws and connects, what Avela and KDE are made of. What these need is safe too: pacman does not
+# remove a package that another one needs.
+KEEP = re.compile("|".join(r"""
+base|base-devel|filesystem|glibc|bash|zsh|fish|coreutils|util-linux|pacman.*|yay.*|paru.*|sudo.*|doas|opendoas|shadow|pam.*|systemd.*|dbus.*|polkit.*|kmod|udev.*
+linux|linux-(?!wallpaperengine).*|.*-ucode|mkinitcpio.*|dracut.*|booster|grub.*|limine.*|refind.*|efibootmgr|efitools|sbctl|shim.*|os-prober|plymouth.*|chwd.*
+btrfs-progs|e2fsprogs|xfsprogs|f2fs-tools|dosfstools|cryptsetup|lvm2|mdadm|snapper.*|snap-pac.*|btrfs-assistant
+mesa.*|lib32-mesa.*|nvidia.*|lib32-nvidia.*|libva.*|vulkan-(radeon|intel|nouveau|icd-loader|swrast).*|xf86-.*|xorg-server.*|xorg-xwayland|wayland.*|egl-.*|switcheroo-control
+networkmanager.*|iwd|wpa_supplicant|dhcpcd|connman|netctl|openssh|openssl|ca-certificates.*|firewalld|ufw|bluez.*|modemmanager
+pipewire.*|wireplumber|pulseaudio.*|alsa-.*|upower|power-profiles-daemon|tuned.*|fwupd|accountsservice|cups.*
+sddm.*|plasma-login-manager|greetd.*|gdm|lightdm.*|ly|lemurs
+kwin.*|plasma-?.*|kf6-.*|qt[56]-.*|k(screen|screenlocker|wallet|wallet-pam|wayland|deplasma-addons|activitymanagerd|globalacceld|config|package|unifiedpush|cli|de-cli)-?.*|libk(screen|sysguard|worldclock)|libplasma|layer-shell-qt|powerdevil|bluedevil|breeze.*|darkly.*|systemsettings|dolphin|milou|xdg-.*|frameworkintegration|baloo.*
+quickshell.*|python|imagemagick|librsvg|noto-fonts|ttf-dejavu
+.*-(keyring|mirrorlist|settings|hooks)|cachyos-(?!pi$|hello$).*|manjaro-(system|release|settings).*|endeavouros-(keyring|mirrorlist)|flatpak
+""".strip().split("\n")))
+
+
+class Stop(Exception):
+    def __init__(self, kind, *detail): self.kind, self.detail = kind, [str(d)[:200] for d in detail][:12]
+
+
+def run(args): return subprocess.run(args, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+def database(): return run([CONF, "DBPath"]).stdout.strip().rstrip("/") or "/var/lib/pacman"
+
+
+def windows(base, names=None):
+    """{desktop file: package} of everything in the start menu that a package brought. names: only look at these packages"""
+    r = {}
+    for d in os.listdir(base + "/local"):
+        name = d.rsplit("-", 2)[0]
+        if names is not None and name not in names: continue
+        try:
+            with open(f"{base}/local/{d}/files", "rb") as f: text = f.read()
+        except OSError: continue
+        for m in re.finditer(rb"^usr/share/applications/(.+\.desktop)$", text, re.M): r[m[1].decode("utf-8", "replace")] = name
+    return r
+
+
+def visible(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f: text = f.read(200000)
+    except OSError: return False
+    head = re.split(r"^\[", re.split(r"^\[Desktop Entry\]\s*$", text, maxsplit=1, flags=re.M)[-1], maxsplit=1, flags=re.M)[0]
+    return not re.search(r"^(NoDisplay|Hidden)\s*=\s*true\s*$", head, re.M) and bool(re.search(r"^Exec\s*=", head, re.M))
+
+
+def ask(name, flag, also=()):
+    """(what pacman would remove, what has to be named for it); nothing is changed (-p only prints)"""
+    p = run([PACMAN, flag + "p", "--print-format", "%n", "--", name, *also])
+    if p.returncode:
+        by = list(dict.fromkeys(re.findall(r"breaks dependency '[^']*' required by (\S+)", p.stdout)))
+        if by and not also and all(re.fullmatch(re.escape(name) + r"-(i18n|l10n|langpack)-[a-z0-9-]+", x) for x in by): return ask(name, flag, by)      # its own languages are part of it
+        if by: raise Stop("needed", *by)
+        if "target not found" in p.stdout: raise Stop("missing", name)
+        raise Stop("pacman", *[l for l in p.stdout.splitlines() if l.startswith("error: ")][-3:])
+    r = p.stdout.split()
+    if name not in r or not all(NAME.fullmatch(x) for x in r): raise Stop("pacman")
+    return r, [name, *also]
+
+
+def plan(name):
+    """(the packages that go, how pacman is called, what is named to it); Stop when it must not be done"""
+    if not NAME.fullmatch(name): raise Stop("missing")
+    if KEEP.fullmatch(name): raise Stop("system", name)
+    base = database()
+    if not any(visible(APPS + f) for f in windows(base, [name])): raise Stop("window", name)
+    if os.path.exists(base + "/db.lck"): raise Stop("lock")
+    flag = "-Rs"; all_, named = ask(name, flag)
+    # something among the leftovers that is better kept: then only the program itself
+    if len(all_) > MOST or any(KEEP.fullmatch(x) for x in all_): flag = "-R"; all_, named = ask(name, flag)
+    if set(all_) != set(named) and flag == "-R": raise Stop("pacman")
+    return [name] + sorted(set(all_) - {name}), flag, named
+
+
+def listed(text):
+    """the names in pacman's own list above its question, in both of its forms"""
+    m = list(re.finditer(r"^Packages? \((\d+)\)(.*?)(?=^Total |^:: |\Z)", text, re.M | re.S))
+    if not m: return None
+    n, rest = int(m[-1][1]), m[-1][2]
+    lines = rest.split("\n")
+    names = [l.split()[0] for l in lines[1:] if l.strip()] if "Old Version" in lines[0] else [x.rsplit("-", 2)[0] for x in rest.split()]
+    return set(names) if len(names) == n == len(set(names)) else None
+
+
+def remove(names, flag, named, log):
+    p = subprocess.Popen([PACMAN, flag, "--noprogressbar", "--color", "never", "--", *named], env=ENV, cwd="/", stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    text, asked, sure = "", False, False
+    def close():
+        if not p.stdin.closed: p.stdin.close()      # no answer means no
+    while True:
+        select.select([p.stdout], [], [])
+        part = os.read(p.stdout.fileno(), 65536).decode("utf-8", "replace")
+        if not part: break
+        log.write(part); log.flush(); text = (text + part)[-400000:]
+        if asked: continue
+        last = text.rsplit("\n", 1)[-1]
+        if not re.search(r"\[[Yy]/[Nn]\]", last): continue
+        asked = True      # the first question is the only one
+        if last.startswith(":: Do you want to remove these packages?") and listed(text) == set(names):
+            sure = True; p.stdin.write(b"y\n"); p.stdin.flush()
+        close()
+    close()
+    if p.wait(): raise Stop("pacman" if sure or not asked else "changed", *[l for l in text.splitlines() if l.startswith("error: ")][-3:])
+    if not sure: raise Stop("changed")
+
+
+def work(names):
+    lock = open(LOCK, "w")
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: raise Stop("lock")
+    if not all(NAME.fullmatch(x) for x in names): raise Stop("missing")
+    now, flag, named = plan(names[0])
+    if set(now) != set(names) or len(set(names)) != len(names): raise Stop("changed")
+    with open(LOG, "w", errors="replace") as log: remove(now, flag, named, log)
+
+
+def main():
+    a = sys.argv[1:]; here = a[:1] == ["--here"]
+    if here: a = a[1:]
+    if not 1 <= len(a) <= MOST: sys.exit("remove-work PACKAGE [the packages that go along...]")
+    # a unit of its own: closing the window or logging out does not interrupt it, and no second one can start
+    if not here: os.execve(RUN, [RUN, "--quiet", "--collect", "--wait", "--pipe", "--unit=avela-remove", "--description=Avela: remove a program", "--property=KillMode=mixed", "--property=TimeoutStopSec=10min", "--", SELF, "--here", *a], ENV)
+    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGPIPE): signal.signal(s, signal.SIG_IGN)
+    os.umask(0o022)
+    try: work(a); r = {}
+    except Stop as s: r = {"error": s.kind, "detail": s.detail}
+    try: print(json.dumps(r), flush=True)
+    except OSError: os._exit(0)      # nobody listens any more
+
+
+if __name__ == "__main__": main()

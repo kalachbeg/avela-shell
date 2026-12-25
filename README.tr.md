@@ -147,8 +147,8 @@ Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 ## Neyi değiştirir, nasıl geri alınır?
 
 - **Önce sorar.** `--yes` kullanmadıkça paketler ve paneller yalnızca sen evet deyince değişir.
-- **Ev klasöründe kalır.** Parolanı yalnızca paket yöneticisi ister.
-- **Kendi hâlindedir.** Hesap yok, takip yok. Kurulumdan sonra Avela internete bağlanmaz.
+- **Ev klasöründe kalır.** Parolanı yalnızca paket yöneticisi ister. İsteğe bağlı [oturum ve giriş ekranı](#session) sisteme de dosya kopyalar.
+- **Kendi hâlindedir.** Hesap yok, takip yok. Kurulumdan sonra Avela internete bağlanmaz; tek istisna, bir şehir seçersen oturumun takvimindeki hava durumudur.
 - **Geri alınır.** Kaldırma betiği eski panellerini, duvar kâğıdını ve görünümünü geri getirir. Kurulan paketler sen kaldırana kadar kalır.
 
 **Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
@@ -159,33 +159,26 @@ Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 
 <a id="session"></a>
 
-## Sırada: kendi başına bir masaüstü
+## Kendi başına bir masaüstü
 
-Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi barı, dock'u, launchpad'i, ayarları, bildirimleri, kilit ekranı ve pencere başlıkları var; Hyprland ve Quickshell üzerinde çalışıyor.
+Avela'yı giriş ekranında ayrı bir masaüstü olarak da seçebilirsin. Pencereleri, kısayolları, ekranları ve sesi yine KDE'nin kendi parçaları yönetir, ayarların da aynı kalır. Bar, dock, launchpad, ayarlar, bildirimler ve kilit ekranının görünümü ise Plasma'nın değil, Avela'nındır. Plasma giriş ekranında olduğu gibi durur.
 
 > [!WARNING]
-> Bu bölüm **deneme aşamasında**. Yukarıdaki kurulum komutu bunu kurmaz ve gerçek ekranlarda henüz çok az kullanıldı. Günlük masaüstün Plasma olarak kalsın.
+> Bu bölüm **deneme aşamasında**. Şimdiye kadar yalnızca sanal ekranda otomatik testlerden geçti. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
 <b>Takvim</b><br>
 Saate tıkla: hava durumu, planların, notların ve bildirimler.
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
 <b>Launchpad</b><br>
 Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Canlı önizlemeli ayarlar" width="100%"><br>
-<b>Ayarlar</b><br>
-Her değişikliği canlı önizlemede görürsün.
-</td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/session-welcome.png" alt="Karşılama penceresi" width="100%"><br>
 <b>Karşılama</b><br>
 İlk açılışta rengini, simgelerini ve duvar kâğıdını sorar.
@@ -193,14 +186,47 @@ Her değişikliği canlı önizlemede görürsün.
 </tr>
 </table>
 
-`hyprland`, `quickshell`, `make` ve `gcc` kuruluysa masaüstünden çıkmadan, bir pencerede bakabilirsin:
+> [!NOTE]
+> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar.
+
+Arch tabanlı bir sistemde böyle kurulur. Paket kurmadan önce sorar:
 
 ```sh
-git clone https://github.com/kalachbeg/avela-shell.git
-avela-shell/session/avela-session
+curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --session
 ```
 
-İlk açılış simgeleri ve renkleri ev klasöründe hazırlar. Takvim hava durumunu Open-Meteo'dan alır, ama yalnızca sen bir şehir seçtikten sonra.
+Sonra oturumu kapatıp **Avela**'yı seç. İstersen önce bir göz at:
+
+```sh
+/usr/share/avela/session/avela-session    # bir pencerede; ayar değişiklikleri kapatınca unutulur
+/usr/share/avela/bin/avela shell on       # şu anki Plasma oturumunda; pencerelerin açık kalır
+/usr/share/avela/bin/avela shell off      # yeniden Plasma'nın panelleri
+```
+
+Güncellemek için kurulum komutunu yeniden çalıştır. Açık olan oturum, yeniden giriş yapana kadar kendi sürümünde kalır. Yalnızca bu bölümü kaldırmak için `~/.local/share/avela-source/uninstall.sh --session` çalıştır.
+
+Plasma'nın panellerine göre henüz olmayanlar: Plasma araç takımları, birden çok panel ve etkinlikler. Takvim hava durumunu Open-Meteo'dan alır, ama yalnızca sen bir şehir seçtikten sonra.
+
+<details>
+<summary><b>Giriş ekranı ve kilit ekranı</b></summary>
+<br>
+
+**Giriş ekranı.** Bütün bilgisayarın giriş ekranını değiştirir, ama yalnızca sen istersen:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --login
+```
+
+Bu komut da giriş ekranı `main` dalına ulaşınca çalışır. Önce sorar ve bir şeyi değiştirmeden önce yeni ekranı kısaca gösterir. Plasma ve diğer masaüstleri orada yine seçilebilir. Eski giriş ekranı kurulu kalır. Avela'nınki beş dakika içinde üç kez açılamazsa eskisi kendiliğinden geri gelmeli; `~/.local/share/avela-source/uninstall.sh --login` ile de geri alabilirsin.
+
+Hiç giriş yapamazsan: Ctrl+Alt+F3'e bas, orada giriş yap, `sudo /var/lib/avela-login/back.sh off` çalıştır ve yeniden başlat.
+
+> [!WARNING]
+> Giriş ekranı yalnızca deneme ortamında çalıştı. Gerçek bir açılışta, birden çok ekranla, parmak iziyle veya akıllı kartla henüz denenmedi.
+
+**Kilit ekranı.** Avela oturumu, KDE'nin kendi kilidini Avela görünümüyle kullanır. Plasma'da kapalıdır. `/usr/share/avela/session/lock-screen on` sonraki girişten itibaren açar, `off` yeniden kapatır.
+
+</details>
 
 <a id="questions"></a>
 

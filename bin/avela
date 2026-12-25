@@ -40,5 +40,6 @@ case "$1 $2" in
     exit
   fi
   exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
+"exe "*) d=$(dirname "$(dirname "$(readlink -f "$0")")"); AVELA_FILE=$(realpath -- "$2") exec quickshell -p "$d/desktop/exe.qml" ;;      # a program for Windows was opened
 *) echo "avela status | bar full|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | settings | shell on|off|status" >&2; exit 1 ;;
 esac

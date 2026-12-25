@@ -30,4 +30,5 @@ ShellRoot {
     Clipboard {}
     TrayMenu {}
     DeskPopup {}
+    Moods {}
 }

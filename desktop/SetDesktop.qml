@@ -67,5 +67,8 @@ SetPage {
         ForecastTown { id: town; property bool open: false; visible: !Forecast.town || open; Layout.fillWidth: true; implicitHeight: list.length ? 46 + list.length * 46 : Forecast.asked || Forecast.problem ? 76 : 38; onPicked: open = false }
     }
     SetReadText {}
+    SetFocus {}
+    SetGame {}
+    SetMascot {}
     SetCard { SetLine { icon: "avela-start"; text: T.tr("Welcome"); sub: T.tr("Colour, icons and wallpaper in a few steps"); SetPill { text: T.tr("Show it"); onHit: Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "toggle", "welcome"]) } } }
 }

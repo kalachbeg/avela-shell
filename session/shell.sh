@@ -158,14 +158,18 @@ wait_bar() {
   say "The bar did not appear."; ctl start --no-block avela-shell-back.service; exit 1
 }
 # the shell's helpers share its session id, programs it started have their own
-sweep() { [ "${MAINPID:-0}" -gt 1 ] 2>/dev/null && pkill -s "$MAINPID" 2>/dev/null; return 0; }
+sweep() {      # the main process is gone by now and systemd no longer tells its number, so "wait" has noted it
+  local s p; s=$(cat "$run/avela/pid" 2>/dev/null); [[ $s =~ ^[0-9]+$ ]] && [ "$s" -gt 1 ] || return 0
+  : > "$run/avela/pid"
+  for p in $(pgrep -s "$s"); do ! grep -qs '/avela-shell\.service$' "/proc/$p/cgroup" || kill "$p" 2>/dev/null; done; return 0
+}
 
 case ${1:-} in
   on) shift; on "$@" ;;
   off) off ;;
   status) if ctl is-active -q avela-shell.service; then say "on$([ ! -e "$keep" ] || echo ", also after the next login")"; elif mine; then say "starting or stopped"; else say off; fi ;;
   mine) mine; exit $(($? ? 1 : 0)) ;;
-  clear) clear_way ;; wait) wait_bar ;; back) back ;; sweep) sweep ;;
+  clear) clear_way ;; wait) mkdir -p "$run/avela"; echo "${MAINPID:-}" > "$run/avela/pid"; wait_bar ;; back) back ;; sweep) sweep ;;
   units) units "$run/systemd/user" ;; login) write_mark "$2" avela ;;
   *) sed -n '2,5p' "$0" | cut -c3-; exit 1 ;;
 esac

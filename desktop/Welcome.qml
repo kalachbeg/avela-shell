@@ -9,7 +9,6 @@ PanelWindow {
     id: win
     readonly property bool open: Ui.popup === "welcome"
     property real shown: 0
-    property url mascot: "file://" + Prefs.folder + "/assets/mascot/calm.png"
     visible: open || shown > 0
     WlrLayershell.namespace: "utility"
     BackgroundEffect.blurRegion: Region { item: win.body; radius: 28 }
@@ -57,9 +56,8 @@ PanelWindow {
                     anchors.fill: parent
                     gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.accent, .05) } GradientStop { position: 1; color: Qt.alpha(Theme.accent, .36) } }
                 }
-                Image {
-                    anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: 440; height: 440; source: win.mascot; sourceSize: Qt.size(880, 880); asynchronous: true; mipmap: true; fillMode: Image.PreserveAspectFit
-                    opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 260 } }
+                MascotFigure {
+                    anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: 440; height: 440; whole: true; around: false; awake: win.open
                     transform: Translate { y: (1 - win.shown) * 26 }
                     Accessible.role: Accessible.Graphic; Accessible.name: T.tr("The mascot of Avela")
                 }
@@ -93,6 +91,7 @@ PanelWindow {
                     }
                 }
                 WelcomeButton { id: skip; anchors { left: parent.left; leftMargin: -14; bottom: parent.bottom } quiet: true; text: T.tr("Skip"); visible: win.step < win.steps - 1; onHit: win.finish() }
+                WelcomeButton { anchors { left: parent.left; leftMargin: -14; bottom: parent.bottom } quiet: true; text: T.tr("Is anything missing?"); visible: win.step === win.steps - 1; onHit: { win.finish(); Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", "ready"]) } }
                 Row {
                     anchors { right: parent.right; bottom: parent.bottom } spacing: 10; layoutDirection: Qt.RightToLeft
                     WelcomeButton { id: next; focus: true; main: true; text: win.step === 0 ? T.tr("Let's start") : win.step === win.steps - 1 ? T.tr("Start using Avela") : T.tr("Continue"); onHit: win.go(1) }
