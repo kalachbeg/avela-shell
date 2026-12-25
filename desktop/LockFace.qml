@@ -1,11 +1,10 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Controls as QQC
-import Quickshell
-import Quickshell.Widgets
 import "I18n.js" as T
 
 // The face of the lock screen and of the login screen. It only shows and reports; whoever uses it checks the password.
+// KDE's lock screen uses this file too (lockscreen/), so nothing of Quickshell may be imported here.
 Item {
     id: face
     property url picture
@@ -37,10 +36,12 @@ Item {
     property real light: .5     // how bright the picture is, from 0 to 1; a bright one is darkened more
     readonly property bool note: said !== ""
     readonly property string said: [message !== "" ? message : wrong ? T.tr("Wrong password") : "", caps ? T.tr("Caps Lock is on") : ""].filter(s => s).join("  ·  ")
+    readonly property bool typing: field.text !== ""
     readonly property string mood: busy ? "busy" : wrong ? "hot" : "calm"
     readonly property color bad: "#ff8a7a"
     readonly property string name: fullName || user
-    function send() { if (!busy && (field.text !== "" || login)) submit(field.text) }
+    property bool open: false       // no password is asked for: Enter is enough
+    function send() { if (!busy && (field.text !== "" || login || open)) submit(field.text) }
     function next(step) { if (sessions.length > 1) session = (session + step + sessions.length) % sessions.length }
     onWrongChanged: if (wrong) { shake.restart(); focusInput() }
     onSureChanged: if (sure) calm.restart()
@@ -49,7 +50,7 @@ Item {
     Behavior on shown { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on light { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Timer { id: calm; interval: 5000; onTriggered: face.sure = "" }
-    SystemClock { id: clock; precision: SystemClock.Minutes }
+    Timer { id: clock; property date date: new Date(); interval: 1000; repeat: true; running: true; onTriggered: { const now = new Date(); if (now.getMinutes() !== date.getMinutes() || now - date > 60000) date = now } }
 
     component Ring: Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.accent, .7) } visible: parent.activeFocus }
     component Button: Round {
@@ -122,8 +123,10 @@ Item {
             Image { id: photo; anchors.fill: parent; visible: false; source: face.avatar === "" ? "" : face.avatar[0] === "/" ? "file://" + face.avatar : face.avatar; sourceSize: Qt.size(168, 168); fillMode: Image.PreserveAspectCrop; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: 42; visible: false; layer.enabled: true }
             MultiEffect { anchors.fill: parent; visible: photo.status === Image.Ready; source: photo; maskEnabled: true; maskSource: round; maskThresholdMin: .5; maskSpreadAtMin: 1 }
-            ClippingRectangle {     // calm; busy while the password is checked; not amused by a wrong one
-                id: own; anchors.fill: parent; radius: 42; color: "transparent"
+            Item {     // calm; busy while the password is checked; not amused by a wrong one
+                id: own; anchors.fill: parent
+                layer.enabled: shown; layer.smooth: true; layer.textureSize: Qt.size(252, 252)
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: round; maskThresholdMin: .5; maskSpreadAtMin: 1 }
                 readonly property bool shown: face.art !== "" && photo.status !== Image.Ready && !broken
                 property bool broken: false
                 property bool rest: false       // the other two are read once the first one is there
