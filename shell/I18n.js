@@ -741,6 +741,8 @@ const table = {
     "Screen keyboard": ["Skærmtastatur", "Ekran klavyesi"],
     "The computer may sleep again": ["Computeren må gerne sove igen", "Bilgisayar yeniden uyuyabilir"],
     "The computer stays awake": ["Computeren holder sig vågen", "Bilgisayar uyanık kalıyor"],
+    "When the pointer rests on a program in the dock": ["Når markøren hviler på et program i docken", "İmleç dock'taki bir programın üzerinde durunca"],
+    "Window previews": ["Små billeder af vinduerne", "Pencere önizlemesi"],
 }
 const column = columns[Qt.locale().name.slice(0, 2)]
 function tr(text) { return column === undefined ? text : (table[text]?.[column] ?? text) }
