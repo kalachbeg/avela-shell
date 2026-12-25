@@ -1,0 +1,10 @@
+[Unit]
+Description=Avela weather
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+[Service]
+ExecStart=%h/.local/share/avela/bin/avela weather run
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=graphical-session.target

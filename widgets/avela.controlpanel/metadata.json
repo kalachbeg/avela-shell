@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "avela.controlpanel",
+        "Name": "Avela Control Panel",
+        "Description": "Network, sound, brightness, colours and power in one panel",
+        "Icon": "preferences-system",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "System Information"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

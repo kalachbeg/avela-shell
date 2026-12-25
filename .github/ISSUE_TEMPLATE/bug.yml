@@ -1,0 +1,12 @@
+name: Problem
+description: Something does not work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "What happens?", description: "What did you do, and what did you expect? A picture helps." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Distribution and Plasma version", placeholder: "EndeavourOS, Plasma 6.8.4" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Messages", description: "Output of: journalctl --user -u plasma-plasmashell -b | grep -i avela. Remove private details first.", render: text }

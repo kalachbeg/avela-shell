@@ -1,0 +1,9 @@
+name: Idea
+description: Something that would make Avela Shell better
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: "What would you like?", description: "Which problem does it solve?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Example or picture" }

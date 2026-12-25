@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "avela.desktops",
+        "Name": "Avela Desktops",
+        "Description": "Virtual desktops as dots",
+        "Icon": "user-desktop",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "Windows and Tasks"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

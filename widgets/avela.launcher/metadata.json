@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Id": "avela.launcher",
+        "Name": "Avela Launcher",
+        "Description": "Start menu with pinned and all applications",
+        "Icon": "avela-start",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "Application Launchers"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

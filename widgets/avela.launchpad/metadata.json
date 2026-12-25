@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "avela.launchpad",
+        "Name": "Avela Launchpad",
+        "Description": "Full screen application grid",
+        "Icon": "avela-start",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "Application Launchers"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

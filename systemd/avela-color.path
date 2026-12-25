@@ -1,0 +1,7 @@
+[Unit]
+Description=Avela: watch the accent colour and the wallpaper
+[Path]
+PathChanged=%h/.config/kdeglobals
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+[Install]
+WantedBy=default.target

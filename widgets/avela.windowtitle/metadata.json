@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "avela.windowtitle",
+        "Name": "Avela Window Title",
+        "Description": "Name of the active application",
+        "Icon": "user-desktop",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "Windows and Tasks"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

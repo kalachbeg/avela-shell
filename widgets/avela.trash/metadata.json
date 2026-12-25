@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "avela.trash",
+        "Name": "Avela Trash",
+        "Description": "Trash that shows when it is full and accepts files",
+        "Icon": "avela-trash",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "Windows and Tasks"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

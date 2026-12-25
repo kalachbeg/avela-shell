@@ -1,0 +1,7 @@
+[Unit]
+Description=Avela: apply the chosen colour
+StartLimitIntervalSec=10
+StartLimitBurst=30
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/avela/color/avela-color

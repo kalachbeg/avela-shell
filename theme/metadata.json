@@ -1,0 +1,4 @@
+{
+    "KPlugin": { "Id": "avela", "Name": "Avela", "Description": "Matte translucent panels and popups", "License": "GPL-3.0", "Version": "1.0" },
+    "X-Plasma-API": "5.0"
+}

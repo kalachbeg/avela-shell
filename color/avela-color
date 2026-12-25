@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""System colours from one accent: scheme, folders, logos, terminal, btop.
+avela-color                follow the current state (used by the watcher)
+avela-color auto [n]       colour n (0-4) from the wallpaper, follows wallpaper changes
+avela-color palette [hex]  a ready colour, without hex the last one used
+avela-color custom [hex]   own colour, without hex the last one used ('#rrggbb' alone does the same)
+avela-color status         state as JSON
+"""
+import colorsys, fcntl, json, os, re, subprocess, sys, time
+H=os.path.expanduser; D=H('~/.local/share/avela/color'); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
+FALLBACK='breeze-dark'        # shown for a moment to empty icon caches
+CONF=H('~/.config/avela-color.json'); BASE='#d3b492'      # colour the masters are drawn in
+# default look, five tones: cream (folders), light olive (accent), green, dark olive, bark (surfaces)
+CREAM,OLIVE,GREEN,MOSS,BARK=('#f0d273', '#c6c452', '#87a52c', '#777b22', '#70601a')
+AVO=OLIVE
+PALETTE=[[OLIVE,'Avocado'],['#a9cb57','Meadow'],[CREAM,'Butter'],['#d3b492','Coffee'],['#dd9b7c','Terracotta'],['#d99aa5','Rose'],['#b5a3d6','Lavender'],['#93b1d6','Sky'],['#86c2bc','Sea'],['#bdb6ae','Stone']]
+FAMILY='a88560 b28d66 866a4d ad8a65 86694d c4a27c 5f4a37 d3b492 ba9976 d1b08d b08b63 b99773 c3a788 cba781 c0a281'.split()
+def rgb(h): h=h.lstrip('#'); return [int(h[i:i+2],16)/255 for i in (0,2,4)]
+def hx(c): return '#%02x%02x%02x'%tuple(max(0,min(255,round(x*255))) for x in c)
+def read(p):
+    try: return open(p).read()
+    except OSError: return ''
+def put(path,data,mode='w'):
+    os.makedirs(os.path.dirname(path),exist_ok=True); tmp=path+'.avela-new'
+    with open(tmp,mode) as fh: fh.write(data)
+    if os.path.exists(path): os.chmod(tmp,os.stat(path).st_mode&0o777)
+    os.replace(tmp,path)
+def tpl(n):
+    u=H('~/.config/avela/'+n); return read(u if os.path.exists(u) else f'{D}/templates/{n}')      # your own version wins
+def run(*c): return subprocess.run(c,check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+def section(t,name):
+    m=re.search(r'(?ms)^'+re.escape(name)+r'\n(.*?)(?=^\[|\Z)',t); return m[1] if m else ''
+def conf():
+    try: c=json.loads(read(CONF))
+    except ValueError: c={}
+    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492'}; r.update({k:v for k,v in c.items() if k in r})
+    if r['mode'] not in ('auto','palette','custom'):       # file from the first version
+        known=r['accent'] in [x for x,_ in PALETTE]; r['mode']='palette' if known else 'custom'; r['lastPalette' if known else 'custom']=r['accent']
+    return r
+class Lock:
+    def __init__(s,name): s.p=os.path.join(ST,name)
+    def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
+    def __exit__(s,*a): s.f.close()
+def wanted(): return conf()['accent']
+def save(c): put(CONF,json.dumps(c))
+def scheme(): 
+    m=re.search(r'(?m)^ColorScheme=(.*)',section(read(H('~/.config/kdeglobals')),'[General]')); return m[1].strip() if m else ''
+def live():
+    m=re.search(r'(?m)^DecorationFocus=(\d+),(\d+),(\d+)',section(read(H('~/.config/kdeglobals')),'[Colors:Selection]'))
+    return '#%02x%02x%02x'%tuple(min(255,int(x)) for x in m.groups()) if m else None
+
+# ---- wallpaper
+def wallpaper():
+    t=read(H('~/.config/plasma-org.kde.plasma.desktop-appletsrc'))
+    for n in re.findall(r'(?m)^\[Containments\]\[(\d+)\]$',t):
+        p=re.search(r'(?m)^wallpaperplugin=(.*)',section(t,f'[Containments][{n}]'))
+        if not p or re.search(r'(?m)^plugin=org\.kde\.(panel|plasma\.private)',section(t,f'[Containments][{n}]')): continue
+        g=section(t,f'[Containments][{n}][Wallpaper][{p[1]}][General]')
+        m=re.search(r'(?m)^(?:WallpaperSource|Image|LastVideo)=(.*)',g)
+        if not m: continue
+        f=re.sub(r'^file://','',m[1]).split('+')[0]
+        d=f if os.path.isdir(f) else os.path.dirname(f)
+        if p[1].endswith('wallpaperEngineKde'):
+            for x in ('preview.jpg','preview.png','preview.gif'):
+                if os.path.exists(os.path.join(d,x)): return os.path.join(d,x)
+        if os.path.isdir(f):
+            c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
+            if c: return max(c,key=os.path.getsize)
+        if os.path.isfile(f): return f
+    return ''
+def soft(h,s): return hx(colorsys.hls_to_rgb(h,.70,max(.24,min(.46,s*.75))))
+def candidates(f):
+    src=f+'[0]'; tmp=None
+    if f.lower().endswith(('.mp4','.webm','.mkv','.mov')):
+        tmp=os.path.join(ST,'frame.png'); run('ffmpeg','-y','-ss','1','-i',f,'-frames:v','1','-vf','scale=160:-1',tmp); src=tmp
+    o=subprocess.run(['magick',src,'-alpha','off','-colorspace','sRGB','-resize','72x72!','-colors','16','-depth','8','-format','%c','histogram:info:-'],capture_output=True,text=True).stdout
+    if tmp and os.path.exists(tmp): os.remove(tmp)
+    r=[]
+    for c,x in re.findall(r'(\d+):.*?#([0-9A-F]{6})',o):
+        h,l,s=colorsys.rgb_to_hls(*rgb(x)); r.append((int(c)**.6*s*(1-abs(l-.5)*1.4),h,s))
+    out=[]
+    for _,h,s in sorted(r,reverse=True):
+        if s>.08 and all(min(abs(h-q),1-abs(h-q))>.10 for q,_ in out): out.append((h,s))
+    out=[soft(h,s) for h,s in out[:5]]
+    for d in (.5,.12,-.12,.33):                    # few colours in the picture: add relatives
+        if len(out)>=4 or not out: break
+        h,l,s=colorsys.rgb_to_hls(*rgb(out[0])); n=soft((h+d)%1,s)
+        if all(min(abs(q-n1),1-abs(q-n1))>.07 for n1 in [(h+d)%1] for q in [colorsys.rgb_to_hls(*rgb(o))[0] for o in out]): out.append(n)
+    return out or [BASE]
+
+# ---- applying
+def mapper(acc,most=1.35):
+    h0,_,s0=colorsys.rgb_to_hls(*rgb(BASE)); h1,_,s1=colorsys.rgb_to_hls(*rgb(acc)); k=min(most,s1/s0)
+    def f(x):
+        h,l,s=colorsys.rgb_to_hls(*rgb(x)); return hx(colorsys.hls_to_rgb((h+h1-h0)%1,l,min(1,s*k)))[1:]
+    return ({c:c for c in FAMILY} if acc==BASE else {c:f(c) for c in FAMILY}),(h1-h0)*360,k
+def tint(v,acc,k):
+    """grey-brown surface or text -> same lightness, accent hue, still quiet"""
+    if acc==BASE: return v
+    h,l,s=colorsys.rgb_to_hls(*[x/255 for x in v]); h1=colorsys.rgb_to_hls(*rgb(BARK if acc==AVO else acc))[0]
+    s=min(.16,max(s,.09)*k) if l<.5 else min(.35,s*k)
+    return [round(x*255) for x in colorsys.hls_to_rgb(h1,l,s)]
+def make_scheme(acc,name,M,k):
+    a=[round(x*255) for x in rgb(acc)]; out=[]; sec=''
+    for ln in tpl('AvelaMat.colors').split('\n'):
+        if ln.startswith('['): sec=ln
+        m=re.match(r'(\w+)=(\d+),(\d+),(\d+)(,\d+)?$',ln)
+        if m and not sec.startswith('[ColorEffects'):
+            v=[int(m[i]) for i in (2,3,4)]; x='%02x%02x%02x'%tuple(v); h,l,s=colorsys.rgb_to_hls(*[q/255 for q in v])
+            if x=='d3b492':
+                h2,l2,s2=colorsys.rgb_to_hls(*rgb(acc)); v=[round(q*255) for q in colorsys.hls_to_rgb(h2,max(l2,.62),s2)] if m[1].startswith('Foreground') else a
+            elif m[1] in ('ForegroundNegative','ForegroundNeutral'): pass
+            elif x in M: v=[int(M[x][i:i+2],16) for i in (0,2,4)]
+            elif 15<h*360<50 and s>.22 and .3<l<.85: v=[round(q*255) for q in rgb(mapper1(x,acc))]
+            else: v=tint(v,acc,k)
+            ln=f"{m[1]}={v[0]},{v[1]},{v[2]}{m[5] or ''}"
+        elif re.match(r'(Name|ColorScheme)(\[\w+\])?=',ln): ln=ln.split('=')[0]+'='+name
+        out.append(ln)
+    put(H(f'~/.local/share/color-schemes/{name}.colors'),'\n'.join(out))
+def mapper1(x,acc):
+    h0,_,s0=colorsys.rgb_to_hls(*rgb(BASE)); h1,_,s1=colorsys.rgb_to_hls(*rgb(acc)); h,l,s=colorsys.rgb_to_hls(*rgb(x))
+    return hx(colorsys.hls_to_rgb((h+h1-h0)%1,l,min(1,s*min(1.35,s1/s0))))
+def apply(acc):
+    M,dh,k=mapper(acc); stone=acc==BASE          # the masters are drawn in this colour
+    I,idh,ik=mapper(CREAM,1.75) if acc==AVO else (M,dh,k); isub=lambda t:rx.sub(lambda m:I[m[0].lower()],t)
+   
+    rx=re.compile('|'.join(FAMILY),re.I); sub=lambda t:rx.sub(lambda m:M[m[0].lower()],t)
+    now=scheme()
+    if now.startswith('AvelaMat'):
+        name='AvelaMat2' if now=='AvelaMat' else 'AvelaMat'   # a new name, or KDE thinks nothing changed
+        make_scheme(acc,name,M,k)
+        # an accent saved by System Settings would be painted over every later choice
+        run('kwriteconfig6','--file','kdeglobals','--group','General','--key','AccentColor','--delete')
+        run('plasma-apply-colorscheme',name)
+    elif live()!=acc: run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
+    put(ST+'/applied',acc)
+    tri=re.compile(r'(?<=38;2;)(\d+);(\d+);(\d+)')
+    def subrgb(m):
+        x='%02x%02x%02x'%tuple(map(int,m.groups())); return ';'.join(str(int(M[x][i:i+2],16)) for i in(0,2,4)) if x in M else m[0]
+    for f in os.listdir(D+'/templates/hicolor'):
+        x=tpl('hicolor/'+f); put(H('~/.local/share/icons/hicolor/scalable/apps/')+f,sub(x) if 'start' in f else isub(x))
+    if os.path.isdir(H('~/.config/btop')): put(H('~/.config/btop/themes/avela.theme'),sub(tpl('avela.theme')))
+    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc')))
+    if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
+    kon=re.sub(r'(?m)^(\[(?:Background|BackgroundFaint|BackgroundIntense)\]\nColor=)(\d+),(\d+),(\d+)',lambda m:m[1]+','.join(map(str,tint([int(m[i]) for i in(2,3,4)],acc,k))),tpl('konsole.colorscheme'))
+    if kon: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),kon)
+    if wanted()!=acc: return
+    # GTK programs
+    a3=tuple(rgb(acc)); lum=.3*a3[0]+.59*a3[1]+.11*a3[2]
+    gm={'cacdff':acc,'212870':'#191816' if lum>.45 else '#ffffff'}
+    def gtk(m):
+        x=m[1].lower()
+        if x in gm: return gm[x]
+        h,l,s=colorsys.rgb_to_hls(*rgb(x))
+        if not .55<h<.78: return m[0]                       # keep reds and other signal colours
+        warm=[round(q*255) for q in colorsys.hls_to_rgb(35/360,l,min(s,.08))]
+        return '#%02x%02x%02x'%tuple(tint(warm,acc,k))
+    for v in ('3','4'):
+        g=tpl(f'gtk{v}.css')
+        if g: put(H(f'~/.config/gtk-{v}.0/noctalia.css'),re.sub(r'#([0-9a-fA-F]{6})\b',gtk,g))
+    # file icons: paper, fold and lines take the colour, the mark that tells the type keeps its own
+    ph,_,ps=colorsys.rgb_to_hls(*rgb(CREAM if acc==AVO else acc)); ps=min(1,ps*1.1)
+    PAPER={} if stone else {o:hx(colorsys.hls_to_rgb(ph,l,ps*s))[1:] for o,l,s in (('f4e9d9',.87,1),('c9baa5',.68,.9),('b8b0a4',.60,.6),('a3968a',.50,.55))}
+    prx=re.compile('|'.join(PAPER) or r'(?!)',re.I); sheet=lambda x:prx.sub(lambda m:PAPER[m[0].lower()],isub(x))
+    png=[]
+    for r,_,fs in os.walk(MASTER):
+        for f in fs:
+            src=os.path.join(r,f); dst=os.path.join(ICON,os.path.relpath(src,MASTER))
+            if not os.path.isdir(os.path.dirname(dst)): continue
+            if f.endswith('.svg'): put(dst,(sheet if os.sep+'mimes'+os.sep in src else isub)(read(src)))
+            elif stone: put(dst,open(src,'rb').read(),'wb')
+            else: png.append(subprocess.Popen(['magick',src,'-modulate',f'100,{ik*100:.0f},{100+((idh+180)%360-180)/1.8:.1f}','-strip',dst]))
+    for p in png: p.wait()
+    if wanted()!=acc: return
+    try: os.remove(H('~/.cache/icon-cache.kcache'))
+    except FileNotFoundError: pass
+    # plasmashell reads the palette one step late: tell it again now that the file is written
+    run('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:0','int32:0')
+    t=re.search(r'(?m)^Theme=(.*)',section(read(H('~/.config/kdeglobals')),'[Icons]'))
+    mark=ST+'/icon-switch'
+    if t and (t[1].strip()=='Avela' or t[1].strip()==FALLBACK and os.path.exists(mark)):          # only a theme switch empties the icon caches of running programs
+        put(mark,''); run('/usr/lib/plasma-changeicons',FALLBACK); run('/usr/lib/plasma-changeicons','Avela'); os.remove(mark); time.sleep(1.2)
+        for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):
+            o=read(H(f)); n=re.sub(r'(?m)^gtk-icon-theme-name=.*','gtk-icon-theme-name=Avela',o)
+            if n!=o: put(H(f),n)
+        run('gsettings','set','org.gnome.desktop.interface','icon-theme','Avela')
+    print('colour',acc)
+def refresh_wall(c):
+    f=wallpaper(); key=f'2:{f}:{os.path.getmtime(f):.0f}' if f else ''
+    if key and (key!=c['wall'] or not c['colors']): c['wall']=key; c['colors']=candidates(f); return True
+    return False
+def settle(c):
+    if c['mode']=='auto' and c['colors']: c['pick']=min(c['pick'],len(c['colors'])-1); c['accent']=c['colors'][c['pick']]
+    elif c['mode']=='palette': c['accent']=c['lastPalette']
+    elif c['mode']=='custom': c['accent']=c['custom']
+    save(c)
+def main():
+    a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
+    if a and a[0].startswith('#'): a=['custom',a[0]]
+    if a and a[0] not in ('status','auto','palette','custom'): sys.exit(__doc__)
+    if a[:1]==['status']:
+        with Lock('choice.lock'):
+            c=conf()
+            if refresh_wall(c): save(c)
+        print(json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom')},'palette':PALETTE})); return
+    if a:                                       # note the choice at once, even while an older one is being applied
+        v=a[1].lower() if len(a)>1 else ''
+        if v and not re.fullmatch(r'\d' if a[0]=='auto' else r'#[0-9a-f]{6}',v): sys.exit('invalid colour')
+        with Lock('choice.lock'):
+            c=conf(); c['mode']=a[0]
+            if a[0]=='auto':
+                refresh_wall(c)
+                if v: c['pick']=int(v)
+            elif v: c['lastPalette' if a[0]=='palette' else 'custom']=v
+            settle(c)
+    with Lock('apply.lock'):
+        if not a and not force:                 # watcher: System Settings or the wallpaper changed
+            time.sleep(.2); l=live(); last=read(ST+'/applied')
+            with Lock('choice.lock'):
+                c=conf()
+                if l and last and l!=last and c['accent']==last: c['mode']='custom'; c['custom']=l; settle(c)
+                elif c['mode']=='auto' and refresh_wall(c): settle(c)
+        for _ in range(6):
+            w=wanted()
+            if not force and w==read(ST+'/applied') and w==live() and not os.path.exists(ST+'/unfinished'): break
+            open(ST+'/unfinished','w').close(); force=False; apply(w)
+            if wanted()==w: os.remove(ST+'/unfinished'); break
+main()

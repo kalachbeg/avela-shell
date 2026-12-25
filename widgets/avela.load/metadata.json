@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "avela.load",
+        "Name": "Avela Load",
+        "Description": "Processor and memory use",
+        "Icon": "cpu",
+        "License": "GPL-3.0",
+        "Version": "1.0",
+        "Category": "System Information"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

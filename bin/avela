@@ -1,0 +1,30 @@
+#!/bin/bash
+# avela status | avela bar full|hidden | avela weather off|snow|rain | avela settings
+# avela color auto [n] | palette [hex] | custom [hex] | status
+D=~/.local/share/avela/shell; C=~/.config/avelarc
+get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
+put() { kwriteconfig6 --file "$C" --group UI --key "$1" "$2"; }
+plasma() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1" >/dev/null; }
+once() { mkdir -p ~/.local/state/avela; exec 9>~/.local/state/avela/switch.lock; flock -w 10 9; }   # one change at a time (avelarc.lock is taken by KConfig itself)
+top='var p=panels().filter(p=>p.location=="top")[0]; if(p){'
+
+bar() {
+  put Bar "$1"
+  case $1 in
+    full) plasma "$top p.hiding='none'; p.alignment='center'; p.lengthMode='fill' }" ;;
+    hidden) plasma "$top p.hiding='autohide'; p.alignment='center'; p.lengthMode='fill' }" ;;
+  esac
+}
+
+case "$1 $2" in
+"bar full"|"bar hidden") once; bar "$2" ;;
+"weather off") once; put Weather off; systemctl --user disable --now avela-weather.service 2>/dev/null ;;
+"weather snow"|"weather rain") once; put Weather "$2"; systemctl --user enable avela-weather.service 2>/dev/null; systemctl --user restart avela-weather.service ;;
+"weather run") w=$(get Weather snow); exec /usr/bin/qml6 $D/Weather.qml -- "$w" ;;
+"status ") printf '{"bar":"%s","weather":"%s","night":"%s"}\n' "$(get Bar full)" "$(get Weather off)" "$(kreadconfig6 --file kwinrc --group NightColor --key Active --default false)" ;;
+"all ") exec python3 -I $D/settings.py ;;
+"set "*) exec python3 -I $D/settings.py "$2" "$3" ;;
+"color "*) shift; exec ~/.local/share/avela/color/avela-color "$@" ;;
+"settings ") exec /usr/bin/qml6 $D/Settings.qml ;;
+*) echo "avela status | bar full|hidden | weather off|snow|rain | color auto|palette|custom | settings" >&2; exit 1 ;;
+esac
