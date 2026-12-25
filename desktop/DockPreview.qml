@@ -36,7 +36,7 @@ PanelWindow {
     property real up: open ? 1 : 0
     Behavior on up { NumberAnimation { duration: Theme.ms(win.open ? 240 : 150); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     visible: open || up > 0
-    WlrLayershell.namespace: "on-screen-display"
+    WlrLayershell.namespace: "utility"      // it moves by itself
     BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
     exclusionMode: ExclusionMode.Ignore
     anchors { bottom: true; left: true; right: true }

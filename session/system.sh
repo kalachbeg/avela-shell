@@ -12,7 +12,7 @@ files() {
   [ "$src" != "$(readlink -f "$R$to")" ] || return 0
   # every version gets a folder of its own and the link moves at once: a running session keeps the one it started from
   local all=$R$to-versions new d; new=$all/$(date +%Y%m%d-%H%M%S)-$$; mkdir -p "$new"
-  for d in assets bin color desktop icons lockscreen session shell; do [ ! -d "$src/$d" ] || cp -rP --no-preserve=ownership "$src/$d" "$new/"; done
+  for d in assets bin color desktop icons lib lockscreen session shell; do [ ! -d "$src/$d" ] || cp -rP --no-preserve=ownership "$src/$d" "$new/"; done
   # the login screen runs before anyone is logged in, so it needs icons of its own
   HOME="$new/look" AVELA_NO_APPLY=1 python3 "$new/icons/build.py" >/dev/null; find "$new" -name __pycache__ -prune -exec rm -r {} +
   chmod -R u=rwX,go=rX "$new"

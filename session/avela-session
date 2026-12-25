@@ -9,7 +9,7 @@ kde=(XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 QT_QPA_
 if [ "${1:-}" = --inside ]; then      # started by the window's own KWin, further down
   "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
   dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP KDE_FULL_SESSION KDE_SESSION_VERSION QT_QPA_PLATFORMTHEME AVELA_WINDOW >/dev/null 2>&1
-  "$AVELA_DIR/session/motion.py" on </dev/null >/dev/null 2>&1 &      # only in the copy of the settings
+  "$AVELA_DIR/session/motion.sh" on </dev/null >/dev/null 2>&1 &      # only in the copy of the settings
   exec quickshell -p "$AVELA_DIR/desktop/shell.qml"
 fi
 
@@ -32,7 +32,7 @@ unset QT_QPA_PLATFORM; export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
 # from here on it is a Plasma login like any other; the units see from the note that Avela draws it
 if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --default true)" = true ] && "$AVELA_DIR/session/shell.sh" units; then
   if [ -x "$AVELA_DIR/session/lock-screen" ]; then "$AVELA_DIR/session/lock-screen" link; fi
-  "$AVELA_DIR/session/motion.py" on || true      # before KWin starts, it reads its list of effects then
+  "$AVELA_DIR/session/motion.sh" on || true      # before KWin starts, it reads its list of effects then
   "$AVELA_DIR/session/shell.sh" login $$      # the process stays the same through the last line
   # notices from sandboxed programs: Plasma's shell would take them, here they go the common way
   mkdir -p "$run/avela/xdg/xdg-desktop-portal" && sed 's/\(\.Notification=\).*/\1gtk/' /usr/share/xdg-desktop-portal/kde-portals.conf > "$run/avela/xdg/xdg-desktop-portal/kde-portals.conf" 2>/dev/null \
