@@ -9,6 +9,7 @@ import fcntl, json, os, re, select, signal, subprocess, sys
 
 PACMAN, CONF, RUN, SELF = "/usr/bin/pacman", "/usr/bin/pacman-conf", "/usr/bin/systemd-run", "/usr/local/lib/avela/remove-work"
 APPS, LOG, LOCK = "/usr/share/applications/", "/var/log/avela-remove.log", "/run/avela-remove.lock"
+UNIT = "avela-remove"
 ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin", "LC_ALL": "C.UTF-8", "HOME": "/root"}
 NAME = re.compile(r"[a-z0-9@_][a-z0-9@._+-]{0,99}")
 MOST = 200      # packages at once
@@ -16,14 +17,17 @@ MOST = 200      # packages at once
 # remove a package that another one needs.
 KEEP = re.compile("|".join(r"""
 base|base-devel|filesystem|glibc|bash|zsh|fish|coreutils|util-linux|pacman.*|yay.*|paru.*|sudo.*|doas|opendoas|shadow|pam.*|systemd.*|dbus.*|polkit.*|kmod|udev.*
+dash|tcsh|mksh|ksh|elvish|nushell|xonsh|procps-ng|glib2|bubblewrap
 linux|linux-(?!wallpaperengine).*|.*-ucode|mkinitcpio.*|dracut.*|booster|grub.*|limine.*|refind.*|efibootmgr|efitools|sbctl|shim.*|os-prober|plymouth.*|chwd.*
 btrfs-progs|e2fsprogs|xfsprogs|f2fs-tools|dosfstools|cryptsetup|lvm2|mdadm|snapper.*|snap-pac.*|btrfs-assistant
+zfs.*|bcachefs.*|nilfs-utils|jfsutils|reiserfsprogs|exfatprogs|ntfs-3g|stratisd|thin-provisioning-tools|dkms|.*-dkms.*|tpm2-.*|libfido2|clevis|yubikey-.*
 mesa.*|lib32-mesa.*|nvidia.*|lib32-nvidia.*|libva.*|vulkan-(radeon|intel|nouveau|icd-loader|swrast).*|xf86-.*|xorg-server.*|xorg-xwayland|wayland.*|egl-.*|switcheroo-control
-networkmanager.*|iwd|wpa_supplicant|dhcpcd|connman|netctl|openssh|openssl|ca-certificates.*|firewalld|ufw|bluez.*|modemmanager
+networkmanager.*|iwd|wpa_supplicant|dhcpcd|connman|netctl|dhclient|nftables|iptables.*|iproute2|wireless-regdb|broadcom-wl.*|openssh|openssl|ca-certificates.*|firewalld|ufw|bluez.*|modemmanager
 pipewire.*|wireplumber|pulseaudio.*|alsa-.*|upower|power-profiles-daemon|tuned.*|fwupd|accountsservice|cups.*
-sddm.*|plasma-login-manager|greetd.*|gdm|lightdm.*|ly|lemurs
+sddm.*|plasma-login-manager|greetd.*|gdm|lightdm.*|ly|lemurs|lxdm.*|xdm.*|emptty|.*-greeter
 kwin.*|plasma-?.*|kf6-.*|qt[56]-.*|k(screen|screenlocker|wallet|wallet-pam|wayland|deplasma-addons|activitymanagerd|globalacceld|config|package|unifiedpush|cli|de-cli)-?.*|libk(screen|sysguard|worldclock)|libplasma|layer-shell-qt|powerdevil|bluedevil|breeze.*|darkly.*|systemsettings|dolphin|milou|xdg-.*|frameworkintegration|baloo.*
-quickshell.*|python|imagemagick|librsvg|noto-fonts|ttf-dejavu
+kirigami.*|spectacle|konsole|kde-cli-tools
+quickshell.*|python|python-gobject|wl-clipboard|libnotify|xorg-xcursorgen|ffmpeg|brightnessctl|ddcutil|imagemagick|librsvg|noto-fonts|ttf-dejavu
 .*-(keyring|mirrorlist|settings|hooks)|cachyos-(?!pi$|hello$).*|manjaro-(system|release|settings).*|endeavouros-(keyring|mirrorlist)|flatpak
 """.strip().split("\n")))
 
@@ -127,12 +131,21 @@ def work(names):
     with open(LOG, "w", errors="replace") as log: remove(now, flag, named, log)
 
 
+def inside():
+    """started by our own unit, not by hand: with the limits and surroundings of the system, not those of the one who asked"""
+    if "PKEXEC_UID" in os.environ or "SUDO_UID" in os.environ: return False
+    try:
+        with open("/proc/self/cgroup") as f: return any(l.rstrip("\n").split(":", 2)[2] == f"/system.slice/{UNIT}.service" for l in f if l.startswith(("0::", "1:name=systemd:")))
+    except (OSError, IndexError): return False
+
+
 def main():
     a = sys.argv[1:]; here = a[:1] == ["--here"]
     if here: a = a[1:]
+    if here and not inside(): sys.exit("remove-work: --here is only for its own unit")
     if not 1 <= len(a) <= MOST: sys.exit("remove-work PACKAGE [the packages that go along...]")
     # a unit of its own: closing the window or logging out does not interrupt it, and no second one can start
-    if not here: os.execve(RUN, [RUN, "--quiet", "--collect", "--wait", "--pipe", "--unit=avela-remove", "--description=Avela: remove a program", "--property=KillMode=mixed", "--property=TimeoutStopSec=10min", "--", SELF, "--here", *a], ENV)
+    if not here: os.execve(RUN, [RUN, "--quiet", "--collect", "--wait", "--pipe", "--unit=" + UNIT, "--description=Avela: remove a program", "--property=KillMode=mixed", "--property=TimeoutStopSec=10min", "--", SELF, "--here", *a], ENV)
     for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGPIPE): signal.signal(s, signal.SIG_IGN)
     os.umask(0o022)
     try: work(a); r = {}
