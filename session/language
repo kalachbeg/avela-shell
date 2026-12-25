@@ -1,0 +1,10 @@
+# Read by the session as it starts:  . "$AVELA_DIR/session/language"
+# Puts the language and formats in place that were chosen in the settings of Avela or of KDE. Both keep them in plasma-localerc.
+_file=${XDG_CONFIG_HOME:-$HOME/.config}/plasma-localerc
+_part() { sed -n "/^\[$1\]/,/^\[/s/^\($2\)=\([A-Za-z0-9_.@:-]*\)\$/\1=\2/p" "$_file" 2>/dev/null; }
+_lang=$(_part Formats LANG | tail -n 1)
+if [ -n "$_lang" ] && [ "$(LC_ALL=${_lang#LANG=} locale charmap 2>/dev/null)" = UTF-8 ]; then
+  unset LANGUAGE LC_ALL LC_ADDRESS LC_COLLATE LC_CTYPE LC_IDENTIFICATION LC_MEASUREMENT LC_MESSAGES LC_MONETARY LC_NAME LC_NUMERIC LC_PAPER LC_TELEPHONE LC_TIME
+  for _l in "$_lang" $(_part Formats 'LC_[A-Z]*') $(_part Translations LANGUAGE); do export "$_l"; done
+fi
+unset -f _part; unset _file _lang _l
