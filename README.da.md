@@ -23,6 +23,7 @@
 
 <p align="center">
   <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst og et filvindue imellem" width="100%">
+  <br><sub>Navnet, filerne og enhederne på billederne er opdigtede.</sub>
 </p>
 
 <p align="center">

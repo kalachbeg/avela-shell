@@ -23,6 +23,7 @@
 
 <p align="center">
   <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, ortada dosya penceresi" width="100%">
+  <br><sub>Bu resimlerdeki isim, dosyalar ve aygıtlar uydurmadır.</sub>
 </p>
 
 <p align="center">

@@ -61,20 +61,20 @@ cp shell/ControlPanel.qml shell/ColorPicker.qml "$data/plasma/plasmoids/avela.co
 theme=$data/plasma/desktoptheme/avela
 mkdir -p "$theme"; cp theme/metadata.json theme/plasmarc "$theme/"; python3 theme/build.py "$theme"
 cp color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"       # your own versions go in ~/.config/avela/hicolor
-cp color/templates/hicolor/avela-start.svg "$data/icons/hicolor/scalable/apps/avela.svg"
 cp assets/wallpapers/*.png "$data/wallpapers/" 2>/dev/null || true
 cp systemd/* "$HOME/.config/systemd/user/"
 # the colour engine writes these two later, so an update must not reset them
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp color/templates/AvelaMat.colors "$data/color-schemes/"
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp color/templates/konsole.colorscheme "$data/konsole/AvelaMat.colorscheme"
 [ -e "$data/konsole/Avela.profile" ] || cp color/templates/Avela.profile "$data/konsole/"
-entry() { printf '[Desktop Entry]\nType=Application\nName=Settings\nName[da]=Indstillinger\nName[tr]=Ayarlar\nExec=%s settings\nIcon=avela\nCategories=Settings;\n%s\n' "$app/bin/avela" "$1"; }
+entry() { printf '[Desktop Entry]\nType=Application\nName=Settings\nName[da]=Indstillinger\nName[tr]=Ayarlar\nExec=%s settings\nIcon=avela-settings\nCategories=Settings;\n%s\n' "$app/bin/avela" "$1"; }
 entry "StartupWMClass=local.avela.qml" > "$data/applications/avela-settings.desktop"
 entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gives the window its icon
 
 say "Building the icons"
 if [ $logos = 1 ]; then "$app/icons/logos.sh"; fi
 AVELA_NO_APPLY=1 python3 "$app/icons/build.py"
+cp "$data/icons/Avela/apps/scalable/avela-settings.svg" "$data/icons/hicolor/scalable/apps/"      # also there with another icon theme
 kbuildsycoca6 >/dev/null 2>&1 || true
 [ $apply = 1 ] || { say "Files are in place. Nothing was switched on."; exit 0; }
 

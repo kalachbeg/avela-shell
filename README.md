@@ -23,6 +23,7 @@
 
 <p align="center">
   <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom and a file window in between" width="100%">
+  <br><sub>The name, files and devices in these pictures are made up.</sub>
 </p>
 
 <p align="center">

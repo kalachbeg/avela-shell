@@ -129,14 +129,6 @@ def apply(acc):
     I,idh,ik=mapper(CREAM,1.75) if acc==AVO else (M,dh,k); isub=lambda t:rx.sub(lambda m:I[m[0].lower()],t)
    
     rx=re.compile('|'.join(FAMILY),re.I); sub=lambda t:rx.sub(lambda m:M[m[0].lower()],t)
-    now=scheme()
-    if now.startswith('AvelaMat'):
-        name='AvelaMat2' if now=='AvelaMat' else 'AvelaMat'   # a new name, or KDE thinks nothing changed
-        make_scheme(acc,name,M,k)
-        # an accent saved by System Settings would be painted over every later choice
-        run('kwriteconfig6','--file','kdeglobals','--group','General','--key','AccentColor','--delete')
-        run('plasma-apply-colorscheme',name)
-    elif live()!=acc: run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
     put(ST+'/applied',acc)
     tri=re.compile(r'(?<=38;2;)(\d+);(\d+);(\d+)')
     def subrgb(m):
@@ -178,8 +170,6 @@ def apply(acc):
     if wanted()!=acc: return
     try: os.remove(H('~/.cache/icon-cache.kcache'))
     except FileNotFoundError: pass
-    # plasmashell reads the palette one step late: tell it again now that the file is written
-    run('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:0','int32:0')
     t=re.search(r'(?m)^Theme=(.*)',section(read(H('~/.config/kdeglobals')),'[Icons]'))
     mark=ST+'/icon-switch'
     if t and (t[1].strip()=='Avela' or t[1].strip()==FALLBACK and os.path.exists(mark)):          # only a theme switch empties the icon caches of running programs
@@ -188,6 +178,17 @@ def apply(acc):
             o=read(H(f)); n=re.sub(r'(?m)^gtk-icon-theme-name=.*','gtk-icon-theme-name=Avela',o)
             if n!=o: put(H(f),n)
         run('gsettings','set','org.gnome.desktop.interface','icon-theme','Avela')
+    # last: programs empty their picture caches when the scheme changes, so the new icons must be in place by now
+    now=scheme()
+    if now.startswith('AvelaMat'):
+        name='AvelaMat2' if now=='AvelaMat' else 'AvelaMat'   # a new name, or KDE thinks nothing changed
+        make_scheme(acc,name,M,k)
+        # an accent saved by System Settings would be painted over every later choice
+        run('kwriteconfig6','--file','kdeglobals','--group','General','--key','AccentColor','--delete')
+        run('plasma-apply-colorscheme',name)
+    elif live()!=acc: run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
+    # plasmashell reads the palette one step late: tell it again now that the file is written
+    run('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:0','int32:0')
     print('colour',acc)
 def refresh_wall(c):
     f=wallpaper(); key=f'2:{f}:{os.path.getmtime(f):.0f}' if f else ''

@@ -19,7 +19,7 @@ fi
 rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/plasma/desktoptheme/avela" "${HOME:?}/.local/state/avela"
 for n in launcher launchpad controlpanel trash desktops windowtitle load; do rm -rf "${data:?}/plasma/plasmoids/avela.$n"; done
 rm -f "$HOME/.local/bin/avela" "$HOME"/.config/systemd/user/avela-{color.path,color.service,weather.service} "$HOME"/.config/{avelarc,avela-color.json}
-rm -f "$data"/applications/{avela-settings,local.avela.qml}.desktop "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile} "$data"/wallpapers/avela-{dark,light}.png "$data"/icons/hicolor/scalable/apps/avela{,-start,-trash,-trash-full}.svg
+rm -f "$data"/applications/{avela-settings,local.avela.qml}.desktop "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile} "$data"/wallpapers/avela-{dark,light}.png "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
 systemctl --user daemon-reload; kbuildsycoca6 >/dev/null 2>&1
 if [ $again = 1 ]; then systemctl --user start plasma-plasmashell; echo "Your last Avela panels are in ~/.config/avela-panels.bak"; fi
 echo "Avela is removed."
