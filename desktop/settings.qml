@@ -25,6 +25,7 @@ ShellRoot {
         ["printers", "printer", T.tr("Printers"), T.tr("What prints, and what waits to be printed"), "SetPrinters.qml"],
         ["network", "network-wireless", T.tr("Network"), T.tr("Cable, Wi-Fi and VPN"), "SetNetwork.qml", T.tr("Connections")],
         ["bluetooth", "preferences-system-bluetooth", "Bluetooth", T.tr("Headphones, mice and other wireless devices"), "SetBluetooth.qml"],
+        ["phone", "smartphone", T.tr("Phone"), T.tr("Files, messages and music between phone and computer"), "SetPhone.qml"],
         ["power", "preferences-system-power-management", T.tr("Power and sleep"), T.tr("When you are away, and what starts by itself"), "SetPower.qml"],
         ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml", T.tr("Computer")],
         ["ready", "emblem-checked", T.tr("Ready to use"), T.tr("Whether anything important is missing"), "SetReady.qml"]]
@@ -33,7 +34,7 @@ ShellRoot {
         ...["Volume of each program", "Equaliser", "Quiet microphone"].map(t => [T.tr(t), "sound"]),
         ...["Colours", "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
-        [T.tr("Icons on the desktop"), "desktop"],
+        [T.tr("Icons on the desktop"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
         ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Mascot", "Reacts to the day", "Avocado on the dock"].map(t => [T.tr(t), "desktop"]),
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]

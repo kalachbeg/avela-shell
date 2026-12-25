@@ -21,6 +21,7 @@ ShellRoot {
     Launchpad {}
     Welcome {}
     ControlPanel {}
+    PhonePanel {}
     VolumeHint {}
     Hint {}
     PlasmaKeys {}
