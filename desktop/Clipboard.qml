@@ -17,13 +17,16 @@ PanelWindow {
     color: "transparent"
     Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
     Component.onCompleted: Clip.look()      // Clip starts with the session, not with the first look
-    onVisibleChanged: if (visible) { find.text = ""; from = null; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() }
+    onVisibleChanged: if (visible) { find.text = ""; rest(); Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() }
     readonly property var shown: { const q = find.text.trim().toLocaleLowerCase(); return q ? Clip.list.filter(e => (e.kind === "picture" ? T.tr("Picture") : e.text).toLocaleLowerCase().includes(q)) : Clip.list }
     onShownChanged: list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex))
-    property var from: null      // where the pointer was: it chooses only after it has moved
-    function pointer(p, i) { if (!from) from = p; else if (Math.abs(p.x - from.x) + Math.abs(p.y - from.y) > 3) list.currentIndex = i }
+    // a resting pointer chooses nothing, also when the rows move below it
+    property var from: null
+    property bool moved: false
+    function rest() { from = null; moved = false }
+    function pointer(p) { if (!from) from = p; else if (Math.abs(p.x - from.x) + Math.abs(p.y - from.y) > 3) moved = true }
     function pick(e) { if (!e) return; Ui.close(); Clip.pick(e) }
-    function move(d) { if (shown.length) { list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex + d)); list.positionViewAtIndex(list.currentIndex, ListView.Contain) } }
+    function move(d) { rest(); if (shown.length) { list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex + d)); list.positionViewAtIndex(list.currentIndex, ListView.Contain) } }
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Surface {
@@ -32,12 +35,13 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(52, Math.round((parent.height - height) / 2)) + 10 * (1 - grown); width: 480; height: Math.min(560, parent.height - 140); opacity: grown
         NumberAnimation { id: come; target: board; property: "grown"; from: 0; to: 1; duration: 190; easing.type: Easing.OutCubic }
         MouseArea { anchors.fill: parent }
+        HoverHandler { onPointChanged: if (hovered) win.pointer(point.scenePosition) }
         Text { x: 22; y: 14; height: 32; verticalAlignment: Text.AlignVCenter; text: T.tr("Clipboard"); color: Theme.ink; font.pixelSize: 16; font.weight: Font.DemiBold }
         CalChip { anchors { right: parent.right; rightMargin: 16 } y: 17; visible: Clip.list.length > 0; text: T.tr("Clear all"); onHit: { Clip.clear(); find.input.forceActiveFocus() } }
         SetField {
             id: find; x: 16; y: 54; width: parent.width - 32; icon: "search-symbolic"; hint: T.tr("Search"); onAccepted: win.pick(win.shown[list.currentIndex])
             input.Keys.onEscapePressed: Ui.close(); input.Keys.onDownPressed: win.move(1); input.Keys.onUpPressed: win.move(-1)
-            input.Keys.onDeletePressed: e => { if (find.text || !win.shown.length) e.accepted = false; else Clip.remove(win.shown[list.currentIndex]) }
+            input.Keys.onDeletePressed: e => { if (find.text || !win.shown.length) e.accepted = false; else { win.rest(); Clip.remove(win.shown[list.currentIndex]) } }
         }
         Column {
             anchors { centerIn: parent; verticalCenterOffset: 30 } visible: win.shown.length === 0; spacing: 8; width: parent.width - 80
@@ -57,7 +61,7 @@ PanelWindow {
                 width: list.width; height: picture ? 116 : Math.max(44, words.implicitHeight + (under.visible ? 40 : 24)); radius: 12; color: on ? Qt.alpha(Theme.fill, .32) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .06)
                 Behavior on color { ColorAnimation { duration: 110 } }
                 Accessible.role: Accessible.ListItem; Accessible.name: picture ? T.tr("Picture") : modelData.text.slice(0, 200); Accessible.selected: on; Accessible.onPressAction: win.pick(modelData)
-                MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(card.modelData); onPositionChanged: e => win.pointer(mapToItem(null, e.x, e.y), card.index) }
+                MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(card.modelData); onPositionChanged: if (win.moved) list.currentIndex = card.index }
                 Image { visible: card.picture; x: 12; y: 10; width: parent.width - 60; height: 96; fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; mipmap: true; sourceSize: Qt.size(0, 192); source: card.picture ? "file://" + card.modelData.file : "" }
                 Icon { id: pic; visible: card.modelData.kind === "files"; x: 12; y: 10; implicitSize: 24; name: "folder-documents"; fallback: "folder" }
                 Text { id: words; visible: !card.picture; x: pic.visible ? 48 : 14; y: 12; width: parent.width - x - 44; text: card.modelData.text.split("\n").slice(0, 3).join("\n"); color: Theme.ink; font.pixelSize: 13; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
