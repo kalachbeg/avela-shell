@@ -14,7 +14,6 @@ Scope {
     readonly property string mark: Quickshell.env("XDG_RUNTIME_DIR") + "/avela-locked"
     Connections { target: Ui; function onLockedChanged() { root.typed = ""; root.wrong = false; Quickshell.execDetached(Ui.locked ? ["touch", root.mark] : ["rm", "-f", root.mark]) } }
     Process { running: true; command: ["sh", "-c", "[ -e \"$0\" ] || hyprctl -j locked | grep -q true", root.mark]; onExited: code => { if (code === 0) Ui.locked = true } }
-    IdleMonitor { enabled: !Prefs.inWindow; timeout: 600; respectInhibitors: true; onIsIdleChanged: if (isIdle) Ui.lock() }
 
     function attempt() { if (busy || typed === "") return; busy = true; wrong = false; if (!pam.start()) { busy = false; wrong = true } }
     PamContext {
