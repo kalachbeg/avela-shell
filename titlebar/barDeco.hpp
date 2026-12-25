@@ -2,6 +2,7 @@
 
 #define WLR_USE_UNSTABLE
 
+#include <filesystem>
 #include <hyprland/src/render/decorations/IHyprWindowDecoration.hpp>
 #include <hyprland/src/render/OpenGL.hpp>
 #include <hyprland/src/render/gl/GLTexture.hpp>
@@ -65,6 +66,7 @@ class CHyprBar : public IHyprWindowDecoration {
     SP<Render::ITexture>       m_iconTex; // Avela: the program icon
     std::string                m_iconFor;
     int                        m_iconPx = 0;
+    std::filesystem::file_time_type m_iconStamp;
 
     bool                       m_bWindowSizeChanged = false;
     bool                       m_hidden             = false;

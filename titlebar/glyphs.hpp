@@ -66,7 +66,7 @@ namespace Avela {
         if (icon.starts_with("/"))
             file = own && std::filesystem::is_regular_file(icon, ec) ? icon : "";
         else if (!icon.empty() && icon.find('/') == std::string::npos)
-            for (const auto& p : {local + "/icons/Avela/apps/scalable/", local + "/icons/Avela/logo/256/", local + "/icons/Avela/preferences/scalable/", local + "/icons/hicolor/scalable/apps/",
+            for (const auto& p : {local + "/icons/Avela/Style/apps/scalable/", local + "/icons/Avela/apps/scalable/", local + "/icons/Avela/logo/256/", local + "/icons/Avela/preferences/scalable/", local + "/icons/hicolor/scalable/apps/",
                                   sys + "/icons/hicolor/scalable/apps/", sys + "/icons/hicolor/128x128/apps/", sys + "/icons/hicolor/64x64/apps/", sys + "/icons/hicolor/48x48/apps/",
                                   sys + "/icons/breeze/apps/48/", sys + "/pixmaps/"}) {
                 for (const char* e : {".svg", ".png"})
@@ -76,6 +76,13 @@ namespace Avela {
                     break;
             }
         return known[app] = file;
+    }
+
+    // when the file was painted last; the colour engine does it anew for another colour or style
+    inline std::filesystem::file_time_type iconStamp(const std::string& app) {
+        std::error_code ec;
+        const auto      file = iconFile(app);
+        return file.empty() ? std::filesystem::file_time_type{} : std::filesystem::last_write_time(file, ec);
     }
 
     inline SP<Render::ITexture> icon(const std::string& app, int px) {

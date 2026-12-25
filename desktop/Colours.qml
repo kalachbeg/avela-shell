@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string engine: Prefs.folder + "/color/avela-color"
-    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], custom: "#d3b492", parts: {}, follow: {}, sets: [], set: "" })
+    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], custom: "#d3b492", parts: {}, follow: {}, sets: [], set: "", style: "matte", styles: ["matte"] })
     property var queue: []      // choices that wait for the one being painted
     readonly property var next: queue[0] ?? null
     signal read()
@@ -21,7 +21,8 @@ Singleton {
         add(["part", ...[].concat(...Object.entries(changes))], c => c[0] === "part" && c.every((k, i) => i % 2 === 0 || k in changes))
     }
     function reset() { st = Object.assign({}, st, { parts: {}, set: "" }); add(["reset"], c => c[0] === "part" || c[0] === "reset") }
-    function pickSet(s) { st = Object.assign({}, st, { parts: s.parts, accent: s.accent, mode: "palette", lastPalette: s.accent, follow: s.shown, set: s.name }); add(["set", s.name], () => true) }
+    function style(name) { st = Object.assign({}, st, { style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss or drawn
+    function pickSet(s) { st = Object.assign({}, st, { parts: s.parts, accent: s.accent, mode: "palette", lastPalette: s.accent, follow: s.shown, set: s.name }); add(["set", s.name], c => c[0] !== "style") }
 
     // a newer choice of the same kind takes the place of one that still waits
     function add(c, old) { queue = [...queue.filter(q => !old(q)), c]; go() }

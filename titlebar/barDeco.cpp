@@ -642,10 +642,12 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
     // Avela: program icon, then the title
     const int  ICONPX = std::round(18 * pMonitor->m_scale);
     const auto APP    = PWINDOW->metadata().appID();
-    if (m_iconFor != APP || m_iconPx != ICONPX) {
+    const auto STAMP  = Avela::iconStamp(APP);
+    if (m_iconFor != APP || m_iconPx != ICONPX || m_iconStamp != STAMP) {
         m_iconTex = Avela::icon(APP, ICONPX);
         m_iconFor = APP;
         m_iconPx  = ICONPX;
+        m_iconStamp = STAMP;
     }
     const double ICONSPACE = m_iconTex ? ICONPX + std::round(13 * pMonitor->m_scale) : 0;
     if (m_iconTex) {

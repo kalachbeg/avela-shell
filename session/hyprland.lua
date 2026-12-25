@@ -70,7 +70,7 @@ end
 
 ---- windows float like on any desktop; Super+T puts one in the grid
 hl.window_rule({ name = "avela-float", match = { class = ".*" }, float = true })
-for _, n in ipairs({ "bar", "dock", "start", "launchpad", "control", "hint", "notifications", "history", "switcher", "tray" }) do
+for _, n in ipairs({ "bar", "dock", "start", "system", "launchpad", "control", "hint", "notifications", "history", "switcher", "tray" }) do
     hl.layer_rule({ name = "avela-" .. n, match = { namespace = "^avela-" .. n .. "$" }, blur = true, ignore_alpha = 0.4 })
 end
 

@@ -59,4 +59,9 @@ ColumnLayout {
             SetChoice { model: [[.3, T.tr("Matte")], [.55, T.tr("Vivid")]]; value: f.sat; onPick: v => { f.sat = v; f.custom() } }
         }
     }
+    RowLayout {
+        Layout.fillWidth: true; spacing: 6; visible: f.st.styles.length > 1
+        Text { text: T.tr("Icon style"); color: Theme.dim; font.pixelSize: 14; Layout.fillWidth: true }
+        SetChoice { model: [["gloss", T.tr("Glossy")], ["drawn", T.tr("Hand-drawn")], ["matte", T.tr("Matte")]].filter(s => f.st.styles.includes(s[0])); value: f.st.style; onPick: v => Colours.style(v) }
+    }
 }

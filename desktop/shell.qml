@@ -18,6 +18,7 @@ ShellRoot {
         }
     }
     StartMenu {}
+    SystemPanel {}
     Launchpad {}
     ControlPanel {}
     VolumeHint {}

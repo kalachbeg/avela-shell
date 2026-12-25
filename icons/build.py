@@ -45,12 +45,16 @@ for d,s in(('status',panel.N),('actions',actions.A)):
     for k,v in s.items():
         if k in seen: continue
         put(f'{d}/16',k,line(small[v],16)); put(f'{d}/22',k,line(v,22)); tot-=1
-dirs=[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
+STYLE=[('places','Places'),('mimes','MimeTypes'),('devices','Devices'),('apps','Applications'),('preferences','Categories')]      # the colour engine fills these with the chosen style; Qt sorts the folders by name, so it has to be a capital
+for d,_ in STYLE: os.makedirs(f'{N}/Style/{d}/scalable')
+dirs=[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
 o='[Icon Theme]\nName=Avela\nComment=Matte icons\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
     if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
-    o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
+    o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
+for n in ('drawn','gloss'):       # the other styles, each with its own masters
+    if os.path.exists(n+'_build.py'): subprocess.run([sys.executable,n+'_build.py',f'{OWN}/styles/{n}'],check=True)
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and os.rename(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
 for r,_,fs in os.walk(T):
