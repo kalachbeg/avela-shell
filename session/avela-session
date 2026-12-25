@@ -17,4 +17,4 @@ if [ -e "$dir/avela-titlebar.so" ]; then export AVELA_TITLEBAR=$dir/avela-titleb
 run=(start-hyprland -- --config "$AVELA_DIR/session/hyprland.lua")
 # in a window: a private bus, so that the desktop outside keeps its own tray and notifications
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then export AVELA_WINDOW=1; unset HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP KDE_FULL_SESSION; exec dbus-run-session -- "${run[@]}"; fi
-exec "${run[@]}"
+exec systemd-cat -t avela-session "${run[@]}"      # messages: journalctl --user -t avela-session, or journalctl -t avela-session

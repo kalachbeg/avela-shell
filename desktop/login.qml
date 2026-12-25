@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-//@ pragma IconTheme Avela
+//@ pragma IconTheme breeze-dark
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -36,11 +36,11 @@ ShellRoot {
             else { if (message) root.message = message; Greetd.respond("") }
         }
         function onAuthFailure(message) { root.fail("") }
-        function onError(error) { root.fail(error) }
+        function onError(error) { if (root.busy) root.fail(error) }      // the answer to a cancelled try is no news
         function onReadyToLaunch() {
-            const s = root.sessions[root.chosen]
+            const s = root.sessions[root.chosen]      // greetd reads the profile and gives the line to a shell itself
             if (!s) { Greetd.cancelSession(); root.fail("No session found"); return }
-            Greetd.launch(["sh", "-lc", "exec " + s.exec], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=" + s.desktop, "XDG_SESSION_DESKTOP=" + s.desktop.split(":")[0]], true)
+            Greetd.launch([s.exec], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=" + s.desktop, "XDG_SESSION_DESKTOP=" + s.desktop.split(":")[0]], true)
         }
     }
 
