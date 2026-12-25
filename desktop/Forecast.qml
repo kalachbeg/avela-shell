@@ -48,6 +48,9 @@ Singleton {
     function take(text) { try { st = JSON.parse(text) } catch (e) { console.warn("weather:", e) } }
     Process { id: run; running: true; command: root.cmd("get"); stdout: StdioCollector { onStreamFinished: root.take(text) } onExited: if (!root.once) { root.once = true; root.refresh() } }
     property bool once: false
+    // the settings window and the calendar may both change the town
+    FileView { path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/avela/forecast.json"; watchChanges: true; printErrors: false; onFileChanged: again.restart() }
+    Timer { id: again; interval: 200; onTriggered: { if (run.running || change.running) restart(); else run.exec(root.cmd(root.shown ? "refresh" : "get")) } }
     Process { id: change; stdout: StdioCollector { onStreamFinished: { root.take(text); root.refresh() } } }
     Process { id: find; property string what; stdout: StdioCollector { onStreamFinished: { try { const r = JSON.parse(text); if (root.wish === find.what) { root.towns = r.towns; root.problem = r.problem ?? ""; root.asked = find.what } } catch (e) { console.warn("weather:", e) } } }
         onExited: if (root.wish.length >= 2 && root.wish !== what) Qt.callLater(root.next) }

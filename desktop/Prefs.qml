@@ -11,13 +11,15 @@ Singleton {
     property alias dock: store.dock
     property alias weather: store.weather
     property alias night: store.night
+    property alias warmth: store.warmth
     property alias quiet: store.quiet
     property alias wallpaper: store.wallpaper
     property alias welcomed: store.welcomed
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { store[key] = value; file.writeAdapter() }
     onNightChanged: showNight()
-    function showNight() { Windows.filter(night ? folder + "/desktop/night.frag" : "") }
+    onWarmthChanged: if (night) showNight()
+    function showNight() { Windows.filter(night ? folder + "/desktop/" + ({ light: "night-light", strong: "night-strong" }[warmth] ?? "night") + ".frag" : "") }
     FileView {
         id: file
         path: Quickshell.env("HOME") + "/.config/avela-shell.json"
@@ -31,6 +33,7 @@ Singleton {
             property string dock: "away"         // always, away (while a window fills the screen), hidden
             property string weather: "off"       // off, snow, rain
             property bool night: false
+            property string warmth: "medium"     // of the night light: light, medium, strong
             property bool quiet: false           // do not disturb
             property bool welcomed: false        // the welcome was shown
             property string wallpaper: ""        // a picture file; empty: the one from before
