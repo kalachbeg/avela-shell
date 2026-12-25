@@ -44,7 +44,7 @@ hl.config({
     animations = { enabled = true },
     input = { kb_layout = has and own or all.XKBLAYOUT or "us", kb_variant = has and (mine.VariantList or "") or all.XKBVARIANT or "", kb_options = has and (mine.Options or "") or all.XKBOPTIONS or "",
         follow_mouse = 2, touchpad = { natural_scroll = true } },      -- a click gives focus, not the pointer passing by
-    misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)", focus_on_activate = true, allow_session_lock_restore = true },
+    misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)", focus_on_activate = true, key_press_enables_dpms = true, mouse_move_enables_dpms = true, allow_session_lock_restore = true },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
 
@@ -106,12 +106,22 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 
+for k, what in pairs({ XF86AudioPlay = "play", XF86AudioPause = "play", XF86AudioNext = "next", XF86AudioPrev = "previous", XF86AudioStop = "stop" }) do hl.bind(k, hl.dsp.global("avela:media-" .. what), { locked = true }) end
+for k, what in pairs({ XF86MonBrightnessUp = "brighter", XF86MonBrightnessDown = "darker" }) do hl.bind(k, hl.dsp.global("avela:" .. what), { locked = true, repeating = true }) end
+-- pictures of the screen, and what was copied before
+hl.bind("Print", hl.dsp.global("avela:shot"))
+hl.bind("SHIFT + Print", hl.dsp.global("avela:shot-screen"))
+hl.bind("ALT + Print", hl.dsp.global("avela:shot-window"))
+key("SHIFT + S", hl.dsp.global("avela:shot"))
+key("V", hl.dsp.global("avela:clipboard"))
+
 hl.on("hyprland.start", function() hl.exec_cmd("until quickshell -p " .. avela .. "/desktop/shell.qml; do sleep 1; done") end)      -- comes back after a crash, also while locked
 
 -- a real login also needs the window that asks for your password, and the wallet your login opened; in a window the desktop outside has both
 if not os.getenv("AVELA_WINDOW") then
     hl.on("hyprland.start", function()
         hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
+        hl.exec_cmd("sleep 3; exec python3 -I " .. avela .. "/session/autostart.py run")      -- the bar is there by then
         hl.exec_cmd("[ ! -x /usr/lib/pam_kwallet_init ] || /usr/lib/pam_kwallet_init")
     end)
 end

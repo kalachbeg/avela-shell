@@ -21,6 +21,7 @@ ShellRoot {
         ["input", "input-mouse", T.tr("Mouse and keyboard"), T.tr("How the pointer moves and what the keys write"), "SetInput.qml"],
         ["network", "network-wireless", T.tr("Network"), T.tr("Cable and Wi-Fi"), "SetNetwork.qml", T.tr("Connections")],
         ["bluetooth", "preferences-system-bluetooth", "Bluetooth", T.tr("Headphones, mice and other wireless devices"), "SetBluetooth.qml"],
+        ["power", "preferences-system-power-management", T.tr("Power"), T.tr("When you are away, and what starts by itself"), "SetPower.qml"],
         ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml", T.tr("Computer")]]
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
     readonly property var words: [...pages.map(p => [p[2], p[0]]),

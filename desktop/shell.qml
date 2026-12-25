@@ -26,5 +26,8 @@ ShellRoot {
     Notifications {}
     History {}
     Switcher {}
+    Clipboard {}
+    Shot {}
+    Hands {}
     TrayMenu {}
 }
