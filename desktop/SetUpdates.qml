@@ -7,10 +7,10 @@ import "I18n.js" as T
 // What is waiting to be installed, one button for all of it, and the way back.
 SetPage {
     id: pg
-    property var d: ({ time: 0, packages: [], flatpaks: [], aur: [], firmware: [], news: [], error: "" })
+    property var d: ({ time: 0, packages: [], flatpaks: [], aur: [], firmware: [], news: [], missed: [], error: "" })
     property var s: ({ pacman: true, tool: true, root: true, helper: "", history: [], restart: [], stale: [], way: { snapshots: false, menu: "", home: false, form: 0 } })
     property bool known: false
-    property bool all: false          // also the parts nobody knows by name
+    property bool all: true           // also the parts nobody knows by name
     property bool log: false
     property string error: ""
     property real back: 0             // the update whose way back is explained
@@ -24,9 +24,15 @@ SetPage {
     readonly property var here: Qt.locale()
     function day(t) { const w = new Date(t * 1000); return here.toString(w, "ddd d. MMM") + " " + here.toString(w, here.timeFormat(Locale.ShortFormat)) }
     function look(what) { help.run([what]) }
+    property bool sure: false         // the list was seen, the last question is on the screen
+    property bool then: false         // ask it once the list is fresh
+    readonly property var lost: (d.missed ?? []).map(k => ({ packages: T.tr("the packages of your system"), flatpaks: T.tr("Flatpak programs"), aur: T.tr("packages from the AUR"), firmware: T.tr("firmware") })[k])
+    readonly property bool unsure: (d.missed ?? []).some(k => k !== "firmware")
+    // you say yes to a list that is fresh, never to one from this morning
+    function ask() { error = ""; if (Date.now() / 1000 - d.time < 900 && !unsure) sure = true; else { then = true; look("check") } }
     property bool also: false         // the Flatpak programs too, once the password was right
     property var agreed: []           // what you said yes to stays agreed: conflicts are only known after the replacements
-    function install(words) { error = ""; agreed = words = [...new Set([...agreed, ...words])]; if (d.packages.length && job.there) { also = d.flatpaks.length > 0; job.start(words) } else if (d.flatpaks.length) look("flatpak") }
+    function install(words) { error = ""; sure = false; agreed = words = [...new Set([...agreed, ...words])]; if (d.packages.length && job.there) { also = d.flatpaks.length > 0; job.start(words) } else if (d.flatpaks.length) look("flatpak") }
     function tell() { Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "updates", "look"]) }
     Component.onCompleted: { look("state"); look("refresh") }
     Connections {
@@ -34,8 +40,8 @@ SetPage {
         function onSaid(args, a) {
             if (args[0] === "state") { if (a.way) { pg.s = a; pg.known = true } return }
             if (args[0] === "flatpak") { if (a.error) pg.error = T.tr("Some of the Flatpak programs could not be updated. Try again later."); pg.look("refresh"); pg.tell(); return }
-            if (a.time !== undefined || a.error) pg.d = Object.assign({ time: 0, packages: [], flatpaks: [], aur: [], firmware: [], news: [], error: "" }, a)
-            if (args[0] === "check") pg.tell()
+            if (a.time !== undefined || a.error) pg.d = Object.assign({ time: 0, packages: [], flatpaks: [], aur: [], firmware: [], news: [], missed: [], error: "" }, a)
+            if (args[0] === "check") { pg.tell(); if (pg.then) { pg.then = false; pg.sure = pg.waiting > 0 && !pg.d.error } }
         }
     }
     PackageJob {
@@ -64,7 +70,8 @@ SetPage {
             Text {
                 width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Theme.ink; font.pixelSize: 24; font.weight: Font.DemiBold; Accessible.role: Accessible.StaticText; Accessible.name: text
                 text: job.asking || job.running ? job.step || T.tr("Installing") : pg.apps ? T.tr("Installing") : pg.looking ? T.tr("Looking for updates") : pg.failed ? job.words(job.result)[0] : job.result && !pg.agree.length ? T.tr("The updates are installed")
-                    : pg.waiting ? pg.waiting === 1 ? T.tr("One update is waiting") : T.tr("%1 updates are waiting").replace("%1", pg.waiting) : !pg.d.time ? T.tr("Not looked yet") : T.tr("Everything is up to date")
+                    : pg.waiting ? pg.waiting === 1 ? T.tr("One update is waiting") : T.tr("%1 updates are waiting").replace("%1", pg.waiting) : pg.unsure ? T.tr("Not everything could be checked") : !pg.d.time ? T.tr("Not looked yet")
+                    : Date.now() / 1000 - pg.d.time > 86400 ? T.tr("Nothing was waiting at the last look") : pg.d.aur.length ? T.tr("Up to date, except for packages from the AUR") : T.tr("Everything is up to date")
             }
             Text {
                 width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 13; visible: text !== ""; Accessible.role: Accessible.StaticText; Accessible.name: text
@@ -72,7 +79,11 @@ SetPage {
                 text: job.running ? [job.state.total && ["download", "install", "finish"].includes(job.state.phase) ? job.state.done + " " + T.tr("of") + " " + job.state.total : "", job.state.name ?? ""].filter(t => t).join(" · ") || T.tr("This takes a few seconds")
                     : pg.busy || job.asking || pg.looking ? "" : pg.failed ? job.result.changed ? T.tr("It stopped in the middle.") : T.tr("Your system is as it was.")
                     : pg.waiting ? [size ? T.tr("%1 to download").replace("%1", job.amount(size)) : "", pg.known && pg.d.packages.length ? pg.s.way.snapshots ? T.tr("a snapshot is made first") : T.tr("without a way back: this computer makes no snapshots") : ""].filter(t => t).join(" · ")
-                    : pg.d.time ? T.tr("Last looked:") + " " + pg.day(pg.d.time) : ""
+                    : ""
+            }
+            Text {
+                width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 12; visible: text !== ""; Accessible.role: Accessible.StaticText; Accessible.name: text
+                text: pg.busy || job.asking || pg.looking ? "" : pg.d.time ? T.tr("Last checked:") + " " + pg.day(pg.d.time) : ""
             }
             Rectangle {      // how far
                 visible: pg.busy; width: parent.width; height: 6; radius: 3; color: Qt.alpha(Theme.ink, .12)
@@ -83,20 +94,28 @@ SetPage {
             Text { visible: job.running; width: parent.width; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 12; text: T.tr("You can go on working and close this window. Please do not switch off the computer.") }
             Row {
                 topPadding: 6; spacing: 8; visible: !pg.busy
-                SetPill { visible: pg.waiting > 0 && !pg.failed && !pg.agree.length && (!!pg.d.flatpaks.length || job.there); on: true; usable: !job.asking && !pg.looking; text: T.tr("Install"); onHit: pg.install([]) }
-                SetPill { visible: pg.failed; on: true; usable: !job.asking; text: T.tr("Try again"); onHit: pg.install([]) }
-                SetPill { visible: !pg.failed && Prefs.updates !== ""; usable: !pg.looking && !job.asking; text: T.tr("Look now"); onHit: { job.forget(); pg.agreed = []; pg.look("check") } }
+                SetPill { visible: pg.waiting > 0 && !pg.failed && !pg.agree.length && !pg.sure && (!!pg.d.flatpaks.length || job.there); on: true; usable: !job.asking && !pg.looking; text: T.tr("Install…"); onHit: pg.ask() }
+                SetPill { visible: pg.failed; on: true; usable: !job.asking && !pg.looking; text: T.tr("Try again"); onHit: { if (Date.now() / 1000 - pg.d.time < 900) pg.install([]); else { job.forget(); pg.agreed = []; pg.ask() } } }
+                SetPill { visible: !pg.failed; on: !pg.waiting; usable: !pg.looking && !job.asking; text: T.tr("Check now"); onHit: { pg.sure = false; job.forget(); pg.agreed = []; pg.look("check") } }
                 SetPill { visible: !!job.result; text: pg.log ? T.tr("Hide details") : T.tr("Show details"); on: pg.log && !pg.failed; onHit: pg.log = !pg.log }
             }
             Row { topPadding: 6; visible: job.running; SetPill { text: pg.log ? T.tr("Hide details") : T.tr("Show details"); onHit: pg.log = !pg.log } }
         }
     }
-    SetNote { text: job.error || pg.error || (pg.d.error === "offline" && !pg.busy ? T.tr("The servers could not be reached. Check the network and try again.") : pg.d.error === "no-tool" ? T.tr("The program checkupdates is missing. It comes with the package pacman-contrib.") : "") }
+    SetNote { text: job.error || pg.error || (pg.busy || pg.looking ? "" : pg.d.error === "no-tool" ? T.tr("The program checkupdates is missing. It comes with the package pacman-contrib.") : pg.lost.length ? T.tr("Could not be checked:") + " " + pg.lost.join(", ") + ". " + T.tr("What is listed for them may be old. Check the network and try again.") : "") }
     SetNote { bad: false; text: job.refused ? T.tr("The password was not given, so nothing was changed.") : "" }
+
+    SetCard {
+        icon: "dialog-question"; title: pg.waiting === 1 ? T.tr("Install this update?") : T.tr("Install these %1 updates?").replace("%1", pg.waiting); visible: pg.sure && pg.waiting > 0 && !pg.busy && !pg.looking
+        Words { text: T.tr("The list is below. Nothing has been downloaded or changed yet. If something newer appears on the servers in the meantime, it comes along.") }
+        Row { spacing: 8
+            SetPill { on: true; usable: !job.asking; text: T.tr("Yes, install"); onHit: pg.install([]) }
+            SetPill { usable: !job.asking; text: T.tr("Not now"); onHit: pg.sure = false } }
+    }
 
     // ---- the question that comes once
     SetCard {
-        icon: "system-software-update"; title: T.tr("May Avela look for updates?"); visible: Prefs.ready && Prefs.updates === ""
+        icon: "system-software-update"; title: T.tr("May Avela look for updates by itself?"); visible: Prefs.ready && Prefs.updates === ""
         Words { text: T.tr("Then it asks the servers of your system a few times a day whether there is something new, also for Flatpak programs and packages from the AUR, and reads the news of Arch Linux. The servers see the address of your network and the names of your AUR packages, but no names, files or settings of yours. Nothing is installed without you.") }
         Row { spacing: 8
             SetPill { on: true; text: T.tr("Yes, look by itself"); onHit: { Prefs.set("updates", "on"); pg.look("check") } }
@@ -169,18 +188,18 @@ SetPage {
         SetFace { icon: en.icon } SetLine { text: en.text; sub: en.sub; Text { visible: en.note !== ""; text: en.note; color: Theme.dim; font.pixelSize: 12 } }
     }
     SetCard {
-        id: waits; icon: "package-x-generic"; title: T.tr("Waiting"); visible: pg.waiting > 0
+        id: waits; icon: "package-x-generic"; title: T.tr("Waiting"); sub: T.tr("The signatures are checked before anything is installed"); visible: pg.waiting > 0
         readonly property var seen: pg.d.packages.filter(p => p.kind || p.title)
         readonly property var rest: pg.d.packages.filter(p => !p.kind && !p.title)
         readonly property var says: ({ kernel: T.tr("Kernel, the heart of the system"), graphics: T.tr("Graphics driver"), kde: T.tr("The desktop"), core: T.tr("Foundation of the system") })
         Repeater { model: waits.seen; Entry { required property var modelData
             icon: modelData.icon || ({ kernel: "cpu", graphics: "video-card", kde: "plasma", core: "applications-system" })[modelData.kind] || "package-x-generic"; text: modelData.title || modelData.name
             sub: [waits.says[modelData.kind] ?? "", modelData.old ? modelData.old + "  →  " + modelData.new : T.tr("New")].filter(t => t).join(" · "); note: modelData.size ? job.amount(modelData.size) : "" } }
-        Repeater { model: pg.d.flatpaks; Entry { required property var modelData; icon: modelData.id; text: modelData.title; sub: "Flatpak" + (modelData.new ? " · " + modelData.new : "") } }
+        Repeater { model: pg.d.flatpaks; Entry { required property var modelData; icon: modelData.id; text: modelData.title; sub: "Flatpak · " + (modelData.old && modelData.new && modelData.old !== modelData.new ? modelData.old + "  →  " + modelData.new : (modelData.new ? modelData.new + ", " : "") + T.tr("built anew")); note: modelData.size ?? "" } }
         RowLayout { visible: waits.rest.length > 0; Layout.fillWidth: true; spacing: 12
             SetFace { icon: "folder-extension" }
             SetLine { text: T.tr("%1 parts behind them").replace("%1", waits.rest.length); sub: T.tr("Libraries and tools that programs share"); SetPill { text: pg.all ? T.tr("Hide") : T.tr("Show"); Accessible.name: text + ": " + waits.rest.length; onHit: pg.all = !pg.all } } }
-        Words { visible: pg.all; color: Theme.dim; font.pixelSize: 12; text: pg.all ? waits.rest.map(p => p.name + "  " + (p.old ? p.old + " → " : "") + p.new).join("\n") : "" }
+        Words { visible: pg.all && waits.rest.length > 0; color: Theme.dim; font.pixelSize: 12; text: pg.all ? waits.rest.map(p => p.name + "  " + (p.old ? p.old + " → " + p.new : p.new + ", " + T.tr("New")) + (p.size ? "  ·  " + job.amount(p.size) : "")).join("\n") : "" }
     }
     SetCard {
         icon: "package-x-generic"; title: T.tr("From the AUR"); sub: T.tr("Made by users and built on your computer"); visible: pg.d.aur.length > 0

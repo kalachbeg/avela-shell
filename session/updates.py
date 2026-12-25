@@ -6,10 +6,11 @@ updates.py state            what this computer can do, the last updates, whether
 updates.py flatpak          installs the updates of the Flatpak programs, as you
 AVELA_ROOT=folder reads the files of the system from that folder, for tests.
 """
-import datetime, fcntl, glob, html, json, os, re, shutil, subprocess, sys, time, urllib.request, xml.etree.ElementTree as ET
+import datetime, fcntl, glob, html, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 
 R = os.environ.get("AVELA_ROOT", "")
 CACHE = os.path.expanduser("~/.cache/avela"); FILE = CACHE + "/updates.json"; BASE = CACHE + "/updates-db"
+AUR = os.environ.get("AVELA_AUR", "https://aur.archlinux.org/rpc/v5/info")
 NEWS = os.environ.get("AVELA_NEWS", "https://archlinux.org/feeds/news/")
 lang = next((os.environ[k] for k in ("LC_ALL", "LC_MESSAGES", "LANG") if os.environ.get(k)), "").split(".")[0]
 KERNEL = re.compile(r"linux(-(lts|zen|hardened|rt|rt-lts|cachyos[a-z0-9-]*))?$")
@@ -76,29 +77,45 @@ def packages(online):
     return sorted(found.values(), key=lambda p: (["kernel", "graphics", "kde", "core", ""].index(p["kind"]), not p["title"], (p["title"] or p["name"]).lower()))
 
 
+def newer(a, b):
+    """is version b newer than version a, as pacman sees it"""
+    return run("vercmp", b, a)[1].strip() == "1"
+
+
 def aur():
-    helper = next((h for h in ("paru", "yay") if shutil.which(h)), None)
-    if not helper: return []
-    return [dict(name=m[1], old=m[2], new=m[3]) for m in re.finditer(r"^(\S+) (\S+) -> (\S+)", re.sub(r"\x1b\[[0-9;]*m", "", run(helper, "-Qua", wait=60)[1]), re.M)]
+    """None when looking failed. Asks the AUR itself: its helpers do not tell "nothing new" from "not reached" """
+    code, out = run("pacman", "-Qm")
+    have = dict(l.split(" ", 1) for l in out.splitlines() if " " in l)
+    names, found = sorted(have), []
+    try:
+        for i in range(0, len(names), 50):
+            with urllib.request.urlopen(urllib.request.Request(AUR + "?" + urllib.parse.urlencode([("arg[]", n) for n in names[i:i + 50]]), headers={"User-Agent": "avela"}), timeout=15) as r: d = json.loads(r.read(2 ** 23))
+            if d.get("type") == "error": return None
+            found += [dict(name=x["Name"], old=have[x["Name"]], new=x["Version"]) for x in d["results"] if x["Name"] in have and re.fullmatch(r"[\w.:+~-]{1,80}", x["Version"]) and newer(have[x["Name"]], x["Version"])]
+    except Exception: return None
+    return sorted(found, key=lambda p: p["name"])
 
 
 def flatpaks():
     """None when looking failed"""
     if not shutil.which("flatpak"): return []
-    code, out = run("flatpak", "remote-ls", "--updates", "--columns=application,name,version", wait=120)
+    code, out = run("flatpak", "remote-ls", "--updates", "--columns=application,branch,name,version,download-size", wait=120)
     if code: return None
+    have = {tuple(l.split("\t")[:2]): l.split("\t")[2] for l in run("flatpak", "list", "--columns=application,branch,version")[1].splitlines() if l.count("\t") >= 2}
     found = {}
     for l in out.splitlines():
-        p = (l.split("\t") + ["", ""])[:3]
-        if re.fullmatch(r"[\w.-]+", p[0]): found[p[0]] = dict(id=p[0], title=p[1][:80] or p[0], new=p[2][:40])
+        p = (l.split("\t") + [""] * 4)[:5]
+        if re.fullmatch(r"[\w.-]+", p[0]): found[p[0], p[1]] = dict(id=p[0], title=p[2][:80] or p[0], old=have.get((p[0], p[1]), "")[:40], new=p[3][:40], size=p[4][:20])
     return list(found.values())
 
 
 def firmware():
+    """None when looking failed. What fwupd knows: it fetches its own list from time to time"""
     if not shutil.which("fwupdmgr"): return []
-    try: d = json.loads(run("fwupdmgr", "get-updates", "--json", wait=30)[1])
-    except ValueError: return []
-    return [dict(title=str(x.get("Name", ""))[:80], new=str((x.get("Releases") or [{}])[0].get("Version", ""))[:40]) for x in d.get("Devices", []) if x.get("Releases")]
+    code, out = run("fwupdmgr", "get-updates", "--json", wait=30)
+    if code == 2: return []      # nothing to do
+    try: return None if code else [dict(title=str(x.get("Name", ""))[:80], new=str((x.get("Releases") or [{}])[0].get("Version", ""))[:40]) for x in json.loads(out).get("Devices", []) if x.get("Releases")]
+    except (ValueError, AttributeError): return None
 
 
 def arch(): return bool(re.search(r"^ID(_LIKE)?=.*\barch\b", read(R + "/etc/os-release"), re.M))
@@ -127,10 +144,13 @@ def metered():
 def check(auto):
     d = kept(); now = time.time()
     if auto and (0 <= now - d.get("time", 0) < 8 * 3600 or 0 <= now - d.get("tried", 0) < 3600 or metered()): return d
-    p, f = packages(True), flatpaks()
-    if p is None and (shutil.which("checkupdates") or f is None): d.update(tried=now, error="offline" if shutil.which("checkupdates") else "no-tool"); keep(d); return d
-    past = history()
-    d = dict(time=now, tried=now, error="", packages=p or [], flatpaks=f or [], aur=aur(), firmware=firmware(), news=news(past[0]["time"] if past else now - 30 * 86400))
+    found = dict(packages=packages(True) if shutil.which("pacman") else [], flatpaks=flatpaks(), aur=aur() if shutil.which("pacman") else [], firmware=firmware())
+    # what could not be asked keeps its old list and is named: it never counts as "nothing new"
+    d.update({k: v for k, v in found.items() if v is not None}, tried=now, missed=[k for k, v in found.items() if v is None])
+    for k in found: d.setdefault(k, [])
+    d["error"] = "" if found["packages"] is not None else "offline" if shutil.which("checkupdates") else "no-tool"
+    if not d["error"]:
+        past = history(); d.update(time=now, news=news(past[0]["time"] if past else now - 30 * 86400))
     keep(d); return d
 
 

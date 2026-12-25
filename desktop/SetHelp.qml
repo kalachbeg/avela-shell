@@ -29,7 +29,7 @@ Singleton {
         property var queue: []      // [what to do, what to give it unseen]
         property var now: null
         property int ends: 0
-        readonly property bool working: [now, ...queue].some(q => q && !["list", "info", "found", "plan", "look", "browse", "versions", "sizes", "check", "refresh", "state"].includes(q[0][0]))      // a change, not only a look
+        readonly property bool working: [now, ...queue].some(q => q && !["list", "info", "found", "plan", "look", "browse", "versions", "sizes", ...(name === "updates" ? ["check", "refresh", "state"] : [])].includes(q[0][0]))      // a change, not only a look
         signal said(var args, var answer)
         function run(args, secret) { if (!secret && queue.some(q => q[0].join("\n") === args.join("\n"))) return; queue = [...queue, [args, secret ?? ""]]; go() }
         function go() { if (now || !queue.length) return; now = queue[0]; queue = queue.slice(1); ends = 0; job.stdinEnabled = now[1] !== ""; job.exec(["python3", "-I", `${Prefs.folder}/session/${name}.py`, ...now[0]]) }
