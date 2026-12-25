@@ -40,6 +40,7 @@ SetPage {
     }
 
     SetCard { icon: "preferences-desktop-color"; title: T.tr("Colours"); sub: T.tr("Bar, menus, folders and icons follow it at once."); SetColours { Layout.fillWidth: true } }
+    SetSurfaces {}
     SetCard {
         icon: "preferences-desktop-icons"; title: T.tr("Icon style"); sub: T.tr("Every style takes on your colour."); visible: pg.st.styles.length > 1
         WelcomeIcons { Layout.fillWidth: true; Layout.preferredHeight: pg.narrow ? 188 : 150; across: pg.narrow ? 2 : 4; size: pg.narrow ? 44 : 36; spacing: 10 }
