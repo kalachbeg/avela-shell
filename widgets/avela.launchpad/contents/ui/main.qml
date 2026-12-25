@@ -40,11 +40,12 @@ PlasmoidItem {
         required property var model
         property var source
         property bool current: false
+        readonly property int ic: Math.max(32, Math.min(72, height - 36))      // small screens
         function run() { source.trigger(index, "", null); win.close() }
         Rectangle { anchors.centerIn: parent; width: Math.min(parent.width - 12, 150); height: Math.min(parent.height - 6, 138); radius: 22; color: "#f3ece4"; opacity: app.current ? .18 : ma.containsMouse ? .10 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
         Column {
-            anchors.centerIn: parent; spacing: 10; width: Math.min(parent.width - 24, 138)
-            Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: 72; height: 72; source: app.model.decoration; scale: ma.pressed ? .92 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
+            anchors.centerIn: parent; spacing: app.ic < 72 ? 6 : 10; width: Math.min(parent.width - 24, 138)
+            Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: app.ic; height: app.ic; source: app.model.decoration; scale: ma.pressed ? .92 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
             Text { width: parent.width; text: app.model.display ?? ""; textFormat: Text.PlainText; color: "#f7f1ea"; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; maximumLineCount: 1 }
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: app.run() }

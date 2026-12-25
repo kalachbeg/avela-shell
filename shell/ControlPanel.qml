@@ -129,12 +129,12 @@ Item {
         Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: bar.icon; isMask: true; color: bar.muted ? root.fg : "#1f1a16" }
         Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? "#1f1a16" : root.fg; font.pixelSize: 12; font.features: { "tnum": 1 } }
         MouseArea {
-            id: drag; anchors.fill: parent; property real v: 0; property bool onIcon: false
+            id: drag; anchors.fill: parent; property real v: 0; property int sum: 0; property bool onIcon: false
             function at(x) { return Math.max(0, Math.min(1, x / width)) }
             onPressed: e => { onIcon = bar.clickable && e.x < 34; v = onIcon ? bar.value : at(e.x); if (!onIcon) bar.moved(v) }
             onPositionChanged: e => { if (!onIcon) { v = at(e.x); bar.moved(v) } }
             onReleased: if (onIcon) bar.iconClicked()
-            onWheel: e => { if (e.angleDelta.y) bar.moved(Math.max(0, Math.min(1, bar.value + (e.angleDelta.y > 0 ? .05 : -.05)))) }
+            onWheel: e => { sum += e.angleDelta.y; const n = Math.trunc(sum / 120); if (n) { sum -= n * 120; bar.moved(Math.max(0, Math.min(1, bar.value + n * .05))) } }      // touchpads send many small steps
         }
     }
 

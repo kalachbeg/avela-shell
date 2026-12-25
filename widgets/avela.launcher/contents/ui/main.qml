@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls as QQC
 import org.kde.plasma.plasmoid
@@ -57,15 +58,16 @@ PlasmoidItem {
     }
     component Head: Text { color: root.soft; font.pixelSize: 12; font.weight: Font.DemiBold }
 
-    fullRepresentation: Item {
+    fullRepresentation: FocusScope {
         id: full
         Rectangle { anchors.fill: parent; anchors.margins: -4; radius: 14; color: "#a61b1a19" }
         Layout.minimumWidth: 600; Layout.maximumWidth: 600; Layout.preferredWidth: 600
-        Layout.minimumHeight: 640; Layout.maximumHeight: 640; Layout.preferredHeight: 640
+        readonly property int h: Screen.height > 200 ? Math.min(640, Screen.height - 110) : 640
+        Layout.minimumHeight: h; Layout.maximumHeight: h; Layout.preferredHeight: h
         readonly property var hits: runner.count > 0 ? runner.modelForRow(0) : null
         readonly property bool searching: field.text !== ""
         Connections { target: root; function onExpandedChanged() { field.text = ""; apps.positionViewAtBeginning(); if (root.expanded) field.forceActiveFocus() } }
-        function type(e) { if (e.text && e.text >= " " && !(e.modifiers & Qt.ControlModifier)) { field.text += e.text; field.forceActiveFocus(); e.accepted = true } }
+        function type(e) { if (e.text && e.text >= " " && e.text !== "\x7f" && !(e.modifiers & Qt.ControlModifier)) { field.text += e.text; field.forceActiveFocus(); e.accepted = true } }
 
         Rectangle {
             id: bar; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 } height: 46; radius: 23
@@ -92,7 +94,7 @@ PlasmoidItem {
                 id: favs; anchors { left: parent.left; right: parent.right; top: h1.bottom; topMargin: 6 } height: Math.min(2, Math.max(1, Math.ceil(count / 6))) * cellHeight
                 cellWidth: Math.floor(width / 6); cellHeight: 92; clip: true; interactive: count > 12; model: root.pins; delegate: Tile {}
                 keyNavigationEnabled: true
-                Keys.onReturnPressed: currentItem?.run(); Keys.onEscapePressed: root.expanded = false
+                Keys.onReturnPressed: currentItem?.run(); Keys.onEnterPressed: currentItem?.run(); Keys.onEscapePressed: root.expanded = false
                 Keys.onUpPressed: e => { if (currentIndex < 6) field.forceActiveFocus(); else moveCurrentIndexUp() }
                 Keys.onDownPressed: e => { if (currentIndex + 6 >= count) apps.forceActiveFocus(); else moveCurrentIndexDown() }
                 Keys.onPressed: e => full.type(e)
@@ -103,7 +105,7 @@ PlasmoidItem {
                 cellWidth: Math.floor(width / 6); cellHeight: 92; clip: true; model: root.allApps; delegate: Tile {}
                 boundsBehavior: Flickable.StopAtBounds; keyNavigationEnabled: true
                 QQC.ScrollBar.vertical: QQC.ScrollBar { policy: QQC.ScrollBar.AsNeeded }
-                Keys.onReturnPressed: currentItem?.run(); Keys.onEscapePressed: root.expanded = false
+                Keys.onReturnPressed: currentItem?.run(); Keys.onEnterPressed: currentItem?.run(); Keys.onEscapePressed: root.expanded = false
                 Keys.onUpPressed: e => { if (currentIndex < 6) favs.forceActiveFocus(); else moveCurrentIndexUp() }
                 Keys.onPressed: e => full.type(e)
             }

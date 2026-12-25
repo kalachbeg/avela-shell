@@ -31,11 +31,14 @@ Window {
     P5.DataSource { id: sh; engine: "executable"
         onNewData: (src, d) => { disconnectSource(src); const o = d.stdout.trim(); try {
             if (src.indexOf("bin/avela all") > 0) win.s = JSON.parse(o); else if (src.indexOf("bin/avela status") > 0 && win.pending === 0) win.ui = JSON.parse(o); else if (src.indexOf("#act") > 0) { if (--win.pending === 0) win.reload() } } catch (e) { console.warn(e) } } }
-    function run(c) { sh.connectSource(c + " #" + (++serial)) }
-    function act(key, value) { ui = Object.assign({}, ui, { [key]: value }); pending++; sh.connectSource(share + "avela/bin/avela " + key + " " + value + " #act" + (++serial)) }
+    // "; :" keeps the shell in between, so a change is finished even if the window closes
+    function run(c) { sh.connectSource(c + "; : #" + (++serial)) }
+    function act(key, value) { ui = Object.assign({}, ui, { [key]: value }); pending++; sh.connectSource(share + "avela/bin/avela " + key + " " + value + "; : #act" + (++serial)) }
     function set(k, v) { const n = Object.assign({}, s); n[k] = typeof s[k] === "string" ? String(v) : v; s = n; run(share + "avela/bin/avela set " + k + " " + v) }
     function launch(c) { run("systemd-run --user --collect --quiet " + c) }      // stays open after this window closes
     function kcm(m) { launch("systemsettings " + m) }
+    function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }      // Turkish i
+    readonly property var found: s.modules.filter(m => !q.text || fold(m[0] + m[1] + m[2]).indexOf(fold(q.text)) >= 0)
     function reload() { run(share + "avela/bin/avela status") }
     Component.onCompleted: { Qt.application.domain = "avela.local"; visible = true; reload(); run(share + "avela/bin/avela all"); const i = Qt.application.arguments.indexOf("page"); if (i >= 0) page = Number(Qt.application.arguments[i + 1]) }
 
@@ -79,7 +82,7 @@ Window {
         Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: sl.label; color: win.dim; font.pixelSize: 12; font.features: { "tnum": 1 } }
         MouseArea { id: dr; property real v: 0; width: parent.width - 54; height: parent.height; preventStealing: true; function at(x) { return Math.max(0, Math.min(1, x / (sl.width - 64))) }
             onPressed: e => { v = at(e.x); if (sl.live) sl.moved(v) } onPositionChanged: e => { v = at(e.x); if (sl.live) sl.moved(v) } onReleased: if (!sl.live) sl.moved(v) } }
-    component More: Pill { property string to; onHit: win.kcm(to); Layout.alignment: Qt.AlignLeft }
+    component More: Pill { property string to; visible: win.s.modules.length === 0 || win.s.modules.some(m => m[0] === to); onHit: win.kcm(to); Layout.alignment: Qt.AlignLeft }
     component Page: Flickable { id: pg; default property alias content: pc.data; property bool wide: false; clip: true; contentHeight: pc.implicitHeight + 40; boundsBehavior: Flickable.StopAtBounds
         ColumnLayout { id: pc; width: Math.min(pg.width - 48, 680); x: 24; y: 4; spacing: 14 } }
     component VolRow: ColumnLayout { id: vr; property var dev; property string icon; Layout.fillWidth: true; spacing: 4
@@ -89,11 +92,11 @@ Window {
     Rectangle { id: side; width: 230; height: parent.height; color: Qt.alpha(win.fg, .035)
         Rectangle { id: find; x: 14; y: 16; width: parent.width - 28; height: 36; radius: 18; color: Qt.alpha(win.fg, .08); border.width: q.activeFocus ? 1 : 0; border.color: win.accent
             Kirigami.Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: "search-symbolic"; isMask: true; color: win.dim }
-            TextInput { id: q; anchors.fill: parent; anchors.leftMargin: 36; anchors.rightMargin: 12; verticalAlignment: TextInput.AlignVCenter; color: win.fg; font.pixelSize: 13; clip: true; selectByMouse: true; focus: true; onTextChanged: if (text) win.page = 9; Keys.onEscapePressed: text = ""
+            TextInput { id: q; anchors.fill: parent; anchors.leftMargin: 36; anchors.rightMargin: 12; verticalAlignment: TextInput.AlignVCenter; color: win.fg; font.pixelSize: 13; clip: true; selectByMouse: true; focus: true; onTextChanged: if (text) win.page = 9; Keys.onEscapePressed: text = ""; Keys.onReturnPressed: if (text && win.found.length) win.kcm(win.found[0][0]); Keys.onEnterPressed: if (text && win.found.length) win.kcm(win.found[0][0])
                 Text { anchors.verticalCenter: parent.verticalCenter; text: T.tr("Search settings"); color: win.dim; font.pixelSize: 13; visible: !q.text } } }
         Column { x: 10; y: 66; width: parent.width - 20; spacing: 2
             Repeater { model: win.pages
-                Rectangle { id: nav; required property var modelData; required property int index; width: parent.width; height: 42; radius: 12; color: win.page === index ? Qt.alpha(win.accent, .32) : nm.containsMouse ? Qt.alpha(win.fg, .06) : "transparent"
+                Rectangle { id: nav; required property var modelData; required property int index; width: parent.width; height: 42; radius: 12; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: modelData[1]; Keys.onSpacePressed: { q.text = ""; win.page = index } Keys.onReturnPressed: { q.text = ""; win.page = index } border.width: activeFocus ? 2 : 0; border.color: win.fg; color: win.page === index ? Qt.alpha(win.accent, .32) : nm.containsMouse ? Qt.alpha(win.fg, .06) : "transparent"
                     Kirigami.Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: nav.modelData[0] }
                     Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: nav.modelData[1]; color: win.fg; font.pixelSize: 14; font.weight: win.page === nav.index ? Font.DemiBold : Font.Normal }
                     MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: { q.text = ""; win.page = nav.index } } } } } }
@@ -165,10 +168,10 @@ Window {
 
     Component { id: about; Page {
         Card { Repeater { model: win.s.info; RowLayout { id: ir; required property var modelData; visible: modelData[1] !== ""; Layout.fillWidth: true; Text { text: T.tr(ir.modelData[0]); color: win.dim; font.pixelSize: 13; Layout.preferredWidth: 130 } Text { text: ir.modelData[1]; color: win.fg; font.pixelSize: 13; Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText } } } }
-        RowLayout { spacing: 8; Pill { text: T.tr("Check for updates"); onHit: win.launch("plasma-discover --mode update") } More { text: T.tr("Default applications"); to: "kcm_componentchooser" } More { text: T.tr("Date and time"); to: "kcm_clock" } More { text: T.tr("Language"); to: "kcm_regionandlang" } } } }
+        Flow { Layout.fillWidth: true; spacing: 8; Pill { text: T.tr("Check for updates"); onHit: win.launch("plasma-discover --mode update") } More { text: T.tr("Default applications"); to: "kcm_componentchooser" } More { text: T.tr("Date and time"); to: "kcm_clock" } More { text: T.tr("Language"); to: "kcm_regionandlang" } } } }
 
     Component { id: all; Page {
-        Repeater { model: win.s.modules.filter(m => !q.text || (m[0] + m[1] + m[2]).toLowerCase().indexOf(q.text.toLowerCase()) >= 0)
+        Repeater { model: win.found
             Rectangle { id: am; required property var modelData; Layout.fillWidth: true; implicitHeight: 50; radius: 12; color: ah.containsMouse ? Qt.alpha(win.fg, .1) : win.card
                 Kirigami.Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: am.modelData[3] }
                 Column { x: 48; width: parent.width - 64; anchors.verticalCenter: parent.verticalCenter

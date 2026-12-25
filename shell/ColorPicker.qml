@@ -37,7 +37,7 @@ ColumnLayout {
     function choose(mode, arg, patch) {
         st = Object.assign({}, st, { mode: mode }, patch)      // show the choice at once
         pending++
-        sh.connectSource(cmd + mode + (arg === "" ? "" : " '" + arg + "'") + " #set" + (++serial))
+        sh.connectSource(cmd + mode + (arg === "" ? "" : " '" + arg + "'") + "; : #set" + (++serial))
     }
     function chooseCustom() { const c = Qt.hsla(hue, sat, .7, 1).toString(); choose("custom", c, { custom: c, accent: c }) }
     Component.onCompleted: refresh()
