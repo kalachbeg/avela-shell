@@ -184,7 +184,6 @@ def sheet(size):
     b = subprocess.Popen(['magick', 'png:-', '(', '+clone', '-background', 'black', '-alpha', 'remove', ')', '+swap', '-compose', 'CopyAlpha', '-composite', '-depth', '8', 'BGRA:-'], stdin=a.stdout, stdout=subprocess.PIPE); a.stdout.close()
     a.stdin.write(svg.encode()); a.stdin.close(); return cells, w, W, H, a, b
 def build(folder):
-    new = folder + '.new'; shutil.rmtree(new, ignore_errors=True); os.makedirs(new + '/cursors')
     pics = {k: [] for k in SET}; todo = [(s, sheet(s)) for s in SIZES]
     for size, (cells, w, W, H, a, b) in todo:
         px = b.stdout.read()
@@ -192,6 +191,7 @@ def build(folder):
         for i, (name, _, hot) in enumerate(cells):
             o = (i // 10 * w * W + i % 10 * w) * 4
             pics[name].append((size, w, *hot, DELAY if name in ('wait', 'progress') else 0, b''.join(px[o + y * W * 4:o + (y * W + w) * 4] for y in range(w))))
+    new = folder + '.new'; shutil.rmtree(new, ignore_errors=True); os.makedirs(new + '/cursors')
     for name, all_ in pics.items():      # the format of libXcursor: a head, a list of what is inside, the pictures
         pos = 16 + 12 * len(all_); toc = body = b''
         for size, w, x, y, delay, data in all_:
