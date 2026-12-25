@@ -7,7 +7,7 @@ import Quickshell.Io
 // It outlives the pages, so a change is finished when you go to another one.
 Singleton {
     id: root
-    readonly property bool working: [programs, printers, vpn, account].some(h => h.working)
+    readonly property bool working: programs.working || printers.working || account.working || vpn.working && vpn.now?.[0][0] !== "up"      // NetworkManager goes on connecting without us
     property Helper programs: Helper { name: "programs" }
     property Helper printers: Helper { name: "printers" }
     property Helper search: Helper { name: "printers" }      // takes long, the others need not wait for it

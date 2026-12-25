@@ -48,7 +48,7 @@ const table = {
     "Date and time": ["Dato og tid", "Tarih ve saat"],
     "Default applications": ["Standardprogrammer", "Varsayılan uygulamalar"],
     "Default printer": ["Standardprinter", "Varsayılan yazıcı"],
-    "Default programs": ["Standardprogrammer", "Varsayılanlar"],
+    "Default programs": ["Standardvalg", "Varsayılanlar"],
     "Desktop": ["Skrivebord", "Masaüstü"],
     "Devices": ["Enheder", "Aygıtlar"],
     "Disconnect": ["Afbryd", "Bağlantıyı kes"],
