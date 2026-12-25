@@ -55,7 +55,15 @@ PanelWindow {
             }
         }
 
+        MouseArea {
+            anchors.centerIn: parent; width: time.implicitWidth + 24; height: parent.height; hoverEnabled: true
+            Accessible.role: Accessible.Button; Accessible.name: time.text; Accessible.onPressAction: Ui.toggle("history", bar.screen)
+            onClicked: Ui.toggle("history", bar.screen)
+            Rectangle { anchors { fill: parent; topMargin: 7; bottomMargin: 7 } radius: height / 2; color: Theme.ink; opacity: Ui.popup === "history" ? .16 : parent.containsMouse ? .09 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+            Rectangle { visible: Ui.popup === "history"; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: parent.width - 6; height: 3; color: Theme.accent }
+        }
         Text {
+            id: time
             anchors.centerIn: parent; color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold
             text: Qt.locale().toString(clock.date, "ddd d. MMM  · ") + Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat))
         }
@@ -65,14 +73,14 @@ PanelWindow {
             spacing: 16
             Load { anchors.verticalCenter: parent.verticalCenter }
             Row {
-                spacing: 9; visible: tray.count > 0
+                anchors.verticalCenter: parent.verticalCenter; spacing: 9; visible: tray.count > 0
                 Repeater {
                     id: tray; model: SystemTray.items
                     MouseArea {
                         id: item
                         required property var modelData
                         width: 18; height: 26; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        function menu() { if (modelData.hasMenu) { const p = mapToItem(null, 0, height + 8); modelData.display(bar, p.x, p.y) } }
+                        function menu() { if (modelData.hasMenu) { Ui.menu(modelData, mapToItem(null, width / 2, 0).x + 8, bar.screen) } }
                         onClicked: e => { if (e.button === Qt.RightButton || modelData.onlyMenu) menu(); else if (e.button === Qt.MiddleButton) modelData.secondaryActivate(); else modelData.activate() }
                         Icon { anchors.centerIn: parent; implicitSize: 18; name: item.modelData.icon }
                     }

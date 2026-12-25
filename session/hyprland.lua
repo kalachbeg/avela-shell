@@ -70,7 +70,7 @@ end
 
 ---- windows float like on any desktop; Super+T puts one in the grid
 hl.window_rule({ name = "avela-float", match = { class = ".*" }, float = true })
-for _, n in ipairs({ "bar", "dock", "start", "launchpad", "control", "hint", "notifications" }) do
+for _, n in ipairs({ "bar", "dock", "start", "launchpad", "control", "hint", "notifications", "history", "switcher", "tray" }) do
     hl.layer_rule({ name = "avela-" .. n, match = { namespace = "^avela-" .. n .. "$" }, blur = true, ignore_alpha = 0.4 })
 end
 
@@ -85,7 +85,10 @@ key("M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 key("F", hl.dsp.window.fullscreen({ action = "toggle" }))
 key("Return", hl.dsp.exec_cmd("konsole"))
 key("E", hl.dsp.exec_cmd("dolphin"))
-hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+-- the switcher: the shell hears Tab and the release of Alt; programs hear the release too
+hl.bind("ALT + Tab", hl.dsp.global("avela:next"), { repeating = true })
+hl.bind("ALT + SHIFT + Tab", hl.dsp.global("avela:previous"), { repeating = true })
+for _, k in ipairs({ "ALT_L", "ALT_R" }) do hl.bind("ALT + " .. k, hl.dsp.global("avela:switch"), { release = true, transparent = true, non_consuming = true, ignore_mods = true }) end
 hl.bind("ALT + F4", hl.dsp.window.close())
 for _, d in ipairs({ "left", "right", "up", "down" }) do key(d, hl.dsp.focus({ direction = d })) end
 for i = 1, 9 do

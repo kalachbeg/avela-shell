@@ -5,7 +5,7 @@ import Quickshell.Services.Notifications
 
 PanelWindow {
     id: root
-    visible: server.trackedNotifications.values.length > 0
+    visible: server.trackedNotifications.values.length > 0 && Ui.popup !== "history"
     WlrLayershell.namespace: "avela-notifications"
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
@@ -13,7 +13,7 @@ PanelWindow {
     margins { top: 50; right: 8 }
     implicitWidth: 360; implicitHeight: Math.max(1, list.implicitHeight)
     color: "transparent"
-    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => n.tracked = !Prefs.quiet || n.urgency === NotificationUrgency.Critical }
+    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { HistoryLog.add(n); n.tracked = !Prefs.quiet || n.urgency === NotificationUrgency.Critical } }
     Column {
         id: list; width: parent.width; spacing: 8
         Repeater {

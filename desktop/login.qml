@@ -8,6 +8,7 @@ import Quickshell.Wayland
 
 // The login screen: the face of the lock screen, with greetd behind it. greetd checks the password and starts the session.
 ShellRoot {
+    settings.watchFiles: false      // an update must not reload the running shell, least of all while locked
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string look: Quickshell.env("AVELA_LOGIN") || "/var/lib/avela-login/look"      // written by "avela-color login"
