@@ -20,6 +20,7 @@ SetPage {
             group: T.tr("Dock"); text: modelData[1]; on: Prefs.dock === modelData[0]; tall: 76; onHit: Prefs.set("dock", modelData[0])
             SetDesk { width: parent.width; anchors.bottom: parent.bottom; dock: way.modelData[0]; filled: dock === "away" } } } }
         SetLine { text: T.tr("Window previews"); sub: T.tr("When the pointer rests on a program in the dock"); SetSwitch { name: T.tr("Window previews"); on: Prefs.previews; onHit: Prefs.set("previews", !on) } }
+        SetLine { text: T.tr("Magnifier"); sub: T.tr("Icons in the dock grow under the pointer"); SetSwitch { name: T.tr("Magnifier"); on: Prefs.magnify; onHit: Prefs.set("magnify", !on) } }
         SetLine { text: T.tr("Programs in the dock"); sub: T.tr("Click one to take it out"); SetPill { text: T.tr("Add"); on: more.open; onHit: { more.open = !more.open; if (more.open) { find.text = ""; find.input.forceActiveFocus() } } } }
         Flow {
             Layout.fillWidth: true; spacing: 8

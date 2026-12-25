@@ -3,11 +3,12 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
+// The window is as wide as the screen and never changes its size: everything that moves does so inside it, and only the dock itself takes the pointer.
 PanelWindow {
     id: dock
     WlrLayershell.namespace: "dock"
     BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
-    anchors.bottom: true
+    anchors { bottom: true; left: true; right: true }
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
     readonly property bool full: Windows.filled(screen)
     readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
@@ -16,26 +17,56 @@ PanelWindow {
     HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
     Timer { id: late; interval: 350; onTriggered: dock.held = false }
     exclusiveZone: free ? 0 : 60
-    mask: Region { x: 0; width: dock.width; y: dock.away ? 58 : 0; height: dock.away ? 2 : 60 }
-    implicitHeight: 60; implicitWidth: row.implicitWidth + 20
+    readonly property int above: 44      // room over the dock for icons that jump or grow
+    mask: Region { x: face.x; width: face.width; y: dock.above + (dock.away ? 58 : dock.swell > 0 ? -14 : 0); height: dock.away ? 2 : dock.swell > 0 ? 74 : 60 }
+    implicitHeight: above + 60
     color: "transparent"
 
     LazyLoader { active: Mascot.dock && !Game.on; DockMascot { below: dock } }
-    Binding { target: Ui; property: "padX"; value: (dock.screen.width - dock.width) / 2 + 40 }
+    Binding { target: Ui; property: "padX"; value: dock.start + 30 }
 
-    DockPreview { id: peek; screen: dock.screen; apps: dock.apps; left: (dock.screen.width - dock.width) / 2 }
+    DockPreview { id: peek; screen: dock.screen; apps: dock.apps; left: 0 }
 
     // pinned programs in their own order, then the others that are open
     readonly property var apps: {
         const open = {}, name = w => DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId
+        const starts = new Set(Windows.starting.map(id => DesktopEntries.heuristicLookup(id)?.id ?? id))
         for (const w of Windows.list) { const n = name(w); if (!open[n]) open[n] = []; open[n].push(w) }
+        for (const id of starts) if (!open[id] && DesktopEntries.applications.values.some(a => a.id === id)) open[id] = []
         return [...Pins.ids.filter(id => open[id] || DesktopEntries.applications.values.some(a => a.id === id)), ...Object.keys(open).filter(id => !Pins.ids.includes(id))]
-            .map(id => ({ id: id, windows: open[id] ?? [] }))
+            .map(id => ({ id: id, windows: open[id] ?? [], starting: starts.has(id), gone: false }))
     }
+    // the same with those that just left: they shrink away while the others move together
+    property var shown: []
+    property bool settled: false      // the first icons are simply there
+    onAppsChanged: {
+        const l = apps.slice(), ids = new Set(l.map(a => a.id))
+        if (settled && Theme.pace) shown.forEach((a, i) => { if (!ids.has(a.id)) l.splice(Math.min(i, l.length), 0, { id: a.id, windows: [], starting: false, gone: true }) })
+        shown = l; if (l.some(a => a.gone)) sweep.restart()
+    }
+    Timer { id: sweep; interval: Theme.ms(240); onTriggered: dock.shown = dock.apps }
+    Timer { running: true; interval: 1500; onTriggered: dock.settled = true }
+
+    // ---- places: start, the programs, the trash, 60 pixels each; "start" is where the first one begins
+    readonly property int count: apps.length + 2
+    property real start: (screen.width - count * 60) / 2
+    property real end: (screen.width + count * 60) / 2
+    Behavior on start { enabled: dock.settled; Glide {} }
+    Behavior on end { enabled: dock.settled; Glide {} }
+    component Glide: NumberAnimation { duration: Theme.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
+
+    // ---- icons under the pointer grow, if wanted. The spot under the pointer stays where it is, everything else makes room to both sides
+    property real swell: Prefs.magnify && over.hovered && !away && Theme.pace ? 1 : 0
+    Behavior on swell { Glide { duration: Theme.ms(180) } }
+    property real spot: 0
+    Binding { target: dock; property: "spot"; value: over.point.position.x; when: Prefs.magnify && over.hovered; restoreMode: Binding.RestoreNone }
+    readonly property real reach: 150      // how far the pointer is felt
+    function near(x) { if (!swell) return 0; const u = Math.min(1, Math.abs(x - spot) / reach); return swell * (1 + Math.cos(Math.PI * u)) / 2 }
+    function warp(x) { if (!swell) return x; const u = Math.max(-reach, Math.min(reach, x - spot)); return x + swell * .55 * (u + reach / Math.PI * Math.sin(Math.PI * u / reach)) / 2 }
     // one window: show or put away; more: the next one
     function hit(app) {
         const w = app.windows
-        if (!w.length) DesktopEntries.applications.values.find(a => a.id === app.id)?.execute()
+        if (!w.length) { const a = DesktopEntries.applications.values.find(a => a.id === app.id); if (a) { Windows.starts(a.id); a.execute() } }
         else { const i = w.findIndex(x => x.active); Windows.click(i < 0 ? w[0] : w[(i + 1) % w.length]) }
     }
 
@@ -43,34 +74,43 @@ PanelWindow {
     Variants { model: dock.screen === Quickshell.screens[0] ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : []
         Hotkey { required property int modelData; owner: "plasmashell"; name: "activate task manager entry " + modelData; text: name; keys: ["Meta+" + modelData]; onHit: if (dock.apps[modelData - 1]) dock.hit(dock.apps[modelData - 1]) } }
 
-    Surface {
-        id: face; width: parent.width; height: 52
-        y: dock.away ? 62 : 0
-        visible: y < 61
-        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-        Row {
-            id: row; anchors.centerIn: parent; spacing: 0
-            DockButton { icon: "avela-start"; onHit: Ui.toggle("launchpad", dock.screen) }
-            Repeater {
-                model: ScriptModel { values: dock.apps; objectProp: "id" }
-                DockButton {
-                    required property var modelData
-                    readonly property var entry: DesktopEntries.applications.values.find(a => a.id === modelData.id) ?? null
-                    icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
-                    // every window shrinks to its icon
-                    readonly property string where: x + " " + dock.width + modelData.windows.map(w => w.id)
-                    onWhereChanged: Qt.callLater(() => { for (const w of modelData.windows) Windows.home(w, this) })
-                    onContainsMouseChanged: peek.over(this, modelData.id, containsMouse)
-                    onPressed: peek.hush(this)
-                    onHit: dock.hit(modelData)
-                    onMiddle: { const w = modelData.windows.find(x => x.active) ?? modelData.windows[0]; if (w) Windows.close(w) }
-                }
+    Item {
+        id: body; width: parent.width; height: 52
+        y: dock.above + (dock.away ? 62 : 0)
+        visible: y < dock.above + 61
+        Behavior on y { NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
+        Surface { id: face; x: dock.warp(dock.start - 10); width: dock.warp(dock.end + 10) - x; height: 52 }
+        component Spot: DockButton {
+            property int place      // counted from the left
+            property real rest: place * 60
+            Behavior on rest { enabled: dock.settled; Glide {} }
+            x: dock.warp(dock.start + rest); width: dock.warp(dock.start + rest + 60) - x
+            big: Prefs.magnify; near: dock.near(dock.start + rest + 30)
+        }
+        Spot { icon: "avela-start"; onHit: Ui.toggle("launchpad", dock.screen) }
+        Repeater {
+            model: ScriptModel { values: dock.shown; objectProp: "id" }
+            Spot {
+                id: it; required property var modelData
+                required property int index
+                readonly property var entry: DesktopEntries.applications.values.find(a => a.id === modelData.id) ?? null
+                place: 1 + dock.shown.slice(0, index).filter(a => !a.gone).length
+                gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
+                icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
+                // every window shrinks to its icon: to the place it will have, or to the edge while the dock is hidden for good
+                readonly property string where: place + " " + dock.count + " " + dock.width + Prefs.dock + modelData.windows.map(w => w.id)
+                onWhereChanged: Qt.callLater(() => { for (const w of it?.modelData.windows ?? []) Windows.home(w, it, Qt.rect((dock.width - dock.count * 60) / 2 + it.place * 60, dock.above + (Prefs.dock === "hidden" ? 58 : 0), 60, Prefs.dock === "hidden" ? 2 : 52)) })
+                onContainsMouseChanged: peek.over(this, modelData.id, containsMouse)
+                onPressed: peek.hush(this)
+                onHit: dock.hit(modelData)
+                onMiddle: { const w = modelData.windows.find(x => x.active) ?? modelData.windows[0]; if (w) Windows.close(w) }
             }
-            DockButton {
-                icon: trash.full ? "avela-trash-full" : "avela-trash"; onHit: Quickshell.execDetached(["dolphin", "--new-window", "trash:/"])
-                Process { id: trash; property bool full: false; command: ["sh", "-c", "ls -A \"${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files\" 2>/dev/null | head -1"]; stdout: StdioCollector { onStreamFinished: trash.full = text.trim() !== "" } }
-                Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: trash.running = true }
-            }
+        }
+        Spot {
+            place: dock.count - 1
+            icon: trash.full ? "avela-trash-full" : "avela-trash"; onHit: Quickshell.execDetached(["dolphin", "--new-window", "trash:/"])
+            Process { id: trash; property bool full: false; command: ["sh", "-c", "ls -A \"${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files\" 2>/dev/null | head -1"]; stdout: StdioCollector { onStreamFinished: trash.full = text.trim() !== "" } }
+            Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: trash.running = true }
         }
     }
 }

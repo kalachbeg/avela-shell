@@ -37,7 +37,7 @@ const copy = g => ({ x: g.x, y: g.y, width: g.width, height: g.height });
 const size = g => ({ value1: g.width, value2: g.height }), middle = g => ({ value1: g.x + g.width / 2, value2: g.y + g.height / 2 });
 const same = (a, b) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 function fades(w) {      // from the old picture to the new one
-    if (!w.avelaFade || !retarget(w.avelaFade, 1, glide)) w.avelaFade = animate({ window: w, duration: glide, animations: [{ type: Effect.CrossFadePrevious, from: 0, to: 1, curve: QEasingCurve.OutCubic }] });
+    if (!w.avelaFade || !retarget(w.avelaFade, 1, glide)) w.avelaFade = animate({ window: w, duration: glide, animations: [{ type: Effect.CrossFadePrevious, from: 0, to: 1, curve: QEasingCurve.OutQuint }] });
 }
 function resized(w, from) {
     const g = copy(w.geometry);

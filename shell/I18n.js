@@ -1150,6 +1150,8 @@ const table = {
     "Your phone needs the app KDE Connect and the same network.": ["Din telefon skal have appen KDE Connect og være på samme netværk.", "Telefonunda KDE Connect uygulaması olmalı ve aynı ağda olmalı."],
     "A look of Avela": ["Et Avela-udseende", "Bir Avela görünümü"],
     "Back to mine": ["Tilbage til mit", "Benimkine dön"],
+    "Icons in the dock grow under the pointer": ["Ikoner i docken vokser under markøren", "Dock'taki simgeler imlecin altında büyür"],
+    "Magnifier": ["Lup", "Büyüteç"],
     "My look": ["Mit udseende", "Görünümüm"],
     "One file with your colours, icons and wallpaper": ["Én fil med dine farver, ikoner og baggrund", "Renklerin, simgelerin ve duvar kâğıdın tek dosyada"],
     "Open a look": ["Åbn et udseende", "Görünüm aç"],
