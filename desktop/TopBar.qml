@@ -18,6 +18,7 @@ PanelWindow {
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     HoverHandler { id: over }
+    Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Surface {
         id: face; anchors.fill: parent; opacity: bar.away ? 0 : 1
         Row {

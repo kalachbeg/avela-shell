@@ -1,5 +1,5 @@
 #!/bin/bash
-# avela status | avela bar full|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings
+# avela status | avela bar full|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings | avela shell on|off|status
 # avela color auto [n] | palette [hex] | custom [hex] | status
 D=~/.local/share/avela/shell; C=~/.config/avelarc
 get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
@@ -30,6 +30,7 @@ case "$1 $2" in
 "weather snow"|"weather rain") once; put Weather "$2"; systemctl --user enable avela-weather.service 2>/dev/null; systemctl --user restart avela-weather.service ;;
 "weather run") w=$(get Weather snow); exec /usr/bin/qml6 $D/Weather.qml -- "$w" ;;
 "status ") printf '{"bar":"%s","dock":"%s","weather":"%s","night":"%s"}\n' "$(get Bar full)" "$(get Dock always)" "$(get Weather off)" "$(kreadconfig6 --file kwinrc --group NightColor --key Active --default false)" ;;
+"shell "*) s=$(dirname "$(dirname "$(readlink -f "$0")")")/session/shell.sh; [ -x "$s" ] || s=/usr/share/avela/session/shell.sh; [ -x "$s" ] || { echo "This copy of Avela has no shell of its own." >&2; exit 1; }; exec "$s" "${@:2}" ;;
 "all ") exec python3 -I $D/settings.py ;;
 "set "*) exec python3 -I $D/settings.py "$2" "$3" ;;
 "color "*) shift; exec ~/.local/share/avela/color/avela-color "$@" ;;
@@ -38,5 +39,5 @@ case "$1 $2" in
     exit
   fi
   exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
-*) echo "avela status | bar full|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | settings" >&2; exit 1 ;;
+*) echo "avela status | bar full|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | settings | shell on|off|status" >&2; exit 1 ;;
 esac
