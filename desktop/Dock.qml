@@ -63,6 +63,9 @@ PanelWindow {
     readonly property real reach: 150      // how far the pointer is felt
     function near(x) { if (!swell) return 0; const u = Math.min(1, Math.abs(x - spot) / reach); return swell * (1 + Math.cos(Math.PI * u)) / 2 }
     function warp(x) { if (!swell) return x; const u = Math.max(-reach, Math.min(reach, x - spot)); return x + swell * .55 * (u + reach / Math.PI * Math.sin(Math.PI * u / reach)) / 2 }
+    // every window shrinks to its icon: to the place it will have, also while the dock is away
+    function homes() { for (let i = 0; i < icons.count; i++) { const b = icons.itemAt(i); if (b) for (const w of b.modelData.windows) Windows.home(w, b.nest) } }
+    Item { id: nests; y: dock.above; x: (dock.width - dock.count * 60) / 2 }
     // one window: show or put away; more: the next one
     function hit(app) {
         const w = app.windows
@@ -89,7 +92,7 @@ PanelWindow {
         }
         Spot { icon: "avela-start"; onHit: Ui.toggle("launchpad", dock.screen) }
         Repeater {
-            model: ScriptModel { values: dock.shown; objectProp: "id" }
+            id: icons; model: ScriptModel { values: dock.shown; objectProp: "id" }
             Spot {
                 id: it; required property var modelData
                 required property int index
@@ -97,9 +100,9 @@ PanelWindow {
                 place: 1 + dock.shown.slice(0, index).filter(a => !a.gone).length
                 gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
                 icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
-                // every window shrinks to its icon: to the place it will have, or to the edge while the dock is hidden for good
-                readonly property string where: place + " " + dock.count + " " + dock.width + Prefs.dock + modelData.windows.map(w => w.id)
-                onWhereChanged: Qt.callLater(() => { for (const w of it?.modelData.windows ?? []) Windows.home(w, it, Qt.rect((dock.width - dock.count * 60) / 2 + it.place * 60, dock.above + (Prefs.dock === "hidden" ? 58 : 0), 60, Prefs.dock === "hidden" ? 2 : 52)) })
+                readonly property string where: place + " " + dock.count + " " + dock.width + modelData.windows.map(w => w.id)
+                readonly property Item nest: Item { parent: nests; x: it.place * 60; width: 60; height: 52 }
+                onWhereChanged: Qt.callLater(dock.homes)
                 onContainsMouseChanged: peek.over(this, modelData.id, containsMouse)
                 onPressed: peek.hush(this)
                 onHit: dock.hit(modelData)

@@ -52,8 +52,8 @@ Singleton {
     function click(w) { if (w.active) tasks.requestToggleMinimized(at(w)); else show(w) }
     function show(w) { tasks.requestActivate(at(w)) }
     function close(w) { tasks.requestClose(at(w)) }
-    // where its icon is, so that it shrinks to there; "item" is any item in the window with the icon, "spot" the place in that window when it is not the item's own
-    function home(w, item, spot) { const p = item.mapToItem(null, 0, 0); tasks.requestPublishDelegateGeometry(at(w), spot ?? Qt.rect(p.x, p.y, item.width, item.height), item) }
+    // where its icon is, so that it shrinks to there; "item" is any item in the window with the icon. KDE asks the item itself for its place
+    function home(w, item) { const p = item.mapToItem(null, 0, 0); tasks.requestPublishDelegateGeometry(at(w), Qt.rect(p.x, p.y, item.width, item.height), item) }
 
     // ---- programs that were started and have no window yet, by their id; whoever starts one says so. At most eight seconds
     property var starting: []
