@@ -60,7 +60,9 @@ SetPage {
         RowLayout {      // what the microphone hears right now
             id: hears; visible: !!Sound.mic; Layout.fillWidth: true; spacing: 12
             readonly property real level: Sound.mic?.muted ? 0 : Math.min(1, Math.cbrt(ear.peak))      // as loud as it sounds
-            PwNodePeakMonitor { id: ear; node: Sound.source; enabled: hears.visible }
+            readonly property var quiet: Tone.st?.noise ? Pipewire.nodes.values.find(n => n.name === "avela.mic") ?? null : null      // then what is left after it
+            PwObjectTracker { objects: hears.quiet ? [hears.quiet] : [] }
+            PwNodePeakMonitor { id: ear; node: hears.quiet ?? Sound.source; enabled: hears.visible }
             Text { text: T.tr("It hears"); color: Theme.dim; font.pixelSize: 13 }
             Row {
                 id: lamps; Layout.fillWidth: true; Layout.preferredHeight: 8; spacing: 4; Accessible.role: Accessible.ProgressBar; Accessible.name: T.tr("It hears") + " " + Math.round(hears.level * 100) + "%"
