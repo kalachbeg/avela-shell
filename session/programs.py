@@ -71,6 +71,10 @@ def able(mime, apps, files):
             for n, e in sorted(apps.items()):
                 if e['at'] == d and mime in e['types']: take(n)
     return r
+def first(mime, can, apps, files):
+    """without a choice: one that was added by hand, else the one that puts itself forward most, as KDE does it"""
+    added = [n for _, g in files for n in ids(g.get(ADDED, {}).get(mime, '')) if n in can]
+    return added[0] if added else max(can, key=lambda n: int(x) if (x := apps[n].get('InitialPreference', '')).isdigit() else 1, default='')
 def terminal(apps):
     """the one KDE programs open, else konsole as they do"""
     g = groups(read(CONFIG + '/kdeglobals')).get('General', {}); n = g.get('TerminalService', ''); c = os.path.basename((g.get('TerminalApplication', '').split() or ['konsole'])[0])
@@ -82,7 +86,7 @@ def show():
     for kind, types in KINDS.items():
         if kind == 'terminal': can = [n for n, e in apps.items() if e['ok']]; now = terminal(apps)
         else:
-            can = able(types[0], apps, files); now = next((n for _, g in files for n in ids(g.get(DEFAULT, {}).get(types[0], '')) if n in apps and apps[n]['ok']), can[0] if can else '')
+            can = able(types[0], apps, files); now = next((n for _, g in files for n in ids(g.get(DEFAULT, {}).get(types[0], '')) if n in apps and apps[n]['ok']), first(types[0], can, apps, files))
             if now and now not in can: can.append(now)      # chosen by hand, the program itself does not name the type
         need = NEEDS.get(kind); fit = [n for n in can if (not need or need in apps[n]['cats']) and (apps[n]['shown'] or 'Viewer' in apps[n]['cats'])]      # Okular has a hidden entry for each kind of file
         fit.sort(key=lambda n: (n != now, not apps[n]['shown'])); seen = set(); row = []
