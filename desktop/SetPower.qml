@@ -26,7 +26,7 @@ SetPage {
         property string none: T.tr("Never")
         readonly property int now: pg.st?.[key] ?? 0
         function rank(s) { return s < 0 ? 2e9 : s || (key === "darklocked" ? 0 : 1e9) }
-        SetChoice { Layout.maximumWidth: 430; model: [...new Set([...when.list, when.now])].sort((a, b) => rank(a) - rank(b)).map(s => [s, s ? pg.time(s) : when.none]); value: when.now; onPick: v => pg.set(when.key, v) }
+        SetChoice { Layout.maximumWidth: Math.max(200, Math.min(430, pg.wide - 230)); model: [...new Set([...when.list, when.now])].sort((a, b) => rank(a) - rank(b)).map(s => [s, s ? pg.time(s) : when.none]); value: when.now; onPick: v => pg.set(when.key, v) }
     }
     SetCard { icon: "preferences-system-power-management"; title: T.tr("Battery"); visible: pg.battery !== null
         SetLine { text: Math.round((pg.battery?.percentage ?? 0) * 100) + "%"; sub: pg.battery?.state === UPowerDeviceState.Charging ? T.tr("Charging") : pg.battery?.state === UPowerDeviceState.FullyCharged ? T.tr("Full") : "" } }
