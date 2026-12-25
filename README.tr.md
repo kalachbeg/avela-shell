@@ -164,7 +164,7 @@ Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 Avela'yı giriş ekranında ayrı bir masaüstü olarak da seçebilirsin. Pencereleri, kısayolları, ekranları ve sesi yine KDE'nin kendi parçaları yönetir, ayarların da aynı kalır. Bar, dock, launchpad, ayarlar, bildirimler ve kilit ekranının görünümü ise Plasma'nın değil, Avela'nındır. Plasma giriş ekranında olduğu gibi durur.
 
 > [!WARNING]
-> Bu bölüm **deneme aşamasında**. Şimdiye kadar yalnızca sanal ekranda otomatik testlerden geçti. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
+> Bu bölüm **deneme aşamasında**. Sanal ekranda otomatik testlerden geçti ve kabuk, tek bir gerçek bilgisayarda açık bir Plasma oturumunun içinde çalıştırıldı. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
 
 <table>
 <tr>
@@ -185,6 +185,14 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
 </tr>
 </table>
+
+Oturumda ayrıca şunlar var:
+
+- **Dock önizlemeleri:** bir programın pencereleri, simgesinin üstünde canlı görünür. Plasma'da sabitlediğin programlar da birlikte gelir.
+- **Telefonun:** KDE Connect ile pil, bildirimler ve dosyalar kontrol panelinde.
+- **Yedekleme:** kişisel klasörünün başka bir diskte kopyaları; eski sürümleri geri getirebilirsin. Bu bölüm yeni, bu yüzden önemli dosyalarının şimdilik ikinci bir kopyasını da sakla.
+- **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde su, sis, yağmur ve ışık ya da senin bir videon. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
+- **Görünümünü paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
 > [!NOTE]
 > `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar.

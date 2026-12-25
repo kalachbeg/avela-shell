@@ -164,7 +164,7 @@ Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Ave
 Du kan også vælge Avela som et skrivebord for sig på loginskærmen. KDE's egne dele styrer stadig vinduer, genveje, skærme og lyd med de indstillinger, du allerede har. Toplinjen, docken, launchpad, indstillingerne, notifikationerne og låseskærmens udseende er Avelas i stedet for Plasmas. Plasma bliver på loginskærmen, som det var.
 
 > [!WARNING]
-> Denne del er **eksperimentel**. Indtil nu har den kun bestået automatiske test på en virtuel skærm. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
+> Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen har været slået til i en kørende Plasma-session på én rigtig computer. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
 
 <table>
 <tr>
@@ -185,6 +185,14 @@ Første start spørger om din farve, dine ikoner og din baggrund.
 </td>
 </tr>
 </table>
+
+Sessionen har også:
+
+- **Forhåndsvisning i docken:** levende billeder af et programs vinduer over dets ikon. De programmer, du har fastgjort i Plasma, følger med.
+- **Din telefon:** batteri, notifikationer og filer gennem KDE Connect i kontrolpanelet.
+- **Sikkerhedskopier:** kopier af din personlige mappe på en anden disk, og du kan hente ældre versioner tilbage. Det er nyt, så behold indtil videre endnu en kopi af vigtige filer.
+- **Levende baggrunde:** vand, tåge, regn og lys i Avelas egne billeder eller din egen video. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
+- **Del dit udseende:** farver, ikoner og baggrund i én fil. Du ser en andens udseende, før du tager det i brug, og du kan gå tilbage til dit eget.
 
 > [!NOTE]
 > Kommandoerne med `--session` og `--login` henter Avela fra grenen `main`. De virker, når denne del er kommet med der.

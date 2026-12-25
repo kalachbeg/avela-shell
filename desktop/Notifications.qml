@@ -7,7 +7,7 @@ import "I18n.js" as T
 
 PanelWindow {
     id: root
-    visible: server.trackedNotifications.values.length > 0 && Ui.popup !== "history"
+    visible: (server.trackedNotifications.values.length > 0 || Crash.list.length > 0) && Ui.popup !== "history"
     WlrLayershell.namespace: "notification"
     BackgroundEffect.blurRegion: Region { regions: cards.instances }
     Variants { id: cards; model: list.children.filter(c => c.modelData); Region { required property var modelData; item: modelData; radius: Theme.radius } }
@@ -17,9 +17,10 @@ PanelWindow {
     margins { top: 50; right: 8 }
     implicitWidth: 360; implicitHeight: Math.max(1, list.implicitHeight)
     color: "transparent"
-    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { HistoryLog.add(n); n.tracked = !(Prefs.quiet || Focus.quiet || Game.on) || n.urgency === NotificationUrgency.Critical } }
+    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { if (Crash.same(n)) return; HistoryLog.add(n); n.tracked = !(Prefs.quiet || Focus.quiet || Game.on) || n.urgency === NotificationUrgency.Critical } }
     Column {
         id: list; width: parent.width; spacing: 8
+        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } CrashCard { width: list.width } }
         Repeater {
             model: server.trackedNotifications
             Surface {

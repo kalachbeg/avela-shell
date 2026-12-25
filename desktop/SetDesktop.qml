@@ -67,6 +67,7 @@ SetPage {
         Text { visible: !Forecast.town; Layout.fillWidth: true; wrapMode: Text.Wrap; text: T.tr("Which town? The name and the place you pick go to Open-Meteo, nothing else."); color: Theme.dim; font.pixelSize: 12 }
         ForecastTown { id: town; property bool open: false; visible: !Forecast.town || open; Layout.fillWidth: true; implicitHeight: list.length ? 46 + list.length * 46 : Forecast.asked || Forecast.problem ? 76 : 38; onPicked: open = false }
     }
+    SetReadText {}
     SetFocus {}
     SetGame {}
     SetMascot {}

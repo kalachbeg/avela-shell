@@ -18,7 +18,7 @@ Item {
         if (i < 0 || i >= count) return
         const f = find; let run
         if (i < nA) { const a = f.programs[i]; run = () => a.execute() }
-        else if (i < nA + nS) { const p = f.pages[i - nA][1]; run = () => Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", p]) }
+        else if (i < nA + nS) { const p = f.pages[i - nA]; run = () => Quickshell.execDetached(p[4] ?? [Prefs.folder + "/bin/avela", "settings", p[1]]) }
         else { const p = f.files[i - nA - nS][0]; run = () => Quickshell.execDetached(["xdg-open", p]) }
         Ui.close(); run()
     }
@@ -74,7 +74,7 @@ Item {
             id: lists; visible: res.nS + res.nF > 0; spacing: 20; anchors.horizontalCenter: parent.horizontalCenter
             readonly property real one: res.nS && res.nF ? (body.width - spacing) / 2 : Math.min(body.width, 640)
             Group { visible: res.nS > 0; width: lists.one; title: T.tr("Settings")
-                Repeater { model: res.find.pages; Hit { required property var modelData; required property int index; slot: res.nA + index; icon: modelData[2]; text: modelData[0] } } }
+                Repeater { model: res.find.pages; Hit { required property var modelData; required property int index; slot: res.nA + index; icon: modelData[2]; text: modelData[0]; sub: modelData[3] ?? "" } } }
             Group { visible: res.nF > 0; width: lists.one; title: T.tr("Files")
                 Repeater { model: res.find.files; Hit { required property var modelData; required property int index; slot: res.nA + res.nS + index; icon: res.find.icon(modelData); text: modelData[0].slice(modelData[0].lastIndexOf("/") + 1)
                     sub: modelData[0].slice(0, modelData[0].lastIndexOf("/")).replace(Theme.home, "~") } } }
