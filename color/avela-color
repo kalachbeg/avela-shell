@@ -76,7 +76,7 @@ def follows(acc):
 def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
     c=conf(); acc=c['accent']; g=c['parts'].get; f=lambda k:g(k) or 'follow '+acc
-    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),g('surface') or 'follow '+acc],'gtk':[acc,g('text',''),g('surface','')],'scheme':[acc,g('text',''),g('surface','')]}
+    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),g('surface') or 'follow '+acc],'gtk':[acc,g('text',''),g('surface','')],'scheme':[acc,g('text',''),g('surface','')],'pointer':[acc]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -343,7 +343,11 @@ def apply(look,done,todo):
         if wanted()!=look: return False
         if pictures: switch_icons()
         paint_scheme(look['scheme']); note('scheme',*pictures)
+    if 'pointer' in todo and paint_pointer(*look['pointer']): note('pointer')
     print('colour',look['scheme'][0]); return True
+def paint_pointer(acc):
+    """the mouse pointers; without the programs that draw them the old ones stay"""
+    r=run(sys.executable,D+'/avela-pointer','paint',LEAF if acc==AVO else acc); return bool(r) and r.returncode==0
 def switch_icons():
     try: os.remove(H('~/.cache/icon-cache.kcache'))
     except FileNotFoundError: pass

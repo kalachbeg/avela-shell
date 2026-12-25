@@ -9,6 +9,7 @@ systemctl --user disable --now avela-color.path avela-weather.service 2>/dev/nul
 
 scheme=$(saved_value kdeglobals ColorScheme); icons=$(saved_value kdeglobals Theme); theme=$(saved_value plasmarc name)
 plasma-apply-colorscheme "${scheme:-BreezeLight}" >/dev/null; plasma-apply-desktoptheme "${theme:-default}" >/dev/null; set_icons "${icons:-breeze}"
+[ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" = Avela-cursors ] && { cursor=$(saved_value kcminputrc cursorTheme); plasma-apply-cursortheme "${cursor:-breeze_cursors}" >/dev/null; }
 restore_keys
 accent=$(saved_value kdeglobals AccentColor); [[ $accent =~ ^[0-9]+,[0-9]+,[0-9]+$ ]] && plasma-apply-colorscheme --accent-color "$(printf '#%02x%02x%02x' ${accent//,/ })" >/dev/null
 gsettings set org.gnome.desktop.interface icon-theme "${icons:-breeze}" 2>/dev/null
@@ -21,7 +22,8 @@ if [ -e "$state/panels-before" ] && grep -q '^plugin=avela\.' "$appletsrc" 2>/de
   systemctl --user stop plasma-plasmashell; kquitapp6 plasmashell 2>/dev/null; sleep 1      # it would write its own version over the file
   cp "$state/panels-before" "$HOME/.config/panels-before-avela.bak"; cp "$state/panels-before" "$appletsrc"; again=1
 fi
-rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/plasma/desktoptheme/avela" "${HOME:?}/.local/state/avela"
+rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors" "${data:?}/plasma/desktoptheme/avela" "${HOME:?}/.local/state/avela"
+if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors"; rmdir "$HOME/.icons" 2>/dev/null; fi
 for n in launcher launchpad controlpanel trash desktops windowtitle load; do rm -rf "${data:?}/plasma/plasmoids/avela.$n"; done
 rm -f "$HOME/.local/bin/avela" "$HOME"/.config/systemd/user/avela-{color.path,color.service,weather.service} "$HOME"/.config/{avelarc,avela-color.json}
 rm -f "$data"/applications/{avela-settings,local.avela.qml}.desktop "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg

@@ -76,6 +76,7 @@ entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gi
 say "Building the icons"
 if [ $logos = 1 ]; then "$app/icons/logos.sh"; fi
 AVELA_NO_APPLY=1 python3 "$app/icons/build.py"
+"$app/color/avela-pointer" paint 2>/dev/null || note "The mouse pointers could not be drawn: rsvg-convert is missing."
 cp "$data/icons/Avela/apps/scalable/avela-settings.svg" "$data/icons/hicolor/scalable/apps/"      # also there with another icon theme
 kbuildsycoca6 >/dev/null 2>&1 || true
 [ $apply = 1 ] || { say "Files are in place. Nothing was switched on."; exit 0; }
@@ -90,6 +91,10 @@ case $scheme in AvelaMat*) ;; *)
   set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true ;; esac
 [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || { set_key kdeglobals Icons Theme Avela; set_icons Avela; }
 [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = avela ] || { set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; }
+if [ -e "$data/icons/Avela-cursors/index.theme" ] && [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" != Avela-cursors ]; then
+  set_key kcminputrc Mouse cursorTheme "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
+  "$app/color/avela-pointer" set Avela-cursors
+fi
 [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
 
 plugins=/usr/lib/qt6/plugins; [ -d $plugins ] || plugins=$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib64/qt6/plugins)
