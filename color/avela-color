@@ -144,6 +144,9 @@ def apply(acc):
     ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc')))
     if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
     kon=re.sub(r'(?m)^(\[(?:Background|BackgroundFaint|BackgroundIntense)\]\nColor=)(\d+),(\d+),(\d+)',lambda m:m[1]+','.join(map(str,tint([int(m[i]) for i in(2,3,4)],acc,k))),tpl('konsole.colorscheme'))
+    # text: the brown that stands for green takes the accent, greys follow it quietly; red, yellow, blue and the others keep their meaning
+    kon=re.sub(r'(?m)^(\[Color2\w*\]\nColor=)(\d+),(\d+),(\d+)',lambda m:m[1]+','.join(str(round(x*255)) for x in rgb(mapper1('%02x%02x%02x'%tuple(int(m[i]) for i in(2,3,4)),acc))),kon)
+    kon=re.sub(r'(?m)^(\[(?:Color[07]|Foreground)(?:Faint|Intense)?\]\nColor=)(\d+),(\d+),(\d+)',lambda m:m[1]+','.join(map(str,tint([int(m[i]) for i in(2,3,4)],acc,k))),kon)
     if kon: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),kon)
     if wanted()!=acc: return
     # GTK programs
