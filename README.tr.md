@@ -1,27 +1,68 @@
 <p align="center">
+  <a href="README.md">English</a> | <b>Türkçe</b> | <a href="README.da.md">Dansk</a>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, KDE Plasma için sakin bir masaüstü katmanı" width="860">
+    <img src="assets/banner-dark.png" alt="Avela Shell, KDE Plasma için sakin bir masaüstü katmanı" width="100%">
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <b>Türkçe</b> · <a href="README.da.md">Dansk</a></p>
+<p align="center">
+  <b>Tek komutla hazır bir KDE Plasma masaüstü, hem de istediğin renkte.</b>
+</p>
 
-Tek komut, sade bir KDE Plasma 6'yı bitmiş bir masaüstüne çevirir: üst bar, dock, başlat menüsü, kontrol paneli, ayarlar, simgeler, duvar kâğıdı, terminal ve işe başlamak için gereken programlar. Sonra tek tıkla hepsinin rengini değiştirirsin.
+<p align="center">
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <img alt="Wayland, Arch-based" src="https://img.shields.io/badge/Wayland-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://github.com/kalachbeg/avela-shell/stargazers"><img alt="GitHub yıldızları" src="https://img.shields.io/github/stars/kalachbeg/avela-shell?style=for-the-badge&amp;labelColor=1c1b15&amp;color=777b22"></a>
+</p>
 
-Avela Shell, Linux'a yeni başlayanlar için yapıldı. Günlerce tema toplamadan, dosya düzenlemeden sakin ve güzel bir sistemin olur. KDE'de kalırsın ve istersen yine tek komutla kaldırırsın.
+<p align="center">
+  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, ortada dosya penceresi" width="100%">
+</p>
 
-![Aynı masaüstü dört farklı renkte](docs/images/colours.gif)
+<p align="center">
+  <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
+  <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
+  <a href="#colours"><kbd>&nbsp;Renkler&nbsp;</kbd></a>&nbsp;
+  <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
+  <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
+  <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
+</p>
+
+<br>
+
+Linux'ta güzel bir masaüstü kurmak çoğu zaman birbirine uymayan temalar, simge paketleri ve
+ayar dosyalarıyla geçen bir hafta demek. Avela Shell bunu tek seferde yapar: üst bar, dock,
+başlat menüsü, kontrol paneli, ayarlar, simgeler, duvar kâğıdı, terminal ve işe başlamak için
+gereken programlar, hepsi aynı sakin tarzda.
+
+Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bildiğin her şey
+çalışmaya devam eder ve tek komutla kaldırılır. Linux'a yeni başladıysan tam sana göre.
+
+---
+
+<a id="install"></a>
 
 ## Kurulum
 
-Wayland üzerinde çalışan **KDE Plasma 6.8 veya daha yeni** bir oturum gerekir. Arch tabanlı sistemlerde (Arch, CachyOS, EndeavourOS, Manjaro ve benzerleri) şunu Konsole'a yapıştır:
+Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, EndeavourOS, Manjaro ve Arch gibi Arch tabanlı sistemlerde Konsole'u aç ve yapıştır:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Önce ne yaptığını okumak istersen (iyi bir alışkanlıktır):
+Kurulum sırasıyla
+
+1. eksik paketleri listeler ve kurmadan önce sorar,
+2. şu anki panellerini, duvar kâğıdını ve görünümünü saklar,
+3. Avela'nın barını, dock'unu ve duvar kâğıdını yerleştirmeden önce sorar.
+
+Bir betiği çalıştırmadan önce okumayı seviyorsan:
 
 ```sh
 git clone https://github.com/kalachbeg/avela-shell.git
@@ -29,76 +70,168 @@ cd avela-shell
 ./install.sh
 ```
 
-Kurulum neyin eksik olduğunu gösterir. Paket kurmadan ve panellerini ve duvar kâğıdını değiştirmeden önce sorar. Eskileri saklanır.
-
 > [!NOTE]
-> Avela henüz çok yeni ve şimdiye kadar yalnızca Arch tabanlı sistemlerde kullanıldı. Diğer dağıtımlarda paketleri kendisi kuramaz; neyin eksik olduğunu söyler. Denersen sonucu yaz, çok işimize yarar.
+> Avela henüz yeni ve şimdiye kadar yalnızca Arch tabanlı sistemlerde kullanıldı. Diğer dağıtımlarda paketleri kendisi kuramaz ama neyin eksik olduğunu söyler. Fedora, openSUSE veya Debian'da denersen nasıl gittiğini lütfen yaz.
 
 <details>
 <summary><b>Neler kuruluyor?</b></summary>
+<br>
 
 | | |
-| --- | --- |
-| Gerekenler | Plasma parçaları, Python, ImageMagick, librsvg, layer-shell-qt |
-| Programlar | Dolphin, Konsole, Kate, Ark, Gwenview, Okular, Spectacle, Discover, btop, fastfetch, JetBrains Mono |
-| paru veya yay varsa AUR'dan | Darkly (uygulama stili), Better Blur DX (pencere bulanıklığı) |
+| :-- | :-- |
+| **Gerekenler** | Plasma parçaları, Python, ImageMagick, librsvg, layer-shell-qt |
+| **Programlar** | Dolphin, Konsole, Kate, Ark, Gwenview, Okular, Spectacle, Discover, btop, fastfetch, JetBrains Mono |
+| **paru veya yay ile AUR'dan** | Uygulama stili için Darkly, bulanıklık için Better Blur DX |
 
-`./install.sh --no-packages` bunların hiçbirini kurmaz, `--no-layout` panellerine ve duvar kâğıdına dokunmaz, `--help` diğer seçenekleri gösterir.
+| Seçenek | Ne yapar? |
+| :-- | :-- |
+| `--yes` | soru sormaz |
+| `--no-packages` | paket kurmaz |
+| `--no-layout` | panellerine ve duvar kâğıdına dokunmaz |
+| `--no-apply` | yalnızca dosyaları kopyalar |
+| `--logos` | kurulu programlarının logolarını da renge uydurur; bunlar bilgisayarında kalır |
 
 </details>
 
-## Neler var?
+<a id="tour"></a>
 
-| | |
-| --- | --- |
-| ![Başlat menüsü](docs/images/start-menu.png) | ![Kontrol paneli](docs/images/control-panel.png) |
-| **Başlat menüsü:** sabitlenen programlar, arama ve güç düğmeleri | **Kontrol paneli:** ağ, ses, parlaklık, müzik, renkler ve güç |
-| ![Ayarlar](docs/images/settings.png) | ![Launchpad](docs/images/launchpad.png) |
-| **Ayarlar:** on sade sayfa, gerisi Sistem Ayarları'nda açılır | **Launchpad:** bütün programlar tam ekranda |
+## Kısa bir tur
 
-- **Her şey tek renkte.** Duvar kâğıdını izlet, paletten seç ya da kendi rengini yap. Pencereler, paneller, klasörler, dosya simgeleri, Konsole ve btop birlikte değişir. Varsayılan tema avokado.
-- **Simgeler:** klasörler, dosya türleri, aygıtlar ve tepsi için tek bir mat stil.
-- **Üst bar:** hep görünür ya da ekran kenarına gelene kadar gizli.
-- **Hava:** istersen pencerelerin arkasında yavaşça yağan kar veya yağmur.
-- **Diller:** Türkçe, İngilizce ve Danca.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/start-menu.png" alt="Başlat menüsü" width="100%"><br>
+<b>Başlat menüsü</b><br>
+Sabitlenen programlar, arama ve güç düğmeleri. Yaz ve Enter'a bas.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/control-panel.png" alt="Kontrol paneli" width="100%"><br>
+<b>Kontrol paneli</b><br>
+Ağ, Bluetooth, ses, parlaklık, müzik, renkler ve güç tek yerde.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/settings.png" alt="Ayarlar" width="100%"><br>
+<b>Ayarlar</b><br>
+En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/launchpad.png" alt="Launchpad" width="100%"><br>
+<b>Launchpad</b><br>
+Bütün programlar tam ekranda, dock'tan tek tık uzakta.
+</td>
+</tr>
+</table>
+
+Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
+
+<a id="colours"></a>
+
+## Her şey tek renkte
+
+<p align="center">
+  <img src="docs/images/colours.gif" alt="Aynı masaüstü dört renk arasında değişiyor" width="100%">
+</p>
+
+Kontrol panelinden bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
+btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
+Varsayılan renk avokado.
+
+<p align="center">
+  <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
+</p>
+
+<a id="commands"></a>
 
 ## Komutlar
 
-```sh
-avela settings                  # ayarlar
-avela bar full|hidden           # üst bar: görünür | gizli
-avela weather off|snow|rain     # hava: kapalı | kar | yağmur
-avela color auto                # duvar kâğıdını izle
-avela color custom '#8fbad6'    # kendi rengin
-```
+Hepsi ayarlar penceresinde var. Terminali seviyorsan:
+
+| | |
+| :-- | :-- |
+| <code>avela settings</code> | ayarları açar |
+| <code>avela bar full&#124;hidden</code> | üst bar: hep görünür ya da gerekene kadar gizli |
+| <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
+| <code>avela color auto</code> | rengi duvar kâğıdından alır |
+| <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 
 Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 
-## Güncelleme ve kaldırma
+<a id="safety"></a>
 
-Güncellemek için kurulum komutunu yeniden çalıştır. Avela'yı kaldırıp eski panellerine, duvar kâğıdına ve görünümüne dönmek için:
+## Neyi değiştirir, nasıl geri alınır?
+
+- **Önce sorar.** `--yes` kullanmadıkça paketler ve paneller yalnızca sen evet deyince değişir.
+- **Ev klasöründe kalır.** Parolanı yalnızca paket yöneticisi ister.
+- **Kendi hâlindedir.** Hesap yok, takip yok. Kurulumdan sonra Avela internete bağlanmaz.
+- **Geri alınır.** Kaldırma betiği eski panellerini, duvar kâğıdını ve görünümünü geri getirir. Kurulan paketler sen kaldırana kadar kalır.
+
+**Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # ya da indirdiğin klasörde ./uninstall.sh
+~/.local/share/avela-source/uninstall.sh     # ya da kendi indirdiğin klasörde ./uninstall.sh
 ```
 
-Kurulan paketler kalır, onları paket yöneticinle kaldırabilirsin.
+<a id="questions"></a>
 
-## Katıl
+## Sorular
 
-Fikirler, hata bildirimleri, çeviriler ve kod katkıları beklenir. Programcı olman gerekmez. Formlar İngilizce ama Türkçe yazabilirsin.
+<details>
+<summary><b>Bu bir Linux dağıtımı mı?</b></summary>
+<br>
+Hayır. Zaten kullandığın KDE Plasma'nın üstüne kurulan bir katman.
+</details>
+
+<details>
+<summary><b>Normal KDE temalarını ve widget'larını kullanabilir miyim?</b></summary>
+<br>
+Evet. Bu hâlâ Plasma: widget ekle, panelleri taşı, temayı değiştir.
+</details>
+
+<details>
+<summary><b>Kendi duvar kâğıdımı kullanabilir miyim?</b></summary>
+<br>
+Tabii, güncelleme de onu değiştirmez. Otomatik renkte Avela ona uyar.
+</details>
+
+<details>
+<summary><b>Plasma güncellemesinden sonra bulanıklık kayboldu.</b></summary>
+<br>
+Better Blur DX her yeni Plasma sürümü için yeniden derlenmeli. <code>paru -S --rebuild kwin-effects-better-blur-dx</code> ile yeniden kur, sonra oturumu kapatıp aç.
+</details>
+
+<details>
+<summary><b>Hangi dilleri biliyor?</b></summary>
+<br>
+Türkçe, İngilizce ve Danca. Yeni bir dil, <code>shell/I18n.js</code> içinde bir sütun daha demek.
+</details>
+
+## Katkıda bulun
+
+Fikirler, hata bildirimleri, çeviriler ve kod katkıları beklenir; programcı olman gerekmez. Formlar İngilizce ama Türkçe yazabilirsin. Her değişiklik eklenmeden önce proje sahibi tarafından incelenir.
 
 - [Sorun bildir](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
 - [Soru sor ya da masaüstünü göster](https://github.com/kalachbeg/avela-shell/discussions)
-- [Nasıl katkı yapılır?](CONTRIBUTING.md)
+- [Katkı rehberi (İngilizce)](CONTRIBUTING.md)
 
-Her değişiklik, Avela'ya eklenmeden önce proje sahibi tarafından incelenir ve onaylanır.
+## Teşekkürler
 
-## Kullandığımız kaynaklar
+Avela başkalarının emeği üzerinde duruyor. Bu projelerin arkasındaki herkese teşekkürler:
 
-Avela başkalarının emeği üzerinde duruyor. [KDE Plasma](https://kde.org/plasma-desktop/), [Darkly](https://github.com/Bali10050/Darkly), [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx), [btop](https://github.com/aristocratos/btop), [fastfetch](https://github.com/fastfetch-cli/fastfetch), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) ve [Conflux](https://github.com/MoshiurRahmanAdib/Conflux-Icon-Theme) simgelerine teşekkürler. Ayrıntılar ve lisanslar [CREDITS.md](CREDITS.md) dosyasında.
+| Proje | Ne için? |
+| :-- | :-- |
+| [KDE Plasma ve Breeze](https://kde.org/plasma-desktop/) | masaüstünün kendisi ve eksikleri tamamlayan simgeler |
+| [Darkly](https://github.com/Bali10050/Darkly) | uygulama stili ve pencere çerçeveleri |
+| [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx) | pencerelerin arkasındaki bulanıklık |
+| [btop](https://github.com/aristocratos/btop) | sistem izleyici |
+| [fastfetch](https://github.com/fastfetch-cli/fastfetch) | terminalde sistem bilgisi |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | terminal yazı tipi |
+| [Conflux](https://github.com/MoshiurRahmanAdib/Conflux-Icon-Theme) | kuruluysa ek simgeler |
+
+Ayrıntılar ve lisanslar [CREDITS.md](CREDITS.md) dosyasında.
 
 ## Lisans
 
-[GPL-3.0-or-later](LICENSE)
+[GPL-3.0-or-later](LICENSE). Kullan, değiştir, paylaş ve açık tut.

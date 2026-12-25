@@ -1,27 +1,68 @@
 <p align="center">
+  <b>English</b> | <a href="README.tr.md">Türkçe</a> | <a href="README.da.md">Dansk</a>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, a calm desktop layer for KDE Plasma" width="860">
+    <img src="assets/banner-dark.png" alt="Avela Shell, a calm desktop layer for KDE Plasma" width="100%">
   </picture>
 </p>
 
-<p align="center"><b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.da.md">Dansk</a></p>
+<p align="center">
+  <b>A finished KDE Plasma desktop from one command, in the colour you like.</b>
+</p>
 
-One command turns a plain KDE Plasma 6 into a finished desktop: bar, dock, start menu, control panel, settings, icons, wallpaper, terminal and the programs you need to get going. One click then changes the colour of all of it.
+<p align="center">
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <img alt="Wayland, Arch-based" src="https://img.shields.io/badge/Wayland-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://github.com/kalachbeg/avela-shell/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/kalachbeg/avela-shell?style=for-the-badge&amp;labelColor=1c1b15&amp;color=777b22"></a>
+</p>
 
-Avela Shell is made for people who are new to Linux and want a calm, good-looking system without collecting themes and editing files for a week. You stay on KDE, and one command removes it again.
+<p align="center">
+  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom and a file window in between" width="100%">
+</p>
 
-![The same desktop in four colours](docs/images/colours.gif)
+<p align="center">
+  <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
+  <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
+  <a href="#colours"><kbd>&nbsp;Colours&nbsp;</kbd></a>&nbsp;
+  <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
+  <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
+  <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
+</p>
+
+<br>
+
+Setting up a good-looking Linux desktop usually means a week of themes, icon packs and
+config files that do not match. Avela Shell does it in one go: bar, dock, start menu, control
+panel, settings, icons, wallpaper, terminal and the programs you need to get going, all drawn
+in one calm style.
+
+It is not a new system. It sits on top of KDE Plasma, so everything you know from KDE
+still works, and one command takes it off again. If you are new to Linux, this is for you.
+
+---
+
+<a id="install"></a>
 
 ## Install
 
-You need a running **KDE Plasma 6.8 or newer** session on Wayland. On Arch-based systems (Arch, CachyOS, EndeavourOS, Manjaro and others) paste this into Konsole:
+You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as CachyOS, EndeavourOS, Manjaro and Arch itself, open Konsole and paste:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Prefer to read first? That is a good habit:
+The installer then
+
+1. lists the packages you are missing and asks before it installs them,
+2. saves your current panels, wallpaper and look,
+3. asks before it puts the Avela bar, dock and wallpaper in their place.
+
+If you like to read a script before you run it:
 
 ```sh
 git clone https://github.com/kalachbeg/avela-shell.git
@@ -29,76 +70,168 @@ cd avela-shell
 ./install.sh
 ```
 
-It shows what is missing and asks before it installs packages or replaces your panels and wallpaper. The old ones are saved.
-
 > [!NOTE]
-> Avela is young and has so far been used on Arch-based systems only. On other distributions the installer cannot fetch packages; it checks what you have and tells you what is missing. Reports are welcome.
+> Avela is young and has so far been used on Arch-based systems only. Elsewhere it cannot fetch packages, but it tells you what is missing. If you try it on Fedora, openSUSE or Debian, please write how it went.
 
 <details>
 <summary><b>What gets installed</b></summary>
+<br>
 
 | | |
-| --- | --- |
-| Needed | Plasma parts, Python, ImageMagick, librsvg, layer-shell-qt |
-| Programs | Dolphin, Konsole, Kate, Ark, Gwenview, Okular, Spectacle, Discover, btop, fastfetch, JetBrains Mono |
-| From the AUR, if you have paru or yay | Darkly (application style), Better Blur DX (window blur) |
+| :-- | :-- |
+| **Needed** | Plasma parts, Python, ImageMagick, librsvg, layer-shell-qt |
+| **Programs** | Dolphin, Konsole, Kate, Ark, Gwenview, Okular, Spectacle, Discover, btop, fastfetch, JetBrains Mono |
+| **From the AUR, with paru or yay** | Darkly for the application style, Better Blur DX for the blur |
 
-`./install.sh --no-packages` installs none of these, `--no-layout` keeps your panels and wallpaper, and `--help` lists the rest.
+| Option | Effect |
+| :-- | :-- |
+| `--yes` | no questions |
+| `--no-packages` | install no packages |
+| `--no-layout` | keep your own panels and wallpaper |
+| `--no-apply` | only copy the files |
+| `--logos` | also tone the logos of your installed programs; they stay on your computer |
 
 </details>
 
-## What you get
+<a id="tour"></a>
 
-| | |
-| --- | --- |
-| ![Start menu](docs/images/start-menu.png) | ![Control panel](docs/images/control-panel.png) |
-| **Start menu** with pinned programs, search and power buttons | **Control panel** for network, sound, brightness, media, colours and power |
-| ![Settings](docs/images/settings.png) | ![Launchpad](docs/images/launchpad.png) |
-| **Settings** on ten simple pages; the rest opens in System Settings | **Launchpad** with every program, full screen |
+## A tour
 
-- **One colour for everything.** Follow the wallpaper, pick from the palette or mix your own. Windows, panels, folders, file icons, Konsole and btop change together. The default is avocado.
-- **Icons** for folders, file types, devices and the tray in one matte style.
-- **Top bar** that is always visible, or hidden until you reach the screen edge.
-- **Weather**, if you like: slow snow or rain behind your windows.
-- **Languages:** English, Danish and Turkish.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/start-menu.png" alt="Start menu" width="100%"><br>
+<b>Start menu</b><br>
+Pinned programs, search and the power buttons. Type and press Enter.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/control-panel.png" alt="Control panel" width="100%"><br>
+<b>Control panel</b><br>
+Network, Bluetooth, sound, brightness, music, colours and power in one place.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/settings.png" alt="Settings" width="100%"><br>
+<b>Settings</b><br>
+The things people change most, on ten simple pages. The rest opens in System Settings.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/launchpad.png" alt="Launchpad" width="100%"><br>
+<b>Launchpad</b><br>
+Every program, full screen, one click from the dock.
+</td>
+</tr>
+</table>
+
+Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
+
+<a id="colours"></a>
+
+## One colour for everything
+
+<p align="center">
+  <img src="docs/images/colours.gif" alt="The same desktop changing between four colours" width="100%">
+</p>
+
+Pick a colour in the control panel and windows, panels, folders, file icons, Konsole and btop
+change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
+The default is avocado.
+
+<p align="center">
+  <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
+</p>
+
+<a id="commands"></a>
 
 ## Commands
 
-```sh
-avela settings
-avela bar full|hidden
-avela weather off|snow|rain
-avela color auto                # follow the wallpaper
-avela color custom '#8fbad6'
-```
+Everything is in the settings window. If you prefer the terminal:
+
+| | |
+| :-- | :-- |
+| <code>avela settings</code> | open the settings |
+| <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
+| <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
+| <code>avela color auto</code> | take the colour from the wallpaper |
+| <code>avela color custom '#8fbad6'</code> | use your own colour |
 
 If the shell does not find `avela`, use `~/.local/bin/avela`.
 
-## Update and remove
+<a id="safety"></a>
 
-Run the install command again to update. To remove Avela and get your old panels, wallpaper and look back:
+## What it changes, and how to undo it
+
+- **It asks first.** Packages and panels change only after you say yes, unless you use `--yes`.
+- **It stays in your home folder.** Only the package manager asks for your password.
+- **It keeps to itself.** No account, no tracking. After the installation, Avela does not go online.
+- **It can be undone.** The uninstaller brings back your old panels, wallpaper and look. Installed packages stay until you remove them.
+
+To **update**, run the install command again. To **remove** Avela:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your clone
+~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your own clone
 ```
 
-Installed packages stay; remove those with your package manager.
+<a id="questions"></a>
 
-## Take part
+## Questions
 
-Ideas, bug reports, translations and code are welcome. You do not need to be a programmer.
+<details>
+<summary><b>Is this a Linux distribution?</b></summary>
+<br>
+No. It is a layer for the KDE Plasma you already have.
+</details>
+
+<details>
+<summary><b>Can I still use normal KDE themes and widgets?</b></summary>
+<br>
+Yes. It is still Plasma: add widgets, move panels or switch themes as usual.
+</details>
+
+<details>
+<summary><b>Can I use my own wallpaper?</b></summary>
+<br>
+Of course, and an update will not replace it. With automatic colour, Avela adapts to it.
+</details>
+
+<details>
+<summary><b>The blur disappeared after a Plasma update.</b></summary>
+<br>
+Better Blur DX has to be rebuilt for each new Plasma version. Reinstall it with <code>paru -S --rebuild kwin-effects-better-blur-dx</code>, then log out and in.
+</details>
+
+<details>
+<summary><b>Which languages does it speak?</b></summary>
+<br>
+English, Danish and Turkish. A new language is one more column in <code>shell/I18n.js</code>.
+</details>
+
+## Contributing
+
+Ideas, bug reports, translations and code are welcome, and you do not have to be a programmer. The maintainer reviews every change before it becomes part of Avela.
 
 - [Report a problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Suggest something](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
-- [Ask or show your desktop](https://github.com/kalachbeg/avela-shell/discussions)
-- [How to contribute](CONTRIBUTING.md)
+- [Ask, or show your desktop](https://github.com/kalachbeg/avela-shell/discussions)
+- [Contribution guide](CONTRIBUTING.md)
 
-Every change is reviewed and approved by the maintainer before it becomes part of Avela.
+## Credits
 
-## Built on
+Avela stands on the work of others. Thank you to everyone behind these projects:
 
-Avela stands on the work of others. Thank you to [KDE Plasma](https://kde.org/plasma-desktop/), [Darkly](https://github.com/Bali10050/Darkly), [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx), [btop](https://github.com/aristocratos/btop), [fastfetch](https://github.com/fastfetch-cli/fastfetch), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and the [Conflux](https://github.com/MoshiurRahmanAdib/Conflux-Icon-Theme) icons. Details and licences are in [CREDITS.md](CREDITS.md).
+| Project | Used for |
+| :-- | :-- |
+| [KDE Plasma and Breeze](https://kde.org/plasma-desktop/) | the desktop itself, and icons that fill the gaps |
+| [Darkly](https://github.com/Bali10050/Darkly) | application style and window frames |
+| [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx) | blur behind windows |
+| [btop](https://github.com/aristocratos/btop) | system monitor |
+| [fastfetch](https://github.com/fastfetch-cli/fastfetch) | system information in the terminal |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | terminal font |
+| [Conflux](https://github.com/MoshiurRahmanAdib/Conflux-Icon-Theme) | extra icons, if you have them installed |
 
-## Licence
+More detail and licences are in [CREDITS.md](CREDITS.md).
 
-[GPL-3.0-or-later](LICENSE)
+## License
+
+[GPL-3.0-or-later](LICENSE). Use it, change it, share it, and keep it open.
