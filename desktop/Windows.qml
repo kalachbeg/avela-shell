@@ -23,8 +23,8 @@ Singleton {
     property string output: ""
     readonly property var screen: Quickshell.screens.find(s => s.name === output) ?? on(active?.area) ?? null
     function on(r) { return r ? Quickshell.screens.find(s => s.x === r.x && s.y === r.y) : undefined }
-    // a window fills this screen, on the desktop you see
-    function filled(screen) { return list.some(w => w.filled && !w.minimized && w.here && on(w.area) === screen) }
+    // a window fills this screen, on the desktop you see; the frame for taking a picture of the screen is not one
+    function filled(screen) { return list.some(w => w.filled && !/spectacle$/i.test(w.appId) && !w.minimized && w.here && on(w.area) === screen) }
 
     Kde.ActivityInfo { id: act }
     Kde.TasksModel {
