@@ -190,7 +190,7 @@ const table = {
     "Printing is not set up on this computer": ["Udskrivning er ikke sat op på denne computer", "Bu bilgisayarda yazdırma kurulu değil"],
     "Ready": ["Klar", "Hazır"],
     "Remove picture": ["Fjern billedet", "Resmi kaldır"],
-    "Rests behind full windows, in games and on battery": ["Hviler bag fulde vinduer, i spil og på batteri", "Tam ekran pencerelerde, oyunda ve pilde durur"],
+    "Rests behind full windows, in games and on battery": ["Hviler bag fulde vinduer, i spil og på batteri", "Ekranı dolduran pencerelerde, oyunda ve pilde durur"],
     "Resume": ["Genoptag", "Sürdür"],
     "Search again": ["Søg igen", "Yeniden ara"],
     "Shown when you log in and on the lock screen": ["Vises, når du logger ind, og på låseskærmen", "Girişte ve kilit ekranında görünür"],
