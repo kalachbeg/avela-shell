@@ -404,11 +404,20 @@ def picture():
         if m and os.path.isfile(m[1]): return m[1]
     return f
 LOGIN=os.environ.get('AVELA_LOGIN') or '/var/lib/avela-login/look'
+def locker(f):
+    """tells KDE's lock screen, when it wears Avela's face, which picture, sign and name to show; see lockscreen/"""
+    data=[H('~/.local/share')]+(os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+    if not any(os.path.exists(d+'/plasma/shells/avela.lock') for d in data): return
+    import pwd
+    have=dict(re.findall(r'(?m)^(avela\w+)=(.*)',section(read(H('~/.config/kscreenlockerrc')),'[Greeter][LnF][General]')))
+    for k,v in (('avelaPicture',f if os.path.isfile(f) else ''),('avelaSign',f'{ST}/marks/{conf()["mark"]}.svg'),('avelaName',pwd.getpwuid(os.getuid()).pw_gecos.split(',')[0])):
+        if have.get(k,'')!=v: run('kwriteconfig6','--file','kscreenlockerrc','--group','Greeter','--group','LnF','--group','General','--key',k,'--',v)
 def login(f=''):
     """gives the login screen a copy of the colours and the wallpaper; does nothing when it is not installed"""
+    f=f or picture(); locker(f)
     if not os.access(LOGIN,os.W_OK): return
     import pwd,shutil
-    u=pwd.getpwuid(os.getuid()); f=f or picture(); pic=''; face=''
+    u=pwd.getpwuid(os.getuid()); pic=''; face=''
     def small(src,name,size):
         tmp=f'{LOGIN}/.{os.getpid()}.{name}'
         ok=subprocess.run(['magick',src+'[0]','-auto-orient','-resize',size,'-strip','-quality','90',tmp],capture_output=True).returncode==0
