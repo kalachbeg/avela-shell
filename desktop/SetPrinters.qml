@@ -20,6 +20,8 @@ SetPage {
     function act(...args) { error = ""; good = ""; help.run(args) }
     function search() { found = []; looked = false; SetHelp.search.run(["found"]) }
     Component.onCompleted: look()
+    onGoodChanged: if (good) gone.restart()
+    Timer { id: gone; interval: 8000; onTriggered: pg.good = "" }
     Timer { interval: 4000; running: true; repeat: true; onTriggered: pg.look() }
     Connections {
         target: pg.help
@@ -50,7 +52,7 @@ SetPage {
     SetCard {
         icon: "printer"; title: T.tr("Printers"); visible: pg.d.service === "on"
         corner: SetPill { text: pg.adding ? T.tr("Close") : T.tr("Add printer"); on: pg.adding; onHit: { pg.adding = !pg.adding; if (pg.adding) pg.search() } }
-        SetEmpty { visible: pg.d.printers.length === 0; icon: "printer"; title: T.tr("No printers yet"); text: T.tr("Turn the printer on, connect it by cable or network, and choose Add printer.") }
+        SetEmpty { visible: pg.d.printers.length === 0 && !pg.adding; icon: "printer"; title: T.tr("No printers yet"); text: T.tr("Turn the printer on, connect it by cable or network, and choose Add printer.") }
         Repeater {
             model: ScriptModel { values: pg.d.printers.map(p => p.id) }
             ColumnLayout {
@@ -106,7 +108,7 @@ SetPage {
                 readonly property var fresh: pg.d.jobs.find(j => j.id === modelData)
                 onFreshChanged: if (fresh) j = fresh
                 text: j.name || T.tr("Untitled"); sub: (pg.d.printers.find(p => p.id === j.printer)?.name ?? j.printer) + " · " + Qt.locale().formattedDataSize(j.size, 0, Locale.DataSizeTraditionalFormat)
-                SetPill { text: T.tr("Cancel"); Accessible.name: T.tr("Cancel") + ": " + job.text; usable: !pg.help.working; onHit: pg.act("cancel", job.modelData) }
+                SetPill { text: T.tr("Cancel printing"); Accessible.name: T.tr("Cancel printing") + ": " + job.text; usable: !pg.help.working; onHit: pg.act("cancel", job.modelData) }
             }
         }
     }
