@@ -3,18 +3,23 @@
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 . lib/common.sh || exit 1
+script 'print(1)' >/dev/null 2>&1 || { echo "Log in to Plasma first, so that your old look can be restored." >&2; exit 1; }
 if [ -x "$app/bin/avela" ]; then "$app/bin/avela" weather off; fi
 systemctl --user disable --now avela-color.path avela-weather.service 2>/dev/null
 
 scheme=$(saved_value kdeglobals ColorScheme); icons=$(saved_value kdeglobals Theme); theme=$(saved_value plasmarc name)
-plasma-apply-colorscheme "${scheme:-BreezeDark}" >/dev/null; plasma-apply-desktoptheme "${theme:-default}" >/dev/null; set_icons "${icons:-breeze-dark}"
+plasma-apply-colorscheme "${scheme:-BreezeLight}" >/dev/null; plasma-apply-desktoptheme "${theme:-default}" >/dev/null; set_icons "${icons:-breeze}"
 restore_keys
+accent=$(saved_value kdeglobals AccentColor); [[ $accent =~ ^[0-9]+,[0-9]+,[0-9]+$ ]] && plasma-apply-colorscheme --accent-color "$(printf '#%02x%02x%02x' ${accent//,/ })" >/dev/null
+gsettings set org.gnome.desktop.interface icon-theme "${icons:-breeze}" 2>/dev/null
+for f in "$HOME"/.config/gtk-{3,4}.0/settings.ini; do [ -e "$f" ] && sed -i --follow-symlinks "s/^gtk-icon-theme-name=Avela$/gtk-icon-theme-name=${icons:-breeze}/" "$f"; done
 qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1
 
 appletsrc=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc again=0
 if [ -e "$state/panels-before" ] && grep -q '^plugin=avela\.' "$appletsrc" 2>/dev/null; then
   cp "$appletsrc" "$HOME/.config/avela-panels.bak"
-  systemctl --user stop plasma-plasmashell; cp "$state/panels-before" "$appletsrc"; again=1
+  systemctl --user stop plasma-plasmashell; kquitapp6 plasmashell 2>/dev/null; sleep 1      # it would write its own version over the file
+  cp "$state/panels-before" "$HOME/.config/panels-before-avela.bak"; cp "$state/panels-before" "$appletsrc"; again=1
 fi
 rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/plasma/desktoptheme/avela" "${HOME:?}/.local/state/avela"
 for n in launcher launchpad controlpanel trash desktops windowtitle load; do rm -rf "${data:?}/plasma/plasmoids/avela.$n"; done

@@ -28,7 +28,7 @@ if len(sys.argv)==3:
     if k in K:
         f,g,n,_,rx=K[k]
         if not re.fullmatch(rx,v): sys.exit('invalid value')
-        subprocess.run(['kwriteconfig6','--notify','--file',f,*grp(g),'--key',n,v])
+        subprocess.run(['kwriteconfig6','--notify','--file',f,*grp(g),'--key',n,'--',v])
         if f=='powerdevilrc': out('qdbus6','org.kde.Solid.PowerManagement','/org/kde/Solid/PowerManagement','org.kde.Solid.PowerManagement.reparseConfiguration'); out('qdbus6','org.kde.Solid.PowerManagement','/org/kde/Solid/PowerManagement','org.kde.Solid.PowerManagement.refreshStatus')
         if f=='kscreenlockerrc': out('qdbus6','org.freedesktop.ScreenSaver','/ScreenSaver','org.kde.screensaver.configure')
         if k in('anim','single'): out('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:3','int32:0')

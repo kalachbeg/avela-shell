@@ -20,7 +20,7 @@ ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty |
 
 # ---- packages
 # what Avela needs, then the programs that make a new system ready to use
-need=(python imagemagick librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings)
+need=(python imagemagick librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support)
 apps=(dolphin konsole kate ark gwenview okular spectacle discover btop fastfetch ttf-jetbrains-mono)
 aur=(darkly-bin kwin-effects-better-blur-dx)       # application style and window blur
 has_aur() { case $1 in darkly-bin) pacman -Qq darkly >/dev/null 2>&1 || pacman -Qq darkly-bin >/dev/null 2>&1 ;; *) pacman -Qq "$1" >/dev/null 2>&1 ;; esac; }
@@ -31,7 +31,7 @@ if [ $packages = 1 ] && command -v pacman >/dev/null; then
   quiet=(); [ $yes = 0 ] || quiet=(--noconfirm)
   if [ ${#missing[@]} -gt 0 ]; then
     say "These packages are missing:"; note "${missing[*]}"; note "Installing them also updates your system, as Arch requires."
-    if ask "Install them?"; then sudo pacman -Syu --needed "${quiet[@]}" "${missing[@]}" < /dev/tty; fi
+    if ask "Install them?"; then sudo pacman -Syu --needed "${quiet[@]}" "${missing[@]}" < /dev/tty || note "Packages were not installed. Continuing with what is there."; fi
   fi
   if [ ${#extra[@]} -gt 0 ] && [ -n "$helper" ]; then
     say "Style and blur come from the AUR, which is maintained by users:"; note "${extra[*]}"
@@ -44,6 +44,7 @@ fi
 lack=(); for c in python3 magick qml6 qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
 if [ $logos = 1 ] && ! command -v rsvg-convert >/dev/null; then lack+=(rsvg-convert); fi
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
+case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
 if [ $apply = 1 ] && ! script 'print(1)' >/dev/null 2>&1; then echo "Plasma is not running. Log in to a Plasma session, or use --no-apply." >&2; exit 1; fi
 
@@ -81,9 +82,11 @@ kbuildsycoca6 >/dev/null 2>&1 || true
 # ---- look
 say "Switching the desktop to Avela"
 appletsrc=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
-[ -e "$state/panels-before" ] || [ ! -e "$appletsrc" ] || cp "$appletsrc" "$state/panels-before"
+if [ ! -e "$state/installed" ]; then      # an update keeps what you changed since
 scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
-case $scheme in AvelaMat*) ;; *) set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true ;; esac
+case $scheme in AvelaMat*) ;; *)
+  accent=$(kreadconfig6 --file kdeglobals --group General --key AccentColor); [ -z "$accent" ] || set_key kdeglobals General AccentColor "$accent"      # the colour engine removes it
+  set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true ;; esac
 [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || { set_key kdeglobals Icons Theme Avela; set_icons Avela; }
 [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = avela ] || { set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; }
 [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
@@ -101,6 +104,7 @@ if [ -e "$plugins/kwin/effects/plugins/better_blur_dx.so" ]; then
   fi
 else set_key kwinrc Plugins blurEnabled true; fi
 qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+fi
 
 if command -v btop >/dev/null && [ ! -e "$HOME/.config/btop/btop.conf" ]; then
   mkdir -p "$HOME/.config/btop/themes"; printf 'color_theme = "%s"\ntheme_background = False\n' "$HOME/.config/btop/themes/avela.theme" > "$HOME/.config/btop/btop.conf"
@@ -109,14 +113,19 @@ fi
 # ---- panels and wallpaper
 if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/null; then
   if ask "Replace your panels and wallpaper with those of Avela? The old ones are backed up."; then
-    script "$(cat lib/layout.js)" >/dev/null
+    if [ -e "$appletsrc" ]; then
+      if [ -e "$state/panels-before" ] && grep -q '^plugin=avela\.' "$appletsrc"; then cp "$appletsrc" "$HOME/.config/avela-panels.bak"
+      else cp "$appletsrc" "$state/panels-before"; fi
+    fi
+    script "$(cat lib/layout.js)" >/dev/null || note "The panels could not be created. Add the Avela widgets by right-clicking a panel."
     if [ -e "$data/wallpapers/avela-dark.png" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-dark.png" >/dev/null || true; fi
   fi
 fi
 
-"$app/color/avela-color" --force
+"$app/color/avela-color" --force || note "The colours could not be applied. Try: avela color palette"
 systemctl --user daemon-reload
-systemctl --user enable --now avela-color.path 2>/dev/null
+systemctl --user enable --now avela-color.path 2>/dev/null || note "The colour service did not start. Log out and in, then run the installer again."
+touch "$state/installed"
 say "Avela is ready."
 note "Settings: open the start menu and type Settings, or run: avela settings"
 note "Remove:   $(pwd)/uninstall.sh"

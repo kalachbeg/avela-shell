@@ -8,15 +8,17 @@ note() { printf '  %s\n' "$*"; }
 set_key() {
   mkdir -p "$state"; touch "$saved"
   if ! grep -qF "$1"$'\t'"$2"$'\t'"$3"$'\t' "$saved"; then
-    printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$(kreadconfig6 --file "$1" --group "$2" --key "$3")" >> "$saved"
+    local v; v=$(kreadconfig6 --file "$1" --group "$2" --key "$3"); v=${v//\\/\\\\}; v=${v//$'\n'/\\n}; v=${v//$'\t'/\\t}      # one line per setting
+    printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$v" >> "$saved"
   fi
-  kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" "$4"
+  kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" -- "$4"
 }
 restore_keys() {
   [ -e "$saved" ] || return 0
   while IFS= read -r line; do
     IFS=$'\x1f' read -r f g k v <<< "${line//$'\t'/$'\x1f'}"
-    if [ -n "$v" ]; then kwriteconfig6 --notify --file "$f" --group "$g" --key "$k" "$v"
+    [ -n "$k" ] || continue
+    if [ -n "$v" ]; then kwriteconfig6 --notify --file "$f" --group "$g" --key "$k" -- "$(printf '%b' "$v")"
     else kwriteconfig6 --notify --file "$f" --group "$g" --key "$k" --delete; fi
   done < "$saved"
 }
