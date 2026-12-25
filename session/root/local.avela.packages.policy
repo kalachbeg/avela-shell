@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Avela</vendor>
+  <action id="local.avela.packages.update">
+    <description>Install all waiting updates</description>
+    <description xml:lang="da">Installer alle ventende opdateringer</description>
+    <description xml:lang="tr">Bekleyen tüm güncellemeleri kur</description>
+    <message>Your password is needed to install the updates</message>
+    <message xml:lang="da">Din adgangskode skal bruges for at installere opdateringerne</message>
+    <message xml:lang="tr">Güncellemeleri kurmak için parolan gerekiyor</message>
+    <icon_name>system-software-update</icon_name>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/lib/avela/packages</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">update</annotate>
+  </action>
+  <action id="local.avela.packages.remove">
+    <description>Remove a program</description>
+    <description xml:lang="da">Fjern et program</description>
+    <description xml:lang="tr">Bir programı kaldır</description>
+    <message>Your password is needed to remove the program</message>
+    <message xml:lang="da">Din adgangskode skal bruges for at fjerne programmet</message>
+    <message xml:lang="tr">Programı kaldırmak için parolan gerekiyor</message>
+    <icon_name>edit-delete</icon_name>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/lib/avela/packages</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">remove</annotate>
+  </action>
+</policyconfig>

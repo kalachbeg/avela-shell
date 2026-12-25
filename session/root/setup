@@ -1,0 +1,18 @@
+#!/bin/sh
+# Puts the part that installs updates and removes programs in place, or takes it away again. Run as root; install.sh --updates does it for you.
+#   setup            two files, owned by root: the program and who may use it
+#   setup --remove   takes the two files away; the logs stay in /var/log/avela-packages
+# AVELA_ROOT=folder works in that folder instead of on the computer, for tests.
+set -eu
+from=$(dirname "$(readlink -f "$0")") R=${AVELA_ROOT:-}
+if [ -n "$R" ]; then own=""; else own="-o root -g root"; [ "$(id -u)" = 0 ] || { echo "This needs root: sudo $0" >&2; exit 1; }; fi
+lib=$R/usr/local/lib/avela rules=$R/usr/share/polkit-1/actions
+case ${1:-} in
+  "") install -d $own -m 755 "$lib" "$rules"
+      install $own -m 755 "$from/packages" "$lib/packages.new"; mv "$lib/packages.new" "$lib/packages"
+      install $own -m 644 "$from/local.avela.packages.policy" "$rules/" ;;
+  --remove)
+      if [ -z "$R" ] && systemctl -q is-active avela-packages.service; then echo "Something is being installed or removed right now. Try again afterwards." >&2; exit 1; fi
+      rm -f "$rules/local.avela.packages.policy" "$lib/packages"; rmdir "$lib" 2>/dev/null || true ;;
+  *) sed -n '2,5p' "$0" | cut -c3-; exit 2 ;;
+esac
