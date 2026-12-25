@@ -9,12 +9,14 @@ Singleton {
     signal key(string owner, string name, bool down)
     signal osd(string what, var args)       // a sign to show: org.kde.osdService
     signal asked(string what, var args)     // something for Plasma's shell: org.kde.PlasmaShell
+    // only the shell answers keys. The settings are a program of their own and may outlive a restart of the shell: they would keep the keys
+    property bool on: false
     property var all: []
     function add(h) { all.push(h); if (bridge.running) send(h) }
     function remove(h) { all = all.filter(x => x !== h) }
     function send(h) { bridge.write(JSON.stringify({ component: h.owner, action: h.name, keys: h.keys, title: h.text, group: h.owner === "avela" ? "Avela" : h.owner }) + "\n") }
     Process {
-        id: bridge; running: true; stdinEnabled: true
+        id: bridge; running: root.on; stdinEnabled: true
         command: ["python3", "-I", Prefs.folder + "/session/bridge.py"]
         onStarted: { for (const h of root.all) root.send(h) }
         stdout: SplitParser { onRead: line => {
@@ -24,5 +26,5 @@ Singleton {
         stderr: SplitParser { onRead: line => console.warn("keys:", line) }
         onExited: again.start()
     }
-    Timer { id: again; interval: 5000; onTriggered: bridge.running = true }
+    Timer { id: again; interval: 5000; onTriggered: bridge.running = Qt.binding(() => root.on) }
 }

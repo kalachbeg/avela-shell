@@ -53,7 +53,7 @@ PanelWindow {
         id: face
         readonly property real full: col.height + 20
         width: grid.width + 20; height: Math.round(full * win.up); anchors.bottom: parent.bottom; clip: true; opacity: Math.min(1, win.up * 1.6)
-        x: Math.max(8, Math.min(win.screen.width - width - 8, win.left + (win.at ? win.at.parent.x + win.at.x + win.at.width / 2 : 0) - width / 2))
+        x: Math.max(8, Math.min(win.screen.width - width - 8, win.left + (win.at?.parent ? win.at.parent.x + win.at.x + win.at.width / 2 : 0) - width / 2))
         HoverHandler { id: hand; onHoveredChanged: if (hovered) gone.stop(); else if (!win.next) gone.restart() }
         Column {
             id: col; x: 10; y: 10; spacing: 8

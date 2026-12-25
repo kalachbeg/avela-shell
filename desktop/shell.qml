@@ -25,6 +25,7 @@ ShellRoot {
     VolumeHint {}
     Hint {}
     PlasmaKeys {}
+    Binding { target: Hotkeys; property: "on"; value: true }
     Lock {}
     Notifications {}
     History {}
