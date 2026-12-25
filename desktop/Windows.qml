@@ -14,7 +14,7 @@ Singleton {
     function goTo(d) { Quickshell.execDetached(["busctl", "--user", "set-property", "org.kde.KWin", "/VirtualDesktopManager", "org.kde.KWin.VirtualDesktopManager", "current", "s", d.id]) }
     function step(d) { const n = desktops.length, i = desktops.findIndex(x => x.id === vd.currentDesktop) + d; if (n > 1 && (vd.navigationWrappingAround || i >= 0 && i < n)) goTo(desktops[(i + n) % n]) }
 
-    // ---- windows, in the order they were opened: [{ id, appId, title, active, minimized, filled (maximised or full screen), full (full screen only), pid, here (on the desktop you see), area (its screen) }]
+    // ---- windows, in the order they were opened: [{ id, appId, title, active, minimized, filled (maximised or full screen), full (full screen only), pid, here (on the desktop you see), area (its screen), secret (wants to be in no picture) }]
     property var cells: []
     readonly property var list: cells.filter(c => c.real).map(c => c.it)
     readonly property var active: list.find(w => w.active) ?? null
@@ -41,7 +41,7 @@ Singleton {
             readonly property string id: String(model.WinIdList?.[0] ?? "")
             readonly property bool here: model.IsOnAllVirtualDesktops === true || (model.VirtualDesktops ?? []).includes(vd.currentDesktop)
             readonly property var it: ({ id: id, appId: String(model.AppId ?? "").replace(/\.desktop$/, ""), title: model.display ?? "", active: model.IsActive === true, minimized: model.IsMinimized === true,
-                filled: model.IsMaximized === true || model.IsFullScreen === true, full: model.IsFullScreen === true, pid: Number(model.AppPid ?? 0), here: here, area: model.ScreenGeometry })
+                filled: model.IsMaximized === true || model.IsFullScreen === true, full: model.IsFullScreen === true, pid: Number(model.AppPid ?? 0), here: here, area: model.ScreenGeometry, secret: model.IsExcludedFromCapture === true })
         }
         onObjectAdded: (i, o) => { const c = root.cells.slice(); c.splice(i, 0, o); root.cells = c }
         onObjectRemoved: (i, o) => root.cells = root.cells.filter(c => c !== o)

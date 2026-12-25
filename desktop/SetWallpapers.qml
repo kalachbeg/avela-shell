@@ -59,6 +59,7 @@ Item {
                     }
                 }
                 SetCard { SetLine { icon: "preferences-desktop-color"; text: T.tr("Colours from the wallpaper"); sub: T.tr("Bar, menus, folders and icons follow it at once."); SetSwitch { name: T.tr("Colours from the wallpaper"); usable: Colours.st.mode !== ""; on: Colours.st.mode === "auto"; onHit: Colours.choose(on ? "palette" : "auto", "", {}) } } }
+                SetLive { onChosen: f => pg.pick(f) }
             }
         }
         delegate: Item {

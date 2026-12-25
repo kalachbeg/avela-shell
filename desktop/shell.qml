@@ -21,6 +21,7 @@ ShellRoot {
     Launchpad {}
     Welcome {}
     ControlPanel {}
+    PhonePanel {}
     VolumeHint {}
     Hint {}
     PlasmaKeys {}
@@ -30,5 +31,6 @@ ShellRoot {
     Clipboard {}
     TrayMenu {}
     DeskPopup {}
+    BackupWatch {}
     Moods {}
 }
