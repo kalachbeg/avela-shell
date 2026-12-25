@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>A finished KDE Plasma desktop from one command, in the colour you like.</b>
+  <b>🥑 A finished KDE Plasma desktop from one command, in the colour you like.</b>
 </p>
 
 <p align="center">
@@ -136,7 +136,7 @@ Also in the box: icons for folders, file types, devices and the tray, a top bar 
 
 Pick a colour in the control panel and windows, panels, folders, file icons, Konsole and btop
 change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
-The default is avocado.
+The default is, of course, avocado 🥑
 
 <p align="center">
   <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
@@ -235,3 +235,7 @@ More detail and licences are in [CREDITS.md](CREDITS.md).
 ## License
 
 [GPL-3.0-or-later](LICENSE). Use it, change it, share it, and keep it open.
+
+<p align="center">
+  <sub>Made with 🥑 for calm desktops. If you like it, a ⭐ helps others find it.</sub>
+</p>

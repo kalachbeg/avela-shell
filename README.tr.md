@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Tek komutla hazır bir KDE Plasma masaüstü, hem de istediğin renkte.</b>
+  <b>🥑 Tek komutla hazır bir KDE Plasma masaüstü, hem de istediğin renkte.</b>
 </p>
 
 <p align="center">
@@ -136,7 +136,7 @@ Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, i
 
 Kontrol panelinden bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
 btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
-Varsayılan renk avokado.
+Varsayılan renk tabii ki avokado 🥑
 
 <p align="center">
   <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
@@ -235,3 +235,7 @@ Ayrıntılar ve lisanslar [CREDITS.md](CREDITS.md) dosyasında.
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE). Kullan, değiştir, paylaş ve açık tut.
+
+<p align="center">
+  <sub>Sakin masaüstleri için 🥑 ile yapıldı. Beğendiysen bir ⭐ başkalarının da bulmasını sağlar.</sub>
+</p>

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Et færdigt KDE Plasma-skrivebord med én kommando, i den farve du kan lide.</b>
+  <b>🥑 Et færdigt KDE Plasma-skrivebord med én kommando, i den farve du kan lide.</b>
 </p>
 
 <p align="center">
@@ -136,7 +136,7 @@ Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje
 
 Vælg en farve i kontrolpanelet, så skifter vinduer, paneler, mapper, filikoner, Konsole og btop
 sammen. Tag en fra paletten, bland din egen, eller lad Avela følge din baggrund.
-Standardfarven er avocado.
+Standardfarven er selvfølgelig avocado 🥑
 
 <p align="center">
   <img src="docs/palette.svg" alt="Paletten: Avocado, Eng, Smør, Kaffe, Terrakotta, Rose, Lavendel, Himmel, Hav og Sten" width="640">
@@ -235,3 +235,7 @@ Flere detaljer og licenser står i [CREDITS.md](CREDITS.md).
 ## Licens
 
 [GPL-3.0-or-later](LICENSE). Brug det, ret i det, del det, og hold det åbent.
+
+<p align="center">
+  <sub>Lavet med 🥑 til rolige skriveborde. Kan du lide det, hjælper en ⭐ andre med at finde det.</sub>
+</p>
