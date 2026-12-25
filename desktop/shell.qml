@@ -11,11 +11,15 @@ ShellRoot {
             id: screen
             required property var modelData
             Wallpaper { screen: screen.modelData }
+            Weather { screen: screen.modelData }
             TopBar { screen: screen.modelData }
             Dock { screen: screen.modelData }
         }
     }
     StartMenu {}
     Launchpad {}
+    ControlPanel {}
+    VolumeHint {}
+    Lock {}
     Notifications {}
 }

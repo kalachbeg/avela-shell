@@ -9,8 +9,9 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "#1b1a19"
     Image {
-        anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
-        sourceSize: Qt.size(width, height)
-        source: "file://" + Quickshell.env("HOME") + "/.local/share/wallpapers/avela-dark.png"
+        id: pic
+        anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; retainWhileLoading: true
+        sourceSize: Qt.size(width, height); source: Picture.source
+        onStatusChanged: if (status === Image.Error && source !== Picture.own) source = Picture.own
     }
 }

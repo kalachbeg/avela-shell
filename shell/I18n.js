@@ -130,6 +130,8 @@ const table = {
     "Trash": ["Papirkurv", "Çöp kutusu"],
     "Turn off for even movement in games": ["Slå fra for ens bevægelse i spil", "Oyunlarda eşit hareket için kapat"],
     "Turn off the screen after": ["Sluk skærmen efter", "Ekranı kapat"],
+    "Password": ["Adgangskode", "Parola"],
+    "Wrong password": ["Forkert adgangskode", "Yanlış parola"],
     "Unpin": ["Frigør", "Sabitlemeyi kaldır"],
     "Uptime": ["Oppetid", "Açık kalma"],
     "Vivid": ["Klar", "Canlı"],

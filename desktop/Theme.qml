@@ -8,6 +8,9 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property color accent: store.accent
     readonly property color ink: "#f7f5f1"
+    readonly property color dim: Qt.alpha(ink, .68)
+    readonly property color dark: "#1f1a16"      // text on the accent
+    readonly property color fill: Qt.darker(accent, 1.12)
     readonly property color soft: "#b3a99d"
     readonly property color base: { const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }
     readonly property color surface: Qt.alpha(base, .9)

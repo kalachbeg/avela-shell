@@ -8,13 +8,17 @@ PanelWindow {
     id: bar
     WlrLayershell.namespace: "avela-bar"
     anchors { top: true; left: true; right: true }
-    margins { top: 8; left: 8; right: 8 }
+    // hidden: it waits above the screen and comes when the pointer touches the edge
+    readonly property bool away: Prefs.bar === "hidden" && !over.hovered && Ui.popup === ""
+    margins { top: away ? -34 : 8; left: 8; right: 8 }
+    exclusiveZone: Prefs.bar === "hidden" ? 0 : 44
     implicitHeight: 36
     color: "transparent"
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
+    HoverHandler { id: over }
     Surface {
-        anchors.fill: parent
+        anchors.fill: parent; opacity: bar.away ? 0 : 1
         Row {
             anchors { left: parent.left; leftMargin: 7; top: parent.top; bottom: parent.bottom }
             MouseArea {
@@ -57,7 +61,7 @@ PanelWindow {
         }
 
         Row {
-            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
             spacing: 16
             Load { anchors.verticalCenter: parent.verticalCenter }
             Row {
@@ -74,7 +78,7 @@ PanelWindow {
                     }
                 }
             }
-            Indicators { anchors.verticalCenter: parent.verticalCenter }
+            Indicators { anchors.verticalCenter: parent.verticalCenter; onOpened: Ui.toggle("control", bar.screen) }
         }
     }
 }

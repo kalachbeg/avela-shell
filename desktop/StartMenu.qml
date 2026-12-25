@@ -100,12 +100,12 @@ PanelWindow {
             Row {
                 anchors { right: parent.right; bottom: parent.bottom } spacing: 2
                 Repeater {      // the first click asks, the second one does it
-                    model: [["system-log-out-symbolic", T.tr("Log out"), () => Windows.leave()], ["system-suspend-symbolic", T.tr("Sleep"), () => Quickshell.execDetached(["systemctl", "suspend"])],
+                    model: [["system-lock-screen-symbolic", T.tr("Lock"), () => Ui.lock(), true], ["system-log-out-symbolic", T.tr("Log out"), () => Windows.leave()], ["system-suspend-symbolic", T.tr("Sleep"), () => Quickshell.execDetached(["systemctl", "suspend"])],
                             ["system-reboot-symbolic", T.tr("Restart"), () => Quickshell.execDetached(["systemctl", "reboot"])], ["system-shutdown-symbolic", T.tr("Shut down"), () => Quickshell.execDetached(["systemctl", "poweroff"])]]
                     MouseArea {
                         id: pw; required property var modelData
                         width: 36; height: 34; hoverEnabled: true
-                        onClicked: { if (menu.sure === modelData[1]) { Ui.close(); modelData[2]() } else menu.sure = modelData[1] }
+                        onClicked: { if (modelData[3] || menu.sure === modelData[1]) { Ui.close(); modelData[2]() } else menu.sure = modelData[1] }
                         Rectangle { anchors.fill: parent; radius: 12; color: Theme.ink; opacity: menu.sure === pw.modelData[1] ? .2 : pw.containsMouse ? .12 : 0 }
                         Icon { anchors.centerIn: parent; implicitSize: 18; name: pw.modelData[0]; opacity: pw.containsMouse ? 1 : .75 }
                         QQC.ToolTip { visible: pw.containsMouse; delay: 500; text: pw.modelData[1] }

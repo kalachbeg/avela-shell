@@ -33,7 +33,7 @@ hl.config({
     },
     animations = { enabled = true },
     input = { follow_mouse = 2, touchpad = { natural_scroll = true } },      -- a click gives focus, not the pointer passing by
-    misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)", focus_on_activate = true },
+    misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)", focus_on_activate = true, allow_session_lock_restore = true },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
 
@@ -59,7 +59,7 @@ end
 
 ---- windows float like on any desktop; Super+T puts one in the grid
 hl.window_rule({ name = "avela-float", match = { class = ".*" }, float = true })
-for _, n in ipairs({ "bar", "dock", "start", "launchpad", "notifications" }) do
+for _, n in ipairs({ "bar", "dock", "start", "launchpad", "control", "hint", "notifications" }) do
     hl.layer_rule({ name = "avela-" .. n, match = { namespace = "^avela-" .. n .. "$" }, blur = true, ignore_alpha = 0.4 })
 end
 
@@ -67,6 +67,7 @@ end
 local key = function(k, what, opt) hl.bind("SUPER + " .. k, what, opt) end
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(shell .. "toggle start"), { release = true })
 key("A", hl.dsp.exec_cmd(shell .. "toggle launchpad"))
+key("L", hl.dsp.exec_cmd(shell .. "lock"))
 key("Q", hl.dsp.window.close())
 key("T", hl.dsp.window.float({ action = "toggle" }))
 key("M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

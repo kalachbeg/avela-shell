@@ -1,0 +1,24 @@
+import QtQuick
+Rectangle {
+    id: bar
+    property string icon
+    property real value: 0
+    property bool muted: false
+    property bool clickable: false
+    signal moved(real v)
+    signal iconClicked()
+    readonly property real shown: drag.pressed && !drag.onIcon ? drag.v : value
+    implicitHeight: 36; radius: 12; color: Qt.alpha(Theme.ink, .12)
+    Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? "#5c5148" : Theme.fill }
+    Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: bar.icon; dark: !bar.muted }
+    Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? Theme.dark : Theme.ink; font.pixelSize: 12; font.features: { "tnum": 1 } }
+    MouseArea {
+        id: drag; anchors.fill: parent; preventStealing: true
+        property real v: 0; property int sum: 0; property bool onIcon: false
+        function at(x) { return Math.max(0, Math.min(1, x / width)) }
+        onPressed: e => { onIcon = bar.clickable && e.x < 34; v = onIcon ? bar.value : at(e.x); if (!onIcon) bar.moved(v) }
+        onPositionChanged: e => { if (!onIcon) { v = at(e.x); bar.moved(v) } }
+        onReleased: if (onIcon) bar.iconClicked()
+        onWheel: e => { sum += e.angleDelta.y; const n = Math.trunc(sum / 120); if (n) { sum -= n * 120; bar.moved(Math.max(0, Math.min(1, bar.value + n * .05))) } }
+    }
+}

@@ -5,6 +5,7 @@ avela-color auto [n]       colour n (0-4) from the wallpaper, follows wallpaper 
 avela-color palette [hex]  a ready colour, without hex the last one used
 avela-color custom [hex]   own colour, without hex the last one used ('#rrggbb' alone does the same)
 avela-color status         state as JSON
+avela-color wallpaper      the wallpaper as a picture file
 """
 import colorsys, fcntl, json, os, re, subprocess, sys, time
 H=os.path.expanduser; D=H('~/.local/share/avela/color'); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
@@ -207,9 +208,17 @@ def settle(c):
     elif c['mode']=='palette': c['accent']=c['lastPalette']
     elif c['mode']=='custom': c['accent']=c['custom']
     save(c)
+def picture():
+    """the wallpaper as a still picture; a live one has only a small preview, then the picture of the lock screen is better"""
+    f=wallpaper()
+    if not f or os.path.basename(f).startswith('preview.'):
+        m=re.search(r'(?m)^Image=(?:file://)?(/.*)',read(H('~/.config/kscreenlockerrc')))
+        if m and os.path.isfile(m[1]): return m[1]
+    return f
 def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]
+    if a==['wallpaper']: print(picture()); return
     if a and a[0] not in ('status','auto','palette','custom'): sys.exit(__doc__)
     if a[:1]==['status']:
         with Lock('choice.lock'):

@@ -1,27 +1,25 @@
 import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
-import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
-// Network, Bluetooth and sound at a glance. The wheel changes the volume, the middle button mutes.
+// Network, Bluetooth and sound at a glance. A click opens the control panel, the wheel changes the volume, the middle button mutes.
 MouseArea {
     id: root
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var audio: sink?.ready ? sink.audio : null
-    readonly property real volume: audio?.volume ?? 0
+    signal opened()
     readonly property var link: Networking.devices.values.find(d => d.connected) ?? null
-    readonly property bool bt: Bluetooth.defaultAdapter?.enabled ?? false
+    readonly property var battery: UPower.displayDevice?.isLaptopBattery ? UPower.displayDevice : null
     property int sum: 0
-    implicitWidth: icons.implicitWidth; implicitHeight: 26; acceptedButtons: Qt.MiddleButton
-    PwObjectTracker { objects: [root.sink] }
-    onClicked: if (audio) audio.muted = !audio.muted
-    onWheel: e => { sum += e.angleDelta.y; while (Math.abs(sum) >= 120) { const s = sum > 0 ? 1 : -1; sum -= 120 * s; if (audio) { audio.volume = Math.max(0, Math.min(1, volume + .05 * s)); if (s > 0) audio.muted = false } } }
+    implicitWidth: icons.implicitWidth + 16; implicitHeight: 36; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+    onClicked: e => { if (e.button === Qt.MiddleButton) { if (Sound.out) Sound.out.muted = !Sound.muted } else opened() }
+    onWheel: e => { sum += e.angleDelta.y; while (Math.abs(sum) >= 120) { const s = sum > 0 ? 1 : -1; sum -= 120 * s; Sound.set(Sound.out, Sound.volume + .05 * s) } }
+    Rectangle { anchors { fill: parent; topMargin: 7; bottomMargin: 7 } radius: height / 2; color: Theme.ink; opacity: Ui.popup === "control" ? .16 : root.containsMouse ? .09 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+    Rectangle { visible: Ui.popup === "control"; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: parent.width - 6; height: 3; color: Theme.accent }
     Row {
-        id: icons; anchors.verticalCenter: parent.verticalCenter; spacing: 9
+        id: icons; anchors.centerIn: parent; spacing: 9
         Repeater {
             model: [!root.link ? "network-wired-disconnected" : root.link.type === DeviceType.Wifi ? "network-wireless-connected-100" : "network-wired-activated",
-                    root.bt ? "network-bluetooth" : "bluetooth-disabled",
-                    !root.audio || root.audio.muted || root.volume < .005 ? "audio-volume-muted" : root.volume < .34 ? "audio-volume-low" : root.volume < .67 ? "audio-volume-medium" : "audio-volume-high"]
+                    Bluetooth.defaultAdapter?.enabled ? "network-bluetooth" : "bluetooth-disabled", Sound.icon, ...(root.battery ? [root.battery.iconName] : [])]
             Icon { required property string modelData; implicitSize: 18; name: modelData }
         }
     }
