@@ -77,7 +77,7 @@ PanelWindow {
                 Layout.fillWidth: true; Layout.preferredHeight: 64; radius: 16; color: Qt.alpha(Theme.ink, .12)
                 Rectangle { id: art; x: 9; anchors.verticalCenter: parent.verticalCenter; width: 46; height: 46; radius: 10; color: Qt.alpha(Theme.ink, .2); clip: true
                     Icon { anchors.centerIn: parent; implicitSize: 26; name: "audio-x-generic"; visible: cover.status !== Image.Ready }
-                    Image { id: cover; anchors.fill: parent; source: win.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(92, 92) } }
+                    Image { id: cover; anchors.fill: parent; source: /^(https:|file:|data:image)/.test(win.player?.trackArtUrl ?? "") ? win.player.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(92, 92) } }
                 Column { anchors { left: art.right; leftMargin: 11; right: ctl.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     Text { width: parent.width; text: win.player?.trackTitle ?? ""; color: Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
                     Text { width: parent.width; text: win.player?.trackArtist ?? ""; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText } }

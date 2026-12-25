@@ -11,7 +11,7 @@ Singleton {
         if (n.transient) return
         const key = ++last, time = new Date()
         // the sender may change the text later, and its picture is gone when the message closes
-        const copy = () => ({ key: key, time: time, app: n.appName, title: n.summary, text: n.body,
+        const copy = () => ({ key: key, time: time, app: n.appName, title: n.summary.slice(0, 300), text: n.body.slice(0, 4000),
             icon: /^(\/|file:)/.test(n.image) ? n.image : n.appIcon || DesktopEntries.heuristicLookup(n.desktopEntry || n.appName)?.icon || "" })
         const change = () => { if (list.some(e => e.key === key)) list = list.map(e => e.key === key ? copy() : e) }
         list = [copy(), ...list].slice(0, 100)

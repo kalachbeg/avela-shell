@@ -13,7 +13,7 @@
 | [Adwaita Sans](https://gitlab.gnome.org/GNOME/adwaita-fonts), based on [Inter](https://github.com/rsms/inter) | Lettering in the banner, as outlines | OFL-1.1 |
 | ["dark cottage" palette](https://www.color-hex.com/color-palette/37836) by leoreo | Starting point for the default colours | |
 
-These programs are installed from your distribution or the AUR; their code is not in this repository.
+These programs are installed from your distribution or the AUR; their code is not in this repository. The standalone desktop also builds on Hyprland (window manager), Quickshell and greetd.
 
 Product names and logos belong to their owners. `./install.sh --logos` only processes logos that are already on your computer, and the result stays there.
 

@@ -13,7 +13,7 @@ Scope {
     signal refused()
     readonly property string mark: Quickshell.env("XDG_RUNTIME_DIR") + "/avela-locked"
     Connections { target: Ui; function onLockedChanged() { root.typed = ""; root.wrong = false; Quickshell.execDetached(Ui.locked ? ["touch", root.mark] : ["rm", "-f", root.mark]) } }
-    Process { running: true; command: ["test", "-e", root.mark]; onExited: code => { if (code === 0) Ui.locked = true } }
+    Process { running: true; command: ["sh", "-c", "[ -e \"$0\" ] || hyprctl -j locked | grep -q true", root.mark]; onExited: code => { if (code === 0) Ui.locked = true } }
     IdleMonitor { enabled: !Prefs.inWindow; timeout: 600; respectInhibitors: true; onIsIdleChanged: if (isIdle) Ui.lock() }
 
     function attempt() { if (busy || typed === "") return; busy = true; wrong = false; if (!pam.start()) { busy = false; wrong = true } }
@@ -25,7 +25,25 @@ Scope {
         onError: { root.busy = false; root.typed = ""; root.wrong = true; root.refused() }
     }
 
+    // before sleep the lock comes first: logind waits until we let go. Also answers "loginctl lock-session".
+    readonly property string session: { const s = Quickshell.env("XDG_SESSION_ID") ?? ""; return /^\d/.test(s) ? "_3" + s : s }
+    Process {
+        id: sleep
+        running: !Prefs.inWindow
+        command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Avela", "--why=Locks the screen first", "gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
+        stdout: SplitParser { onRead: line => {
+            if (line.includes("login1.Manager.PrepareForSleep (true")) { Ui.lock(); root.letGo() }
+            else if (line.includes("/session/" + root.session + ":") && line.includes("login1.Session.Lock ")) Ui.lock()
+        } }
+        onExited: again.start()
+    }
+    property bool leaving: false
+    function letGo() { leaving = true; if (lock.secure) { leaving = false; sleep.running = false } }      // the picture is covered now
+    Timer { id: again; interval: 8000; onTriggered: sleep.running = !Prefs.inWindow }
+
     WlSessionLock {
+        id: lock
+        onSecureChanged: if (secure && root.leaving) root.letGo()
         locked: Ui.locked
         WlSessionLockSurface {
             color: "#1b1a19"

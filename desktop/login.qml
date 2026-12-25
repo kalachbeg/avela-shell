@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-//@ pragma IconTheme breeze-dark
+//@ pragma IconTheme Avela
 import QtQuick
 import Quickshell
 import Quickshell.Io

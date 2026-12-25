@@ -46,6 +46,7 @@ namespace Avela {
         const char*       h     = getenv("HOME");
         const std::string local = std::string(h ? h : "") + "/.local/share", sys = "/usr/share";
         std::string       icon  = app;
+        bool              own   = false;      // named in the program's own entry; a window may call itself anything
         std::error_code   ec;
         if (app.find('/') == std::string::npos)
             for (const auto& d : {local, sys}) {
@@ -57,12 +58,13 @@ namespace Avela {
                         icon  = line.substr(5);
                         found = true;
                     }
+                own = found;
                 if (found)
                     break;
             }
         std::string file;
         if (icon.starts_with("/"))
-            file = icon;
+            file = own && std::filesystem::is_regular_file(icon, ec) ? icon : "";
         else if (!icon.empty() && icon.find('/') == std::string::npos)
             for (const auto& p : {local + "/icons/Avela/apps/scalable/", local + "/icons/Avela/logo/256/", local + "/icons/Avela/preferences/scalable/", local + "/icons/hicolor/scalable/apps/",
                                   sys + "/icons/hicolor/scalable/apps/", sys + "/icons/hicolor/128x128/apps/", sys + "/icons/hicolor/64x64/apps/", sys + "/icons/hicolor/48x48/apps/",

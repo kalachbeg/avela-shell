@@ -1,4 +1,7 @@
 -- The window manager under the login screen: one full-screen face, no shortcuts, nothing to start.
+-- with no key bound at all Hyprland would bind its emergency keys (a terminal, among others) after an error further down
+hl.bind("XF86Launch9", hl.dsp.exec_cmd("true"))
+
 -- the keyboard: a password typed in the wrong layout never fits
 local all, who, f = {}, "", io.open("/etc/vconsole.conf")
 if f then for l in f:lines() do local k, v = l:match("^(%w+)=([%w,_:()%-]*)$"); if k then all[k] = v end end f:close() end

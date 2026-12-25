@@ -78,7 +78,7 @@ end
 local key = function(k, what, opt) hl.bind("SUPER + " .. k, what, opt) end
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(shell .. "toggle start"), { release = true })
 key("A", hl.dsp.exec_cmd(shell .. "toggle launchpad"))
-key("L", hl.dsp.exec_cmd(shell .. "lock"))
+key("L", hl.dsp.exec_cmd(shell .. "lock"), { locked = true })
 key("Q", hl.dsp.window.close())
 key("T", hl.dsp.window.float({ action = "toggle" }))
 key("M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

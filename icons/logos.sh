@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tone the logos of the programs on this computer to the matte look. They stay local: logos belong to their owners.
-cd "$(dirname "$0")" || exit 1; O=logos; mkdir -p $O; C=~/.local/share/icons/Conflux
+cd "$(dirname "$0")" || exit 1; O=~/.local/share/avela/icons/logos; mkdir -p $O; C=~/.local/share/icons/Conflux
 one() { a=$1; O=$2; C=~/.local/share/icons/Conflux; f=
  for d in $C/apps/scalable $C/png/apps-256 $C/png/apps-128 $C/png/preferences-256 $C/png/preferences-128 $C/preferences/scalable /var/lib/flatpak/exports/share/icons/hicolor/{scalable,512x512,256x256,128x128}/apps /usr/share/icons/hicolor/{scalable,512x512,256x256,128x128,64x64,48x48}/apps ~/.local/share/icons/hicolor/{256x256,128x128,96x96,64x64,48x48,32x32}/apps /usr/share/pixmaps /usr/share/icons/breeze/apps/{64,48}; do
   for e in png svg; do [ -e "$d/$a.$e" ] && { f=$d/$a.$e; break 2; }; done; done

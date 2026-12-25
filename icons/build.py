@@ -4,6 +4,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import apps,sys_,pref,panel,actions,colour as c2
 from fit16 import fit
 from lib import svg
+OWN=os.path.expanduser('~/.local/share/avela/icons')      # this user's part: toned logos, and the masters for the colour engine
 T=os.path.expanduser('~/.local/share/icons/Avela'); N=T+'.new'; shutil.rmtree(N,ignore_errors=True)
 def al(d,a):
     r=dict(d)
@@ -19,9 +20,9 @@ BOX={'emblems':22}         # drawn on this grid, the others on 48
 seen=set(); tot=0
 SZ=(16,22,24,32,48,64,96,128,256); jobs=[]
 for s in SZ: os.makedirs(f'{N}/logo/{s}')
-for f in sorted(os.listdir('logos')) if os.path.isdir('logos') else []:
+for f in sorted(os.listdir(OWN+'/logos')) if os.path.isdir(OWN+'/logos') else []:
     k=f[:-4]; names=[k]+[x for x in apps.ALIAS.get(k,[]) if not x.endswith('-x')]; seen.update(names); tot+=len(names)
-    jobs.append(subprocess.Popen(['magick','logos/'+f]+sum([['(','+clone','-filter','Lanczos','-resize',f'{s}x{s}','-write',f'{N}/logo/{s}/{f}','+delete',')'] for s in SZ],[])+['null:']))
+    jobs.append(subprocess.Popen(['magick',f'{OWN}/logos/{f}']+sum([['(','+clone','-filter','Lanczos','-resize',f'{s}x{s}','-write',f'{N}/logo/{s}/{f}','+delete',')'] for s in SZ],[])+['null:']))
     if len(jobs)>=8: [j.wait() for j in jobs]; jobs=[]
     links=[(s,x,f) for s in SZ for x in names[1:]]
     for s,x,_ in links: os.symlink(f,f'{N}/logo/{s}/{x}.png')
@@ -51,11 +52,11 @@ for d,c in dirs:
     if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and os.rename(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
-K='masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
+K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
 for r,_,fs in os.walk(T):
     for f in fs:
         p=os.path.join(r,f)
         if os.path.islink(p): continue
         if (f.endswith('.svg') and any(x in open(p).read() for x in (fam+paper if '/mimes/' in p else fam))) or f in('plasmadiscover.png','org.kde.dolphin.png'):
             q=os.path.join(K,os.path.relpath(p,T)); os.makedirs(os.path.dirname(q),exist_ok=True); shutil.copy(p,q)
-if not os.environ.get('AVELA_NO_APPLY'): subprocess.run([os.path.expanduser('~/.local/share/avela/color/avela-color'),'--force'])
+if not os.environ.get('AVELA_NO_APPLY'): subprocess.run(['../color/avela-color','--force'])
