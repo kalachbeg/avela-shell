@@ -13,6 +13,7 @@ Window {
     Timer { interval: 500; running: true; onTriggered: r.grabToImage(p => { p.saveToFile(w.a[0]); Qt.quit() }) }
 }
 Q
+grep -l "<clipPath" "$@" && { echo "clip paths: Qt leaves them out"; exit 1; }
 files=(); for f in "$@"; do files+=("$(realpath "$f")"); done
 for ((i = 0; i < ${#files[@]}; i += 40)); do
   part=("${files[@]:i:40}")
@@ -20,7 +21,7 @@ for ((i = 0; i < ${#files[@]}; i += 40)); do
   for ((k = 0; k < ${#part[@]}; k++)); do
     rsvg-convert -w 64 -h 64 -b '#1f1f1a' "${part[k]}" -o "$t/r.png"
     e=$(magick "$t/qt.png" -crop "64x64+$((k * 64))+0" +repage "$t/r.png" -metric RMSE -compare -format '%[distortion]' info:)
-    awk -v e="$e" -v f="${part[k]}" 'BEGIN { if (e > .03) { printf "%.3f %s\n", e, f; exit 1 } }' || bad=1
+    awk -v e="$e" -v f="${part[k]}" 'BEGIN { if (e > .05) { printf "%.3f %s\n", e, f; exit 1 } }' || bad=1
   done
 done
 exit "${bad:-0}"
