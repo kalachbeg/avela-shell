@@ -2,7 +2,8 @@
 # Avela's login screen for the whole computer. Run it as root; ./install.sh --login does it for you, after trying the screen.
 #   login.sh on USER     Avela's login screen opens at the next start, in the look of USER
 #   login.sh off         the login screen from before opens again at the next start
-#   login.sh back        the same at once; the computer does this by itself when Avela's login screen fails three times
+#   login.sh back        the same at once
+#   login.sh failed      run by the computer when Avela's login screen ends without a login: the third time in five minutes is "back"
 # AVELA_ROOT=folder works in that folder instead of on the computer, for tests.
 set -uo pipefail
 R=${AVELA_ROOT:-} to=/usr/share/avela own=/var/lib/avela-login alias=/etc/systemd/system/display-manager.service
@@ -43,7 +44,7 @@ on() {
   as greeter sh -c "cd '$R$own/home' && mkdir -p .config && ln -sfn $own/look/avela-color.json .config/avela-color.json && ln -sfn $own/look/kdeglobals .config/kdeglobals"
   as "$user" env HOME="$(getent passwd "$user" | cut -d: -f6)" AVELA_LOGIN="$R$own/look" XDG_CURRENT_DESKTOP="${2:-KDE}" "$R$to/color/avela-color" login
 
-  # when greetd gives up, the way back runs by itself. Three failures within five minutes; an ordinary log out is none.
+  # after three failures within five minutes the way back runs by itself; an ordinary log out is no failure
   mkdir -p "$R${drop%/*}"
   put "$back" <<X
 [Unit]
@@ -51,7 +52,7 @@ Description=Brings back the login screen from before Avela's
 OnFailure=getty@tty1.service
 [Service]
 Type=oneshot
-ExecStart=$own/back.sh back
+ExecStart=$own/back.sh failed
 X
   put "$drop" <<X
 # written by Avela
@@ -87,6 +88,7 @@ off() {
     for d in plasmalogin sddm gdm lightdm ly cosmic-greeter lxdm greetd; do if there $d.service; then before=$d.service; break; fi; done
   fi
   units daemon-reload
+  if [ "${1:-}" = now ]; then units stop greetd.service; fi      # it must not come up again in between
   if [ "$before" = none ]; then units disable greetd.service; else units enable --force "$before"; fi || { echo "The login screen from before could not be switched on: $before" >&2; return 1; }
   if [ "${1:-}" = now ]; then
     units reset-failed greetd.service; if [ "$before" = none ]; then units start --no-block getty@tty1.service; else units start --no-block "$before"; fi
@@ -95,9 +97,19 @@ off() {
   rm -r -- "$R$own"
 }
 
+# systemd calls this for every failure (or, set up otherwise, only for the last one: then its own limit is reached)
+failed() {
+  local now t n=0 keep=''; now=$(date +%s)
+  for t in $(cat "$R$own/failures" 2>/dev/null) $now; do if [ $((now - t)) -lt 300 ]; then keep="$keep $t"; n=$((n + 1)); fi; done
+  echo $keep > "$R$own/failures"
+  if [ $n -ge 3 ] || [ ! -s "$R$own/failures" ] || [ "$(units show -p Result --value greetd.service)" = start-limit-hit ]; then off now
+  else echo "Avela's login screen ended without a login ($n of 3)."; fi
+}
+
 case ${1:-} in
   on) [ -n "${2:-}" ] || die "Which user? login.sh on USER"; on "${@:2}" ;;
   off) off ;;
   back) off now ;;
-  *) sed -n '2,6p' "$0" | cut -c3-; exit 1 ;;
+  failed) failed ;;
+  *) sed -n '2,7p' "$0" | cut -c3-; exit 1 ;;
 esac
