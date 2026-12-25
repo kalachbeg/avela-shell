@@ -2,7 +2,7 @@
 # Gives this user what Avela draws with: icons, signs, wallpapers and terminal colours. Does nothing when all is up to date.
 set -u
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
-now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-color "$src"/color/templates/hicolor/*.svg <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
+now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/templates/hicolor/*.svg <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 mkdir -p "$state" "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
 cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
@@ -37,3 +37,9 @@ if str({x:dict(k[x]) for x in k})!=before:
     os.replace(t,f)
 P
 AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
+# our pointer, once, and only where you have not chosen one
+if [ ! -e "$state/pointer" ] && [ -e "$data/icons/Avela-cursors/index.theme" ]; then
+  grep -qs '^cursorTheme=' "$HOME/.config/kcminputrc" || kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Avela-cursors
+  touch "$state/pointer"
+fi
+[ "$(cat "$state/prepared" 2>/dev/null)" = "$now" ]
