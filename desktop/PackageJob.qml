@@ -3,11 +3,11 @@ import Quickshell
 import Quickshell.Io
 import "I18n.js" as T
 
-// Installing updates and removing programs: asks for the password, and follows how far it is. The work itself is done by
+// Installing updates: asks for the password, and follows how far it is. The work itself is done by
 // session/root/packages in a unit of its own, so it goes on when this window is closed, and is seen again when it opens.
 Scope {
     id: root
-    required property string kind      // "update" or "remove"
+    property string kind: "update"
     readonly property string base: Quickshell.env("AVELA_ROOT") ?? ""      // a folder instead of the computer, for tests
     property bool there: false        // the part of root is installed
     property var state: ({})
@@ -16,7 +16,7 @@ Scope {
     property string error: ""         // it could not even begin
     property var result: null         // how the last one ended, until forget()
     readonly property bool mine: state.job === kind
-    readonly property bool running: tries > 0 || !!state.started && !state.ended      // another kind of job counts too: only one can run
+    readonly property bool running: tries > 0 || !!state.started && !state.ended     
     signal done(var state)
     property real since: 0
     property int tries: 0             // begun, but nothing was heard of it yet
@@ -33,7 +33,7 @@ Scope {
         onExited: code => {
             root.asking = false; root.refused = code === 126 || code === 127
             if (code === 0) root.tries = 20
-            else if (!root.refused) root.error = code === 3 ? T.tr("Something is being installed or removed already. Try again when it is done.") : root.never
+            else if (!root.refused) root.error = code === 3 ? T.tr("Something is being installed already. Try again when it is done.") : root.never
             file.reload()
         }
     }
@@ -60,7 +60,7 @@ Scope {
 
     // ---- in plain words
     function amount(b) { return Qt.locale().formattedDataSize(b, b < 1048576 * 1024 ? 0 : 1, Locale.DataSizeTraditionalFormat) }
-    readonly property string step: asking ? T.tr("Waiting for your password") : ({ check: T.tr("Looking whether it is safe"), lists: T.tr("Reading the lists"), download: T.tr("Downloading"), snapshot: T.tr("Making a way back"), install: T.tr("Installing"), remove: T.tr("Removing"), finish: T.tr("Finishing") })[state.phase] ?? ""
+    readonly property string step: asking ? T.tr("Waiting for your password") : ({ check: T.tr("Looking whether it is safe"), lists: T.tr("Reading the lists"), download: T.tr("Downloading"), snapshot: T.tr("Making a way back"), install: T.tr("Installing"), finish: T.tr("Finishing") })[state.phase] ?? ""
     // [what happened, what to do, a command to type if there is one]
     function words(s) {
         const d = s.detail ?? [], again = T.tr("Try again later.")
@@ -76,9 +76,8 @@ Scope {
         case "offline": return [T.tr("The servers cannot be reached"), T.tr("Check the network and try again."), ""]
         case "snapshot": return [T.tr("No way back could be made"), T.tr("The snapshot did not work, so nothing was begun."), ""]
         case "protected": return [T.tr("Your system needs this"), T.tr("%1 is never removed here.").replace("%1", d.join(", ")), ""]
-        case "changed-list": case "not-installed": case "not-a-program": return [T.tr("Something has changed in the meantime"), T.tr("Look at the list again before you remove it."), ""]
         case "stopped": return [T.tr("It was stopped"), again, ""]
-        case "question": return [T.tr("A question came up that only you can answer"), T.tr("Run it in a terminal, where you can read and answer it:"), kind === "update" ? "sudo pacman -Syu" : "sudo pacman -R " + (s.target ?? "")]
+        case "question": return [T.tr("A question came up that only you can answer"), T.tr("Run it in a terminal, where you can read and answer it:"), "sudo pacman -Syu"]
         case "died": return [T.tr("It ended unexpectedly"), again, ""]
         }
         return [T.tr("That did not work"), d.join("\n") || again, ""]

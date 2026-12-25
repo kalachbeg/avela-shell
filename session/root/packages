@@ -1,8 +1,6 @@
 #!/usr/bin/python3 -I
-# Installs all waiting updates or removes one program, as root. Asked for through pkexec; local.avela.packages.policy says who may.
+# Installs all waiting updates, as root. Asked for through pkexec; local.avela.packages.policy says who may.
 #   packages update [replace:OLD:NEW | conflict:OLD:NEW ...]     the words are questions of pacman you have said yes to
-#   packages remove only|unused NAME EVERY-PACKAGE-THAT-GOES...   what you have seen; if it is not exactly this, nothing happens
-#   packages protected NAME...                                    prints the ones that are never removed; needs no root
 # The work happens in a systemd unit of its own, so closing a window or a crash of the desktop does not interrupt it.
 # Nothing is read from the environment or from files of a user, and no shell is used. How far it is: /run/avela-packages/state.json.
 import configparser, glob, json, os, re, select, signal, subprocess, sys, time, traceback
@@ -15,7 +13,8 @@ ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin", "LC_ALL": "C.UTF-8", "
 MiB = 1024 ** 2
 NAME = r"[a-z0-9@_+][a-z0-9@._+-]*"
 QUESTION = re.compile(r"\[(Y/n|y/N)\]\s*$|\(default=\w+\):?\s*$")
-LAST = re.compile(r"^:: (Proceed with (installation|download)|Do you want to remove these packages)\? \[Y/n\]\s*$")
+LAST = re.compile(r"^:: (Proceed with (installation|download))\? \[Y/n\]\s*$")
+# never thrown out for something new, even when you said yes to the conflict
 PROTECTED = re.compile(r"""(
     linux(-(lts|zen|hardened|rt|rt-lts|cachyos[a-z0-9-]*))?(-headers)? | linux-firmware.* | (amd|intel)-ucode | base | filesystem | glibc | gcc-libs | systemd.* | dbus.* | pacman.* | archlinux-keyring | cachyos-.*(keyring|mirrorlist) | bash | util-linux.* | coreutils.* | shadow | sudo | polkit.* | pam.* | openssl
     | limine.* | grub.* | refind | efibootmgr | mkinitcpio.* | dracut.* | plymouth | btrfs-progs | cryptsetup | lvm2 | mdadm | snapper | snap-pac | cachyos-snapper-support
@@ -107,7 +106,7 @@ def snapshots():
 def snapshot(who):
     say(phase="snapshot", done=0, name="")
     if not who or who[0] != "here": return
-    code, out, err = ask("snapper", "-c", who[1], "create", "-t", "single", "-c", "number", "-d", "Before " + ("the updates" if state["job"] == "update" else "removing " + state["target"]), "-p")
+    code, out, err = ask("snapper", "-c", who[1], "create", "-t", "single", "-c", "number", "-d", "Before the updates", "-p")
     write("\n$ snapper create\n%s%s\n" % (out, err))
     if code or not out.strip().isdigit(): raise Stop("snapshot", (err or out).strip())
     say(snapshot=int(out))
@@ -188,12 +187,12 @@ def follow(who):
     def watch(l):
         m = re.match(r"^Packages? \((\d+)\)", l)
         if m: say(total=int(m[1]))
-        elif l.startswith(":: Processing package changes"): say(phase="remove" if state["job"] == "remove" else "install", changed=True, done=0)
+        elif l.startswith(":: Processing package changes"): say(phase="install", changed=True, done=0)
         elif l.startswith(":: Running post-transaction hooks"): say(phase="finish", name="", done=0)
         elif not state["changed"]:
             m = who and re.match(r"^==> %s: (\d+)$" % re.escape(who[1]), l)
             if m: say(snapshot=int(m[1]))
-        elif state["phase"] in ("install", "remove"):
+        elif state["phase"] == "install":
             m = re.match(r"^(?:upgrading|installing|reinstalling|downgrading|removing) (\S+?)\.\.\.$", l)
             if m: say(done=min(state["done"] + 1, state["total"]), name=m[1])
         elif state["phase"] == "finish":
@@ -208,10 +207,10 @@ def follow(who):
 
 def stay():
     """no sleep and no shutdown until this program ends"""
-    keep.append(subprocess.Popen([BIN + "systemd-inhibit", "--what=shutdown:sleep:idle:handle-power-key:handle-suspend-key:handle-lid-switch", "--who=Avela", "--why=Programs are being changed", "--mode=block", BIN + "cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=ENV))
+    keep.append(subprocess.Popen([BIN + "systemd-inhibit", "--what=shutdown:sleep:idle:handle-power-key:handle-suspend-key:handle-lid-switch", "--who=Avela", "--why=Updates are being installed", "--mode=block", BIN + "cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=ENV))
 
 
-# ---- the two jobs
+# ---- the job
 def update(base, who, allowed):
     # everything is loaded first, with a copy of the package lists: when that fails, the real lists are still the old ones
     copy = CACHE + "/db"; os.makedirs(copy, exist_ok=True)
@@ -230,30 +229,6 @@ def update(base, who, allowed):
     return "done"
 
 
-def visible(name):
-    for f in ask("pacman", "-Qlq", "--", name)[1].splitlines():
-        if not re.fullmatch(r"/usr/share/applications/[^/]+\.desktop", f): continue
-        t = read(ROOT + f).split("\n[Desktop Action")[0]
-        if re.search(r"^Type\s*=\s*Application", t, re.M) and not re.search(r"^(NoDisplay|Hidden)\s*=\s*true", t, re.M): return True
-    return False
-
-
-def remove(who, how, name, seen):
-    if ask("pacman", "-Qq", "--", name)[1].strip() != name: raise Stop("not-installed", name)
-    way = "-Rs" if how == "unused" else "-R"
-    code, out, err = ask("pacman", way, "--print", "--print-format", "%n", "--", name)
-    if code: raise reason(out + err)
-    goes = out.split()
-    if protected(goes): raise Stop("protected", *protected(goes))
-    if not visible(name): raise Stop("not-a-program", name)
-    if sorted(goes) != sorted(set(seen)): raise Stop("changed-list", *goes)
-    stay(); snapshot(who)
-    def same(text):
-        if state["total"] != len(goes): raise Stop("changed-list")
-    pacman([way, "--", name], follow(who), check=same)
-    return "done"
-
-
 def stop(*_):
     global stopping
     stopping = True      # once the changes have begun pacman may finish; systemd waits for it
@@ -263,33 +238,30 @@ def work(words):
     global log
     signal.signal(signal.SIGTERM, stop)
     log = open(LOGS + "/last.log", "w", errors="replace")
-    say(job=words[0], target=words[2] if words[0] == "remove" else "", started=time.time(), ended=0, phase="check", done=0, total=0, name="", result="", kind="", detail=[], changed=False, way="", snapshot=0, trouble=[], pacnew=0, kept=[])
+    say(job="update", started=time.time(), ended=0, phase="check", done=0, total=0, name="", result="", kind="", detail=[], changed=False, way="", snapshot=0, trouble=[], pacnew=0, kept=[])
     try:
         base = ask("pacman-conf", "DBPath")[1].strip().rstrip("/") or ROOT + "/var/lib/pacman"
         locked(base); battery()
         who = snapshots(); say(way=who[0] if who else "")
-        say(result=update(base, who, words[1:]) if words[0] == "update" else remove(who, words[1], words[2], words[3:]))
+        say(result=update(base, who, words[1:]))
     except Stop as s: say(result="failed", kind=s.kind, detail=s.detail); write("\nStopped: %s %s\n" % (s.kind, " ".join(s.detail)))
     except Exception: say(result="failed", kind="other", detail=[]); write("\n" + traceback.format_exc())
     finally: say(ended=time.time()); log.close()
 
 
 def fits(words):
-    if len(words) > 300: return False
-    if words[:1] == ["update"]: return all(re.fullmatch(r"(replace|conflict):%s:%s" % (NAME, NAME), w) for w in words[1:])
-    return words[:1] == ["remove"] and len(words) > 3 and words[1] in ("only", "unused") and all(re.fullmatch(NAME, w) for w in words[2:]) and words[2] in words[3:]
+    return len(words) <= 300 and words[:1] == ["update"] and all(re.fullmatch(r"(replace|conflict):%s:%s" % (NAME, NAME), w) for w in words[1:])
 
 
 def main():
     words = sys.argv[1:]
-    if words[:1] == ["protected"]: print("\n".join(protected(words[1:]))); return 0
     inside = words[:1] == ["work"] and "PKEXEC_UID" not in os.environ
     if inside: words = words[1:]
-    if not fits(words): print("Not a job for this program. It knows: update, remove, protected.", file=sys.stderr); return 2
+    if not fits(words): print("Not a job for this program. It knows: update.", file=sys.stderr); return 2
     if inside: work(words); return 0
-    if subprocess.run([BIN + "systemctl", "is-active", "--quiet", UNIT + ".service"], env=ENV).returncode == 0: print("Something is being installed or removed already.", file=sys.stderr); return 3
+    if subprocess.run([BIN + "systemctl", "is-active", "--quiet", UNIT + ".service"], env=ENV).returncode == 0: print("Something is being installed already.", file=sys.stderr); return 3
     more = ["Type=exec", "RuntimeDirectory=avela-packages", "RuntimeDirectoryPreserve=yes", "LogsDirectory=avela-packages", "CacheDirectory=avela-packages", "UMask=0022", "OOMScoreAdjust=-900", "KillMode=mixed", "TimeoutStopSec=30min"]
-    r = subprocess.run([BIN + "systemd-run", "--quiet", "--collect", "--expand-environment=no", "--unit=" + UNIT, "--description=Avela changes programs", *["--property=" + m for m in more], "--", os.path.abspath(sys.argv[0]), "work", *words], env=ENV, stdin=subprocess.DEVNULL)
+    r = subprocess.run([BIN + "systemd-run", "--quiet", "--collect", "--expand-environment=no", "--unit=" + UNIT, "--description=Avela installs updates", *["--property=" + m for m in more], "--", os.path.abspath(sys.argv[0]), "work", *words], env=ENV, stdin=subprocess.DEVNULL)
     return 4 if r.returncode else 0
 
 

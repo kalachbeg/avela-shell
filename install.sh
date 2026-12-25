@@ -8,7 +8,7 @@
 #   ./install.sh --logos        also tone the logos of your installed programs (stays on this computer)
 #   ./install.sh --login        only Avela's login screen for the whole computer; asks first, and can be undone
 #   ./install.sh --session      Avela as a desktop of its own on the login screen, next to Plasma; asks first, and can be undone
-#   ./install.sh --updates      only the part that installs updates and removes programs from Avela's settings; can be undone
+#   ./install.sh --updates      only the part that installs updates from Avela's settings; can be undone
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 . lib/common.sh

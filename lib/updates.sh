@@ -1,5 +1,5 @@
 #!/bin/bash
-# The part of install.sh --updates and uninstall.sh --updates that runs as you: the small part of Avela that installs updates and removes programs as root.
+# The part of install.sh --updates and uninstall.sh --updates that runs as you: the small part of Avela that installs updates as root.
 set -euo pipefail
 cd "$(dirname "$(dirname "$(readlink -f "$0")")")"
 . lib/common.sh
@@ -11,7 +11,7 @@ if [ "$what" = off ]; then
   "${root[@]}" "$PWD/session/root/setup" --remove; say "Removed. Update your system the way you did before."; exit 0
 fi
 command -v pacman >/dev/null || { echo "This works on systems based on Arch Linux only." >&2; exit 1; }
-say "Installing updates and removing programs from Avela's settings"
+say "Installing updates from Avela's settings"
 note "Two files for the whole computer, owned by the administrator: /usr/local/lib/avela/packages"
 note "and /usr/share/polkit-1/actions/local.avela.packages.policy. Your password is asked every time they are used."
 note "Undo: $PWD/uninstall.sh --updates"

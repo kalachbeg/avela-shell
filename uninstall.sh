@@ -2,7 +2,7 @@
 # Remove Avela and bring back the panels and the look from before it. Installed packages stay.
 #   ./uninstall.sh --login   only bring back the login screen from before; works from a text console too
 #   ./uninstall.sh --session   only Avela as a desktop of its own; works from a text console too
-#   ./uninstall.sh --updates   only the part that installs updates and removes programs
+#   ./uninstall.sh --updates   only the part that installs updates
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 case " $* " in *" --login "*) exec lib/login.sh off "$@" ;; *" --session "*) exec lib/session.sh off "$@" ;; *" --updates "*) exec lib/updates.sh off "$@" ;; esac
