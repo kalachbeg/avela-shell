@@ -787,7 +787,6 @@ const table = {
     "Everything else in your personal folder goes in: about %1": ["Alt andet i din personlige mappe kommer med: omkring %1", "Kişisel klasöründeki geri kalan her şey girer: yaklaşık %1"],
     "Files that changed while they were copied: %1. Close your programs before the next backup to have them right.": ["Filer, der ændrede sig under kopieringen: %1. Luk dine programmer før næste sikkerhedskopi, så de bliver rigtige.", "Kopyalanırken değişen dosyalar: %1. Doğru yedeklenmeleri için bir sonraki yedekten önce programlarını kapat."],
     "From another computer": ["Fra en anden computer", "Başka bir bilgisayardan"],
-    "Games from Steam": ["Spil fra Steam", "Steam oyunları"],
     "Getting ready": ["Gør klar", "Hazırlanıyor"],
     "It appears here by itself. Nothing on it is changed or deleted.": ["Den dukker op her af sig selv. Intet på den bliver ændret eller slettet.", "Burada kendiliğinden görünür. Üzerindeki hiçbir şey değiştirilmez ya da silinmez."],
     "It can be removed safely in the settings.": ["Disken kan fjernes sikkert i indstillingerne.", "Disk, ayarlardan güvenle çıkarılabilir."],
