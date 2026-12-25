@@ -103,5 +103,9 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 
 hl.on("hyprland.start", function() hl.exec_cmd("until quickshell -p " .. avela .. "/desktop/shell.qml; do sleep 1; done") end)      -- comes back after a crash, also while locked
 
-local own = home .. "/.config/avela/windows.lua"
-local o = io.open(own); if o then o:close(); dofile(own) end
+-- what you chose in the settings app
+local set = home .. "/.config/avela/settings.lua"
+local s = io.open(set); if s then s:close(); dofile(set) end
+
+local mywindows = home .. "/.config/avela/windows.lua"
+local o = io.open(mywindows); if o then o:close(); dofile(mywindows) end

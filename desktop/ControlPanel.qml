@@ -24,6 +24,7 @@ PanelWindow {
     readonly property var bt: Bluetooth.defaultAdapter
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     function open(...cmd) { Ui.close(); Quickshell.execDetached(cmd) }
+    function settings(page) { open(Prefs.folder + "/bin/avela", "settings", page) }
     function power(name, cmd) { if (sure === name) open(...cmd); else sure = name }
 
     component Tile: Rectangle {
@@ -61,9 +62,9 @@ PanelWindow {
             GridLayout {
                 Layout.fillWidth: true; columns: 2; columnSpacing: 10; rowSpacing: 10; uniformCellWidths: true
                 Tile { icon: "network-wireless-symbolic"; title: "Wi-Fi"; usable: !!win.wifi && Networking.wifiHardwareEnabled; on: usable && Networking.wifiEnabled
-                    sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.wifi.networks.values.find(n => n.connected)?.name || T.tr("On"); onToggled: Networking.wifiEnabled = !Networking.wifiEnabled; onMore: win.open("kcmshell6", "kcm_networkmanagement") }
+                    sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.wifi.networks.values.find(n => n.connected)?.name || T.tr("On"); onToggled: Networking.wifiEnabled = !Networking.wifiEnabled; onMore: win.settings("network") }
                 Tile { icon: "network-bluetooth-symbolic"; title: "Bluetooth"; usable: !!win.bt; on: win.bt?.enabled ?? false
-                    sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.bt.devices.values.filter(d => d.connected).map(d => d.name).join(", ") || T.tr("On"); onToggled: win.bt.enabled = !win.bt.enabled; onMore: win.open("kcmshell6", "kcm_bluetooth") }
+                    sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.bt.devices.values.filter(d => d.connected).map(d => d.name).join(", ") || T.tr("On"); onToggled: win.bt.enabled = !win.bt.enabled; onMore: win.settings("bluetooth") }
                 Tile { icon: on ? "notification-disabled-symbolic" : "notification-inactive-symbolic"; title: T.tr("Do not disturb"); on: Prefs.quiet; sub: on ? T.tr("On") : T.tr("Off"); onToggled: Prefs.set("quiet", !on) }
                 Tile { icon: "redshift-status-on-symbolic"; title: T.tr("Night light"); on: Prefs.night; sub: on ? T.tr("Warmer colours") : T.tr("Off"); onToggled: Prefs.set("night", !on) }
             }
@@ -91,8 +92,8 @@ PanelWindow {
             Choice { title: T.tr("Weather on the desktop"); key: "weather"; options: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]] }
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                Round { icon: "configure-symbolic"; tip: T.tr("Settings"); onHit: win.open(Prefs.folder + "/bin/avela", "settings") }
-                Round { icon: "audio-card"; tip: T.tr("Sound settings"); onHit: win.open("kcmshell6", "kcm_pulseaudio") }
+                Round { icon: "configure-symbolic"; tip: T.tr("Settings"); onHit: win.settings("look") }
+                Round { icon: "audio-card"; tip: T.tr("Sound settings"); onHit: win.settings("sound") }
                 Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: win.sure ? win.sure + "?" : ""; color: Theme.accent; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Round { icon: "system-lock-screen-symbolic"; tip: T.tr("Lock"); onHit: Ui.lock() }
                 Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); armed: win.sure === tip; onHit: win.power(tip, ["systemctl", "reboot"]) }

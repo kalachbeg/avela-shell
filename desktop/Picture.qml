@@ -8,6 +8,7 @@ Singleton {
     id: root
     property string found: ""
     readonly property string own: "file://" + Quickshell.env("HOME") + "/.local/share/wallpapers/avela-dark.png"
-    readonly property url source: Prefs.wallpaper ? "file://" + Prefs.wallpaper : found ? "file://" + found : own
+    function link(file) { return "file://" + file.split("/").map(encodeURIComponent).join("/") }      // names may hold # or %
+    readonly property url source: Prefs.wallpaper ? link(Prefs.wallpaper) : found ? link(found) : own
     Process { running: true; command: [Colours.engine, "wallpaper"]; stdout: StdioCollector { onStreamFinished: root.found = text.trim() } }
 }

@@ -25,6 +25,10 @@ case "$1 $2" in
 "all ") exec python3 -I $D/settings.py ;;
 "set "*) exec python3 -I $D/settings.py "$2" "$3" ;;
 "color "*) shift; exec ~/.local/share/avela/color/avela-color "$@" ;;
-"settings ") exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
+"settings "*) if [ -n "${AVELA_DIR:-}" ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then      # Avela's own session; the second word is a page
+    quickshell ipc -p "$AVELA_DIR/desktop/settings.qml" call settings open "${2:-look}" >/dev/null 2>&1 || AVELA_PAGE=${2:-look} exec quickshell -n -p "$AVELA_DIR/desktop/settings.qml"
+    exit
+  fi
+  exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
 *) echo "avela status | bar full|hidden | weather off|snow|rain | color auto|palette|custom | settings" >&2; exit 1 ;;
 esac
