@@ -39,7 +39,7 @@ SetPage {
     SetCard { icon: "preferences-system-performance"; title: T.tr("Speed and power use"); visible: pg.profiles
         SetLine { text: T.tr("How the computer works"); SetChoice {
             Layout.maximumWidth: 420; value: PowerProfiles.profile; onPick: v => PowerProfiles.profile = v
-            model: [[PowerProfile.PowerSaver, T.tr("Save power")], [PowerProfile.Balanced, T.tr("Balanced")], ...(PowerProfiles.hasPerformanceProfile ? [[PowerProfile.Performance, T.tr("Full speed")]] : [])] } } }
+            model: [[PowerProfile.PowerSaver, T.tr("Power saving")], [PowerProfile.Balanced, T.tr("Balanced")], ...(PowerProfiles.hasPerformanceProfile ? [[PowerProfile.Performance, T.tr("Performance")]] : [])] } } }
 
     // ---- programs that start with the session
     property var starts: []
