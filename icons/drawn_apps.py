@@ -89,7 +89,7 @@ AP['help-about'] = about(); AP['accessories-dictionary'] = big(P.book, 2.2, 126,
 AP['avela'] = logo(); AP['avela-asleep'] = asleep(); AP['avela-reading'] = reading()
 APA = {
  'utilities-terminal': 'konsole org.kde.konsole terminal xterm kitty Alacritty org.gnome.Terminal foot org.wezfurlong.wezterm yakuake gnome-terminal com.mitchellh.ghostty',
- 'preferences-system': 'systemsettings org.kde.systemsettings preferences-desktop gnome-control-center preferences-other configure applications-system',
+ 'preferences-system': 'avela-settings systemsettings org.kde.systemsettings preferences-desktop gnome-control-center preferences-other configure applications-system',
  'system-file-manager': 'dolphin org.kde.dolphin org.gnome.Nautilus nautilus thunar nemo file-manager pcmanfm', 'internet-web-browser': 'web-browser browser applications-internet org.kde.falkon konqueror',
  'accessories-text-editor': 'kate org.kde.kate kwrite org.kde.kwrite org.gnome.TextEditor gedit text-editor mousepad', 'accessories-calculator': 'kcalc org.kde.kcalc org.gnome.Calculator calc',
  'multimedia-audio-player': 'elisa org.kde.elisa audacious rhythmbox applications-multimedia amarok strawberry', 'multimedia-video-player': 'haruna org.kde.haruna mpv vlc dragonplayer org.kde.dragonplayer totem celluloid applications-video',
