@@ -20,6 +20,7 @@ PanelWindow {
     implicitHeight: 60; implicitWidth: row.implicitWidth + 20
     color: "transparent"
 
+    LazyLoader { active: Mascot.dock && !Game.on; DockMascot { below: dock } }
     Binding { target: Ui; property: "padX"; value: (dock.screen.width - dock.width) / 2 + 40 }
 
     // pinned programs in their own order, then the others that are open
