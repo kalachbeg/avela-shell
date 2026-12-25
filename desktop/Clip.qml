@@ -18,6 +18,6 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: { try { root.list = JSON.parse(text) } catch (e) { root.list = [] } } }
         onExited: if (again) { again = false; Qt.callLater(root.look) }
     }
-    Process { id: watch; running: true; command: ["wl-paste", "--watch", ...root.cmd("store")]; onExited: rest.start() }
+    Process { id: watch; running: true; command: root.cmd("watch"); onExited: code => { if (code !== 3) rest.start() } }      // 3: Plasma keeps a history of its own
     Timer { id: rest; interval: 5000; onTriggered: watch.running = true }
 }

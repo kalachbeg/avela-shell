@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import "I18n.js" as T
 
@@ -9,17 +8,20 @@ PanelWindow {
     id: win
     visible: Ui.popup === "clipboard"
     screen: Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "avela-clipboard"
+    WlrLayershell.namespace: "on-screen-display"
+    BackgroundEffect.blurRegion: Region { item: board; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    GlobalShortcut { appid: "avela"; name: "clipboard"; description: "What was copied before"; onPressed: Ui.toggle("clipboard", Windows.screen) }
+    Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
     Component.onCompleted: Clip.look()      // Clip starts with the session, not with the first look
-    onVisibleChanged: if (visible) { find.text = ""; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() }
+    onVisibleChanged: if (visible) { find.text = ""; from = null; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() }
     readonly property var shown: { const q = find.text.trim().toLocaleLowerCase(); return q ? Clip.list.filter(e => (e.kind === "picture" ? T.tr("Picture") : e.text).toLocaleLowerCase().includes(q)) : Clip.list }
     onShownChanged: list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex))
+    property var from: null      // where the pointer was: it chooses only after it has moved
+    function pointer(p, i) { if (!from) from = p; else if (Math.abs(p.x - from.x) + Math.abs(p.y - from.y) > 3) list.currentIndex = i }
     function pick(e) { if (!e) return; Ui.close(); Clip.pick(e) }
     function move(d) { if (shown.length) { list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex + d)); list.positionViewAtIndex(list.currentIndex, ListView.Contain) } }
 
@@ -55,10 +57,10 @@ PanelWindow {
                 width: list.width; height: picture ? 116 : Math.max(44, words.implicitHeight + (under.visible ? 40 : 24)); radius: 12; color: on ? Qt.alpha(Theme.fill, .32) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .06)
                 Behavior on color { ColorAnimation { duration: 110 } }
                 Accessible.role: Accessible.ListItem; Accessible.name: picture ? T.tr("Picture") : modelData.text.slice(0, 200); Accessible.selected: on; Accessible.onPressAction: win.pick(modelData)
-                MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(card.modelData); onPositionChanged: list.currentIndex = card.index }
+                MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(card.modelData); onPositionChanged: e => win.pointer(mapToItem(null, e.x, e.y), card.index) }
                 Image { visible: card.picture; x: 12; y: 10; width: parent.width - 60; height: 96; fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; mipmap: true; sourceSize: Qt.size(0, 192); source: card.picture ? "file://" + card.modelData.file : "" }
                 Icon { id: pic; visible: card.modelData.kind === "files"; x: 12; y: 10; implicitSize: 24; name: "folder-documents"; fallback: "folder" }
-                Text { id: words; visible: !card.picture; x: pic.visible ? 48 : 14; y: 12; width: parent.width - x - 44; text: card.modelData.text; color: Theme.ink; font.pixelSize: 13; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Text { id: words; visible: !card.picture; x: pic.visible ? 48 : 14; y: 12; width: parent.width - x - 44; text: card.modelData.text.split("\n").slice(0, 3).join("\n"); color: Theme.ink; font.pixelSize: 13; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
                 Text { id: under; visible: !card.picture && card.modelData.more > 3; anchors { left: words.left; top: words.bottom; topMargin: 2 } text: card.modelData.more + " " + T.tr(card.modelData.kind === "files" ? "files" : "lines"); color: Theme.dim; font.pixelSize: 11 }
                 MouseArea {
                     id: x; anchors { right: parent.right; top: parent.top; margins: 8 } width: 26; height: 26; hoverEnabled: true; onClicked: Clip.remove(card.modelData)
