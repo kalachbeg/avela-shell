@@ -74,6 +74,7 @@ PanelWindow {
         Row {
             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
             spacing: 16
+            FocusRing { anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen) }
             Load { anchors.verticalCenter: parent.verticalCenter }
             Row {
                 anchors.verticalCenter: parent.verticalCenter; spacing: 9; visible: tray.count > 0
