@@ -32,7 +32,7 @@ ShellRoot {
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
         ...["Volume of each program", "Equaliser", "Quiet microphone"].map(t => [T.tr(t), "sound"]),
-        ...["Colours", "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper"].map(t => [T.tr(t), "wallpaper"]),
+        ...["Colours", "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Icons on the desktop"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
         ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Mascot", "Reacts to the day", "Avocado on the dock"].map(t => [T.tr(t), "desktop"]),
@@ -72,6 +72,7 @@ ShellRoot {
     IpcHandler {
         target: "settings"
         function open(page: string): void { root.open(page); Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "raise", "avela-settings"]) }
+        function look(file: string): void { SetShared.show(file); open("look"); root.open("look", T.tr("Share your look")) }      // a double click on a file
         function page(): string { return root.pages[root.page][0] }
         // where a control stands in the window, by its English name, for tests: "x y width height"
         function where(name: string): string {
@@ -84,7 +85,7 @@ ShellRoot {
         }
     }
 
-    Component.onCompleted: Quickshell.watchFiles = false      // an update of the files must not interrupt a screen change
+    Component.onCompleted: { Quickshell.watchFiles = false; if (Quickshell.env("AVELA_LOOK")) { SetShared.show(Quickshell.env("AVELA_LOOK")); open("look", T.tr("Share your look")) } }      // an update of the files must not interrupt a screen change
 
     // finish what was clicked, then leave
     property bool leaving: false

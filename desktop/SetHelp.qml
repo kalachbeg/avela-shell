@@ -7,7 +7,7 @@ import Quickshell.Io
 // It outlives the pages, so a change is finished when you go to another one.
 Singleton {
     id: root
-    readonly property bool working: programs.working || printers.working || account.working || software.working || exe.working || vpn.working && vpn.now?.[0][0] !== "up"      // NetworkManager goes on connecting without us
+    readonly property bool working: programs.working || printers.working || account.working || software.working || exe.working || look.working || vpn.working && vpn.now?.[0][0] !== "up"      // NetworkManager goes on connecting without us
     property Helper programs: Helper { name: "programs" }
     property Helper printers: Helper { name: "printers" }
     property Helper search: Helper { name: "printers" }      // takes long, the others need not wait for it
@@ -16,6 +16,7 @@ Singleton {
     property Helper software: Helper { name: "software" }
     property Helper ready: Helper { name: "ready" }
     property Helper exe: Helper { name: "exe" }
+    property Helper look: Helper { name: "look" }
 
     component Helper: Scope {
         id: h
