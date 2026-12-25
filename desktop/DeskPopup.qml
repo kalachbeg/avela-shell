@@ -33,7 +33,7 @@ PanelWindow {
         function leave() { const t = name.text; if (it && t !== old && t.trim() && !t.includes("/")) Desk.named(id, t); Ui.close() }
         onItChanged: if (!it) Ui.close()
         Surface {
-            width: 260; height: 52; color: Qt.alpha(Theme.base, .97)
+            width: 260; height: 52; color: Qt.alpha(Theme.base, Theme.over(.97))
             x: Math.max(8, Math.min(win.width - width - 8, Desk.px(box.n) + Desk.cw / 2 - width / 2)); y: Desk.py(box.n) + 62
             MouseArea { anchors.fill: parent }
             SetField { id: name; anchors { fill: parent; margins: 8 } hint: T.tr("New name"); wrong: text.includes("/"); input.focus: true; onAccepted: if (!wrong) box.leave(); input.Keys.onEscapePressed: Ui.close() }
@@ -48,7 +48,7 @@ PanelWindow {
         function next() { if (at + 1 < Desk.data.list.length) { at++; no.forceActiveFocus() } else Ui.close() }
         Keys.onEscapePressed: Ui.close()
         Surface {
-            anchors.centerIn: parent; width: 440; height: col.implicitHeight + 44; color: Qt.alpha(Theme.base, .97)
+            anchors.centerIn: parent; width: 440; height: col.implicitHeight + 44; color: Qt.alpha(Theme.base, Theme.over(.97))
             Accessible.role: Accessible.Dialog; Accessible.name: title.text
             MouseArea { anchors.fill: parent }
             ColumnLayout {
@@ -77,7 +77,7 @@ PanelWindow {
         function go(a) { if (!a) return; Desk.work(["with", a.id, ...Desk.data.uris]); Ui.close() }
         Surface {
             readonly property point p: Desk.data.point ?? Qt.point((win.width - width) / 2, (win.height - height) / 2)
-            width: 340; height: 420; color: Qt.alpha(Theme.base, .97); x: Math.max(8, Math.min(win.width - width - 8, p.x)); y: Math.max(8, Math.min(win.height - height - 8, p.y))
+            width: 340; height: 420; color: Qt.alpha(Theme.base, Theme.over(.97)); x: Math.max(8, Math.min(win.width - width - 8, p.x)); y: Math.max(8, Math.min(win.height - height - 8, p.y))
             Accessible.role: Accessible.Dialog; Accessible.name: T.tr("Open with…")
             MouseArea { anchors.fill: parent }
             Text { x: 18; y: 16; text: T.tr("Open with…"); color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold }

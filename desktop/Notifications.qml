@@ -9,7 +9,7 @@ PanelWindow {
     id: root
     visible: (server.trackedNotifications.values.length > 0 || Crash.list.length > 0) && Ui.popup !== "history"
     WlrLayershell.namespace: "notification"
-    BackgroundEffect.blurRegion: Region { regions: cards.instances }
+    BackgroundEffect.blurRegion: Region { regions: Theme.sheer ? cards.instances : [] }
     Variants { id: cards; model: list.children.filter(c => c.modelData); Region { required property var modelData; item: modelData; radius: Theme.radius } }
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore

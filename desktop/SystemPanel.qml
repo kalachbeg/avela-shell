@@ -12,7 +12,7 @@ PanelWindow {
     visible: open || box.x > box.away
     screen: Ui.screen ?? Quickshell.screens[0]
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? box : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore

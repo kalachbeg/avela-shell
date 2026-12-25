@@ -8,7 +8,7 @@ Singleton {
     id: root
     property string fullName: ""
     property string avatar: ""
-    readonly property string look: Picture.source + " " + Theme.accent + " " + Theme.base
+    readonly property string look: Picture.source + " " + Theme.accent + " " + Theme.base + " " + [Prefs.surface, Prefs.clear, Prefs.grain]
     onLookChanged: later.restart()
     Timer { id: later; interval: 1500; onTriggered: { if (send.running) restart(); else send.exec([Colours.engine, "login", decodeURIComponent(Picture.source.toString().replace("file://", ""))]) } }
     Process { id: send }

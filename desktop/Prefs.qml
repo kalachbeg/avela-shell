@@ -19,6 +19,9 @@ Singleton {
     property alias me: store.me
     property alias welcomed: store.welcomed
     property alias mixer: store.mixer
+    property alias surface: store.surface
+    property alias clear: store.clear
+    property alias grain: store.grain
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { if (key === "night" || key === "warmth") Night.set(key, value); else { store[key] = value; file.writeAdapter() } }
     FileView {
@@ -39,6 +42,9 @@ Singleton {
             property bool welcomed: false        // the welcome was shown
             property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
+            property string surface: "glass"     // glass, noisy, plain
+            property real clear: .1              // how much shows through, 0 to 1
+            property real grain: .5              // of noisy glass, 0 to 1
             property bool mixer: false           // the sound of each program is unfolded in the control panel
         }
     }

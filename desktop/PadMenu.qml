@@ -24,7 +24,7 @@ MouseArea {
     Surface {
         x: Math.max(8, Math.min(menu.width - width - 8, menu.spot.x)); y: Math.max(8, Math.min(menu.height - height - 8, menu.spot.y))
         width: { let w = 178; for (let i = 0; i < list.count; i++) w = Math.max(w, list.itemAt(i)?.implicitWidth ?? 0); return Math.min(360, w + 12) }
-        height: rows.implicitHeight + 12; color: Qt.alpha(Theme.base, .97)
+        height: rows.implicitHeight + 12; color: Qt.alpha(Theme.base, Theme.over(.97))
         Accessible.role: Accessible.PopupMenu; Accessible.name: T.tr("Menu")
         opacity: menu.open ? 1 : 0; scale: menu.open ? 1 : .95; transformOrigin: Item.TopLeft
         Behavior on opacity { NumberAnimation { duration: 110 } }

@@ -9,7 +9,7 @@ PanelWindow {
     visible: Ui.popup === "tray"
     screen: Ui.screen ?? Quickshell.screens[0]
     WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: first.item; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? first.item : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore

@@ -9,7 +9,7 @@ PanelWindow {
     visible: Ui.popup === "clipboard"
     screen: Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
     WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: board; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? board : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore

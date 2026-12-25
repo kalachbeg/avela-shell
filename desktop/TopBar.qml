@@ -7,7 +7,7 @@ import "I18n.js" as T
 PanelWindow {
     id: bar
     WlrLayershell.namespace: "dock"
-    BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius }
     anchors { top: true; left: true; right: true }
     // hidden: it waits above the screen and comes when the pointer touches the edge
     readonly property bool away: Prefs.bar === "hidden" && !over.hovered && Ui.popup === ""

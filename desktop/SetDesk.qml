@@ -30,7 +30,7 @@ Item {
             width: (rain ? 1 : 2.4 * size) * desk.u; height: rain ? 13 * size * desk.u : width; radius: width / 2; rotation: rain ? 6 : 0; color: rain ? "#dfe8ee" : "#f4f6f8"; opacity: rain ? .65 : .9
         }
     }
-    component Pane: Rectangle { color: Qt.alpha(Theme.base, .93); border { width: 1; color: Theme.line } }
+    component Pane: Rectangle { color: Qt.alpha(Theme.base, Theme.over(.93)); border { width: 1; color: Theme.edge } Grain { anchors.fill: parent; radius: parent.radius } }
 
     Pane {      // a window
         visible: desk.window || desk.filled; radius: (desk.filled ? 0 : 7) * desk.u; clip: true

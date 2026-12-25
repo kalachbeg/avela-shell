@@ -57,7 +57,7 @@ Item {
     component Group: Rectangle {
         property string title
         default property alias rows: list.data
-        height: list.implicitHeight + 46; radius: 20; color: Qt.alpha(Theme.base, .5); border { width: 1; color: Theme.line }
+        height: list.implicitHeight + 46; radius: 20; color: Qt.alpha(Theme.base, Theme.over(.5)); border { width: 1; color: Theme.line }
         Text { x: 20; y: 14; text: parent.title; color: Theme.soft; font.pixelSize: 12; font.weight: Font.DemiBold }
         Column { id: list; x: 8; y: 38; width: parent.width - 16 }
     }
