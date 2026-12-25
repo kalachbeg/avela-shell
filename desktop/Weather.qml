@@ -7,7 +7,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: win
     readonly property bool rain: Prefs.weather === "rain"
-    visible: Prefs.weather !== "off"
+    visible: Prefs.weather !== "off" && !Game.on
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Bottom
     exclusionMode: ExclusionMode.Ignore

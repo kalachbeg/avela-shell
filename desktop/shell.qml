@@ -29,4 +29,5 @@ ShellRoot {
     History {}
     TrayMenu {}
     DeskPopup {}
+    Moods {}
 }
