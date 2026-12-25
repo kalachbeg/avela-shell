@@ -261,13 +261,11 @@ def styled():
             for f in sorted(os.listdir(d)) if os.path.isdir(d) else ():
                 if not f.endswith('.svg'): continue
                 if any(os.path.lexists(f'{ICON}/{d2}/16/{f}') for d2 in ('actions','status')): continue      # the thin signs of toolbars stay thin
-                logo=os.path.exists(f'{ICON}/logo/128/{f[:-4]}.png')
-                if not logo or f[:-4] in TONED: r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # the logo of a program stays its logo
+                if not f.startswith('avela') and not os.path.lexists(f'{ICON}/logo/64/{f[:-4]}.png'): r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # KDE would take 'avela' for avela-start and avela-trash; a logo that is still in place is a brand
     return r
-TONED=('org.kde.dolphin','plasmadiscover')
 def matte(name):
-    p=f'{ICON}/logo/128/{name}.png'
-    if os.path.exists(p): return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" width="128" height="128"><image width="128" height="128" xlink:href="data:image/png;base64,'+base64.b64encode(open(p,'rb').read()).decode()+'"/></svg>'
+    p=f'{ICON}/toned/64/{name}.png'      # the logo of a program
+    if os.path.exists(p): return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64"><image width="64" height="64" xlink:href="data:image/png;base64,'+base64.b64encode(open(p,'rb').read()).decode()+'"/></svg>'
     return next((x for d in ('places','mimes','devices','apps','preferences') for x in [read(f'{ICON}/{d}/scalable/{name}.svg')] if x),'')
 def paint_style(folders,own,style):
     """these lie in the theme's first folders, so they are found before the others"""

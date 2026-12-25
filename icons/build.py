@@ -27,6 +27,19 @@ for f in sorted(os.listdir(OWN+'/logos')) if os.path.isdir(OWN+'/logos') else []
     links=[(s,x,f) for s in SZ for x in names[1:]]
     for s,x,_ in links: os.symlink(f,f'{N}/logo/{s}/{x}.png')
 [j.wait() for j in jobs]
+for n in ('drawn','gloss'):       # the other styles, each with its own masters
+    if os.path.exists(n+'_build.py'): subprocess.run([sys.executable,n+'_build.py',f'{OWN}/styles/{n}'],check=True)
+# a logo with the name of something a style draws goes aside: a finished size would be found before the style
+drawn={f[:-4] for n in ('drawn','gloss') for r,_,fs in os.walk(f'{OWN}/styles/{n}/masters') for f in fs}-{'steam','vlc'}
+os.makedirs(N+'/toned/64')
+for s in SZ:
+    d=f'{N}/logo/{s}'; ours=[f for f in os.listdir(d) if f[:-4] in drawn]
+    for f in os.listdir(d):
+        p=f'{d}/{f}'
+        if os.path.islink(p) and os.readlink(p)[:-4] in drawn: t=os.path.realpath(p); os.remove(p); shutil.copy(t,p)
+    for f in ours:
+        if s==64: shutil.copy(f'{d}/{f}',f'{N}/toned/64/{f}')
+    for f in ours: os.remove(f'{d}/{f}')
 first={}
 def put(d,k,t):            # the same drawing under another name is only a link
     global tot
@@ -53,8 +66,6 @@ for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
     if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
-for n in ('drawn','gloss'):       # the other styles, each with its own masters
-    if os.path.exists(n+'_build.py'): subprocess.run([sys.executable,n+'_build.py',f'{OWN}/styles/{n}'],check=True)
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and os.rename(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
 for r,_,fs in os.walk(T):

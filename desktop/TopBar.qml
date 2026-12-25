@@ -68,6 +68,7 @@ PanelWindow {
             anchors.centerIn: parent; color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold
             text: Qt.locale().toString(clock.date, "ddd d. MMM  · ") + Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat))
         }
+        ForecastSign { anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen) }
 
         Row {
             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
