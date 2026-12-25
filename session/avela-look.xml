@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-avela-look">
+    <comment>Avela look</comment>
+    <comment xml:lang="da">Avela-udseende</comment>
+    <comment xml:lang="tr">Avela görünümü</comment>
+    <icon name="preferences-desktop-theme"/>
+    <magic priority="60"><match type="string" offset="0" value="{&quot;avela-look&quot;:"/></magic>
+    <glob pattern="*.avela-look"/>
+  </mime-type>
+</mime-info>
