@@ -103,6 +103,10 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 
 hl.on("hyprland.start", function() hl.exec_cmd("until quickshell -p " .. avela .. "/desktop/shell.qml; do sleep 1; done") end)      -- comes back after a crash, also while locked
 
+-- title bars in the colours you chose; the colour engine writes this file
+local painted = home .. "/.local/state/avela/titlebar.lua"
+local t = io.open(painted); if t then t:close(); pcall(dofile, painted) end
+
 -- what you chose in the settings app
 local set = home .. "/.config/avela/settings.lua"
 local s = io.open(set); if s then s:close(); dofile(set) end

@@ -80,6 +80,7 @@ ShellRoot {
 
     Component { id: look; SetPage {
         SetCard { SetColours { Layout.fillWidth: true } }
+        SetCard { ColourParts { Layout.fillWidth: true } }
         SetCard { visible: SetHypr.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetHypr.s.animations; onHit: SetHypr.set("animations", !on) } } } } }
 
     Component { id: wallpaper; SetWallpapers {} }

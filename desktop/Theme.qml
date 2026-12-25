@@ -7,7 +7,8 @@ import Quickshell.Io
 Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property color accent: store.accent
-    readonly property color ink: "#f7f5f1"
+    readonly property color ink: { const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#f7f5f1" }
+    signal painted()      // new colours are in place, the icons too
     readonly property color dim: Qt.alpha(ink, .68)
     readonly property color dark: "#1f1a16"      // text on the accent
     readonly property color fill: Qt.darker(accent, 1.12)
@@ -21,7 +22,7 @@ Singleton {
         path: home + "/.config/avela-color.json"
         watchChanges: true; printErrors: false
         onFileChanged: reload()
-        JsonAdapter { id: store; property string accent: "#c6c452" }
+        JsonAdapter { id: store; property string accent: "#c6c452"; property var parts: ({}) }
     }
-    FileView { id: scheme; path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
+    FileView { id: scheme; onTextChanged: painted(); path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }
