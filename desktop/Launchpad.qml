@@ -9,7 +9,7 @@ PanelWindow {
     readonly property bool open: Ui.popup === "launchpad"
     property real shown: 0
     visible: open || shown > 0
-    WlrLayershell.namespace: "avela-launchpad"
+    WlrLayershell.namespace: "utility"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore

@@ -500,9 +500,17 @@ const table = {
     "Weather on the desktop": ["Vejr på skrivebordet", "Masaüstünde hava"],
     "When": ["Hvornår", "Ne zaman"],
     "When you are away": ["Når du er væk", "Uzaktayken"],
+    "Balanced": ["Balanceret", "Dengeli"],
     "items": ["elementer", "öge"],
+    "Keyboard light": ["Tastaturlys", "Klavye ışığı"],
+    "Mobile data": ["Mobildata", "Mobil veri"],
     "of": ["af", "/"],
+    "Performance": ["Ydeevne", "Performans"],
+    "Power saving": ["Strømbesparelse", "Güç tasarrufu"],
     "scale": ["skala", "ölçek"],
+    "Screen keyboard": ["Skærmtastatur", "Ekran klavyesi"],
+    "The computer may sleep again": ["Computeren må gerne sove igen", "Bilgisayar yeniden uyuyabilir"],
+    "The computer stays awake": ["Computeren holder sig vågen", "Bilgisayar uyanık kalıyor"],
 }
 const column = columns[Qt.locale().name.slice(0, 2)]
 function tr(text) { return column === undefined ? text : (table[text]?.[column] ?? text) }

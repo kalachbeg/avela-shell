@@ -12,7 +12,7 @@ SetPage {
     property string mood: "calm"
     property var loads: []
     readonly property var here: Qt.locale()
-    readonly property var icons: ({ Computer: "computer", System: "applications-system", Processor: "cpu", Graphics: "video-card", Memory: "memory", Disk: "drive-harddisk", Kernel: "utilities-terminal", Hyprland: "preferences-system-windows", Uptime: "clock" })
+    readonly property var icons: ({ Computer: "computer", System: "applications-system", Processor: "cpu", Graphics: "video-card", Memory: "memory", Disk: "drive-harddisk", Kernel: "utilities-terminal", KWin: "preferences-system-windows", Uptime: "clock" })
     readonly property var facts: list.map(f => f[0] === "Uptime" ? [f[0], f[1].replace("h", T.tr("h")).replace("min", T.tr("min"))] : f)
     readonly property string system: list.find(f => f[0] === "System")?.[1] ?? ""
     function size(b) { return here.formattedDataSize(b, b < 1024 ** 3 * 100 && b >= 1024 ** 3 ? 1 : 0, Locale.DataSizeTraditionalFormat) }
@@ -22,7 +22,7 @@ SetPage {
         info = d; if (d.cpu !== null) loads = [...loads.slice(-3), d.cpu]
         mood = (d.temp ?? 0) >= 88 ? "hot" : loads.length > 1 && loads.reduce((a, b) => a + b, 0) / loads.length >= 60 ? "busy" : "calm"
     }
-    Process { running: true; command: ["python3", "-I", SetHypr.helper, "info"]; stdout: StdioCollector { onStreamFinished: { try { pg.list = JSON.parse(text).filter(x => x[1]) } catch (e) { console.warn("info:", e) } } } }
+    Process { running: true; command: ["python3", "-I", SetKde.helper, "info"]; stdout: StdioCollector { onStreamFinished: { try { pg.list = JSON.parse(text).filter(x => x[1]) } catch (e) { console.warn("info:", e) } } } }
     Process { running: true; stdinEnabled: true; command: ["python3", "-IS", Prefs.folder + "/session/system-info.py"]; stdout: SplitParser { onRead: line => pg.take(line) } }
 
     Rectangle {

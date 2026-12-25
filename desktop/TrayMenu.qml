@@ -8,7 +8,8 @@ PanelWindow {
     id: win
     visible: Ui.popup === "tray"
     screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "avela-tray"
+    WlrLayershell.namespace: "on-screen-display"
+    BackgroundEffect.blurRegion: Region { item: first.item; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore

@@ -3,7 +3,7 @@
 import QtQuick
 import Quickshell
 
-// Avela as a shell of its own: everything on the screen except the windows. Hyprland manages those, with the rules in session/hyprland.lua.
+// Avela as a shell of its own: everything on the screen except the windows. KWin manages those.
 ShellRoot {
     settings.watchFiles: Quickshell.env("AVELA_LIVE") === "1"      // an update must not reload the running shell, least of all while locked
     Variants {
@@ -22,9 +22,10 @@ ShellRoot {
     Welcome {}
     ControlPanel {}
     VolumeHint {}
+    Hint {}
+    PlasmaKeys {}
     Lock {}
     Notifications {}
     History {}
-    Switcher {}
     TrayMenu {}
 }

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""The shell's ear on KDE's D-Bus. Quickshell cannot be called over D-Bus itself, so this small program (python-gobject) listens for it.
+In, one JSON line each:  {"component", "action", "keys": ["Meta+V"], "title", "group"}     a global shortcut; what the user set in KDE's settings wins over "keys"
+Out: {"key": action, "component", "down": true, "screen"}   and   {"osd": method, "args": [...]}   {"call": method, "args": [...]}
+Actions of the component "plasmashell" are Plasma's own (the start menu on Meta, the clipboard on Meta+V): they are answered here only while Plasma's shell does not run.
+The keys are let go when the shell closes the pipe."""
+import json, os, sys
+from gi.repository import Gio, GLib
+
+KEYS = {k: 0x01000000 + v for k, v in dict(Escape=0, Tab=1, Backtab=2, Backspace=3, Return=4, Enter=5, Insert=6, Delete=7, Pause=8, Print=9, Home=0x10, End=0x11, Left=0x12, Up=0x13, Right=0x14, Down=0x15,
+        PageUp=0x16, PageDown=0x17, Menu=0x55).items()} | {f'F{n}': 0x0100002f + n for n in range(1, 36)} | {'Space': 0x20, 'VolumeDown': 0x01000070, 'VolumeMute': 0x01000071, 'VolumeUp': 0x01000072}
+MODS = {'Shift': 0x02000000, 'Ctrl': 0x04000000, 'Alt': 0x08000000, 'Meta': 0x10000000}
+def code(text):
+    """"Meta+Shift+S" as Qt counts it; a key alone may be Meta"""
+    if text == 'Meta': return 0x01000022
+    *mods, key = text.split('+')
+    return sum(MODS[m] for m in mods) + (KEYS[key] if key in KEYS else ord(key.upper()) if len(key) == 1 else int(key, 0))
+
+OSD = '''<node><interface name="org.kde.osdService">
+%s
+</interface></node>''' % '\n'.join('<method name="%s">%s</method>' % (n, ''.join(f'<arg type="{t}" direction="in"/>' for t in ts)) for n, ts in {
+    'brightnessChanged': 'i', 'keyboardBrightnessChanged': 'i', 'volumeChanged': 'i', 'microphoneVolumeChanged': 'i', 'mediaPlayerVolumeChanged': 'iss', 'kbdLayoutChanged': 's', 'virtualDesktopChanged': 's',
+    'screenBrightnessChanged': ['i', 's', 's', 'i', '(iiii)'], 'touchpadEnabledChanged': 'b', 'wifiEnabledChanged': 'b', 'bluetoothEnabledChanged': 'b', 'wwanEnabledChanged': 'b', 'virtualKeyboardEnabledChanged': 'b',
+    'powerManagementInhibitedChanged': 'b', 'powerProfileChanged': 's', 'showText': 'ss', 'hide': ''}.items())
+SHELL = '''<node><interface name="org.kde.PlasmaShell"><method name="activateLauncherMenu"/><method name="toggleDashboard"/>
+<method name="setWallpaper"><arg type="s" direction="in"/><arg type="a{sv}" direction="in"/><arg type="u" direction="in"/></method></interface></node>'''
+
+def tell(**d): print(json.dumps(d), flush=True)
+bus = Gio.bus_get_sync(Gio.BusType.SESSION); loop = GLib.MainLoop()
+def call(path, iface, method, sig=None, *a, to='org.kde.kglobalaccel', done=None):
+    v = GLib.Variant(sig, a) if sig else None
+    if done: bus.call(to, path, iface, method, v, None, 0, 1500, None, lambda b, r: done(b, r))
+    else: return bus.call_sync(to, path, iface, method, v, None, 0, 5000)
+
+wanted, listening, plasma, named = {}, set(), False, {}
+ACCEL = '/kglobalaccel', 'org.kde.KGlobalAccel'
+def register(d):
+    names = [d['component'], d['action'], d.get('group') or d['component'], d.get('title') or d['action']]
+    try: keys = [((code(k), 0, 0, 0),) for k in d.get('keys', [])]
+    except (KeyError, ValueError): print('unknown key:', d.get('keys'), file=sys.stderr); return
+    wanted[d['component'], d['action']] = d
+    if d['component'] == 'plasmashell' and not plasma: return      # comes when the name is ours
+    try:
+        if d['component'] == 'plasmashell':      # it keeps the words Plasma gave it
+            if not named: named.update({a[1]: a for a in call(*ACCEL, 'allActionsForComponent', '(as)', ['plasmashell', '', '', '']).unpack()[0]}, _=1)
+            old = named.get(d['action']); names = [*names[:2], *old[2:4]] if old else names
+        call(*ACCEL, 'doRegister', '(as)', names)
+        call(*ACCEL, 'setShortcutKeys', '(asa(ai)u)', names, keys, 8)      # the default
+        call(*ACCEL, 'setShortcutKeys', '(asa(ai)u)', names, keys, 2)      # it is here; keys from kglobalshortcutsrc come first
+        if d['component'] not in listening:
+            path = call(*ACCEL, 'getComponent', '(s)', d['component']).unpack()[0]; listening.add(d['component'])
+            for s, down in ('globalShortcutPressed', True), ('globalShortcutReleased', False):
+                bus.signal_subscribe('org.kde.kglobalaccel', 'org.kde.kglobalaccel.Component', s, path, None, 0, pressed, down)
+    except GLib.Error as e: print('shortcut:', e.message, file=sys.stderr)
+def pressed(b, sender, path, iface, name, args, down):
+    component, action = args.unpack()[:2]
+    if (component, action) not in wanted: return
+    def out(b, r):
+        try: screen = b.call_finish(r).unpack()[0]
+        except GLib.Error: screen = ''
+        tell(key=action, component=component, down=down, screen=screen)
+    if down: call('/KWin', 'org.kde.KWin', 'activeOutputName', to='org.kde.KWin', done=out)
+    else: tell(key=action, component=component, down=False, screen='')
+def let_go(only=None):
+    for c, a in wanted:
+        if only is None or c == only:
+            try: call(*ACCEL, 'setInactive', '(as)', [c, a, c, a])
+            except GLib.Error: pass
+
+def answer(kind):
+    def f(c, sender, path, iface, method, args, inv): tell(**{kind: method, 'args': args.unpack()}); inv.return_value(None)
+    return f
+for path, xml, kind in ('/org/kde/osdService', OSD, 'osd'), ('/PlasmaShell', SHELL, 'call'): bus.register_object(path, Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0], answer(kind), None, None)
+def ours(*a):
+    global plasma; plasma = True
+    for d in list(wanted.values()):
+        if d['component'] == 'plasmashell': register(d)
+def lost(*a):
+    global plasma; plasma = False      # Plasma's shell has it, and its keys
+# KDE's services show their signs through this name; it waits in line when Plasma's shell is running
+Gio.bus_own_name_on_connection(bus, 'org.kde.plasmashell', Gio.BusNameOwnerFlags.NONE, ours, lost)
+
+rest = b''
+def line(fd, cond):
+    global rest
+    new = os.read(fd, 65536)
+    if not new: loop.quit(); return False
+    *lines, rest = (rest + new).split(b'\n')
+    for s in lines:
+        try: register(json.loads(s))
+        except (ValueError, KeyError, TypeError) as e: print('not understood:', e, file=sys.stderr)
+    return True
+GLib.io_add_watch(0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, line)
+try: loop.run()
+except KeyboardInterrupt: pass
+let_go()

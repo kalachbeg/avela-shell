@@ -17,5 +17,5 @@ Singleton {
     function menu(item, x, on) { popup = ""; tray = item; trayX = x; screen = on; popup = "tray" }
     function close() { popup = "" }
     // for shortcuts: quickshell ipc -p <folder> call ui toggle launchpad
-    IpcHandler { target: "ui"; function toggle(name: string): void { root.toggle(name, null) } function current(): string { return root.locked ? "locked" : root.popup } function lock(): void { root.lock() } function wallpaper(file: string): void { Prefs.set("wallpaper", file) } }
+    IpcHandler { target: "ui"; function toggle(name: string): void { root.toggle(name, null) } function current(): string { return root.locked ? "locked" : root.popup } function lock(): void { root.lock() } function raise(app: string): void { const w = Windows.list.find(w => w.appId === app); if (w && !w.active) Windows.show(w) } function wallpaper(file: string): void { Prefs.set("wallpaper", file) } }
 }

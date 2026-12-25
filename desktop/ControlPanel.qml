@@ -11,7 +11,8 @@ PanelWindow {
     id: win
     visible: Ui.popup === "control"
     screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "avela-control"
+    WlrLayershell.namespace: "on-screen-display"
+    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
@@ -55,7 +56,7 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Item { id: keys; focus: true; Keys.onEscapePressed: Ui.close() }
     Surface {
-        anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
+        id: box; anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
         MouseArea { anchors.fill: parent }
         ColumnLayout {
             id: col; x: 22; y: 22; width: 344; spacing: 10

@@ -61,7 +61,7 @@ ShellRoot {
     // quickshell ipc -p <this file> call settings open sound   shows that page, and the window when it is behind or put away
     IpcHandler {
         target: "settings"
-        function open(page: string): void { root.open(page); const w = Windows.list.find(x => x.appId === "avela-settings"); if (w && !w.active) Windows.click(w) }
+        function open(page: string): void { root.open(page); Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "raise", "avela-settings"]) }
         function page(): string { return root.pages[root.page][0] }
         // where a control stands in the window, by its English name, for tests: "x y width height"
         function where(name: string): string {
@@ -75,16 +75,13 @@ ShellRoot {
     }
 
     Component.onCompleted: Quickshell.watchFiles = false      // an update of the files must not interrupt a screen change
-    // the shell and this window both set the night light; after quick clicks the last word counts
-    Connections { target: Prefs; function onNightChanged() { settle.restart() } function onWarmthChanged() { settle.restart() } }
-    Timer { id: settle; interval: 600; onTriggered: Prefs.showNight() }
 
     // finish what was clicked, then leave
     property bool leaving: false
-    onLeavingChanged: if (SetHypr.trial) SetHypr.undo()
+    onLeavingChanged: if (SetKde.trial) SetKde.undo()
     property bool painting: false      // the colour engine is at work
     Connections { target: Colours; function onStChanged() { root.painting = true } function onRead() { root.painting = false } }
-    readonly property bool done: leaving && !SetHypr.busy && !SetHypr.trial && !painting && !settle.running && !SetHelp.working
+    readonly property bool done: leaving && !SetKde.busy && !SetKde.trial && !Night.busy && !painting && !SetHelp.working
     onDoneChanged: if (done) Qt.callLater(Qt.quit)
 
     FloatingWindow {
