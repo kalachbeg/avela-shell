@@ -12,7 +12,7 @@ Item {
     property real most: 330      // room on the screen
     onShownChanged: { still = false; if (shown) settle.restart(); else settle.stop() }
     Timer { id: settle; interval: 400; onTriggered: more.still = true }
-    readonly property real whole: Math.min(col.implicitHeight, Math.max(150, Math.min(330, most)))
+    readonly property real whole: Math.min(col.implicitHeight, Math.max(110, Math.min(330, most)))
     implicitHeight: open ? whole : 0; visible: implicitHeight > 0; clip: true
     Behavior on implicitHeight { enabled: more.still; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     Flickable {
