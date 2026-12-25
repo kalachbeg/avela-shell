@@ -46,6 +46,11 @@ def put(path,data,mode='w'):
     os.replace(tmp,path)
 def tpl(n):
     u=H('~/.config/avela/'+n); return read(u if os.path.exists(u) else f'{D}/templates/{n}')      # your own version wins
+def in_avela():
+    """is this login drawn by Avela's own shell? (session/shell.sh notes it with the first process of the login)"""
+    if os.environ.get('AVELA_WINDOW'): return True
+    n=read(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')+'/avela/shell').split()
+    return len(n)==3 and n[2]=='avela' and n[0].isdigit() and read(f'/proc/{n[0]}/stat').rpartition(')')[2].split()[19:20]==[n[1]]
 def run(*c):
     try: return subprocess.run(c,check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     except OSError: return None         # not installed here
@@ -98,7 +103,7 @@ def default_wall():            # Plasma writes no image until the wallpaper is c
     m=re.search(r'(?m)^Image=(.*)',section(read(f'/usr/share/plasma/look-and-feel/{laf[1] if laf else "org.kde.breeze.desktop"}/contents/defaults'),'[Wallpaper]'))
     return '/usr/share/wallpapers/'+(m[1] if m else 'Next')
 def wallpaper():
-    own='KDE' not in os.environ.get('XDG_CURRENT_DESKTOP','')      # Avela's own session keeps its choice itself
+    own=in_avela()      # Avela's own shell keeps its choice itself
     if own:
         m=re.search(r'"wallpaper": *("(?:[^"\\\\]|\\\\.)*")',read(H('~/.config/avela-shell.json'))); f=json.loads(m[1]) if m else ''
         if os.path.isfile(f): return f
@@ -342,13 +347,16 @@ def apply(look,done,todo):
         for j in pictures: paint_start(*look[j]) if j=='start' else paint_icons(j=='folders',*look[j])
         if wanted()!=look: return False
         if pictures: switch_icons()
-        paint_scheme(look['scheme']); note('scheme',*pictures)
+        if not KEEP: paint_scheme(look['scheme']); pictures.append('scheme')
+        note(*pictures)
     if 'pointer' in todo and paint_pointer(*look['pointer']): note('pointer')
     print('colour',look['scheme'][0]); return True
 def paint_pointer(acc):
     """the mouse pointers; without the programs that draw them the old ones stay"""
     r=run(sys.executable,D+'/avela-pointer','paint',LEAF if acc==AVO else acc); return bool(r) and r.returncode==0
+KEEP=bool(os.environ.get('AVELA_KEEP_LOOK'))      # only Avela's own pictures, nothing that Plasma or programs show
 def switch_icons():
+    if KEEP: return
     try: os.remove(H('~/.cache/icon-cache.kcache'))
     except FileNotFoundError: pass
     t=re.search(r'(?m)^Theme=(.*)',section(read(H('~/.config/kdeglobals')),'[Icons]'))
@@ -438,7 +446,7 @@ def login(f=''):
     for src,name in keep:
         if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
     if len(keep)<2 and os.path.exists(LOGIN+'/kxkbrc'): os.remove(LOGIN+'/kxkbrc')
-    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
+    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','session':'Avela' if in_avela() else 'Plasma (Wayland)'})); os.chmod(LOGIN+'/who.json',0o644)
 def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]
@@ -471,7 +479,7 @@ def main():
         for _ in range(6):
             w=wanted(); done={} if force else finished()
             if w['scheme'][0]!=live(): done.pop('scheme',None)
-            todo=[k for k in w if done.get(k)!=w[k]]; force=False
+            todo=[k for k in w if done.get(k)!=w[k] and not (KEEP and k in ('gtk','scheme','terminal'))]; force=False
             if not todo or apply(w,done,todo) and wanted()==w: break
-    if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP',''): login()      # Avela's own shell does this itself
+    if not in_avela(): login()      # Avela's own shell does this itself
 main()

@@ -1,6 +1,9 @@
 #!/bin/bash
 # Gives this user what Avela draws with: icons, signs, wallpapers and terminal colours. Does nothing when all is up to date.
+# Plasma's own look stays as it is: colours and icons of the programs are only chosen for someone who never used Plasma.
+#   AVELA_KEEP_LOOK=1  never chooses them
 set -u
+[ ! -e "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" ] || export AVELA_KEEP_LOOK=1
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
 now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/templates/hicolor/*.svg <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
@@ -13,16 +16,20 @@ for f in "$src"/assets/wallpapers/*.{png,jpg}; do [ -e "$data/wallpapers/${f##*/
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
 [ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" "$src/color/templates/Avela.profile" > "$data/konsole/Avela.profile"
 cp "$src/color/templates/avela-terminal" "$data/konsole/"
-if ! grep -qs '^DefaultProfile=' "$HOME/.config/konsolerc"; then kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Avela.profile 2>/dev/null; fi
+if [ -z "${AVELA_KEEP_LOOK:-}" ]; then
+if ! grep -qs '^DefaultProfile=' "$HOME/.config/konsolerc"; then printf 'konsolerc\tDesktop Entry\tDefaultProfile\t\n' >> "$state/before.tsv"; kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Avela.profile 2>/dev/null; fi
 # programs get the same look, but only where you have not chosen one
-python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" /usr/lib/qt6/plugins/styles/darkly6.so <<'P'
+python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" /usr/lib/qt6/plugins/styles/darkly6.so "$state/before.tsv" <<'P'
 import configparser,os,sys
 def load(p):
     c=configparser.RawConfigParser(strict=False,delimiters=('=',),comment_prefixes=('#',),interpolation=None); c.optionxform=str
     if os.path.exists(p): c.read(p,encoding='utf-8')
     return c
 def unset(k,o): return not k.has_option(*o)
-f,scheme,style=sys.argv[1:]; f=os.path.realpath(f); k=load(f); s=load(scheme); before=str({x:dict(k[x]) for x in k})
+f,scheme,style,saved=sys.argv[1:]; f=os.path.realpath(f); k=load(f); s=load(scheme); before=str({x:dict(k[x]) for x in k})
+def chosen(g,o,v):      # uninstall takes these away again
+    put(g,o,v)
+    with open(saved,'a',encoding='utf-8') as h: h.write(f'kdeglobals\t{g}\t{o}\t\n')
 def put(g,o,v):
     if not k.has_section(g): k.add_section(g)
     k.set(g,o,v)
@@ -30,14 +37,15 @@ if unset(k,('General','ColorScheme')):
     for g in s.sections():
         if g.startswith('Colors:') or g=='WM':
             for o,v in s.items(g): put(g,o,v)
-    put('General','ColorScheme','AvelaMat')
-if unset(k,('Icons','Theme')): put('Icons','Theme','Avela')
-if unset(k,('KDE','widgetStyle')) and os.path.exists(style): put('KDE','widgetStyle','Darkly')
+    chosen('General','ColorScheme','AvelaMat')
+if unset(k,('Icons','Theme')): chosen('Icons','Theme','Avela')
+if unset(k,('KDE','widgetStyle')) and os.path.exists(style): chosen('KDE','widgetStyle','Darkly')
 if str({x:dict(k[x]) for x in k})!=before:
     t=f+'.avela'
     with open(t,'w',encoding='utf-8') as o: k.write(o,space_around_delimiters=False)
     os.replace(t,f)
 P
+fi
 AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
 # our pointer, once, and only where you have not chosen one
 if [ ! -e "$state/pointer" ] && [ -e "$data/icons/Avela-cursors/index.theme" ]; then
