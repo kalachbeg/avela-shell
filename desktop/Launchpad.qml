@@ -103,6 +103,7 @@ PanelWindow {
         l.push(null, { text: pinned ? T.tr("Remove from dock") : T.tr("Keep in dock"), icon: pinned ? "window-unpin-symbolic" : "window-pin-symbolic", run: () => Pins.toggle(id) })
         if (inside) l.push({ text: T.tr("Remove from folder"), icon: "edit-undo-symbolic", run: () => { soft(); PadStore.takeOut(inside, id); if (!PadStore.folders[inside]) folder.key = "" } })
         l.push({ text: hidden ? T.tr("Show again") : T.tr("Hide"), icon: hidden ? "view-visible-symbolic" : "view-hidden-symbolic", run: () => { soft(); PadStore.hide(id, !hidden) } })
+        l.push({ text: T.tr("Remove program"), icon: "edit-delete-symbolic", run: () => { Ui.close(); Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", "software/" + id]) } })
         menu.show(p, l, byKey)
     }
     function menuHere(p) {
