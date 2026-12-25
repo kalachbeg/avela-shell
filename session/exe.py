@@ -18,7 +18,7 @@ LINUX = [[re.compile(r'(?i)(?:(?:the|install|setup|get|mozilla) )?(?:' + a + r')
     ['obs studio|obs-studio', 'com.obsproject.Studio', 'OBS Studio', 1], ['gimp', 'org.gimp.GIMP', 'GIMP', 1], ['krita', 'org.kde.krita', 'Krita', 1], ['inkscape', 'org.inkscape.Inkscape', 'Inkscape', 1], ['blender', 'org.blender.Blender', 'Blender', 1], ['audacity', 'org.audacityteam.Audacity', 'Audacity', 1],
     ['kdenlive', 'org.kde.kdenlive', 'Kdenlive', 1], ['handbrake', 'fr.handbrake.ghb', 'HandBrake', 1], ['zoom', 'us.zoom.Zoom', 'Zoom', 1], ['microsoft teams|teams installer', 'com.github.IsmaelMartinez.teams_for_linux', 'Teams for Linux', 0], ['slack', 'com.slack.Slack', 'Slack', 1],
     ['telegram', 'org.telegram.desktop', 'Telegram', 1], ['whatsapp', 'com.rtosta.zapzap', 'ZapZap', 0], ['signal', 'org.signal.Signal', 'Signal', 1], ['visual studio code|vscode', 'com.visualstudio.code', 'Visual Studio Code', 1], ['notepad\\+\\+|npp', 'org.kde.kate', 'Kate', 0],
-    ['7-zip|7zip|7z\\d*|winrar|winzip', 'org.kde.ark', 'Ark', 0], ['qbittorrent', 'org.qbittorrent.qBittorrent', 'qBittorrent', 1], ['utorrent|bittorrent', 'org.qbittorrent.qBittorrent', 'qBittorrent', 0], ['epic games|epicgames|gog galaxy', 'com.heroicgameslauncher.hgl', 'Heroic', 0], ['minecraft', 'org.prismlauncher.PrismLauncher', 'Prism Launcher', 0],
+    ['7-zip|7zip|7z|winrar|winzip', 'org.kde.ark', 'Ark', 0], ['qbittorrent', 'org.qbittorrent.qBittorrent', 'qBittorrent', 1], ['utorrent|bittorrent', 'org.qbittorrent.qBittorrent', 'qBittorrent', 0], ['epic games|epicgames|gog galaxy', 'com.heroicgameslauncher.hgl', 'Heroic', 0], ['minecraft', 'org.prismlauncher.PrismLauncher', 'Prism Launcher', 0],
     ['bitwarden', 'com.bitwarden.desktop', 'Bitwarden', 1], ['1password', 'com.onepassword.OnePassword', '1Password', 1], ['keepass|keepassxc', 'org.keepassxc.KeePassXC', 'KeePassXC', 0], ['nextcloud', 'com.nextcloud.desktopclient.nextcloud', 'Nextcloud', 1], ['dropbox', 'com.dropbox.Client', 'Dropbox', 1],
     ['filezilla', 'org.filezillaproject.Filezilla', 'FileZilla', 1], ['putty', 'uk.org.greenend.chiark.sgtatham.putty', 'PuTTY', 1], ['unity hub', 'com.unity.UnityHub', 'Unity Hub', 1], ['godot', 'org.godotengine.Godot', 'Godot', 1], ['obsidian', 'md.obsidian.Obsidian', 'Obsidian', 1], ['calibre', 'com.calibre_ebook.calibre', 'calibre', 1],
     ['anydesk', 'com.anydesk.Anydesk', 'AnyDesk', 1], ['wireshark', 'org.wireshark.Wireshark', 'Wireshark', 1], ['freecad', 'org.freecad.FreeCAD', 'FreeCAD', 1], ['darktable', 'org.darktable.Darktable', 'darktable', 1])]
@@ -130,7 +130,7 @@ def look(path):
     except OSError: return {**r, 'error': 'This file cannot be read.'}
     except (Broken, struct.error): r['broken'] = r['kind'] == 'exe'; names = []
     apps = P.programs(); here = {n[:-8].lower(): n for n, e in apps.items() if e['ok']}
-    f = re.sub(r'(?i)(?<=\w)(user)?(setup|installer)', ' setup', re.sub(r'(?i)\.(exe|msi)$', '', r['file'])); found = linux([*names, ' '.join(re.sub(r'[_.\d]+|(?<=\d)-|-(?=\d)', ' ', f).split())])
+    f = re.sub(r'(?i)(?<=\w)(user)?(setup|installer)', ' setup', re.sub(r'(?i)\.(exe|msi)$', '', r['file'])); found = linux([*names, ' '.join(re.sub(r'[_.]+|(?<=[A-Za-z _.-])\d+', ' ', f).split())])
     if found:
         i, name, same = found; got = here.get(i.lower()) or next((n for n, e in apps.items() if e['ok'] and e['shown'] and (e.get('Name') or '').lower() == name.lower()), '')
         r['linux'] = {'id': i, 'name': name, 'same': bool(same), 'here': got, 'icon': apps[got].get('Icon', '') if got else ''}

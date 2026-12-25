@@ -2,7 +2,7 @@
 # Gives this user what Avela draws with: icons, signs, wallpapers and terminal colours. Does nothing when all is up to date.
 set -u
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
-now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/templates/hicolor/*.svg <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
+now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/templates/hicolor/*.svg "$src/session/avela-exe.desktop" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 mkdir -p "$state" "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
 cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
@@ -13,6 +13,9 @@ for f in "$src"/assets/wallpapers/*.{png,jpg}; do [ -e "$data/wallpapers/${f##*/
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
 [ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" "$src/color/templates/Avela.profile" > "$data/konsole/Avela.profile"
 cp "$src/color/templates/avela-terminal" "$data/konsole/"
+# offers to explain a program for Windows when one is opened; a program you chose yourself for these files comes first
+mkdir -p "$data/applications"; sed "s#AVELA_BIN#$src/bin/avela#" "$src/session/avela-exe.desktop" > "$data/applications/avela-exe.desktop.new" && mv "$data/applications/avela-exe.desktop.new" "$data/applications/avela-exe.desktop"
+update-desktop-database -q "$data/applications" 2>/dev/null
 if ! grep -qs '^DefaultProfile=' "$HOME/.config/konsolerc"; then kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Avela.profile 2>/dev/null; fi
 # programs get the same look, but only where you have not chosen one
 python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" /usr/lib/qt6/plugins/styles/darkly6.so <<'P'
