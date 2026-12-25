@@ -34,5 +34,5 @@ Singleton {
     Component.onCompleted: look()
     // 1: without a sign on the screen from the power service
     Timer { id: send; interval: 120; onTriggered: { if (apply.running) { start(); return } const v = Math.round(root.wanted * root.most); root.wanted = -1; if (root.kind) apply.exec(["busctl", "--user", "call", root.at, "/org/kde/ScreenBrightness/" + root.kind, root.at + ".Display", "SetBrightnessWithContext", "ius", String(v), "1", "avela"]) } }
-    Process { id: apply }
+    Process { id: apply; onExited: code => { if (code !== 0) root.look() } }      // a screen gets a new name when it was away
 }
