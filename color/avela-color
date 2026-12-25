@@ -10,6 +10,7 @@ avela-color set NAME       a ready set: main colour and parts at once
 avela-color reset          every part follows the main colour again
 avela-color style NAME     how the icons are drawn: matte, gloss or drawn
 avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
+avela-color look JSON      all of these at once, as session/look.py gives them
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
@@ -389,6 +390,9 @@ def choose(a):
     if a[0]=='part': c['parts']={k:v for k,v in {**c['parts'],**dict(zip(a[1::2],a[2::2]))}.items() if v!='follow'}
     elif a[0]=='reset': c['parts']={}
     elif a[0] in ('style','mark'): c[a[0]]=a[1]
+    elif a[0]=='look':
+        c.update(a[1])
+        if c['mode']=='auto': refresh_wall(c)
     elif a[0]=='set':
         s=SETS[a[1]]; c['parts']=dict(s['parts']); c['mode']='palette' if s['accent'] in [x for x,_ in PALETTE] else 'custom'; c['lastPalette' if c['mode']=='palette' else 'custom']=s['accent']
     else:
@@ -441,12 +445,21 @@ def login(f=''):
         if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
     if len(keep)<2 and os.path.exists(LOGIN+'/kxkbrc'): os.remove(LOGIN+'/kxkbrc')
     put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','session':'Avela' if in_avela() else 'Plasma (Wayland)'})); os.chmod(LOGIN+'/who.json',0o644)
+def looks(a):
+    """the choices of a whole look, each one checked"""
+    try: d=json.loads(a[0])
+    except (IndexError,ValueError): d=None
+    is_hex=lambda v:isinstance(v,str) and re.fullmatch(r'#[0-9a-f]{6}',v)
+    good={'mode':lambda v:v in ('auto','palette','custom'),'pick':lambda v:type(v) is int and 0<=v<=4,'lastPalette':is_hex,'custom':is_hex,'style':lambda v:v in styles(),'mark':lambda v:v in marks(),
+          'parts':lambda v:isinstance(v,dict) and all(k in PARTS and is_hex(x) for k,x in v.items())}
+    if not isinstance(d,dict) or any(k not in good or not good[k](v) for k,v in d.items()): sys.exit('not a look')
+    return d
 def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]
     if a==['wallpaper']: print(picture()); return
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
-    if a and a[0] not in ('status','auto','palette','custom','part','set','reset','style','mark'): sys.exit(__doc__)
+    if a and a[0] not in ('status','auto','palette','custom','part','set','reset','style','mark','look'): sys.exit(__doc__)
     if a[:1]==['status']:
         with Lock('choice.lock'):
             c=conf()
@@ -457,6 +470,7 @@ def main():
         if a[0]=='set':
             a[1:]=[n for n in SETS if a[1:] and n.lower()==a[1].lower()]
             if len(a)<2: sys.exit('sets: '+', '.join(SETS))
+        elif a[0]=='look': a[1:]=[looks(a[1:])]
         else: a=[x.lower() for x in a]
         for k,known in (('style',styles()),('mark',marks())):
             if a[0]==k and (len(a)!=2 or a[1] not in known): sys.exit(k+'s: '+', '.join(known))
