@@ -17,6 +17,7 @@ Singleton {
     property alias wallpaper: store.wallpaper
     property alias me: store.me
     property alias welcomed: store.welcomed
+    property alias mixer: store.mixer
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { if (key === "night" || key === "warmth") Night.set(key, value); else { store[key] = value; file.writeAdapter() } }
     FileView {
@@ -36,6 +37,7 @@ Singleton {
             property bool welcomed: false        // the welcome was shown
             property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
+            property bool mixer: false           // the sound of each program is unfolded in the control panel
         }
     }
 }

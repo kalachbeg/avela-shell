@@ -4,10 +4,10 @@ Slide {
     id: sl
     property string name
     Layout.fillWidth: true; border { width: activeFocus ? 2 : 0; color: Theme.ink }
-    activeFocusOnTab: true; Accessible.role: Accessible.Slider; Accessible.name: name + " " + Math.round(shown * 100) + "%"; Accessible.focusable: true
+    activeFocusOnTab: true; Accessible.role: Accessible.Slider; Accessible.name: name + " " + label; Accessible.focusable: true
     function step(d) { moved(Math.max(0, Math.min(1, value + d))) }
-    Accessible.onIncreaseAction: step(.05)
-    Accessible.onDecreaseAction: step(-.05)
-    Keys.onRightPressed: step(.05); Keys.onUpPressed: step(.05); Keys.onLeftPressed: step(-.05); Keys.onDownPressed: step(-.05)
+    Accessible.onIncreaseAction: step(by)
+    Accessible.onDecreaseAction: step(-by)
+    Keys.onRightPressed: step(by); Keys.onUpPressed: step(by); Keys.onLeftPressed: step(-by); Keys.onDownPressed: step(-by)
     Keys.onSpacePressed: if (clickable) iconClicked()
 }
