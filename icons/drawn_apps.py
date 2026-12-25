@@ -79,7 +79,7 @@ def logo():
     return shadow(128, 236, 80, 8) + at(avocado, 8, 10, 2.4, 0, 'sleep', True, 'smile')
 
 AP = {}
-AP['utilities-terminal'] = terminal(); AP['preferences-system'] = big(P.gear, 2.25, 126, 90) + at(P.gear, 204, 196, .8, 0, TERRA, 46, CREAM)
+AP['utilities-terminal'] = terminal(); AP['preferences-system'] = big(P.gear, 2.25, 126, 90, 128, ACC) + at(P.gear, 204, 196, .8, 0, TERRA, 46, CREAM)
 AP['system-file-manager'] = filemanager(); AP['internet-web-browser'] = browser(); AP['accessories-text-editor'] = editor(); AP['accessories-calculator'] = calculator()
 AP['multimedia-audio-player'] = player_audio(); AP['multimedia-video-player'] = player_video(); AP['internet-mail'] = mail(); AP['office-calendar'] = cal()
 AP['system-software-install'] = software(); AP['utilities-system-monitor'] = sysmon(); AP['applets-screenshooter'] = camera_app(); AP['image-viewer'] = viewer()
