@@ -16,7 +16,8 @@ Singleton {
     function play(video, still) { store.video = video; store.still = still; file.writeAdapter() }
     readonly property string helper: Prefs.folder + "/session/live.py"
     readonly property bool film: video !== "" && still !== "" && still === Picture.file
-    readonly property string scene: { const m = moving && !film ? Picture.file.match(/\/(avela-[a-z-]+)\.jpg$/) : null; return m ? Prefs.folder + "/assets/scenes/" + m[1] + ".json" : "" }
+    // assets/scenes has one for each of our pictures; for a picture of your own it may lie in ~/.config/avela/scenes, under the picture's name
+    readonly property string scene: { const m = moving && !film ? Picture.file.match(/\/([^\/]+)\.[a-z]+$/i) : null; return !m ? "" : (/^avela-[a-z-]+$/.test(m[1]) ? Prefs.folder + "/assets/scenes/" : Quickshell.env("HOME") + "/.config/avela/scenes/") + m[1] + ".json" }
 
     property bool paused: false      // for whoever needs the computer
     readonly property bool resting: paused || Mascot.still || Ui.locked || UPower.onBattery || away.isIdle
