@@ -98,7 +98,7 @@ SetPage {
                 text: ({ count: T.tr("Counting your files"), copy: T.tr("Copying your files"), check: T.tr("Checking the copy"), tidy: T.tr("Removing old backups"), restore: T.tr("Bringing your files back") })[run.j.phase] ?? T.tr("Getting ready") }
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 8; radius: 4; color: Qt.alpha(Theme.ink, .1); Accessible.role: Accessible.ProgressBar; Accessible.name: Math.round(run.part * 100) + " %"
-                Rectangle { height: 8; radius: 4; width: run.part > 0 ? Math.max(8, parent.width * run.part) : 0; color: Theme.fill; Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } } }
+                Rectangle { height: 8; radius: 4; width: run.part > 0 ? Math.max(8, parent.width * run.part) : 0; color: Theme.fill; Behavior on width { Glide { duration: Theme.slow } } }
             }
             Text { Layout.fillWidth: true; elide: Text.ElideMiddle; color: Theme.dim; font.pixelSize: 12; textFormat: Text.PlainText
                 text: run.j.phase === "count" ? T.tr("%1 files, %2").replace("%1", Number(run.j.files ?? 0).toLocaleString(Qt.locale(), "f", 0)).replace("%2", pg.size(run.j.bytes ?? 0)) : run.j.all_bytes ? T.tr("%1 of %2").replace("%1", pg.size(run.j.bytes ?? 0)).replace("%2", pg.size(run.j.all_bytes)) + (run.j.now && run.j.phase !== "check" ? " · " + run.j.now : "") : "" }

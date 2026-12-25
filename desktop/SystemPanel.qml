@@ -8,18 +8,17 @@ import "I18n.js" as T
 // Opened by the sign at the top left: how the computer is doing. Nothing is measured while it is closed.
 PanelWindow {
     id: win
-    readonly property bool open: Ui.popup === "system"
-    visible: open || box.x > box.away
-    screen: Ui.screen ?? Quickshell.screens[0]
+    readonly property bool open: pop.on
+    Pop { id: pop; win: win; name: "system"; form: box }
+    visible: pop.there
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
+    BackgroundEffect.blurRegion: box.region
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    mask: open ? null : nothing
-    Region { id: nothing }
+    mask: pop.mask
     onOpenChanged: if (open) { live = false; mood = "calm"; cpus = []; cards = []; downs = []; ups = []; programs.reset(); page.contentY = 0; keys.forceActiveFocus() } else rest.stop()
 
     property var who: ({ user: "", processor: "", cards: 0 })
@@ -97,11 +96,10 @@ PanelWindow {
     }
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
-    Surface {
+    Joined {
         id: box
-        readonly property real away: -width - 12
-        x: win.open && win.backingWindowVisible ? 8 : away; y: 52; width: 408; height: Math.min(win.info.up === undefined ? 1e5 : page.y + column.implicitHeight + 16, win.height - 60)
-        Behavior on x { NumberAnimation { duration: win.open ? 320 : 200; easing.type: win.open ? Easing.OutCubic : Easing.InCubic } }
+        x: 8; y: pop.edge + 12; width: 408; height: Math.min(win.info.up === undefined ? 1e5 : page.y + column.implicitHeight + 16, win.height - y - 8)
+        edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
         MouseArea { anchors.fill: parent }
         Item {
             id: keys; focus: true; anchors.fill: parent
@@ -145,7 +143,7 @@ PanelWindow {
             Flickable {
                 id: page; anchors { left: parent.left; right: parent.right; top: rings.bottom; bottom: parent.bottom; topMargin: 8; bottomMargin: 1 }
                 contentHeight: column.implicitHeight + 16; clip: true; boundsBehavior: Flickable.StopAtBounds
-                NumberAnimation { id: glide; target: page; property: "contentY"; duration: 260; easing.type: Easing.OutCubic }
+                Glide { id: glide; target: page; property: "contentY" }
                 Column {
                     id: column; x: 16; width: page.width - 32; spacing: 8
                     SystemPart {
@@ -161,7 +159,7 @@ PanelWindow {
                                     id: core; required property int index
                                     readonly property real load: (win.info.cores?.[index] ?? 0) / 100
                                     width: (cores.width - (cores.many - 1) * cores.spacing) / cores.many; height: 26; radius: Math.min(4, width / 2); color: Qt.alpha(Theme.ink, .08)
-                                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; radius: parent.radius; height: 26 * core.load; color: Theme.fill; Behavior on height { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } } }
+                                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; radius: parent.radius; height: 26 * core.load; color: Theme.fill; Behavior on height { Glide { duration: Theme.slow } } }
                                 }
                             }
                         }
@@ -231,7 +229,7 @@ PanelWindow {
                 }
             }
             Rectangle { x: 16; y: page.y; width: page.width - 32; height: 1; color: Theme.line; opacity: Math.min(1, page.contentY / 12) }
-            Rectangle { visible: page.contentHeight > page.height + 1; x: parent.width - 8; width: 3; radius: 1.5; color: Theme.ink; opacity: page.moving || glide.running ? .4 : .16; y: page.y + (page.height - height) * page.contentY / Math.max(1, page.contentHeight - page.height); height: Math.max(30, page.height * page.height / page.contentHeight); Behavior on opacity { NumberAnimation { duration: 200 } } }
+            Rectangle { visible: page.contentHeight > page.height + 1; x: parent.width - 8; width: 3; radius: 1.5; color: Theme.ink; opacity: page.moving || glide.running ? .4 : .16; y: page.y + (page.height - height) * page.contentY / Math.max(1, page.contentHeight - page.height); height: Math.max(30, page.height * page.height / page.contentHeight); Behavior on opacity { Glide {} } }
         }
     }
 }

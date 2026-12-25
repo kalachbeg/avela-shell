@@ -7,30 +7,68 @@ import "I18n.js" as T
 
 PanelWindow {
     id: root
-    visible: (server.trackedNotifications.values.length > 0 || Crash.list.length > 0) && Ui.popup !== "history"
+    // one that is closed stays until it has gone: it glides out to the right, then the others close up
+    property var cards: []
+    readonly property bool away: Ui.popup === "history"
+    visible: (cards.length > 0 || Crash.list.length > 0) && (!away || list.opacity > 0)
     WlrLayershell.namespace: "notification"
-    BackgroundEffect.blurRegion: Region { regions: cards.instances }
-    Variants { id: cards; model: list.children.filter(c => c.modelData); Region { required property var modelData; item: modelData; radius: Theme.radius } }
+    readonly property var there: list.children.filter(c => c.modelData && !c.leaving).map(c => c.face)
+    BackgroundEffect.blurRegion: Region { regions: root.away ? [] : areas.instances }
+    mask: Region { regions: root.away ? [] : areas.instances }
+    Variants { id: areas; model: root.there; Region { required property var modelData; item: modelData; radius: Theme.radius } }
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }
-    margins { top: 50; right: 8 }
-    implicitWidth: 360; implicitHeight: Math.max(1, list.implicitHeight)
+    margins { top: 50 }
+    implicitWidth: 368; implicitHeight: Math.max(1, tall)
+    property real tall: 0      // grows at once, shrinks when everything has come to rest
+    function fit() { if (list.implicitHeight >= tall) { tall = list.implicitHeight; calm.stop() } else calm.restart() }
+    Timer { id: calm; interval: Theme.settle + 50; onTriggered: root.tall = list.implicitHeight }
     color: "transparent"
-    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { if (Crash.same(n)) return; HistoryLog.add(n); n.tracked = !(Prefs.quiet || Focus.quiet || Game.on) || n.urgency === NotificationUrgency.Critical } }
+    function drop(n) { cards = cards.filter(c => c !== n) }
+    NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { if (Crash.same(n)) return; HistoryLog.add(n); n.tracked = !(Prefs.quiet || Focus.quiet || Game.on) || n.urgency === NotificationUrgency.Critical; if (n.tracked && !root.cards.includes(n)) root.cards = [...root.cards, n] } }
+    Component.onCompleted: cards = server.trackedNotifications.values.slice()
     Column {
-        id: list; width: parent.width; spacing: 8
-        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } CrashCard { width: list.width } }
+        id: list; width: 360; opacity: root.away ? 0 : 1; Behavior on opacity { Glide { duration: Theme.quick } } onImplicitHeightChanged: root.fit()
+        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } Item { id: fall; required property var modelData; property Item face: said; width: list.width; implicitHeight: said.height + 8; CrashCard { id: said; modelData: fall.modelData; width: parent.width } } }
         Repeater {
-            model: server.trackedNotifications
+            model: ScriptModel { values: root.cards }
+            Item {
+                id: slot
+                required property var modelData
+                property Item face: card
+                property bool leaving: false
+                property real room: 1       // how much of its place it still takes
+                width: list.width; implicitHeight: (card.implicitHeight + 8) * room
+                RetainableLock { object: slot.modelData; locked: true }
+                Connections { target: slot.modelData; function onClosed() { slot.go() } }
+                function go() { if (leaving) return; leaving = true; come.stop(); gone.start() }
+                Component.onCompleted: { if (Theme.pace > 0) { card.x = width + 8; come.start() } }
+                Glide { id: come; target: card; property: "x"; to: 0; duration: Theme.come }
+                SequentialAnimation {
+                    id: gone; onFinished: root.drop(slot.modelData)
+                    ParallelAnimation {
+                        NumberAnimation { target: card; property: "x"; to: slot.width + 8; duration: Theme.go; easing.type: Easing.InOutQuad }
+                        NumberAnimation { target: card; property: "opacity"; to: 0; duration: Theme.go }
+                    }
+                    Glide { target: slot; property: "room"; to: 0 }
+                }
             Surface {
                 id: card
-                required property var modelData
-                width: list.width; implicitHeight: body.implicitHeight + 28
+                readonly property var modelData: slot.modelData
+                width: parent.width; implicitHeight: body.implicitHeight + 28
                 HoverHandler { id: over }
                 // critical ones stay until they are clicked
-                Timer { running: !over.hovered && card.modelData.urgency !== NotificationUrgency.Critical; interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout : 6000; onTriggered: card.modelData.expire() }
-                TapHandler { onTapped: { const a = card.modelData.actions.find(x => x.identifier === "default"); if (a) a.invoke(); else card.modelData.dismiss() } }
+                Timer { running: !slot.leaving && !over.hovered && !hand.active && card.modelData.urgency !== NotificationUrgency.Critical; interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout : 6000; onTriggered: card.modelData.expire() }
+                TapHandler { enabled: !slot.leaving; onTapped: { const a = card.modelData.actions.find(x => x.identifier === "default"); if (a) a.invoke(); else card.modelData.dismiss() } }
+                // to the right with the pointer, a finger or the touchpad puts it away
+                function loose(speed) { if (slot.leaving) return; if (x > width * .3 || x > 20 && speed > 500) modelData.dismiss(); else come.restart() }
+                DragHandler { id: hand; enabled: !slot.leaving; target: card; yAxis.enabled: false; xAxis { minimum: 0; maximum: slot.width + 8 } onActiveChanged: if (active) come.stop(); else card.loose(centroid.velocity.x) }
+                WheelHandler {
+                    enabled: !slot.leaving; target: null; orientation: Qt.Horizontal; acceptedDevices: PointerDevice.TouchPad | PointerDevice.Mouse
+                    onWheel: e => { const d = e.pixelDelta.x || e.angleDelta.x / 2; if (!d) return; come.stop(); card.x = Math.max(0, Math.min(slot.width, card.x + (e.inverted ? d : -d))); idle.restart() }
+                }
+                Timer { id: idle; interval: 140; onTriggered: card.loose(0) }
                 // a file it is about, as Spectacle says after a screenshot: a look at it and the way to its folder
                 readonly property string about: { const u = modelData.hints?.["x-kde-urls"]?.[0]; return typeof u === "string" && /^file:\/\/\//.test(u) ? u : "" }
                 readonly property bool picture: /\.(png|jpe?g|webp|avif|jxl)$/i.test(about)
@@ -52,6 +90,7 @@ PanelWindow {
                                 Text { id: lbl; anchors.centerIn: parent; text: act.modelData.text; color: Theme.ink; font.pixelSize: 11; textFormat: Text.PlainText }
                                 MouseArea { anchors.fill: parent; onClicked: act.modelData.invoke() } } } }
                 }
+            }
             }
         }
     }

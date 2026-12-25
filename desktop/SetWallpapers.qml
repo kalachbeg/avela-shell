@@ -86,9 +86,9 @@ Item {
                         Accessible.onPressAction: pick()
                         ClippingRectangle {
                             anchors.fill: parent; radius: 12; color: Qt.alpha(Theme.ink, .06)
-                            Image { anchors.fill: parent; source: Picture.link(cell.modelData[1]); sourceSize: Qt.size(432, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; scale: cell.containsMouse ? 1.05 : 1; Behavior on opacity { NumberAnimation { duration: 160 } } Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } } }
+                            Image { anchors.fill: parent; source: Picture.link(cell.modelData[1]); sourceSize: Qt.size(432, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; scale: cell.containsMouse ? 1.05 : 1; Behavior on opacity { Glide { duration: Theme.quick } } Behavior on scale { Glide {} } }
                             Rectangle {      // its name, while the pointer is on it
-                                anchors.bottom: parent.bottom; width: parent.width; height: 40; opacity: cell.containsMouse || cell.here ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 140 } }
+                                anchors.bottom: parent.bottom; width: parent.width; height: 40; opacity: cell.containsMouse || cell.here ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
                                 gradient: Gradient { GradientStop { position: 0; color: "#00000000" } GradientStop { position: 1; color: "#c0000000" } }
                                 Text { x: 10; anchors { bottom: parent.bottom; bottomMargin: 7 } width: parent.width - (cell.on ? 44 : 20); elide: Text.ElideRight; text: Picture.title(cell.modelData[0]); color: "#f7f5f1"; font.pixelSize: 12; textFormat: Text.PlainText }
                             }

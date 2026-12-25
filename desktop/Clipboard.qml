@@ -6,18 +6,19 @@ import "I18n.js" as T
 // Super+V: what was copied before. A click or Enter puts it back on the clipboard.
 PanelWindow {
     id: win
-    visible: Ui.popup === "clipboard"
-    screen: Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: board; radius: Theme.radius }
+    Pop { id: pop; win: win; name: "clipboard"; place: Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
+        onOpened: { find.text = ""; win.rest(); win.fresh = true; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus() } }
+    visible: pop.there
+    WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: Region { item: pop.still ? board : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    mask: pop.mask
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
     Component.onCompleted: Clip.look()      // Clip starts with the session, not with the first look
-    onVisibleChanged: if (visible) { find.text = ""; rest(); fresh = true; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() }
     readonly property var shown: { const q = find.text.trim().toLocaleLowerCase(); return q ? Clip.list.filter(e => (e.kind === "picture" ? T.tr("Picture") : e.text).toLocaleLowerCase().includes(q)) : Clip.list }
     onShownChanged: Qt.callLater(settle)
     property bool fresh: true      // nothing chosen yet: the newest is, also when the list changes just after opening
@@ -33,9 +34,8 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Surface {
         id: board
-        property real grown: 1
-        anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(52, Math.round((parent.height - height) / 2)) + 10 * (1 - grown); width: 480; height: Math.min(560, parent.height - 140); opacity: grown
-        NumberAnimation { id: come; target: board; property: "grown"; from: 0; to: 1; duration: 190; easing.type: Easing.OutCubic }
+        anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(52, Math.round((parent.height - height) / 2)); width: 480; height: Math.min(560, parent.height - 140)
+        opacity: pop.fade; transform: Scale { origin { x: board.width / 2; y: board.height / 2 } xScale: pop.size; yScale: pop.size }
         MouseArea { anchors.fill: parent }
         HoverHandler { onPointChanged: if (hovered) win.pointer(point.scenePosition) }
         Text { x: 22; y: 14; height: 32; verticalAlignment: Text.AlignVCenter; text: T.tr("Clipboard"); color: Theme.ink; font.pixelSize: 16; font.weight: Font.DemiBold }
@@ -53,7 +53,7 @@ PanelWindow {
         ListView {
             id: list; anchors { fill: parent; topMargin: 102; leftMargin: 16; rightMargin: 16; bottomMargin: 16 } clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel { values: win.shown; objectProp: "id" }
-            displaced: Transition { NumberAnimation { property: "y"; duration: 160; easing.type: Easing.OutCubic } }
+            displaced: Transition { Glide { property: "y" } }
             delegate: Rectangle {
                 id: card
                 required property var modelData
@@ -61,7 +61,7 @@ PanelWindow {
                 readonly property bool on: list.currentIndex === index
                 readonly property bool picture: modelData.kind === "picture"
                 width: list.width; height: picture ? 116 : Math.max(44, words.implicitHeight + (under.visible ? 40 : 24)); radius: 12; color: on ? Qt.alpha(Theme.fill, .32) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .06)
-                Behavior on color { ColorAnimation { duration: 110 } }
+                Behavior on color { Tint {} }
                 Accessible.role: Accessible.ListItem; Accessible.name: picture ? T.tr("Picture") : modelData.text.slice(0, 200); Accessible.selected: on; Accessible.onPressAction: win.pick(modelData)
                 MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(card.modelData); onPositionChanged: if (win.moved) { win.fresh = false; list.currentIndex = card.index } }
                 Image { visible: card.picture; x: 12; y: 10; width: parent.width - 60; height: 96; fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; mipmap: true; sourceSize: Qt.size(0, 192); source: card.picture ? "file://" + card.modelData.file : "" }

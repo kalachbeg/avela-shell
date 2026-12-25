@@ -32,7 +32,7 @@ SetPage {
                     visible: app !== null; width: 58; height: 58; radius: 14; color: Qt.alpha(Theme.ink, over.containsMouse ? .13 : .06); border { width: activeFocus ? 2 : 0; color: Theme.ink }
                     activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: T.tr("Remove from dock") + ": " + (app?.name ?? modelData); Accessible.focusable: true; Accessible.onPressAction: Pins.toggle(modelData)
                     Keys.onSpacePressed: Pins.toggle(modelData); Keys.onReturnPressed: Pins.toggle(modelData); Keys.onDeletePressed: Pins.toggle(modelData)
-                    Icon { anchors.centerIn: parent; implicitSize: 36; name: pin.app?.icon ?? ""; opacity: over.containsMouse || pin.activeFocus ? .45 : 1; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                    Icon { anchors.centerIn: parent; implicitSize: 36; name: pin.app?.icon ?? ""; opacity: over.containsMouse || pin.activeFocus ? .45 : 1; Behavior on opacity { Glide { duration: Theme.quick } } }
                     Rectangle { visible: over.containsMouse || pin.activeFocus; anchors.centerIn: parent; width: 26; height: 26; radius: 13; color: Qt.alpha(Theme.base, .92); Icon { anchors.centerIn: parent; implicitSize: 14; name: "window-close-symbolic" } }
                     MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Pins.toggle(pin.modelData) }
                 }
@@ -58,7 +58,7 @@ SetPage {
         Tiles { columns: 3; Repeater { model: [["light", T.tr("Light"), "#ff9a3c", .1], ["medium", T.tr("Medium"), "#ff9a3c", .2], ["strong", T.tr("Strong"), "#ff8a28", .32]]; SetTile {
             id: glow; required property var modelData
             group: T.tr("Night light"); text: modelData[1]; on: Prefs.warmth === modelData[0]; opacity: Prefs.night ? 1 : .55; tall: 76; onHit: Prefs.set("warmth", modelData[0])
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            Behavior on opacity { Glide { duration: Theme.quick } }
             SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; bar: "hidden"; dock: "hidden"; warm: Qt.alpha(glow.modelData[2], glow.modelData[3]) } } } } }
     SetCard { icon: "preferences-desktop-notification-bell"; title: T.tr("Notifications")
         SetLine { text: T.tr("Do not disturb"); sub: T.tr("No messages appear until you turn it off"); SetSwitch { name: T.tr("Do not disturb"); on: Prefs.quiet; onHit: Prefs.set("quiet", !on) } } }

@@ -43,7 +43,7 @@ SetCard {
             Text { text: T.tr(part.modelData[1]); color: Theme.ink; font.pixelSize: 14; Layout.preferredWidth: f.width > 560 ? 148 : 92; elide: Text.ElideRight }
             Rectangle {
                 id: hues; Layout.fillWidth: true; implicitHeight: 20; radius: 10; opacity: part.follows && !drag.pressed && !activeFocus && !drag.containsMouse ? .4 : 1; border { width: activeFocus ? 2 : 0; color: Theme.ink }
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+                Behavior on opacity { Glide { duration: Theme.quick } }
                 activeFocusOnTab: true; Accessible.role: Accessible.Slider; Accessible.name: T.tr(part.modelData[1]); Accessible.focusable: true
                 function step(d) { part.hue = Math.max(0, Math.min(.999, part.hue + d)); part.choose() }
                 Keys.onLeftPressed: step(-.02); Keys.onRightPressed: step(.02)

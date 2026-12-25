@@ -56,8 +56,8 @@ CalCard {
             id: sheet; y: 24; width: parent.width; height: 6 * 34
             ParallelAnimation {
                 id: slide
-                NumberAnimation { target: sheet; property: "y"; from: 24 + 14 * card.went; to: 24; duration: 180; easing.type: Easing.OutCubic }
-                NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: 180 }
+                Glide { target: sheet; property: "y"; from: 24 + 14 * card.went; to: 24 }
+                Glide { target: sheet; property: "opacity"; from: 0; to: 1; duration: Theme.quick }
             }
             Repeater { model: 6; Text { required property int index; y: index * 34; width: 24; height: 34; text: card.week(Cal.shift(card.start, index * 7)); color: Theme.soft; opacity: .7; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; Accessible.ignored: true } }
             Repeater {
@@ -78,10 +78,10 @@ CalCard {
                         anchors.centerIn: parent; width: 32; height: 32; radius: 16
                         color: day.now ? Theme.fill : day.containsMouse || day.on ? Qt.alpha(Theme.ink, day.on ? .14 : .08) : "transparent"
                         border { width: day.on ? 2 : 0; color: day.now ? Theme.ink : Theme.accent }
-                        Behavior on color { ColorAnimation { duration: 110 } }
+                        Behavior on color { Tint {} }
                     }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: day.has.length ? 6 : 9; text: day.date.getDate(); color: day.now ? Theme.dark : Theme.ink; opacity: day.now || day.inside ? 1 : .35; font.pixelSize: 13; font.weight: day.now || day.on ? Font.DemiBold : Font.Normal; font.features: { "tnum": 1 }
-                        Behavior on y { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } } }
+                        Behavior on y { Glide {} } }
                     Row {      // at most three dots, each colour once
                         anchors.horizontalCenter: parent.horizontalCenter; y: 24; spacing: 2; opacity: day.inside ? 1 : .45
                         Repeater { model: [...new Set(day.has.map(e => Cal.shade(e.colour).toString()))].slice(0, 3); Rectangle { required property string modelData; width: 4; height: 4; radius: 2; color: day.now ? Theme.dark : modelData } }

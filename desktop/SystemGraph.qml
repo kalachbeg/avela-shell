@@ -11,10 +11,10 @@ Item {
     readonly property int count: Math.max(12, Math.min(31, values.length))      // short after opening, then a whole minute
     implicitHeight: 64
     property real step: (width - 6) / (count - 1)
-    Behavior on step { enabled: graph.values.length > 12; NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+    Behavior on step { enabled: graph.values.length > 12; Glide { duration: Theme.slow } }
     property real slide: 0
     onValuesChanged: if (visible && values.length > 1) move.restart(); else slide = 0
-    NumberAnimation { id: move; target: graph; property: "slide"; from: graph.step; to: 0; duration: 450; easing.type: Easing.OutCubic }
+    Glide { id: move; target: graph; property: "slide"; from: graph.step; to: 0; duration: Theme.slow }
     function at(v) { return 5 + (height - 8) * (1 - Math.max(0, Math.min(1, v / most))) }
     // flat at every value, so the line never swings past what was measured
     function line(list, closed) {

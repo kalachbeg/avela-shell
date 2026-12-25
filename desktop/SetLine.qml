@@ -9,7 +9,7 @@ Item {
     property string sub
     property bool lit: false      // the search led here
     Layout.fillWidth: true; implicitHeight: row.implicitHeight; implicitWidth: row.implicitWidth
-    Rectangle { anchors { fill: parent; margins: -8 } radius: 12; color: Theme.accent; opacity: line.lit ? .24 : 0; Behavior on opacity { NumberAnimation { duration: 260 } } }
+    Rectangle { anchors { fill: parent; margins: -8 } radius: 12; color: Theme.accent; opacity: line.lit ? .24 : 0; Behavior on opacity { Glide {} } }
     RowLayout {
         id: row; width: parent.width; spacing: 12
         Icon { visible: line.icon !== ""; implicitSize: 24; name: line.icon }

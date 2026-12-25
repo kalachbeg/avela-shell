@@ -14,4 +14,12 @@ Item {
     readonly property color base: dark_(pal.window) ? pal.window : "#1a1915"      // text is light, so never a light scheme
     readonly property color line: Qt.alpha(ink, .13)
     readonly property int radius: 14
+    // movement, as in desktop/Theme.qml
+    property real pace: 1      // Pace.qml knows KDE's own speed
+    function ms(n) { return Math.round(n * pace) }
+    readonly property var glide: [.2, .85, .2, 1, 1, 1]
+    readonly property int quick: ms(130)
+    readonly property int settle: ms(260)
+    readonly property int come: ms(340)
+    readonly property int go: ms(180)
 }

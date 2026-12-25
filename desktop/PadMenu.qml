@@ -5,13 +5,14 @@ import "I18n.js" as T
 MouseArea {
     id: menu
     property var entries: []
+    property var drawn: []       // still there while it fades away, but no longer to be clicked
     property int at: -1
     readonly property bool open: entries.length > 0
     property point spot
-    anchors.fill: parent; visible: open; acceptedButtons: Qt.LeftButton | Qt.RightButton; hoverEnabled: true
+    anchors.fill: parent; visible: open || box.opacity > 0; enabled: open; acceptedButtons: Qt.LeftButton | Qt.RightButton; hoverEnabled: true
     onPressed: shut()
     onWheel: shut()
-    function show(p, list, byKey) { spot = p; entries = list; at = byKey ? 0 : -1 }
+    function show(p, list, byKey) { spot = p; drawn = entries = list; at = byKey ? 0 : -1 }
     function shut() { entries = [] }
     function run(i) { const e = entries[i]; if (!e) return; shut(); e.run() }
     function key(e) {
@@ -22,18 +23,20 @@ MouseArea {
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) run(at)
     }
     Surface {
+        id: box
         x: Math.max(8, Math.min(menu.width - width - 8, menu.spot.x)); y: Math.max(8, Math.min(menu.height - height - 8, menu.spot.y))
         width: { let w = 178; for (let i = 0; i < list.count; i++) w = Math.max(w, list.itemAt(i)?.implicitWidth ?? 0); return Math.min(360, w + 12) }
         height: rows.implicitHeight + 12; color: Qt.alpha(Theme.base, .97)
         Accessible.role: Accessible.PopupMenu; Accessible.name: T.tr("Menu")
-        opacity: menu.open ? 1 : 0; scale: menu.open ? 1 : .95; transformOrigin: Item.TopLeft
-        Behavior on opacity { NumberAnimation { duration: 110 } }
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        opacity: menu.open ? 1 : 0; transform: Scale { origin { x: menu.spot.x - box.x; y: menu.spot.y - box.y } xScale: box.size; yScale: box.size }
+        property real size: menu.open ? 1 : .92
+        Behavior on opacity { Glide { duration: Theme.quick } }
+        Behavior on size { Glide {} }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
         Column {
             id: rows; x: 6; y: 6; width: parent.width - 12
             Repeater {
-                id: list; model: menu.entries
+                id: list; model: menu.drawn
                 MouseArea {
                     id: row
                     required property var modelData
@@ -42,7 +45,7 @@ MouseArea {
                     onEntered: menu.at = index; onClicked: menu.run(index)
                     Accessible.ignored: !modelData; Accessible.role: Accessible.MenuItem; Accessible.name: modelData?.text ?? ""; Accessible.onPressAction: menu.run(index)
                     Rectangle { visible: !row.modelData; anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter } height: 1; color: Theme.line }
-                    Rectangle { anchors.fill: parent; radius: 10; color: Theme.ink; opacity: row.modelData && menu.at === row.index ? .12 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                    Rectangle { anchors.fill: parent; radius: 10; color: Theme.ink; opacity: row.modelData && menu.at === row.index ? .12 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
                     Icon { visible: !!row.modelData; x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: row.modelData?.icon ?? ""; opacity: .85 }
                     Text { id: label; x: 38; width: row.width - x - 10; anchors.verticalCenter: parent.verticalCenter; text: row.modelData?.text ?? ""; color: Theme.ink; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
                 }
