@@ -14,7 +14,6 @@ n = 0; dirs = []
 PAIRS = {'user-trash': 'user-trash-full'}      # one size for both, or the icon jumps when it changes
 def fitted(icons):
     """Frames cut close around the drawings, so that all of them look as large as other programs' icons."""
-    icons = {k: f'<g transform="matrix(1 0 0 1.09 0 -12)">{v}</g>' if k.startswith('folder') else v for k, v in icons.items()}      # wide ones a little taller
     names = list(icons)
     with tempfile.TemporaryDirectory() as tmp:
         for i, k in enumerate(names): open(f'{tmp}/{i:04}.svg', 'w').write(svg(icons[k]))

@@ -8,18 +8,18 @@ def papers(n=2, lines=True):
 
 def folder(peek=None, prop='', plant=True, emblem=False):
     peek = papers() if peek is None else peek
-    back = form(rpoly([(30, 48), (104, 48), (121, 69), (226, 69), (226, 196), (30, 196)], 14), ACC_D, fill(rrect(20, 92, 220, 60, 2), A5), s=9, l=5)
-    sp = sprout(203, 70, .78, 16, DGREEN, 3) if plant else ''
-    stitch = line('M40 124H218', 3.2, A0, .9, 'round', ' stroke-dasharray="10 9"')
-    front = form(rpoly([(18, 104), (238, 104), (228, 214), (28, 214)], 17), ACC, stitch + fill(rrect(10, 196, 240, 30, 2), A4, .55), s=12, l=6,
-                 over=glint('M38 113h34', A0, .9, 3.4))
+    back = form(rpoly([(28, 24), (106, 24), (124, 47), (228, 47), (228, 200), (28, 200)], 15), ACC_D, fill(rrect(20, 76, 220, 60, 2), A5), s=9, l=5)
+    sp = sprout(204, 48, .78, 16, DGREEN, 3) if plant else ''
+    stitch = line('M38 108H220', 3.2, A0, .9, 'round', ' stroke-dasharray="10 9"')
+    front = form(rpoly([(16, 86), (240, 86), (230, 222), (26, 222)], 18), ACC, stitch + fill(rrect(10, 203, 240, 30, 2), A4, .55), s=12, l=6,
+                 over=glint('M37 96h36', A0, .9, 3.4))
     em = ''
     if emblem:
         d = 'M0 0C-15 -11 -17 -35 0 -52C17 -35 15 -11 0 0z'
         def e(c, dx, dy): return (f'<g transform="translate({128 + dx} {188 + dy})">' + fill(d, c, 1, ' transform="rotate(-38)"') + fill(d, c, 1, ' transform="translate(1 4) rotate(40) scale(.82)"') +
                                   line('M0 22C-1 12 0 6 0 0', 7, c) + '</g>')
         em = e(A0, 2.5, 3) + e(A5, 0, 0)
-    return shadow(128, 222, 104, 11) + back + sp + peek + front + em + prop
+    return shadow(128, 230, 104, 9) + back + sp + g(peek, 'translate(0 -20)') + front + em + prop
 
 def home():
     chim = form(rrect(166, 42, 30, 62, 6), TERRA, s=6, l=0) + form(rrect(160, 36, 42, 16, 6), TERRA, s=4, l=3)

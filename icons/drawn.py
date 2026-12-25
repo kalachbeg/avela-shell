@@ -114,8 +114,13 @@ def glint(d, c='#fffdf0', a=.85, w=None): return line(d, Fn() * 1.5 if w is None
 def shadow(cx=128, cy=226, rx=92, ry=11): return f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="{f(rx)}" ry="{f(ry)}" fill="#14170b" opacity=".2"/>'
 def dots(pts, r, c, a=1): return ''.join(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{c}"{_o(a)}/>' for x, y in pts)
 
+def masked(t):
+    """Cuts as masks: Qt leaves clip paths out and would show everything that sticks out."""
+    import re
+    t = re.sub(r'<clipPath id="(\w+)">(.*?)</clipPath>', r'<mask id="\1" maskUnits="userSpaceOnUse" x="-300" y="-300" width="900" height="900"><g fill="#fff">\2</g></mask>', t)
+    return t.replace('clip-path="url(', 'mask="url(')
 def svg(body, w=256, h=None):
-    h = h or w
+    h = h or w; body = masked(body)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{body}</svg>\n'
 
 # ---------- small growth
