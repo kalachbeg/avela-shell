@@ -45,6 +45,8 @@ SetPage {
             delegate: SetRow { required property var modelData; width: ListView.view.width; link: true; icon: modelData.icon; text: modelData.name; onHit: Pins.toggle(modelData.id) }
         }
     }
+    SetCard { icon: "user-desktop"; title: T.tr("Icons on the desktop"); sub: T.tr("The files and programs in your desktop folder")
+        corner: SetSwitch { name: T.tr("Icons on the desktop"); on: Prefs.icons; onHit: Prefs.set("icons", !on) } }
     SetCard { icon: "weather"; title: T.tr("Weather on the desktop"); sub: T.tr("Falls quietly behind the windows")
         Tiles { columns: 3; Repeater { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; SetTile {
             id: sky; required property var modelData

@@ -27,4 +27,5 @@ ShellRoot {
     History {}
     Switcher {}
     TrayMenu {}
+    DeskPopup {}
 }

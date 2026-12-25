@@ -8,6 +8,7 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property color accent: store.accent
     readonly property color ink: { const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#f7f5f1" }
+    readonly property bool oneClick: /^\[KDE\]\n(?:(?!\[).*\n)*?SingleClick=true/m.test(scheme.text())      // files open with one click
     signal painted()      // new colours are in place, the icons too
     readonly property color dim: Qt.alpha(ink, .68)
     readonly property color dark: "#1f1a16"      // text on the accent

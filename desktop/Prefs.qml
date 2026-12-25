@@ -13,6 +13,7 @@ Singleton {
     property alias night: store.night
     property alias warmth: store.warmth
     property alias quiet: store.quiet
+    property alias icons: store.icons
     property alias wallpaper: store.wallpaper
     property alias welcomed: store.welcomed
     property bool ready: false      // the file was read, or there is none yet
@@ -35,6 +36,7 @@ Singleton {
             property bool night: false
             property string warmth: "medium"     // of the night light: light, medium, strong
             property bool quiet: false           // do not disturb
+            property bool icons: true            // files on the desktop
             property bool welcomed: false        // the welcome was shown
             property string wallpaper: ""        // a picture file; empty: the one from before
         }
