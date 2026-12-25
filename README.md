@@ -164,7 +164,7 @@ To **update**, run the install command again. To **remove** Avela:
 Avela can also be a desktop that you choose on the login screen. KDE's own parts still handle windows, shortcuts, screens and sound, with the settings you already have. The bar, dock, launchpad, settings, notifications and the face of the lock screen are Avela's instead of Plasma's. Plasma stays on the login screen as it was.
 
 > [!WARNING]
-> This part is **experimental**. So far it has only passed automatic tests on a virtual screen. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
+> This part is **experimental**. It has passed automatic tests on a virtual screen, and the shell has been switched on inside a running Plasma session on one real computer. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
 
 <table>
 <tr>
@@ -185,6 +185,14 @@ The first start asks for your colour, icons and wallpaper.
 </td>
 </tr>
 </table>
+
+Also in the session:
+
+- **Dock previews:** live pictures of a program's windows above its icon. The programs you pinned in Plasma come along.
+- **Your phone:** battery, notifications and files through KDE Connect, in the control panel.
+- **Backups:** copies of your personal folder on another disk, with older versions to bring back. This is new, so keep a second copy of important files for now.
+- **Moving wallpapers:** water, mist, rain and light in Avela's own pictures, or a video of yours. They rest behind windows that fill the screen, in games and on battery.
+- **Share your look:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
 
 > [!NOTE]
 > The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there.
