@@ -1,8 +1,27 @@
 #!/bin/bash
 # Started by greetd before anyone is logged in: a small window manager with the login screen on it.
-export AVELA_DIR=/usr/share/avela AVELA_LOGIN=/var/lib/avela-login/look HOME=/var/lib/avela-login/home
-unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
+#   avela-login          as greetd starts it
+#   avela-login --try    shows it for a moment and ends; success when the screen came up and could be used
+export AVELA_DIR=/usr/share/avela AVELA_LOGIN=/var/lib/avela-login/look wait=30
+if [ "${1:-}" = --try ]; then
+  AVELA_DIR=$(dirname "$(dirname "$(readlink -f "$0")")"); t=$(mktemp -d) || exit 1; trap 'rm -r -- "$t"' EXIT
+  export AVELA_TRY=1 AVELA_LOGIN=$t/look AVELA_READY=$t/ready; mkdir -p "$t/look" "$t/home"
+  AVELA_LOGIN=$t/look "$AVELA_DIR/color/avela-color" login; export HOME=$t/home
+  [ -z "${WAYLAND_DISPLAY:-}" ] || export AVELA_WINDOW=1
+else
+  export HOME=/var/lib/avela-login/home AVELA_READY=/var/lib/avela-login/home/.ready; rm -f "$AVELA_READY"
+fi
+unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME HYPRLAND_INSTANCE_SIGNATURE
 if [ -z "${LANG:-}" ] && [ -r /etc/locale.conf ]; then . /etc/locale.conf; export LANG; fi
 export QT_QPA_PLATFORM=wayland XDG_DATA_DIRS=$AVELA_DIR/look/.local/share:/usr/local/share:/usr/share
 cd "$HOME" || exit 1
-exec systemd-cat -t avela-login start-hyprland -- --config $AVELA_DIR/session/login.lua
+
+# A screen that stays black must not wait for ever: without a sign of life it is ended, and after a few tries
+# greetd gives up and the login screen from before comes back (see system.sh).
+watch() { for ((i = 0; i < wait; i++)); do sleep 1; [ ! -e "$AVELA_READY" ] || return 0; kill -0 "$1" 2>/dev/null || return 0; done
+  echo "The login screen did not come up in $wait seconds." | systemd-cat -t avela-login -p err; kill -TERM "$1"; sleep 3; kill -KILL "$1" 2>/dev/null; }
+# Hyprland itself, not start-hyprland: that one would open a desktop without our settings after a crash, for anyone at the keyboard
+run=(Hyprland --config "$AVELA_DIR/session/login.lua")
+if [ -n "${AVELA_TRY:-}" ]; then wait=15; "${run[@]}" > "$t/log" 2>&1 & p=$!; watch $p; wait $p; [ -e "$AVELA_READY" ]; exit; fi
+watch $$ &
+exec systemd-cat -t avela-login "${run[@]}"

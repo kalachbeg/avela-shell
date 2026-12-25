@@ -13,7 +13,7 @@ local has = mine("layout") ~= ""
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = os.getenv("AVELA_WINDOW") and 1 or "auto" })
 hl.config({
     input = { kb_layout = has and mine("layout") or all.XKBLAYOUT or "us", kb_variant = has and mine("variant") or all.XKBVARIANT or "", kb_options = has and mine("options") or all.XKBOPTIONS or "" },
-    misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)" },
+    misc = { disable_watchdog_warning = true, disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "rgb(1b1a19)" },
     animations = { enabled = false },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
