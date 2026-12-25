@@ -20,24 +20,16 @@ PanelWindow {
                 DockButton {
                     required property string modelData
                     readonly property var entry: DesktopEntries.applications.values.find(a => a.id === modelData) ?? null
-                    visible: !!entry && !running.ids.includes(modelData)
+                    visible: !!entry && !Windows.list.some(w => w.appId === modelData)
                     icon: entry?.icon ?? ""; onHit: entry.execute()
                 }
             }
             Repeater {
-                id: running
-                property var ids: []
-                function read() { const r = []; for (let i = 0; i < count; i++) { const o = itemAt(i); if (o) r.push(o.appId) } ids = r }
-                model: Windows.model
-                onItemAdded: Qt.callLater(read); onItemRemoved: Qt.callLater(read)
+                model: ScriptModel { values: Windows.list; objectProp: "window" }
                 DockButton {
-                    required property int index
-                    required property var model
-                    readonly property string appId: String(model.AppId ?? "").replace(/\.desktop$/, "")
-                    readonly property var entry: DesktopEntries.heuristicLookup(appId)
-                    onAppIdChanged: Qt.callLater(running.read)
-                    icon: entry?.icon || appId; open: true; active: model.IsActive === true
-                    onHit: Windows.click(index, active); onMiddle: Windows.close(index)
+                    required property var modelData
+                    icon: DesktopEntries.heuristicLookup(modelData.appId)?.icon || modelData.appId; open: true; active: modelData.active
+                    onHit: Windows.click(modelData); onMiddle: Windows.close(modelData)
                 }
             }
         }

@@ -35,7 +35,7 @@ PanelWindow {
                         required property int index
                         readonly property bool on: modelData === Windows.desktop
                         width: dot.width + 8; height: 26; hoverEnabled: true
-                        onClicked: Windows.goTo(index)
+                        onClicked: Windows.goTo(modelData)
                         Rectangle {
                             id: dot; anchors.centerIn: parent; width: cell.on ? 26 : 8; height: 8; radius: 4
                             color: cell.on ? Theme.accent : cell.containsMouse ? "#e4dacd" : "#968877"
