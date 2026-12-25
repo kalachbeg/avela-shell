@@ -18,7 +18,7 @@ follow() {
   local e go
   if enabled avela_motion false && ! kwin isEffectLoaded avela_motion && ! kwin loadEffect avela_motion; then late=1; else late=0; fi
   for go in false true; do for e in "${off[@]}" "${on[@]}"; do
-    if [ $late = 1 ]; then case $e in scale|maximize|fullscreen|avela_motion) continue ;; esac; fi
+    [ $late = 0 ] || [ $e != avela_motion ] || continue
     if enabled "$e" "$(by_default "$e")"; then [ $go = false ] || turn "$e" true; else [ $go = true ] || turn "$e" false; fi
   done; done
   kwin reconfigureEffect magiclamp; return 0
@@ -37,7 +37,7 @@ for e in "${off[@]}"; do ! enabled "$e" "$(by_default "$e")" || set_key kwinrc P
 for e in "${on[@]}"; do enabled "$e" false || set_key kwinrc Plugins "${e}Enabled" true; done
 [ -n "$(kreadconfig6 --file kwinrc --group Effect-magiclamp --key AnimationDuration)" ] || set_key kwinrc Effect-magiclamp AnimationDuration 420
 follow
-# KWin keeps its list of effects for its first 20 seconds. Until ours is on it, its own ones stay
+# KWin reads its list of effects only once in its first 20 seconds: right after a login ours comes a little later
 for ((i = 0; i < 10 && late; i++)); do
   kwin isEffectLoaded magiclamp || break
   flock -u 9; sleep 2.5; flock 9; [ -e "$saved" ] || break; follow
