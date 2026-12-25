@@ -3,19 +3,22 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Colours and sizes. The accent is the one the colour engine chose.
+// Colours and sizes, the same as in Avela on Plasma. The colour engine writes both files.
 Singleton {
+    readonly property string home: Quickshell.env("HOME")
     readonly property color accent: store.accent
     readonly property color ink: "#f7f5f1"
     readonly property color soft: "#b3a99d"
-    readonly property color surface: "#e61b1a19"
-    readonly property int radius: 16
-    function hover(on) { return Qt.alpha(ink, on ? .1 : 0) }
+    readonly property color base: { const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }
+    readonly property color surface: Qt.alpha(base, .9)
+    readonly property color line: Qt.alpha(ink, .13)
+    readonly property int radius: 14
 
     FileView {
-        path: Quickshell.env("HOME") + "/.config/avela-color.json"
+        path: home + "/.config/avela-color.json"
         watchChanges: true; printErrors: false
         onFileChanged: reload()
         JsonAdapter { id: store; property string accent: "#c6c452" }
     }
+    FileView { id: scheme; path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }

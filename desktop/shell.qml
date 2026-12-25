@@ -16,5 +16,6 @@ ShellRoot {
         }
     }
     StartMenu {}
+    Launchpad {}
     Notifications {}
 }

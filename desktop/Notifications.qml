@@ -18,10 +18,10 @@ PanelWindow {
         id: list; width: parent.width; spacing: 8
         Repeater {
             model: server.trackedNotifications
-            Rectangle {
+            Surface {
                 id: card
                 required property var modelData
-                width: list.width; implicitHeight: body.implicitHeight + 28; radius: Theme.radius; color: Theme.surface
+                width: list.width; implicitHeight: body.implicitHeight + 28
                 HoverHandler { id: over }
                 // critical ones stay until they are clicked
                 Timer { running: !over.hovered && card.modelData.urgency !== NotificationUrgency.Critical; interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout : 6000; onTriggered: card.modelData.expire() }

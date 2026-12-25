@@ -4,10 +4,9 @@ local home   = os.getenv("HOME")
 local avela  = os.getenv("AVELA_DIR") or (home .. "/.local/share/avela")
 local shell  = "quickshell ipc -p " .. avela .. "/desktop/shell.qml call ui "
 
--- the accent the colour engine chose
-local accent = "c6c452"
-local f = io.open(home .. "/.config/avela-color.json")
-if f then accent = f:read("a"):match('"accent":%s*"#(%x%x%x%x%x%x)"') or accent; f:close() end
+-- the same dark surface and thin line as the bar and the menus
+local surface, line = "1a1915", "rgba(f6f4ed21)"
+local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 hl.env("QT_QPA_PLATFORM", "wayland")
@@ -18,12 +17,12 @@ hl.env("XCURSOR_SIZE", "24")
 hl.config({
     general = {
         gaps_in = 5, gaps_out = 10, border_size = 1, layout = "dwindle",
-        col = { active_border = "rgba(" .. accent .. "88)", inactive_border = "rgba(f7f5f11a)" },
+        col = { active_border = line, inactive_border = line },
         resize_on_border = true, extend_border_grab_area = 12, hover_icon_on_border = true,
         snap = { enabled = true, window_gap = 12, monitor_gap = 12 },
     },
     decoration = {
-        rounding = 14, rounding_power = 2.4,
+        rounding = 12, rounding_power = 2,
         shadow = { enabled = true, range = 30, render_power = 3, color = "rgba(00000066)", color_inactive = "rgba(00000033)", offset = { 0, 6 } },
         blur = { enabled = true, size = 8, passes = 3, noise = 0.02, vibrancy = 0.15, popups = true },
     },
@@ -40,29 +39,29 @@ hl.animation({ leaf = "windowsIn",  enabled = true, speed = 3, bezier = "calm", 
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "calm", style = "popin 96%" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "calm", style = "slide" })
 
----- title bars
+---- title bars: program icon and title on the left, thin signs on the right (the plugin in titlebar/)
 if hl.plugin.hyprbars then
     hl.config({ plugin = { hyprbars = {
-        bar_height = 34, bar_color = "rgba(1b1a19e6)", bar_blur = true, bar_part_of_window = true, bar_precedence_over_border = true,
-        ["col.text"] = "rgb(f7f5f1)", bar_text_size = 10, bar_text_weight = "semibold", bar_text_font = "Noto Sans", bar_text_align = "center",
-        bar_padding = 13, bar_button_padding = 9, icon_on_hover = true, inactive_button_color = "rgb(57524b)",
-        on_double_click = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+        bar_height = 36, bar_color = "rgba(" .. surface .. "e6)", bar_blur = true, bar_part_of_window = true, bar_precedence_over_border = true,
+        ["col.text"] = "rgb(f6f4ed)", bar_text_size = 13, bar_text_weight = "normal", bar_text_font = "Noto Sans", bar_text_align = "left",
+        bar_padding = 9, bar_button_padding = 6, on_double_click = maximize,
     } } })
-    local button = function(color, icon, action) hl.plugin.hyprbars.add_button({ bg_color = "rgb(" .. color .. ")", fg_color = "rgb(1f1a16)", size = 13, icon = icon, action = "hyprctl dispatch '" .. action .. "'" }) end
-    button("d98a78", "×", "hl.dsp.window.close()")
-    button(accent,   "+", [[hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })]])
-    button("e7d199", "–", [[hl.dsp.window.move({ workspace = "special:minimized", follow = false })]])
+    local button = function(sign, action) hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", fg_color = "rgb(f6f4ed)", size = 18, icon = sign, action = action }) end
+    button("close", "hyprctl dispatch 'hl.dsp.window.close()'")
+    button("max",   maximize)
+    button("min",   [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })']])
 end
 
 ---- windows float like on any desktop; Super+T puts one in the grid
 hl.window_rule({ name = "avela-float", match = { class = ".*" }, float = true })
-for _, n in ipairs({ "bar", "dock", "start", "notifications" }) do
+for _, n in ipairs({ "bar", "dock", "start", "launchpad", "notifications" }) do
     hl.layer_rule({ name = "avela-" .. n, match = { namespace = "^avela-" .. n .. "$" }, blur = true, ignore_alpha = 0.4 })
 end
 
 ---- keyboard and mouse
 local key = function(k, what, opt) hl.bind("SUPER + " .. k, what, opt) end
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(shell .. "toggle start"), { release = true })
+key("A", hl.dsp.exec_cmd(shell .. "toggle launchpad"))
 key("Q", hl.dsp.window.close())
 key("T", hl.dsp.window.float({ action = "toggle" }))
 key("M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

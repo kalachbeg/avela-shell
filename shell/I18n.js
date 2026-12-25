@@ -89,6 +89,7 @@ const table = {
     "Open files with": ["Åbn filer med", "Dosyaları aç"],
     "Palette": ["Palet", "Palet"],
     "Pin": ["Fastgør", "Sabitle"],
+    "Log out": ["Log ud", "Oturumu kapat"],
     "Pinned": ["Fastgjort", "Sabitlenen"],
     "Play/pause": ["Afspil/pause", "Oynat/duraklat"],
     "Playback": ["Afspilning", "Çalma"],

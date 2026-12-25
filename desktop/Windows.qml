@@ -14,6 +14,7 @@ Singleton {
     readonly property string activeName: { const id = active?.activated ? active.wayland?.appId ?? "" : ""; return id ? DesktopEntries.heuristicLookup(id)?.name ?? active.title : "" }
 
     function send(lua) { Hyprland.dispatch(lua) }
+    function leave() { send("hl.dsp.exit()") }
     function goTo(w) { send(`hl.dsp.focus({ workspace = ${w.id} })`) }
     function step(d) { const i = desktops.indexOf(desktop) + d; if (i >= 0 && i < desktops.length) goTo(desktops[i]) }
     // a click: show the window, or put it away when it is already in front
