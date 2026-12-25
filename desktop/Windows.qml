@@ -56,5 +56,6 @@ Singleton {
     function home(w, item) { const p = item.mapToItem(null, 0, 0); tasks.requestPublishDelegateGeometry(at(w), Qt.rect(p.x, p.y, item.width, item.height), item) }
 
     // logging out the KDE way: programs may save first. how: logout, logoutAndReboot, logoutAndShutdown
-    function leave(how) { Quickshell.execDetached(["busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown", how || "logout"]) }
+    // tried out in a window: only the window closes, the computer goes on
+    function leave(how) { if (Prefs.inWindow) { if (!how || how === "logout") Qt.quit(); return } Quickshell.execDetached(["busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown", how || "logout"]) }
 }

@@ -29,7 +29,7 @@ Glass {
         }
         Repeater {
             model: [["system-lock-screen-symbolic", T.tr("Lock"), () => Ui.lock(), true], ["system-log-out-symbolic", T.tr("Log out"), () => Windows.leave()], ["system-suspend-symbolic", T.tr("Sleep"), () => Quickshell.execDetached(["systemctl", "suspend"])],
-                    ["system-reboot-symbolic", T.tr("Restart"), () => Quickshell.execDetached(["systemctl", "reboot"])], ["system-shutdown-symbolic", T.tr("Shut down"), () => Quickshell.execDetached(["systemctl", "poweroff"])]]
+                    ["system-reboot-symbolic", T.tr("Restart"), () => Windows.leave("logoutAndReboot")], ["system-shutdown-symbolic", T.tr("Shut down"), () => Windows.leave("logoutAndShutdown")]]
             Round {
                 required property var modelData
                 icon: modelData[0]; tip: modelData[1]; armed: bar.sure === tip; activeFocusOnTab: true; Accessible.focusable: true; Accessible.onPressAction: hit()

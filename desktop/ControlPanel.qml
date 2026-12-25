@@ -26,7 +26,7 @@ PanelWindow {
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     function open(...cmd) { Ui.close(); Quickshell.execDetached(cmd) }
     function settings(page) { open(Prefs.folder + "/bin/avela", "settings", page) }
-    function power(name, cmd) { if (sure === name) open(...cmd); else sure = name }
+    function power(name, how) { if (sure === name) { Ui.close(); Windows.leave(how) } else sure = name }
 
     component Tile: Rectangle {
         id: tile
@@ -97,8 +97,8 @@ PanelWindow {
                 Round { icon: "audio-card"; tip: T.tr("Sound settings"); onHit: win.settings("sound") }
                 Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: win.sure ? win.sure + "?" : ""; color: Theme.accent; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Round { icon: "system-lock-screen-symbolic"; tip: T.tr("Lock"); onHit: Ui.lock() }
-                Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); armed: win.sure === tip; onHit: win.power(tip, ["systemctl", "reboot"]) }
-                Round { icon: "system-shutdown-symbolic"; tip: T.tr("Shut down"); armed: win.sure === tip; onHit: win.power(tip, ["systemctl", "poweroff"]) }
+                Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); armed: win.sure === tip; onHit: win.power(tip, "logoutAndReboot") }
+                Round { icon: "system-shutdown-symbolic"; tip: T.tr("Shut down"); armed: win.sure === tip; onHit: win.power(tip, "logoutAndShutdown") }
             }
         }
     }
