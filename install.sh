@@ -6,14 +6,16 @@
 #   ./install.sh --no-layout    keep your own panels and wallpaper
 #   ./install.sh --no-apply     only copy the files
 #   ./install.sh --logos        also tone the logos of your installed programs (stays on this computer)
+#   ./install.sh --login        only Avela's login screen for the whole computer; asks first, and can be undone
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 . lib/common.sh
 
+case " $* " in *" --login "*) exec lib/login.sh on "$@" ;; esac
 yes=0 packages=1 layout=1 apply=1 logos=0
 for a in "$@"; do case $a in
   --yes) yes=1 ;; --no-packages) packages=0 ;; --no-layout) layout=0 ;; --no-apply) apply=0; layout=0; packages=0 ;; --logos) logos=1 ;;
-  *) sed -n '2,8p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
+  *) sed -n '2,9p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
 esac; done
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, not as root." >&2; exit 1; }
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }

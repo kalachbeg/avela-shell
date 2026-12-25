@@ -403,26 +403,42 @@ def picture():
         m=re.search(r'(?m)^Image=(?:file://)?(/.*)',read(H('~/.config/kscreenlockerrc')))
         if m and os.path.isfile(m[1]): return m[1]
     return f
-LOGIN='/var/lib/avela-login/look'
+LOGIN=os.environ.get('AVELA_LOGIN') or '/var/lib/avela-login/look'
+def locker(f):
+    """tells KDE's lock screen, when it wears Avela's face, which picture, sign and name to show; see lockscreen/"""
+    data=[H('~/.local/share')]+(os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+    if not any(os.path.exists(d+'/plasma/shells/avela.lock') for d in data): return
+    import pwd
+    have=dict(re.findall(r'(?m)^(avela\w+)=(.*)',section(read(H('~/.config/kscreenlockerrc')),'[Greeter][LnF][General]')))
+    for k,v in (('avelaPicture',f if os.path.isfile(f) else ''),('avelaSign',f'{ST}/marks/{conf()["mark"]}.svg'),('avelaName',pwd.getpwuid(os.getuid()).pw_gecos.split(',')[0])):
+        if have.get(k,'')!=v: run('kwriteconfig6','--file','kscreenlockerrc','--group','Greeter','--group','LnF','--group','General','--key',k,'--',v)
 def login(f=''):
     """gives the login screen a copy of the colours and the wallpaper; does nothing when it is not installed"""
+    f=f or picture(); locker(f)
     if not os.access(LOGIN,os.W_OK): return
     import pwd,shutil
-    u=pwd.getpwuid(os.getuid()); f=f or picture(); pic=''; face=''
+    u=pwd.getpwuid(os.getuid()); pic=''; face=''
     def small(src,name,size):
         tmp=f'{LOGIN}/.{os.getpid()}.{name}'
         ok=subprocess.run(['magick',src+'[0]','-auto-orient','-resize',size,'-strip','-quality','90',tmp],capture_output=True).returncode==0
         if ok: os.chmod(tmp,0o644); os.replace(tmp,f'{LOGIN}/{name}')
         elif os.path.exists(tmp): os.remove(tmp)
         return f'{LOGIN}/{name}' if ok else ''
+    if not os.path.isfile(f): f=D+'/../assets/wallpapers/avela-night-forest.jpg'
     if not os.path.isfile(f): f=H('~/.local/share/wallpapers/avela-night-forest.jpg')
     if os.path.isfile(f): pic=small(f,'picture.jpg','1920x1920>')
     for x in (H('~/.face'),H('~/.face.icon'),'/var/lib/AccountsService/icons/'+u.pw_name):
         if os.path.isfile(x): face=small(x,'face.png','256x256^'); break
     for src,name in ((CONF,'avela-color.json'),(H('~/.config/kdeglobals'),'kdeglobals')):
         if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
-    keys=dict(re.findall(r'(?m)^(LayoutList|VariantList|Options)=(.*)',read(H('~/.config/kxkbrc'))))
-    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'layout':keys.get('LayoutList',''),'variant':keys.get('VariantList',''),'options':keys.get('Options',''),'session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
+    c=conf(); mark=swap(mapper(c['accent'])[0])(read(OWNMARK) if c['mark']=='own' else tpl(f"marks/{c['mark']}.svg"))
+    if mark: put(LOGIN+'/sign.svg',mark); os.chmod(LOGIN+'/sign.svg',0o644)
+    # the keyboard, and how the screens stand: a password typed in another layout never fits
+    keep=[(H('~/.config/kwinoutputconfig.json'),'kwinoutputconfig.json')]+[(H('~/.config/kxkbrc'),'kxkbrc')]*bool(re.search(r'(?mi)^Use=true',read(H('~/.config/kxkbrc'))))
+    for src,name in keep:
+        if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
+    if len(keep)<2 and os.path.exists(LOGIN+'/kxkbrc'): os.remove(LOGIN+'/kxkbrc')
+    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
 def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]

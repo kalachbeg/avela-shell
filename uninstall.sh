@@ -1,7 +1,9 @@
 #!/bin/bash
 # Remove Avela and bring back the panels and the look from before it. Installed packages stay.
+#   ./uninstall.sh --login   only bring back the login screen from before; works from a text console too
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
+case " $* " in *" --login "*) exec lib/login.sh off "$@" ;; esac
 . lib/common.sh || exit 1
 script 'print(1)' >/dev/null 2>&1 || { echo "Log in to Plasma first, so that your old look can be restored." >&2; exit 1; }
 if [ -x "$app/bin/avela" ]; then "$app/bin/avela" weather off; fi
