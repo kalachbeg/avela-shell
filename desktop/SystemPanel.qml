@@ -11,7 +11,8 @@ PanelWindow {
     readonly property bool open: Ui.popup === "system"
     visible: open || box.x > box.away
     screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "avela-system"
+    WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore

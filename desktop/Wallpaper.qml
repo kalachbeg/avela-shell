@@ -4,7 +4,7 @@ import Quickshell.Wayland
 
 PanelWindow {
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "avela-wallpaper"
+    WlrLayershell.namespace: "desktop"
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "#1b1a19"

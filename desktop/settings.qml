@@ -57,7 +57,7 @@ ShellRoot {
     // quickshell ipc -p <this file> call settings open sound   shows that page, and the window when it is behind or put away
     IpcHandler {
         target: "settings"
-        function open(page: string): void { root.open(page); const w = Windows.list.find(x => x.appId === "avela-settings"); if (w && !w.active) Windows.click(w) }
+        function open(page: string): void { root.open(page); Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "raise", "avela-settings"]) }
         function page(): string { return root.pages[root.page][0] }
         // where a control stands in the window, by its English name, for tests: "x y width height"
         function where(name: string): string {
