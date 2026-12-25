@@ -8,6 +8,7 @@ Singleton {
     readonly property string folder: Quickshell.env("AVELA_DIR") || Quickshell.env("HOME") + "/.local/share/avela"
     readonly property bool inWindow: Quickshell.env("AVELA_WINDOW") === "1"      // tried out inside another desktop
     property alias bar: store.bar
+    property alias dock: store.dock
     property alias weather: store.weather
     property alias night: store.night
     property alias quiet: store.quiet
@@ -27,6 +28,7 @@ Singleton {
         JsonAdapter {
             id: store
             property string bar: "full"          // full, hidden
+            property string dock: "away"         // always, away (while a window fills the screen), hidden
             property string weather: "off"       // off, snow, rain
             property bool night: false
             property bool quiet: false           // do not disturb

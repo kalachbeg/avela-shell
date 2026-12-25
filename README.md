@@ -152,6 +152,7 @@ Everything is in the settings window. If you prefer the terminal:
 | :-- | :-- |
 | <code>avela settings</code> | open the settings |
 | <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
+| <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |

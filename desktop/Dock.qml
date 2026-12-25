@@ -2,13 +2,22 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
 PanelWindow {
     id: dock
     WlrLayershell.namespace: "avela-dock"
     anchors.bottom: true
-    margins.bottom: 8
-    implicitHeight: 52; implicitWidth: row.implicitWidth + 20
+    // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
+    readonly property bool full: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
+    readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
+    readonly property bool away: free && !held
+    property bool held: false
+    HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
+    Timer { id: late; interval: 350; onTriggered: dock.held = false }
+    exclusiveZone: free ? 0 : 60
+    mask: Region { x: 0; width: dock.width; y: dock.away ? 58 : 0; height: dock.away ? 2 : 60 }
+    implicitHeight: 60; implicitWidth: row.implicitWidth + 20
     color: "transparent"
 
     Binding { target: Ui; property: "padX"; value: (dock.screen.width - dock.width) / 2 + 40 }
@@ -28,7 +37,10 @@ PanelWindow {
     }
 
     Surface {
-        anchors.fill: parent
+        width: parent.width; height: 52
+        y: dock.away ? 62 : 0
+        visible: y < 61
+        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         Row {
             id: row; anchors.centerIn: parent; spacing: 0
             DockButton { icon: "avela-start"; onHit: Ui.toggle("launchpad", dock.screen) }

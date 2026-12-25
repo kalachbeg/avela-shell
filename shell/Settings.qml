@@ -25,7 +25,7 @@ Window {
     // ---- data
     readonly property string share: "'" + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "") + "/.local/share/'"
     property var s: ({ screens: [], info: [], modules: [], layouts: "" })
-    property var ui: ({ bar: "full", weather: "off" })
+    property var ui: ({ bar: "full", dock: "always", weather: "off" })
     property int pending: 0
     property int serial: 0
     P5.DataSource { id: sh; engine: "executable"
@@ -108,6 +108,7 @@ Window {
         Card { ColorPicker { id: picker; Layout.fillWidth: true; big: true; fg: win.fg; dim: win.dim; accent: win.accent; Connections { target: win; function onActiveChanged() { if (win.active) picker.refresh() } } } }
         Card { title: T.tr("Desktop")
             Line { text: T.tr("Top bar"); sub: T.tr("Hidden appears when the pointer reaches the screen edge."); Choice { model: [["full", T.tr("Bar")], ["hidden", T.tr("Hidden")]]; value: win.ui.bar; onPick: v => win.act("bar", v) } }
+            Line { text: T.tr("Dock"); sub: T.tr("Makes way when a window needs the space. The screen edge brings it back."); Choice { model: [["always", T.tr("Always")], ["away", T.tr("Makes way")], ["hidden", T.tr("Hidden")]]; value: win.ui.dock; onPick: v => win.act("dock", v) } }
             Line { text: T.tr("Weather on the desktop"); Choice { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; value: win.ui.weather; onPick: v => win.act("weather", v) } }
             Line { text: T.tr("Wallpaper image"); Pill { text: T.tr("Change"); onHit: win.kcm("kcm_wallpaper") } } }
         Card { title: T.tr("Motion and clicks")
