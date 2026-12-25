@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Controls as QQC
 import Quickshell
+import Quickshell.Widgets
 import "I18n.js" as T
 
 // The face of the lock screen and of the login screen. It only shows and reports; whoever uses it checks the password.
@@ -11,6 +12,11 @@ Item {
     property string user
     property string fullName
     property string avatar
+    property string art         // folder with Avela's own pictures; without it the first letter stands for a missing picture
+    property string sign        // the sign of the start button: a file, or a name in the icon theme
+    property bool caps: false       // Caps Lock is on
+    property string layout          // the keyboard layout, when there are several
+    property int people: 1          // users to choose from
     property bool busy: false
     property bool wrong: false
     property string message
@@ -20,13 +26,18 @@ Item {
     signal submit(string password)
     signal edited()
     signal power(string what)
+    signal capsPressed()
+    signal nextLayout()
+    signal nextUser(int step)
     function clear() { field.text = "" }
     function focusInput() { field.forceActiveFocus() }
 
     property string sure: ""      // power button that waits for a second click
     property real shown: 0
     property real light: .5     // how bright the picture is, from 0 to 1; a bright one is darkened more
-    readonly property bool note: message !== "" || wrong
+    readonly property bool note: said !== ""
+    readonly property string said: [message !== "" ? message : wrong ? T.tr("Wrong password") : "", caps ? T.tr("Caps Lock is on") : ""].filter(s => s).join("  ·  ")
+    readonly property string mood: busy ? "busy" : wrong ? "hot" : "calm"
     readonly property color bad: "#ff8a7a"
     readonly property string name: fullName || user
     function send() { if (!busy && (field.text !== "" || login)) submit(field.text) }
@@ -56,7 +67,9 @@ Item {
         Item {
             readonly property real k: Math.max(1, face.height / 300)
             width: Math.ceil(face.width / k); height: Math.ceil(face.height / k); scale: k; transformOrigin: Item.TopLeft
-            Image { id: pic; anchors.fill: parent; visible: false; source: face.picture; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(width * 2, height * 2); mipmap: true; onStatusChanged: probe.requestPaint() }
+            Image { id: pic; anchors.fill: parent; visible: false; property bool lost: false      // no picture, or one that cannot be read: the night forest
+                readonly property string forest: face.art ? "file://" + face.art + "/wallpapers/avela-night-forest.jpg" : ""
+                source: forest && (lost || face.picture.toString() === "") ? forest : face.picture; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(width * 2, height * 2); mipmap: true; onStatusChanged: { if (status === Image.Error) Qt.callLater(() => lost = true); probe.requestPaint() } }
             MultiEffect { anchors.fill: parent; visible: pic.status === Image.Ready; source: pic; blurEnabled: true; blur: 1; blurMax: 28; saturation: .25; autoPaddingEnabled: false }
         }
     }
@@ -103,22 +116,53 @@ Item {
         }
         MouseArea { anchors.fill: parent; onClicked: face.focusInput() }
 
-        Rectangle {     // the picture of the user, or the first letter
-            id: head; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 28 } width: 84; height: 84; radius: 42; color: Theme.fill
-            Text { anchors.centerIn: parent; visible: photo.status !== Image.Ready; text: face.name.charAt(0).toUpperCase(); color: Theme.dark; font.pixelSize: 34; font.weight: Font.DemiBold }
+        Rectangle {     // the picture of the user, else Avela's own face, else the first letter
+            id: head; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 28 } width: 84; height: 84; radius: 42; color: own.shown ? Qt.alpha(Theme.accent, .2) : Theme.fill
+            Text { anchors.centerIn: parent; visible: photo.status !== Image.Ready && !own.shown; text: face.name.charAt(0).toUpperCase(); color: Theme.dark; font.pixelSize: 34; font.weight: Font.DemiBold }
             Image { id: photo; anchors.fill: parent; visible: false; source: face.avatar === "" ? "" : face.avatar[0] === "/" ? "file://" + face.avatar : face.avatar; sourceSize: Qt.size(168, 168); fillMode: Image.PreserveAspectCrop; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: 42; visible: false; layer.enabled: true }
             MultiEffect { anchors.fill: parent; visible: photo.status === Image.Ready; source: photo; maskEnabled: true; maskSource: round; maskThresholdMin: .5; maskSpreadAtMin: 1 }
+            ClippingRectangle {     // calm; busy while the password is checked; not amused by a wrong one
+                id: own; anchors.fill: parent; radius: 42; color: "transparent"
+                readonly property bool shown: face.art !== "" && photo.status !== Image.Ready && !broken
+                property bool broken: false
+                property bool rest: false       // the other two are read once the first one is there
+                visible: shown
+                Repeater {
+                    model: [["calm", 120, 30, 740], ["busy", 150, 0, 790], ["hot", 60, 20, 880]]      // left, top and size of the square with the face
+                    Image {
+                        required property var modelData
+                        required property int index
+                        anchors.fill: parent; asynchronous: true; mipmap: true
+                        source: own.shown && (index === 0 || own.rest) ? "file://" + face.art + "/mascot/" + modelData[0] + ".png" : ""
+                        sourceClipRect: Qt.rect(modelData[1], modelData[2], modelData[3], modelData[3])
+                        onStatusChanged: if (index === 0) { if (status === Image.Ready) own.rest = true; else if (status === Image.Error) own.broken = true }
+                        opacity: face.mood === modelData[0] ? 1 : 0; visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.InOutSine } }
+                    }
+                }
+            }
             Rectangle { anchors.fill: parent; radius: 42; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.ink, .22) } }
         }
-        Text { id: who; anchors { top: head.bottom; topMargin: 14; left: parent.left; right: parent.right; margins: 22 } horizontalAlignment: Text.AlignHCenter; text: face.name; color: Theme.ink; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text { id: who; z: 1; anchors { top: head.bottom; topMargin: 14; left: parent.left; right: parent.right; margins: 22 } horizontalAlignment: Text.AlignHCenter; text: face.name; color: Theme.ink; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Rectangle {     // several users: a click, Space or the arrows go to the next one
+            id: swap; visible: face.people > 1 && !face.busy; anchors.centerIn: who; width: Math.min(who.width, who.contentWidth + 60); height: 32; radius: 16
+            color: near.containsMouse ? Qt.alpha(Theme.ink, .12) : "transparent"; activeFocusOnTab: true
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Accessible.role: Accessible.Button; Accessible.name: T.tr("Another user"); Accessible.description: face.name
+            Keys.onReturnPressed: face.nextUser(1); Keys.onSpacePressed: face.nextUser(1); Keys.onDownPressed: face.nextUser(1); Keys.onUpPressed: face.nextUser(-1)
+            Icon { anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } implicitSize: 14; name: "go-down-symbolic"; opacity: .75 }
+            MouseArea { id: near; anchors.fill: parent; hoverEnabled: true; onClicked: { face.nextUser(1); face.focusInput() } }
+            QQC.ToolTip.text: T.tr("Another user"); QQC.ToolTip.visible: near.containsMouse; QQC.ToolTip.delay: 600
+            Ring {}
+        }
 
         Rectangle {
             id: pill; anchors { left: parent.left; right: parent.right; top: who.bottom; margins: 22; topMargin: 20 } height: 46; radius: 23
             color: Qt.alpha(Theme.ink, .12); border { width: 1; color: face.wrong ? face.bad : field.activeFocus ? Qt.alpha(Theme.accent, .5) : "transparent" }
             Behavior on border.color { ColorAnimation { duration: 160 } }
             TextInput {
-                id: field; anchors { fill: parent; leftMargin: 20; rightMargin: 48 } verticalAlignment: TextInput.AlignVCenter
+                id: field; anchors { fill: parent; leftMargin: 20; rightMargin: tongue.visible ? 88 : 48 } verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password; passwordCharacter: "●"; passwordMaskDelay: 0; color: Theme.ink; font.pixelSize: 15; font.letterSpacing: text ? 2 : 0; clip: true; focus: true
                 readOnly: face.busy; opacity: face.busy ? .5 : 1; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.dark
                 inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase; activeFocusOnTab: true
@@ -126,8 +170,20 @@ Item {
                 onTextEdited: face.edited()
                 onAccepted: face.send()
                 Keys.onEscapePressed: { face.sure = ""; if (text) { text = ""; face.edited() } }
+                Keys.onPressed: e => { if (e.key === Qt.Key_CapsLock) face.capsPressed(); e.accepted = false }      // only this key: nothing may tell how a password is typed
+                Keys.onReleased: e => { if (e.key === Qt.Key_CapsLock) face.capsPressed(); e.accepted = false }
                 Behavior on opacity { NumberAnimation { duration: 120 } }
                 Text { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; text: T.tr("Password"); color: Theme.soft; font.pixelSize: 15 }
+            }
+            Rectangle {     // the keyboard layout; a password typed in the wrong one never fits
+                id: tongue; visible: face.layout !== ""; anchors { right: go.left; rightMargin: 4; verticalCenter: parent.verticalCenter } width: 36; height: 26; radius: 13
+                color: side.containsMouse ? Qt.alpha(Theme.ink, .14) : "transparent"; activeFocusOnTab: true
+                Accessible.role: Accessible.Button; Accessible.name: T.tr("Keyboard layout") + ": " + face.layout
+                Keys.onReturnPressed: face.nextLayout(); Keys.onSpacePressed: face.nextLayout()
+                Text { anchors.centerIn: parent; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; text: face.layout; color: Theme.dim; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+                MouseArea { id: side; anchors.fill: parent; hoverEnabled: true; onClicked: { face.nextLayout(); face.focusInput() } }
+                QQC.ToolTip.text: T.tr("Keyboard layout"); QQC.ToolTip.visible: side.containsMouse; QQC.ToolTip.delay: 600
+                Ring {}
             }
             Button {
                 id: go; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
@@ -147,7 +203,7 @@ Item {
         }
         Text {
             anchors { top: pill.bottom; topMargin: 11; left: parent.left; right: parent.right; margins: 22 } horizontalAlignment: Text.AlignHCenter
-            opacity: face.note ? 1 : 0; text: face.message !== "" ? face.message : face.wrong ? T.tr("Wrong password") : ""; color: face.wrong ? face.bad : Theme.dim
+            opacity: face.note ? 1 : 0; text: face.said; color: face.wrong ? face.bad : Theme.dim
             font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText; Accessible.role: Accessible.AlertMessage; Accessible.name: text
         }
     }
@@ -157,12 +213,14 @@ Item {
         text: face.sure + "?"; color: Theme.accent; font.pixelSize: 12; font.weight: Font.DemiBold; style: Text.Raised; styleColor: "#66000000"
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }
+    Icon { visible: face.sign !== "" && !face.login; opacity: .8 * face.shown; implicitSize: 28; name: face.sign; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(Math.max(28, face.height * .05)) } }
     Glass {     // only on the login screen: which session to start, and the power buttons
         id: bar
         backdrop: soft; visible: face.login; opacity: face.shown; radius: height / 2; width: row.width + 16; height: 52
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(Math.max(22, face.height * .042)) }
         Row {
             id: row; anchors.centerIn: parent; spacing: 6
+            Item { visible: face.sign !== ""; width: 34; height: 36; Icon { anchors.centerIn: parent; implicitSize: 22; name: face.sign } }
             Rectangle {
                 id: slot; visible: face.sessions.length > 0; height: 36; width: label.implicitWidth + (face.sessions.length > 1 ? 50 : 32); radius: 18
                 color: over.containsMouse ? Qt.alpha(Theme.ink, .2) : Qt.alpha(Theme.ink, .12); activeFocusOnTab: true

@@ -12,10 +12,11 @@ Scope {
     property string typed: ""
     signal refused()
     readonly property string mark: Quickshell.env("XDG_RUNTIME_DIR") + "/avela-locked"
-    Connections { target: Ui; function onLockedChanged() { root.typed = ""; root.wrong = false; Quickshell.execDetached(Ui.locked ? ["touch", root.mark] : ["rm", "-f", root.mark]) } }
+    Connections { target: Ui; function onLockedChanged() { root.typed = ""; root.wrong = false; keys.look(); Quickshell.execDetached(Ui.locked ? ["touch", root.mark] : ["rm", "-f", root.mark]) } }
     Process { running: true; command: ["sh", "-c", "[ -e \"$0\" ] || hyprctl -j locked | grep -q true", root.mark]; onExited: code => { if (code === 0) Ui.locked = true } }
     IdleMonitor { enabled: !Prefs.inWindow; timeout: 600; respectInhibitors: true; onIsIdleChanged: if (isIdle) Ui.lock() }
 
+    KeyState { id: keys }
     function attempt() { if (busy || typed === "") return; busy = true; wrong = false; if (!pam.start()) { busy = false; wrong = true } }
     PamContext {
         id: pam
@@ -50,9 +51,12 @@ Scope {
             LockFace {
                 id: face; anchors.fill: parent
                 picture: Picture.source; user: Quickshell.env("USER"); avatar: Login.avatar; fullName: Login.fullName
+                art: Prefs.folder + "/assets"; sign: "avela-start"; caps: keys.caps; layout: keys.layout
                 busy: root.busy; wrong: root.wrong
                 onSubmit: password => { root.typed = password; root.attempt() }
                 onEdited: root.wrong = false
+                onCapsPressed: keys.look()
+                onNextLayout: keys.next()
                 Connections { target: root; function onRefused() { face.clear(); face.focusInput() } }
             }
         }

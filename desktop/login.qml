@@ -12,6 +12,7 @@ ShellRoot {
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string look: Quickshell.env("AVELA_LOGIN") || "/var/lib/avela-login/look"      // written by "avela-color login"
+    readonly property string folder: Quickshell.env("AVELA_DIR") || "/usr/share/avela"
     property bool wrong: false
     property bool busy: false
     property string message: ""
@@ -19,17 +20,36 @@ ShellRoot {
     property var sessions: []      // [{ name, exec, desktop }]
     signal emptied()
 
-    FileView { path: root.look + "/who.json"; blockLoading: true; printErrors: false; JsonAdapter { id: who; property string user: ""; property string fullName: ""; property string avatar: ""; property string picture: ""; property string session: "" } }
-    FileView { id: memory; path: root.home + "/last.json"; blockLoading: true; printErrors: false; JsonAdapter { id: last; property string session: "" } }
+    // who can log in: the one who set this screen up, and every other ordinary user of the computer
+    property var others: []
+    readonly property var people: (who.user ? [{ name: who.user, full: who.fullName, avatar: who.avatar }] : []).concat(others.filter(p => p.name !== who.user))
+    readonly property int person: Math.max(0, people.findIndex(p => p.name === last.user))
+    readonly property string user: people[person]?.name ?? ""
     Process {
         running: true
-        command: ["sh", "-c", "for f in /usr/share/wayland-sessions/*.desktop; do [ -e \"$f\" ] || continue; g() { sed -n '/^\\[Desktop Entry\\]/,/^\\[Desktop [^E]/p' \"$f\" | sed -n \"s/^$1=//p\" | head -1; }; t=$(g TryExec); [ -z \"$t\" ] || command -v \"$t\" >/dev/null || continue; [ \"$(g Hidden)$(g NoDisplay)\" = \"\" ] || continue; printf '%s\\t%s\\t%s\\n' \"$(g Name)\" \"$(g Exec)\" \"$(g DesktopNames)\"; done"]
+        command: ["getent", "passwd"]
+        stdout: StdioCollector { onStreamFinished: root.others = text.split("\n").map(l => l.split(":")).filter(p => p.length === 7 && p[2] >= 1000 && p[2] < 60000 && !/(nologin|false)$/.test(p[6]))
+            .map(p => ({ name: p[0], full: p[4].split(",")[0], avatar: "" })) }
+    }
+    function nextUser(step) { if (busy || people.length < 2) return; last.user = people[(person + step + people.length) % people.length].name; memory.writeAdapter(); wrong = false; message = ""; emptied() }
+    KeyState { id: keys }
+
+    // tells session/avela-login that this screen works: it is shown, somebody can log in and there is something to start
+    readonly property string ready: Quickshell.env("AVELA_READY") ?? ""
+    property bool shown: Quickshell.screens.length === 0
+    Process { running: root.ready !== "" && root.shown && root.user !== "" && root.sessions.length > 0; command: ["touch", root.ready]; onExited: if (Quickshell.env("AVELA_TRY") === "1") Qt.quit() }
+
+    FileView { path: root.look + "/who.json"; blockLoading: true; printErrors: false; JsonAdapter { id: who; property string user: ""; property string fullName: ""; property string avatar: ""; property string picture: ""; property string session: ""; property string sign: "" } }
+    FileView { id: memory; path: root.home + "/last.json"; blockLoading: true; printErrors: false; JsonAdapter { id: last; property string session: ""; property string user: "" } }
+    Process {
+        running: true
+        command: ["sh", "-c", "for f in /usr/share/wayland-sessions/*.desktop /usr/local/share/wayland-sessions/*.desktop; do [ -e \"$f\" ] || continue; g() { sed -n '/^\\[Desktop Entry\\]/,/^\\[Desktop [^E]/p' \"$f\" | sed -n \"s/^$1=//p\" | head -1; }; t=$(g TryExec); [ -z \"$t\" ] || command -v \"$t\" >/dev/null || continue; [ \"$(g Hidden)$(g NoDisplay)\" = \"\" ] || continue; printf '%s\\t%s\\t%s\\n' \"$(g Name)\" \"$(g Exec)\" \"$(g DesktopNames)\"; done"]
         stdout: StdioCollector { onStreamFinished: root.sessions = text.trim().split("\n").filter(l => l).map(l => { const [n, e, d] = l.split("\t"); return { name: n, exec: e.replace(/ ?%[a-zA-Z]/g, ""), desktop: (d ?? "").replace(/;$/, "").replace(/;/g, ":") } }) }
     }
     readonly property int chosen: Math.max(0, sessions.findIndex(s => s.name === (last.session || who.session)))
 
     function fail(text) { busy = false; secret = ""; wrong = true; message = text ?? ""; emptied() }
-    function submit(password) { if (busy) return; busy = true; wrong = false; message = ""; secret = password; Greetd.createSession(who.user) }
+    function submit(password) { if (busy || user === "") return; busy = true; wrong = false; message = ""; secret = password; Greetd.createSession(user) }
     Connections {
         target: Greetd
         function onAuthMessage(message, error, responseRequired, echoResponse) {
@@ -57,12 +77,17 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
             color: "#1b1a19"
+            Timer { interval: 400; running: win.backingWindowVisible; onTriggered: root.shown = true }
             LockFace {
                 id: face; anchors.fill: parent; login: true
-                picture: who.picture ? "file://" + who.picture : ""; user: who.user; fullName: who.fullName; avatar: who.avatar
+                picture: who.picture ? "file://" + who.picture : ""; user: root.user; fullName: root.people[root.person]?.full ?? ""; avatar: root.people[root.person]?.avatar ?? ""
+                art: root.folder + "/assets"; sign: who.sign || root.folder + "/color/templates/marks/pear.svg"; caps: keys.caps; layout: keys.layout; people: root.people.length
                 busy: root.busy; wrong: root.wrong; message: root.message
                 sessions: root.sessions.map(s => s.name); session: root.chosen
                 onSubmit: password => root.submit(password)
+                onCapsPressed: keys.look()
+                onNextLayout: keys.next()
+                onNextUser: step => root.nextUser(step)
                 onEdited: { root.wrong = false; root.message = "" }
                 onSessionChanged: { const s = root.sessions[session]; if (s && session !== root.chosen) { last.session = s.name; memory.writeAdapter() } }
                 onPower: what => Quickshell.execDetached(["systemctl", what])
