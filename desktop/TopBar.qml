@@ -6,7 +6,8 @@ import "I18n.js" as T
 
 PanelWindow {
     id: bar
-    WlrLayershell.namespace: "avela-bar"
+    WlrLayershell.namespace: "dock"
+    BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
     anchors { top: true; left: true; right: true }
     // hidden: it waits above the screen and comes when the pointer touches the edge
     readonly property bool away: Prefs.bar === "hidden" && !over.hovered && Ui.popup === ""
@@ -18,7 +19,7 @@ PanelWindow {
 
     HoverHandler { id: over }
     Surface {
-        anchors.fill: parent; opacity: bar.away ? 0 : 1
+        id: face; anchors.fill: parent; opacity: bar.away ? 0 : 1
         Row {
             anchors { left: parent.left; leftMargin: 7; top: parent.top; bottom: parent.bottom }
             MouseArea {
@@ -37,7 +38,7 @@ PanelWindow {
                     MouseArea {
                         id: cell
                         required property var modelData
-                        readonly property bool on: modelData === Windows.desktop
+                        readonly property bool on: modelData.id === Windows.desktop?.id
                         width: dot.width + 8; height: 26; hoverEnabled: true
                         onClicked: Windows.goTo(modelData)
                         Rectangle {

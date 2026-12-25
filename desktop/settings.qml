@@ -16,10 +16,13 @@ ShellRoot {
         ["look", "preferences-desktop-theme", T.tr("Appearance"), T.tr("Colours, icons and movement"), "SetLook.qml", T.tr("Personal")],
         ["wallpaper", "preferences-desktop-wallpaper", T.tr("Wallpaper image"), T.tr("The picture behind everything"), "SetWallpapers.qml"],
         ["desktop", "preferences-desktop-plasma", T.tr("Desktop"), T.tr("Bar, dock, weather and messages"), "SetDesktop.qml"],
+        ["programs", "preferences-desktop-default-applications", T.tr("Default programs"), T.tr("What opens your files, links and mail"), "SetPrograms.qml"],
+        ["account", "preferences-system-users", T.tr("Your account"), T.tr("Picture, name, password and language"), "SetAccount.qml"],
         ["screen", "video-display", T.tr("Display"), T.tr("Resolution, size and brightness"), "SetScreens.qml", T.tr("Devices")],
         ["sound", "audio-card", T.tr("Sound"), T.tr("Loudspeakers and microphone"), "SetSound.qml"],
         ["input", "input-mouse", T.tr("Mouse and keyboard"), T.tr("How the pointer moves and what the keys write"), "SetInput.qml"],
-        ["network", "network-wireless", T.tr("Network"), T.tr("Cable and Wi-Fi"), "SetNetwork.qml", T.tr("Connections")],
+        ["printers", "printer", T.tr("Printers"), T.tr("What prints, and what waits to be printed"), "SetPrinters.qml"],
+        ["network", "network-wireless", T.tr("Network"), T.tr("Cable, Wi-Fi and VPN"), "SetNetwork.qml", T.tr("Connections")],
         ["bluetooth", "preferences-system-bluetooth", "Bluetooth", T.tr("Headphones, mice and other wireless devices"), "SetBluetooth.qml"],
         ["power", "preferences-system-power-management", T.tr("Power and sleep"), T.tr("When you are away, and what starts by itself"), "SetPower.qml"],
         ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml", T.tr("Computer")]]
@@ -27,14 +30,17 @@ ShellRoot {
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
         ...["Colours", "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
+        [T.tr("Icons on the desktop"), "desktop"],
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
-        ...["Mouse", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Start by themselves"].map(t => [T.tr(t), "power"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
+        ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
+    readonly property var moreWords: [...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"],
+        ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Start by themselves"].map(t => [T.tr(t), "power"])]
     property int page: Math.max(0, pages.findIndex(p => p[0] === Quickshell.env("AVELA_PAGE")))
     function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }      // Turkish i
     readonly property var found: {
         const t = fold(q.text.trim()); if (!t) return []
         const rank = w => fold(w[0]).startsWith(t) ? 0 : 1
-        return words.filter(w => fold(w[0]).includes(t)).sort((a, b) => rank(a) - rank(b))
+        return [...words, ...moreWords].filter(w => fold(w[0]).includes(t)).sort((a, b) => rank(a) - rank(b))
     }
     onFoundChanged: at = 0
     property int at: 0      // the one Enter opens
@@ -58,7 +64,7 @@ ShellRoot {
     // quickshell ipc -p <this file> call settings open sound   shows that page, and the window when it is behind or put away
     IpcHandler {
         target: "settings"
-        function open(page: string): void { root.open(page); const w = Windows.list.find(x => x.appId === "avela-settings"); if (w && !w.active) Windows.click(w) }
+        function open(page: string): void { root.open(page); Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "raise", "avela-settings"]) }
         function page(): string { return root.pages[root.page][0] }
         // where a control stands in the window, by its English name, for tests: "x y width height"
         function where(name: string): string {
@@ -72,16 +78,13 @@ ShellRoot {
     }
 
     Component.onCompleted: Quickshell.watchFiles = false      // an update of the files must not interrupt a screen change
-    // the shell and this window both set the night light; after quick clicks the last word counts
-    Connections { target: Prefs; function onNightChanged() { settle.restart() } function onWarmthChanged() { settle.restart() } }
-    Timer { id: settle; interval: 600; onTriggered: Prefs.showNight() }
 
     // finish what was clicked, then leave
     property bool leaving: false
-    onLeavingChanged: if (SetHypr.trial) SetHypr.undo()
+    onLeavingChanged: if (SetKde.trial) SetKde.undo()
     property bool painting: false      // the colour engine is at work
     Connections { target: Colours; function onStChanged() { root.painting = true } function onRead() { root.painting = false } }
-    readonly property bool done: leaving && !SetHypr.busy && !SetHypr.trial && !painting && !settle.running
+    readonly property bool done: leaving && !SetKde.busy && !SetKde.trial && !Night.busy && !painting && !SetHelp.working
     onDoneChanged: if (done) Qt.callLater(Qt.quit)
 
     FloatingWindow {
@@ -96,17 +99,17 @@ ShellRoot {
             Rectangle {      // you and your computer
                 id: who; x: 10; y: side.tight ? 8 : 12; width: parent.width - 20; height: 60; radius: 14; color: Qt.alpha(Theme.ink, near.containsMouse ? .07 : 0); border { width: activeFocus ? 2 : 0; color: Theme.ink }
                 Behavior on color { ColorAnimation { duration: 120 } }
-                Accessible.role: Accessible.Button; Accessible.name: SetWho.name + ", " + SetWho.host; Accessible.onPressAction: root.open("about")
+                Accessible.role: Accessible.Button; Accessible.name: SetWho.name + ", " + SetWho.host; Accessible.onPressAction: root.open("account"); activeFocusOnTab: true; Accessible.focusable: true; Keys.onSpacePressed: root.open("account"); Keys.onReturnPressed: root.open("account")
                 Rectangle { x: 7; anchors.verticalCenter: parent.verticalCenter; width: 46; height: 46; radius: 23; color: "transparent"; border { width: 2; color: Qt.alpha(Theme.accent, .6) }
                     ClippingRectangle {
                         anchors { fill: parent; margins: 4 } radius: 19; color: Qt.alpha(Theme.accent, .16)
-                        Image { anchors.fill: parent; visible: SetWho.face !== ""; source: SetWho.face ? Picture.link(SetWho.face) : ""; sourceSize: Qt.size(96, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                        Image { anchors.fill: parent; visible: SetWho.face !== ""; source: SetWho.face; sourceSize: Qt.size(96, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                         Image { anchors.fill: parent; visible: SetWho.face === ""; source: "file://" + Prefs.folder + "/assets/mascot/calm.png"; sourceClipRect: Qt.rect(120, 30, 740, 740); asynchronous: true; mipmap: true }
                     } }
                 Column { x: 64; width: parent.width - 72; anchors.verticalCenter: parent.verticalCenter; spacing: 1
                     Text { width: parent.width; text: SetWho.name; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
                     Text { width: parent.width; text: SetWho.host; color: Theme.dim; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText } }
-                MouseArea { id: near; anchors.fill: parent; hoverEnabled: true; onClicked: root.open("about") }
+                MouseArea { id: near; anchors.fill: parent; hoverEnabled: true; onClicked: root.open("account") }
             }
             SetField {
                 id: q; x: 14; y: side.tight ? 74 : 80; width: parent.width - 28; icon: "search-symbolic"; hint: T.tr("Search settings"); input.focus: true

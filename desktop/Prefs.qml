@@ -10,32 +10,31 @@ Singleton {
     property alias bar: store.bar
     property alias dock: store.dock
     property alias weather: store.weather
-    property alias night: store.night
-    property alias warmth: store.warmth
+    readonly property bool night: Night.on
+    readonly property string warmth: Night.warmth
     property alias quiet: store.quiet
+    property alias icons: store.icons
     property alias wallpaper: store.wallpaper
+    property alias me: store.me
     property alias welcomed: store.welcomed
     property bool ready: false      // the file was read, or there is none yet
-    function set(key, value) { store[key] = value; file.writeAdapter() }
-    onNightChanged: showNight()
-    onWarmthChanged: if (night) showNight()
-    function showNight() { Windows.filter(night ? folder + "/desktop/" + ({ light: "night-light", strong: "night-strong" }[warmth] ?? "night") + ".frag" : "") }
+    function set(key, value) { if (key === "night" || key === "warmth") Night.set(key, value); else { store[key] = value; file.writeAdapter() } }
     FileView {
         id: file
         path: Quickshell.env("HOME") + "/.config/avela-shell.json"
         watchChanges: true; printErrors: false
         onFileChanged: reload()
-        onLoaded: { ready = true; if (store.night) showNight() }
+        onLoaded: ready = true
         onLoadFailed: ready = true
         JsonAdapter {
             id: store
             property string bar: "full"          // full, hidden
             property string dock: "away"         // always, away (while a window fills the screen), hidden
             property string weather: "off"       // off, snow, rain
-            property bool night: false
-            property string warmth: "medium"     // of the night light: light, medium, strong
             property bool quiet: false           // do not disturb
+            property bool icons: true            // files on the desktop
             property bool welcomed: false        // the welcome was shown
+            property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
         }
     }

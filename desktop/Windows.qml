@@ -1,50 +1,60 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
+import org.kde.taskmanager as Kde
 
-// The only file that talks to the window manager. Another one can be supported by replacing it.
+// The only file that talks to the window manager: KWin, through the same library as Plasma's task bar.
+// KWin 6.8 shows its windows to every normal program; older ones ask for a .desktop file with X-KDE-Wayland-Interfaces, without it the list stays empty.
 Singleton {
     id: root
-    readonly property var desktops: Hyprland.workspaces.values.filter(w => w.id > 0).sort((a, b) => a.id - b.id)
-    readonly property var desktop: Hyprland.focusedWorkspace
-    readonly property var active: Hyprland.activeToplevel
-    // [{ appId, active, window }], one per window
-    readonly property var list: Hyprland.toplevels.values.filter(t => t.wayland).map(t => ({ appId: t.wayland.appId.replace(/\.desktop$/, ""), active: t.activated && (t.workspace?.id ?? 0) > 0, window: t }))
-    readonly property string activeName: { const id = active?.activated && (active.workspace?.id ?? 0) > 0 ? active.wayland?.appId ?? "" : ""; return id ? DesktopEntries.heuristicLookup(id)?.name ?? active.title ?? "" : "" }
+    // ---- virtual desktops: [{ id, name }]
+    readonly property var desktops: vd.desktopIds.map((id, i) => ({ id: id, name: vd.desktopNames[i] ?? "" }))
+    readonly property var desktop: desktops.find(d => d.id === vd.currentDesktop) ?? null
+    Kde.VirtualDesktopInfo { id: vd }
+    function goTo(d) { Quickshell.execDetached(["busctl", "--user", "set-property", "org.kde.KWin", "/VirtualDesktopManager", "org.kde.KWin.VirtualDesktopManager", "current", "s", d.id]) }
+    function step(d) { const n = desktops.length, i = desktops.findIndex(x => x.id === vd.currentDesktop) + d; if (n > 1 && (vd.navigationWrappingAround || i >= 0 && i < n)) goTo(desktops[(i + n) % n]) }
 
-    // most recently used first, also the ones that were put away
-    property var used: []
-    onActiveChanged: if (active) used = [active.address, ...used.filter(a => a !== active.address)]
-    readonly property var recent: { const at = w => { const i = used.indexOf(w.window.address); return i < 0 ? 1000 + (w.window.lastIpcObject?.focusHistoryID ?? 1000) : i }; return list.slice().sort((a, b) => at(a) - at(b)) }
-    readonly property var screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? null
-    // Alt+Tab: the window manager keeps the keys and tells us here
-    signal switching(int step)
-    signal switched()
-    GlobalShortcut { appid: "avela"; name: "next"; description: "Next window"; onPressed: root.switching(1) }
-    GlobalShortcut { appid: "avela"; name: "previous"; description: "Previous window"; onPressed: root.switching(-1) }
-    GlobalShortcut { appid: "avela"; name: "switch"; description: "Switch to the chosen window"; onPressed: root.switched(); onReleased: root.switched() }
+    // ---- windows, in the order they were opened: [{ id, appId, title, active, minimized, filled (maximised or full screen), full (full screen only), pid, here (on the desktop you see), area (its screen) }]
+    property var cells: []
+    readonly property var list: cells.filter(c => c.real).map(c => c.it)
+    readonly property var active: list.find(w => w.active) ?? null
+    readonly property string activeName: active ? DesktopEntries.heuristicLookup(active.appId)?.name || active.title : ""
+    // the screen you work on: where the last key was pressed, else the one with the active window
+    property string output: ""
+    readonly property var screen: Quickshell.screens.find(s => s.name === output) ?? on(active?.area) ?? null
+    function on(r) { return r ? Quickshell.screens.find(s => s.x === r.x && s.y === r.y) : undefined }
+    // a window fills this screen, on the desktop you see
+    function filled(screen) { return list.some(w => w.filled && !w.minimized && w.here && on(w.area) === screen) }
 
-    function send(lua) { Hyprland.dispatch(lua) }
-    function filter(file) { Quickshell.execDetached(["hyprctl", "eval", `hl.config({ decoration = { screen_shader = "${file}" } })`]) }
-    function leave() { send("hl.dsp.exit()") }
-    function goTo(w) { send(`hl.dsp.focus({ workspace = ${w.id} })`) }
-    function step(d) { const i = desktops.indexOf(desktop) + d; if (i >= 0 && i < desktops.length) goTo(desktops[i]) }
+    Kde.ActivityInfo { id: act }
+    Kde.TasksModel {
+        id: tasks
+        groupMode: Kde.TasksModel.GroupDisabled; sortMode: Kde.TasksModel.SortDisabled
+        activity: act.currentActivity; filterByActivity: true
+    }
+    Instantiator {
+        model: tasks
+        delegate: QtObject {
+            required property int index
+            required property var model
+            readonly property bool real: model.IsWindow === true && !model.SkipTaskbar
+            readonly property string id: String(model.WinIdList?.[0] ?? "")
+            readonly property bool here: model.IsOnAllVirtualDesktops === true || (model.VirtualDesktops ?? []).includes(vd.currentDesktop)
+            readonly property var it: ({ id: id, appId: String(model.AppId ?? "").replace(/\.desktop$/, ""), title: model.display ?? "", active: model.IsActive === true, minimized: model.IsMinimized === true,
+                filled: model.IsMaximized === true || model.IsFullScreen === true, full: model.IsFullScreen === true, pid: Number(model.AppPid ?? 0), here: here, area: model.ScreenGeometry })
+        }
+        onObjectAdded: (i, o) => { const c = root.cells.slice(); c.splice(i, 0, o); root.cells = c }
+        onObjectRemoved: (i, o) => root.cells = root.cells.filter(c => c !== o)
+    }
+    function at(w) { const c = cells.find(c => c.id === w.id); return tasks.makeModelIndex(c ? c.index : -1) }
+
     // a click: show the window, or put it away when it is already in front
-    function click(w) {
-        const at = `window = "address:0x${w.window.address}"`
-        if (w.active) { send(`hl.dsp.window.move({ workspace = "special:minimized", follow = false, ${at} })`); return }
-        show(w)
-    }
-    // the switcher holds the keyboard until it is gone, so the focus is asked for once more then
-    property var wanted: null
-    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "closelayer" && e.data === "avela-switcher" && root.wanted) { root.send(root.wanted); root.wanted = null } } }
-    function show(w) {
-        const at = `window = "address:0x${w.window.address}"`
-        used = [w.window.address, ...used.filter(a => a !== w.window.address)]
-        if ((w.window.workspace?.id ?? 1) < 0 && desktop) send(`hl.dsp.window.move({ workspace = ${desktop.id}, ${at} })`)
-        send(`hl.dsp.window.alter_zorder({ mode = "top", ${at} })`)
-        wanted = `hl.dsp.focus({ ${at} })`; send(wanted)
-    }
-    function close(w) { send(`hl.dsp.window.close({ window = "address:0x${w.window.address}" })`) }
+    function click(w) { if (w.active) tasks.requestToggleMinimized(at(w)); else show(w) }
+    function show(w) { tasks.requestActivate(at(w)) }
+    function close(w) { tasks.requestClose(at(w)) }
+    // where its icon is, so that it shrinks to there; "item" is any item in the window with the icon
+    function home(w, item) { const p = item.mapToItem(null, 0, 0); tasks.requestPublishDelegateGeometry(at(w), Qt.rect(p.x, p.y, item.width, item.height), item) }
+
+    // logging out the KDE way: programs may save first. how: logout, logoutAndReboot, logoutAndShutdown
+    function leave(how) { Quickshell.execDetached(["busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown", how || "logout"]) }
 }

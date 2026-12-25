@@ -67,5 +67,5 @@ SetPage {
     }
     SetCard { icon: "preferences-desktop-theme"; title: T.tr("Ready sets"); sub: T.tr("Colours that go well together, for every part at once"); SetSets { Layout.fillWidth: true; columns: pg.narrow ? 2 : 3 } }
     ColourParts { Layout.fillWidth: true }
-    SetCard { icon: "preferences-desktop-animations"; title: T.tr("Movement"); visible: SetHypr.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetHypr.s.animations; onHit: SetHypr.set("animations", !on) } } }
+    SetCard { icon: "preferences-desktop-animations"; title: T.tr("Movement"); visible: SetKde.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetKde.s.animations; onHit: SetKde.set("animations", !on) } } }
 }

@@ -8,7 +8,7 @@ PanelWindow {
     id: win
     readonly property bool rain: Prefs.weather === "rain"
     visible: Prefs.weather !== "off"
-    WlrLayershell.namespace: "avela-weather"
+    WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Bottom
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }

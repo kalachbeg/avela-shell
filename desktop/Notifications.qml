@@ -8,7 +8,9 @@ import "I18n.js" as T
 PanelWindow {
     id: root
     visible: server.trackedNotifications.values.length > 0 && Ui.popup !== "history"
-    WlrLayershell.namespace: "avela-notifications"
+    WlrLayershell.namespace: "notification"
+    BackgroundEffect.blurRegion: Region { regions: cards.instances }
+    Variants { id: cards; model: list.children.filter(c => c.modelData); Region { required property var modelData; item: modelData; radius: Theme.radius } }
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }

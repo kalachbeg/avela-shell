@@ -8,7 +8,8 @@ PanelWindow {
     id: win
     visible: Ui.popup === "history"
     screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "avela-history"
+    WlrLayershell.namespace: "on-screen-display"
+    BackgroundEffect.blurRegion: Region { item: board; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore

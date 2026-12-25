@@ -2,14 +2,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 PanelWindow {
     id: dock
-    WlrLayershell.namespace: "avela-dock"
+    WlrLayershell.namespace: "dock"
+    BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
     anchors.bottom: true
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
-    readonly property bool full: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
+    readonly property bool full: Windows.filled(screen)
     readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
     readonly property bool away: free && !held
     property bool held: false
@@ -36,8 +36,12 @@ PanelWindow {
         else { const i = w.findIndex(x => x.active); Windows.click(i < 0 ? w[0] : w[(i + 1) % w.length]) }
     }
 
+    // Meta+1 to Meta+9, as in Plasma: the programs from the left
+    Variants { model: dock.screen === Quickshell.screens[0] ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : []
+        Hotkey { required property int modelData; owner: "plasmashell"; name: "activate task manager entry " + modelData; text: name; keys: ["Meta+" + modelData]; onHit: if (dock.apps[modelData - 1]) dock.hit(dock.apps[modelData - 1]) } }
+
     Surface {
-        width: parent.width; height: 52
+        id: face; width: parent.width; height: 52
         y: dock.away ? 62 : 0
         visible: y < 61
         Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
@@ -50,6 +54,9 @@ PanelWindow {
                     required property var modelData
                     readonly property var entry: DesktopEntries.applications.values.find(a => a.id === modelData.id) ?? null
                     icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; active: modelData.windows.some(w => w.active)
+                    // every window shrinks to its icon
+                    readonly property string where: x + " " + dock.width + modelData.windows.map(w => w.id)
+                    onWhereChanged: Qt.callLater(() => { for (const w of modelData.windows) Windows.home(w, this) })
                     onHit: dock.hit(modelData)
                     onMiddle: { const w = modelData.windows.find(x => x.active) ?? modelData.windows[0]; if (w) Windows.close(w) }
                 }

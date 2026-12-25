@@ -11,7 +11,9 @@ PanelWindow {
     property real shown: 0
     property url mascot: "file://" + Prefs.folder + "/assets/mascot/calm.png"
     visible: open || shown > 0
-    WlrLayershell.namespace: "avela-welcome"
+    WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: Region { item: win.body; radius: 28 }
+    property Item body: null
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
@@ -39,7 +41,7 @@ PanelWindow {
 
     Component { id: face; FocusScope {
         id: root; focus: true
-        Component.onCompleted: next.forceActiveFocus()
+        Component.onCompleted: { next.forceActiveFocus(); win.body = card }
         Keys.onEscapePressed: win.finish()
         Keys.onPressed: e => { if (e.key === Qt.Key_Backspace || (e.key === Qt.Key_Left && e.modifiers & Qt.AltModifier)) { win.go(-1); e.accepted = true } else if (e.key === Qt.Key_Right && e.modifiers & Qt.AltModifier) { win.go(1); e.accepted = true } }
         Connections { target: win; function onStepChanged() { next.forceActiveFocus() } }
