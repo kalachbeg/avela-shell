@@ -16,9 +16,9 @@ Item {
     property url picture: Picture.source
     readonly property real u: width / 480 * (fine ? 1 : 1.5)
     implicitHeight: width * 9 / 16
-    Behavior on tint { ColorAnimation { duration: 220 } }
+    Behavior on tint { Tint { duration: Theme.settle } }
 
-    Image { anchors.fill: parent; source: desk.picture; sourceSize: Qt.size(desk.fine ? 960 : 480, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 180 } } }
+    Image { anchors.fill: parent; source: desk.picture; sourceSize: Qt.size(desk.fine ? 960 : 480, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
     Rectangle { anchors.fill: parent; visible: desk.weather !== "off" && !desk.fine; color: "#38000000" }      // so that it shows on a light picture too
     Repeater {      // always the same places, so nothing jumps
         model: desk.weather === "off" ? 0 : 22
@@ -60,7 +60,7 @@ Item {
     }
     Pane {      // the bar
         x: 5 * desk.u; width: parent.width - 2 * x; height: 15 * desk.u; radius: 5 * desk.u; y: (desk.bar === "hidden" ? -10 : 5) * desk.u
-        Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Behavior on y { Glide {} }
         Row {
             x: 5 * desk.u; anchors.verticalCenter: parent.verticalCenter; spacing: 5 * desk.u
             Icon { implicitSize: Math.round(10 * desk.u); name: desk.mark; fallback: "avela-start" }
@@ -73,7 +73,7 @@ Item {
     Pane {      // the dock
         anchors.horizontalCenter: parent.horizontalCenter; width: icons.width + 12 * desk.u; height: 24 * desk.u; radius: 7 * desk.u
         y: parent.height - (desk.dock === "hidden" ? 5 : desk.filled && desk.dock === "away" ? 13 : 29) * desk.u
-        Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Behavior on y { Glide {} }
         Row {
             id: icons; anchors.centerIn: parent; spacing: 6 * desk.u
             Icon { implicitSize: Math.round(16 * desk.u); name: desk.mark; fallback: "avela-start" }
@@ -83,5 +83,5 @@ Item {
             }
         }
     }
-    Rectangle { anchors.fill: parent; color: desk.warm; Behavior on color { ColorAnimation { duration: 180 } } }
+    Rectangle { anchors.fill: parent; color: desk.warm; Behavior on color { Tint {} } }
 }

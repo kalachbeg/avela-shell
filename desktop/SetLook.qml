@@ -33,7 +33,7 @@ SetPage {
         ColumnLayout {
             visible: !pg.narrow; anchors { left: shot.right; leftMargin: 24; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 14
             Text { text: T.tr("This is how it looks"); color: Theme.ink; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.Wrap; Layout.bottomMargin: 2 }
-            Fact { name: T.tr("Colours"); text: pg.colourName; Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: pg.tint; Behavior on color { ColorAnimation { duration: 220 } } } }
+            Fact { name: T.tr("Colours"); text: pg.colourName; Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: pg.tint; Behavior on color { Tint { duration: Theme.settle } } } }
             Fact { name: T.tr("Icon style"); text: T.tr({ gloss: "Glossy", drawn: "Hand-drawn" }[pg.st.style] ?? "Matte"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
             Fact { name: T.tr("Wallpaper image"); text: Picture.title(Picture.file); ClippingRectangle { anchors.centerIn: parent; width: 30; height: 30; radius: 8; color: "transparent"; Image { anchors.fill: parent; source: Picture.source; sourceSize: Qt.size(480, 0); asynchronous: true; fillMode: Image.PreserveAspectCrop } } }
         }
@@ -55,11 +55,11 @@ SetPage {
                     required property int index
                     readonly property bool on: pg.st.mark === modelData
                     width: 86; height: 86; radius: 18; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
-                    Behavior on color { ColorAnimation { duration: 140 } }
+                    Behavior on color { Tint {} }
                     activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Start button") + " " + (index + 1); Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
                     Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
                     function pick() { if (!on) Colours.mark(modelData) }
-                    Icon { anchors.centerIn: parent; implicitSize: 52; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + ".svg"; scale: over.containsMouse ? 1.08 : 1; Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } } }
+                    Icon { anchors.centerIn: parent; implicitSize: 52; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + ".svg"; scale: over.containsMouse ? 1.08 : 1; Behavior on scale { Glide {} } }
                     MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mk.pick() }
                 }
             }

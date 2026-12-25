@@ -34,7 +34,7 @@ Item {
                         id: unit; required property int index
                         readonly property var size: table.sizes[index] ?? [16, 9]
                         anchors.bottom: parent.bottom; width: size[0] * table.k; height: size[1] * table.k + 18
-                        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        Behavior on width { Glide {} }
                         Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: 54; height: 5; radius: 2.5; color: Qt.alpha(Theme.ink, .4) }
                         Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 } width: 16; height: 15; color: Qt.alpha(Theme.ink, .28) }
                         Rectangle { width: parent.width; height: parent.height - 18; radius: 10; color: "#12110f"; border { width: 1; color: Qt.alpha(Theme.ink, .3) }

@@ -8,16 +8,16 @@ import "I18n.js" as T
 // Behind the tile of the control panel: what your phone can do from here.
 PanelWindow {
     id: win
-    visible: Ui.popup === "phone"
-    screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
+    Pop { id: pop; win: win; name: "phone"; onOpened: { win.answer = ""; if (win.d) Phone.at = win.d.id; list.contentY = 0; keys.forceActiveFocus() } }
+    visible: pop.there
+    WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: Region { item: pop.still ? box : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    mask: pop.mask
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    onVisibleChanged: { answer = ""; if (visible) { if (d) Phone.at = d.id; list.contentY = 0; keys.forceActiveFocus() } }
 
     readonly property var d: Phone.phone
     readonly property bool near: d?.near ?? false
@@ -26,7 +26,7 @@ PanelWindow {
     function can(what) { return near && d.can.includes(what) }
     function ask(what, more) { if (d) Phone.ask(what, d.id, more) }
     function back() { Ui.toggle("control", Ui.screen) }
-    onDChanged: if (!d && visible) back()      // it was unpaired meanwhile
+    onDChanged: if (!d && pop.on) back()      // it was unpaired meanwhile
 
     component Deed: Rectangle {
         id: deed
@@ -36,7 +36,7 @@ PanelWindow {
         readonly property bool did: Phone.told(win.d?.id ?? "", said)
         function press() { if (usable) hit() }
         Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; opacity: usable ? 1 : .45; color: did ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : 0; color: Theme.ink }
-        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on color { Tint {} }
         activeFocusOnTab: usable; Accessible.role: Accessible.Button; Accessible.name: title; Accessible.focusable: usable; Accessible.onPressAction: press()
         Keys.onSpacePressed: press(); Keys.onReturnPressed: press(); Keys.onEnterPressed: press()
         Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: over.containsMouse && deed.usable ? .06 : 0 }
@@ -54,6 +54,7 @@ PanelWindow {
     Surface {
         id: box
         anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
+        opacity: pop.fade; transform: Scale { origin { x: Ui.fromX < 0 ? box.width / 2 : Ui.fromX - box.x; y: 0 } xScale: pop.size; yScale: pop.size }
         MouseArea { anchors.fill: parent }
         ColumnLayout {
             id: col; x: 22; y: 22; width: 344; spacing: 10

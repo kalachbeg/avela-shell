@@ -8,7 +8,7 @@ Rectangle {
     signal hit()
     implicitWidth: label.implicitWidth + 28; implicitHeight: 32; radius: 16; opacity: usable ? 1 : .4; border { width: activeFocus ? 2 : 0; color: Theme.ink }
     color: on ? Theme.fill : area.containsMouse ? Qt.alpha(Theme.ink, .18) : Qt.alpha(Theme.ink, .1)
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { Tint {} }
     activeFocusOnTab: usable; Accessible.role: choice ? Accessible.RadioButton : Accessible.Button; Accessible.name: text; Accessible.checkable: choice; Accessible.checked: choice && on; Accessible.focusable: usable
     Accessible.onPressAction: press()
     function press() { if (usable && !(choice && on)) hit() }

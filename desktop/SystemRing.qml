@@ -11,7 +11,7 @@ MouseArea {
     readonly property bool warm: hot || value > 85
     readonly property color tint: warm ? "#ff8a7a" : Theme.accent
     property real shown: Math.max(0, Math.min(100, value))
-    Behavior on shown { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
+    Behavior on shown { Glide { duration: Theme.slow } }
     implicitHeight: 134; hoverEnabled: true; activeFocusOnTab: true
     Accessible.role: Accessible.Button; Accessible.name: title + ", " + number.text + (sub ? ", " + sub : ""); Accessible.onPressAction: clicked(null)
     Keys.onSpacePressed: clicked(null); Keys.onReturnPressed: clicked(null)
@@ -21,7 +21,7 @@ MouseArea {
         fillColor: "transparent"; strokeWidth: 7; capStyle: ShapePath.RoundCap
         PathAngleArc { centerX: 35; centerY: 35; radiusX: 31; radiusY: 31; startAngle: -90; sweepAngle: turn }
     }
-    Rectangle { anchors.fill: parent; radius: 18; color: Qt.alpha(Theme.ink, ring.containsMouse ? .1 : .06); border { width: ring.activeFocus ? 1 : 0; color: Qt.alpha(Theme.accent, .6) } Behavior on color { ColorAnimation { duration: 120 } } }
+    Rectangle { anchors.fill: parent; radius: 18; color: Qt.alpha(Theme.ink, ring.containsMouse ? .1 : .06); border { width: ring.activeFocus ? 1 : 0; color: Qt.alpha(Theme.accent, .6) } Behavior on color { Tint {} } }
     Item {
         id: dial; anchors.horizontalCenter: parent.horizontalCenter; y: 13; width: 70; height: 70
         Shape {

@@ -20,7 +20,7 @@ Item {
     property point grip
     property bool moving: false
     signal menu(string id, point p)
-    signal run(string id)
+    signal run(string id, Item art)
     signal out(string id, point p)
     signal carriedOut(point p)
     signal droppedOut()
@@ -40,7 +40,7 @@ Item {
     Timer { id: still; interval: 500; onTriggered: view.moving = false }
 
     property real shown: open ? 1 : 0
-    Behavior on shown { NumberAnimation { duration: view.open ? 240 : 160; easing.type: Easing.OutCubic } }
+    Appear on shown {}
     visible: shown > 0 || leaving
     MouseArea { anchors.fill: parent; enabled: view.open; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: { view.done(); view.key = "" } onWheel: {} }
 
@@ -50,7 +50,7 @@ Item {
         Accessible.role: Accessible.EditableText; Accessible.name: T.tr("Name of the folder")
         onEditingFinished: { PadStore.rename(view.last, text); text = Qt.binding(() => PadStore.folders[view.last]?.name ?? "") }
         Keys.onReturnPressed: view.done(); Keys.onEnterPressed: view.done(); Keys.onEscapePressed: { text = PadStore.folders[view.last]?.name ?? ""; view.done() }
-        Rectangle { z: -1; anchors { fill: parent; margins: -8 } radius: 14; color: Qt.alpha(Theme.ink, title.activeFocus ? .12 : over.hovered ? .07 : 0); border { width: title.activeFocus ? 1 : 0; color: Qt.alpha(Theme.accent, .5) } Behavior on color { ColorAnimation { duration: 120 } } }
+        Rectangle { z: -1; anchors { fill: parent; margins: -8 } radius: 14; color: Qt.alpha(Theme.ink, title.activeFocus ? .12 : over.hovered ? .07 : 0); border { width: title.activeFocus ? 1 : 0; color: Qt.alpha(Theme.accent, .5) } Behavior on color { Tint {} } }
         HoverHandler { id: over; cursorShape: Qt.IBeamCursor }
     }
     Glass {
@@ -69,9 +69,9 @@ Item {
                     readonly property int slot: view.live ? view.live.indexOf(modelData) : index
                     readonly property point pos: held ? Qt.point(view.hand.x - box.x - 20 - view.grip.x, view.hand.y - box.y - 20 + flick.contentY - view.grip.y) : Qt.point(slot % view.columns * view.cw, Math.floor(slot / view.columns) * view.ch)
                     key: modelData; ic: view.ic; width: view.cw; height: view.ch; x: pos.x; y: pos.y; z: held ? 2 : 0; held: view.held === modelData; lit: view.chosen === index
-                    Behavior on x { enabled: view.moving && !tile.held; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                    Behavior on y { enabled: view.moving && !tile.held; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                    onHit: view.run(modelData); onMenu: p => view.menu(modelData, p)
+                    Behavior on x { enabled: view.moving && !tile.held; Glide {} }
+                    Behavior on y { enabled: view.moving && !tile.held; Glide {} }
+                    onHit: view.run(modelData, art); onMenu: p => view.menu(modelData, p)
                     onLifted: (p, grip) => { view.chosen = -1; view.live = view.apps.slice(); view.grip = grip; view.hand = p; view.held = modelData }
                     onCarried: p => {
                         view.hand = p

@@ -9,16 +9,16 @@ import "I18n.js" as T
 
 PanelWindow {
     id: win
-    visible: Ui.popup === "control"
-    screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
+    Pop { id: pop; win: win; name: "control"; onOpened: { win.sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); keys.forceActiveFocus() } }
+    visible: pop.there
+    WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: Region { item: pop.still ? box : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    mask: pop.mask
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    onVisibleChanged: if (visible) { sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); keys.forceActiveFocus() }
 
     property string sure: ""
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -35,7 +35,7 @@ PanelWindow {
         signal more()
         Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; opacity: usable ? 1 : .45
         color: on ? Theme.fill : Qt.alpha(Theme.ink, .12)
-        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on color { Tint {} }
         Accessible.role: Accessible.CheckBox; Accessible.name: title; Accessible.checked: on
         Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: area.containsMouse && tile.usable ? .06 : 0 }
         Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; name: tile.icon; dark: tile.on }
@@ -57,6 +57,7 @@ PanelWindow {
     Item { id: keys; focus: true; Keys.onEscapePressed: Ui.close() }
     Surface {
         id: box; anchors { right: parent.right; rightMargin: 8 } y: 52; width: 388; height: col.implicitHeight + 44
+        opacity: pop.fade; transform: Scale { origin { x: Ui.fromX < 0 ? box.width - 60 : Ui.fromX - box.x; y: 0 } xScale: pop.size; yScale: pop.size }
         MouseArea { anchors.fill: parent }
         ColumnLayout {
             id: col; x: 22; y: 22; width: 344; spacing: 10; Keys.onEscapePressed: Ui.close()
@@ -71,17 +72,17 @@ PanelWindow {
                 FocusTile {}
                 GameTile {}
             }
-            FocusCard { id: time }
-            PhoneTile { id: phone; onHit: Ui.toggle("phone", win.screen) }
+            FocusCard { id: time; shown: pop.on; moves: pop.still }
+            PhoneTile { id: phone; onHit: Ui.toggle("phone", win.screen, box.x + box.width / 2) }
             RowLayout {
                 visible: !!Sound.out; Layout.fillWidth: true; spacing: 8
                 Slide { Layout.fillWidth: true; icon: Sound.icon; clickable: true; value: Sound.volume; muted: Sound.muted; onMoved: v => Sound.set(Sound.out, v); onIconClicked: Sound.out.muted = !Sound.out.muted }
                 Round {
-                    icon: "go-down-symbolic"; rotation: Prefs.mixer ? 180 : 0; tip: activeFocus ? "" : T.tr("Volume of each program"); Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    icon: "go-down-symbolic"; rotation: Prefs.mixer ? 180 : 0; tip: activeFocus ? "" : T.tr("Volume of each program"); Behavior on rotation { Glide {} }
                     onHit: Prefs.set("mixer", !Prefs.mixer); activeFocusOnTab: true; border { width: activeFocus ? 2 : 0; color: Theme.ink } Accessible.name: T.tr("Volume of each program"); Accessible.checkable: true; Accessible.checked: Prefs.mixer; Accessible.onPressAction: hit(); Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit()
                 }
             }
-            SoundMore { Layout.fillWidth: true; shown: win.visible; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 704 - (time.visible ? time.height + 10 : 0) - (phone.visible ? phone.height + 10 : 0); Layout.topMargin: visible ? 0 : -10 }
+            SoundMore { Layout.fillWidth: true; shown: pop.on; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 704 - (time.visible ? time.height + 10 : 0) - (phone.visible ? phone.height + 10 : 0); Layout.topMargin: -10 * (1 - part) }
             Slide { Layout.fillWidth: true; visible: !!Sound.mic; icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: Sound.mic?.volume ?? 0; muted: Sound.mic?.muted ?? false; onMoved: v => Sound.set(Sound.mic, v); onIconClicked: Sound.mic.muted = !Sound.mic.muted }
             Slide { Layout.fillWidth: true; visible: Screens.kind !== ""; icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) }
 

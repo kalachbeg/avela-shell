@@ -17,6 +17,7 @@ PanelWindow {
     color: "transparent"
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
+    function middle(item) { return item.mapToItem(null, item.width / 2, 0).x + margins.left }
     HoverHandler { id: over }
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Surface {
@@ -45,8 +46,8 @@ PanelWindow {
                         Rectangle {
                             id: dot; anchors.centerIn: parent; width: cell.on ? 26 : 8; height: 8; radius: 4
                             color: cell.on ? Theme.accent : cell.containsMouse ? "#e4dacd" : "#968877"
-                            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                            Behavior on color { ColorAnimation { duration: 180 } }
+                            Behavior on width { Glide {} }
+                            Behavior on color { Tint {} }
                         }
                     }
                 }
@@ -61,8 +62,8 @@ PanelWindow {
         MouseArea {
             anchors.centerIn: parent; width: time.implicitWidth + 24; height: parent.height; hoverEnabled: true
             Accessible.role: Accessible.Button; Accessible.name: time.text; Accessible.onPressAction: Ui.toggle("history", bar.screen)
-            onClicked: Ui.toggle("history", bar.screen)
-            Rectangle { anchors { fill: parent; topMargin: 7; bottomMargin: 7 } radius: height / 2; color: Theme.ink; opacity: Ui.popup === "history" ? .16 : parent.containsMouse ? .09 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+            onClicked: Ui.toggle("history", bar.screen, bar.middle(this))
+            Rectangle { anchors { fill: parent; topMargin: 7; bottomMargin: 7 } radius: height / 2; color: Theme.ink; opacity: Ui.popup === "history" ? .16 : parent.containsMouse ? .09 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
             Rectangle { visible: Ui.popup === "history"; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: parent.width - 6; height: 3; color: Theme.accent }
         }
         Text {
@@ -70,12 +71,12 @@ PanelWindow {
             anchors.centerIn: parent; color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold
             text: Qt.locale().toString(clock.date, "ddd d. MMM  · ") + Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat))
         }
-        ForecastSign { anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen) }
+        ForecastSign { anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen, bar.middle(this)) }
 
         Row {
             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
             spacing: 16
-            FocusRing { anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen) }
+            FocusRing { anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen, bar.middle(this)) }
             Load { anchors.verticalCenter: parent.verticalCenter }
             Row {
                 anchors.verticalCenter: parent.verticalCenter; spacing: 9; visible: tray.count > 0
@@ -91,7 +92,7 @@ PanelWindow {
                     }
                 }
             }
-            Indicators { anchors.verticalCenter: parent.verticalCenter; onOpened: Ui.toggle("control", bar.screen) }
+            Indicators { anchors.verticalCenter: parent.verticalCenter; onOpened: Ui.toggle("control", bar.screen, bar.middle(this)) }
         }
     }
 }

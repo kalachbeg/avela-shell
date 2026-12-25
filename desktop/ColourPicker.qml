@@ -32,7 +32,7 @@ ColumnLayout {
                     Layout.fillWidth: true; Layout.fillHeight: true; hoverEnabled: true
                     onClicked: if (!current) { if (f.st.mode === "auto") Colours.choose("auto", String(modelData.i), { pick: modelData.i }); else Colours.choose("palette", modelData.c, { lastPalette: modelData.c }) }
                     Rectangle { anchors.centerIn: parent; width: 29; height: 29; radius: 15; color: "transparent"; border { width: 2; color: sw.modelData.c } visible: sw.current }
-                    Rectangle { anchors.centerIn: parent; width: sw.current ? 20 : 22; height: width; radius: width / 2; color: sw.modelData.c; scale: sw.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
+                    Rectangle { anchors.centerIn: parent; width: sw.current ? 20 : 22; height: width; radius: width / 2; color: sw.modelData.c; scale: sw.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { Glide { duration: Theme.quick } } }
                     QQC.ToolTip.text: modelData.n; QQC.ToolTip.visible: containsMouse; QQC.ToolTip.delay: 600
                 }
             }
