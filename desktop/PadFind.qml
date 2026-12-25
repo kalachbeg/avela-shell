@@ -17,10 +17,10 @@ Item {
 
     // [text, page, icon], the same pages as in settings.qml
     readonly property var places: {
-        const look = "preferences-desktop-color", desk = "user-desktop", scr = "video-display", snd = "preferences-desktop-sound", net = "preferences-system-network", bt = "preferences-system-bluetooth", inp = "input-mouse"
-        return [["Appearance", "look", look], ["Colours", "look", look], ["Animations", "look", look], ["Wallpaper image", "wallpaper", "preferences-desktop-wallpaper"], ["Desktop", "desktop", desk], ["Top bar", "desktop", desk], ["Weather on the desktop", "desktop", desk],
+        const look = "preferences-desktop-theme", desk = "preferences-desktop-plasma", scr = "video-display", snd = "audio-card", net = "network-wireless", bt = "preferences-system-bluetooth", inp = "input-mouse"
+        return [["Appearance", "look", look], ["Colours", "look", look], ["Animations", "look", look], ["Wallpaper image", "wallpaper", "preferences-desktop-wallpaper"], ["Desktop", "desktop", desk], ["Top bar", "desktop", desk], ["Dock", "desktop", desk], ["Weather on the desktop", "desktop", desk],
             ["Night light", "desktop", desk], ["Do not disturb", "desktop", desk], ["Notifications", "desktop", desk], ["Display", "screen", scr], ["Resolution", "screen", scr], ["Brightness", "screen", scr], ["Sound", "sound", snd], ["Microphone", "sound", snd],
-            ["Network", "network", net], ["Wi-Fi", "network", net], ["Bluetooth", "bluetooth", bt], ["Mouse and keyboard", "input", inp], ["Natural scrolling", "input", inp], ["Keyboard", "input", "input-keyboard"], ["System", "about", "computer"]].map(p => [T.tr(p[0]), p[1], p[2]])
+            ["Network", "network", net], ["Wi-Fi", "network", net], ["Bluetooth", "bluetooth", bt], ["Mouse and keyboard", "input", inp], ["Natural scrolling", "input", inp], ["Keyboard", "input", "input-keyboard"], ["System", "about", "hwinfo"]].map(p => [T.tr(p[0]), p[1], p[2]])
     }
 
     onQChanged: { look.running = false; look.got = []; files = files.filter(f => fits(f[0])); if (q.length > 1) wait.restart(); else { wait.stop(); files = [] } }

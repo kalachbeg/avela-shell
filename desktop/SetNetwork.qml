@@ -13,14 +13,28 @@ SetPage {
     readonly property var joined: Networking.devices.values.filter(d => d.connected).map(d => d.networks.values.find(n => n.connected)?.name ?? d.name)
     property string asking: ""      // the network that needs a password
     Binding { target: pg.wifi; property: "scannerEnabled"; value: true; when: pg.wifiOn }
-    SetCard {
-        SetLine { text: T.tr("Connection"); sub: !pg.there ? T.tr("The network service is not running") : pg.joined.join(", ") || T.tr("Not connected") }
-        Repeater { model: pg.wired; SetLine { required property var modelData; text: T.tr("Cable"); sub: modelData.name + " · " + (modelData.connected ? T.tr("Connected") + (modelData.linkSpeed > 0 ? " · " + modelData.linkSpeed + " Mbit/s" : "") : T.tr("Not connected")) } }
-        SetLine { visible: pg.there; text: "Wi-Fi"; sub: pg.wifi ? "" : T.tr("No adapter found"); SetSwitch { name: "Wi-Fi"; usable: !!pg.wifi && Networking.wifiHardwareEnabled; on: pg.wifiOn; onHit: Networking.wifiEnabled = !Networking.wifiEnabled } }
+    readonly property var strength: ["none", "weak", "ok", "good", "excellent"]
+    function signal(n) { return "network-wireless-signal-" + strength[Math.max(0, Math.min(4, Math.ceil(n.signalStrength * 4)))] + "-symbolic" }
+    SetCard { visible: !pg.there; SetEmpty { icon: "network-wired"; title: T.tr("The network service is not running"); text: T.tr("Avela uses NetworkManager. Once it is started, cables and networks appear here.") } }
+    Rectangle {      // how you are connected, in one look
+        visible: pg.there; Layout.fillWidth: true; implicitHeight: 88; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, pg.joined.length ? .22 : 0) }
+        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(pg.joined.length ? Theme.accent : Theme.ink, pg.joined.length ? .24 : .055) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .055) } }
+        Icon { id: globe; x: 20; anchors.verticalCenter: parent.verticalCenter; implicitSize: 48; name: pg.wired.some(d => d.connected) ? "network-wired" : "network-wireless"; opacity: pg.joined.length ? 1 : .45 }
+        Column {
+            anchors { left: globe.right; leftMargin: 18; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } spacing: 2
+            Text { width: parent.width; text: pg.joined.join(", ") || T.tr("Not connected"); color: Theme.ink; font.pixelSize: 19; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { width: parent.width; text: pg.joined.length ? T.tr("Connected") : T.tr("Plug in a cable or choose a network below."); color: Theme.dim; font.pixelSize: 13; elide: Text.ElideRight }
+        }
+    }
+    SetCard { visible: pg.there
+        Repeater { model: pg.wired; SetLine { required property var modelData; icon: "network-wired"; text: T.tr("Cable"); sub: modelData.name + " · " + (modelData.connected ? T.tr("Connected") + (modelData.linkSpeed > 0 ? " · " + modelData.linkSpeed + " Mbit/s" : "") : T.tr("Not connected")) } }
+        SetLine { icon: "network-wireless"; text: "Wi-Fi"; sub: pg.wifi ? "" : T.tr("No adapter found"); SetSwitch { name: "Wi-Fi"; usable: !!pg.wifi && Networking.wifiHardwareEnabled; on: pg.wifiOn; onHit: Networking.wifiEnabled = !Networking.wifiEnabled } }
     }
     SetCard {
-        title: T.tr("Networks"); visible: pg.wifiOn
+        icon: "preferences-system-network"; title: T.tr("Networks"); visible: pg.wifiOn
+        SetLine { visible: !near.count; text: T.tr("Searching") }
         Repeater {
+            id: near
             // the ones in use and the known ones first, then the strongest
             model: ScriptModel { values: pg.wifiOn ? [...pg.wifi.networks.values].filter(n => n.name).sort((a, b) => b.connected - a.connected || b.known - a.known || Math.round(b.signalStrength * 4) - Math.round(a.signalStrength * 4) || a.name.localeCompare(b.name)) : [] }
             ColumnLayout {
@@ -36,7 +50,7 @@ SetPage {
                 Layout.fillWidth: true; spacing: 8
                 RowLayout {
                     spacing: 12
-                    Icon { implicitSize: 20; name: "network-wireless-signal-" + ["none", "weak", "ok", "good", "excellent"][Math.max(0, Math.min(4, Math.ceil(net.modelData.signalStrength * 4)))] + "-symbolic"; fallback: "network-wireless-symbolic" }
+                    Rectangle { implicitWidth: 36; implicitHeight: 36; radius: 11; color: net.modelData.connected ? Theme.fill : Qt.alpha(Theme.ink, .07); Icon { anchors.centerIn: parent; implicitSize: 18; name: pg.signal(net.modelData); fallback: "network-wireless-symbolic"; dark: net.modelData.connected } }
                     SetLine {
                         text: net.modelData.name
                         sub: net.error || (net.modelData.state === ConnectionState.Connecting ? T.tr("Connecting") : net.modelData.connected ? T.tr("Connected") : net.modelData.known ? T.tr("Saved") : net.open ? T.tr("Open") : net.simple ? T.tr("Needs a password") : T.tr("This kind of login does not work here"))

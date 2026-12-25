@@ -1,49 +1,44 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import QtQuick.Controls as QQC
 import "I18n.js" as T
 
-// The colour chooser of the control panel in the larger size of the settings app.
+// The main colour: a ready one, one from the wallpaper, or your own.
 ColumnLayout {
     id: f
     property real hue: .09
     property real sat: .3
     readonly property var st: Colours.st
     spacing: 14
-    Component.onCompleted: { if (st.mode) fromCustom(); Colours.refresh() }
+    Component.onCompleted: if (st.mode) fromCustom()
     Connections { target: Colours; function onRead() { f.fromCustom() } }
     function fromCustom() { if (drag.pressed) return; const c = Qt.color(st.custom); if (c.hslHue >= 0) hue = c.hslHue; sat = c.hslSaturation > .42 ? .55 : .3 }
     function custom() { const c = Qt.hsla(hue, sat, .7, 1).toString(); Colours.choose("custom", c, { custom: c, accent: c }) }
-    RowLayout {
-        Layout.fillWidth: true; spacing: 6
-        Text { text: T.tr("Colours"); color: Theme.dim; font.pixelSize: 14; Layout.fillWidth: true }
-        SetChoice { model: [["auto", T.tr("Wallpaper")], ["palette", T.tr("Palette")], ["custom", T.tr("Custom")]]; value: f.st.mode; onPick: v => Colours.choose(v, "", {}) }
-    }
+    SetChoice { Layout.fillWidth: true; model: [["palette", T.tr("Palette")], ["auto", T.tr("From the wallpaper")], ["custom", T.tr("Own colour")]]; value: f.st.mode; onPick: v => Colours.choose(v, "", {}) }
     Item {
-        Layout.fillWidth: true; implicitHeight: 42
-        RowLayout {
-            anchors.fill: parent; spacing: 0; visible: f.st.mode !== "custom"
+        id: spot; Layout.fillWidth: true; implicitHeight: f.st.mode === "custom" ? 40 : swatches.columns > 5 || f.st.mode === "auto" ? 66 : 138
+        GridLayout {
+            id: swatches; anchors.fill: parent; columnSpacing: 2; rowSpacing: 6; uniformCellWidths: true; columns: f.st.mode !== "auto" && spot.width < 620 ? 5 : 10; visible: f.st.mode !== "custom"
             Repeater {
-                model: f.st.mode === "auto" ? f.st.colors.map((c, i) => ({ c: c, n: T.tr("Wallpaper") + " " + (i + 1), i: i })) : f.st.palette.map((p, i) => ({ c: p[0], n: T.tr(p[1]), i: i }))
+                model: f.st.mode === "auto" ? f.st.colors.map((c, i) => ({ c: c, n: String(i + 1), i: i })) : f.st.palette.map((p, i) => ({ c: p[0], n: T.tr(p[1]), i: i }))
                 MouseArea {
                     id: sw
                     required property var modelData
-                    readonly property bool current: f.st.mode === "auto" ? f.st.pick === modelData.i : Qt.colorEqual(f.st.lastPalette ?? "#000001", modelData.c)
-                    Layout.fillWidth: true; Layout.fillHeight: true; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: modelData.n; Accessible.checkable: true; Accessible.checked: current; Accessible.focusable: true
+                    readonly property bool current: f.st.mode === "auto" ? f.st.pick === modelData.i : f.st.mode === "palette" && Qt.colorEqual(f.st.lastPalette ?? "#000001", modelData.c)
+                    Layout.fillWidth: true; Layout.maximumWidth: 90; Layout.preferredWidth: 40; Layout.alignment: Qt.AlignLeft; implicitHeight: 66; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: f.st.mode === "auto" ? T.tr("From the wallpaper") + " " + modelData.n : modelData.n; Accessible.checkable: true; Accessible.checked: current; Accessible.focusable: true
                     Accessible.onPressAction: pick()
-                    Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick()
+                    Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
                     onClicked: pick()
-                    function pick() { if (current) return; if (f.st.mode === "auto") Colours.choose("auto", String(modelData.i), { pick: modelData.i }); else Colours.choose("palette", modelData.c, { lastPalette: modelData.c }) }
-                    Rectangle { anchors.centerIn: parent; width: 41; height: 41; radius: 21; color: "transparent"; border { width: 2; color: sw.activeFocus ? Theme.ink : sw.modelData.c } visible: sw.current || sw.activeFocus }
-                    Rectangle { anchors.centerIn: parent; width: sw.current ? 32 : 34; height: width; radius: width / 2; color: sw.modelData.c; scale: sw.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
-                    QQC.ToolTip.text: modelData.n; QQC.ToolTip.visible: containsMouse; QQC.ToolTip.delay: 600
+                    function pick() { if (current) return; if (f.st.mode === "auto") Colours.choose("auto", String(modelData.i), { pick: modelData.i, accent: modelData.c }); else Colours.choose("palette", modelData.c, { lastPalette: modelData.c, accent: modelData.c }) }
+                    Rectangle { anchors.horizontalCenter: dot.horizontalCenter; anchors.verticalCenter: dot.verticalCenter; width: 44; height: 44; radius: 22; color: "transparent"; border { width: 2; color: sw.activeFocus ? Theme.ink : sw.modelData.c } visible: sw.current || sw.activeFocus }
+                    Rectangle { id: dot; anchors.horizontalCenter: parent.horizontalCenter; y: 5; width: 34; height: 34; radius: 17; color: sw.modelData.c; scale: sw.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 90 } }
+                        Icon { anchors.centerIn: parent; implicitSize: 16; name: "checkmark-symbolic"; dark: true; visible: sw.current } }
+                    Text { anchors.bottom: parent.bottom; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: sw.modelData.n; color: sw.current ? Theme.ink : Theme.dim; font.pixelSize: 11 }
                 }
             }
         }
         RowLayout {
-            anchors.fill: parent; spacing: 8; visible: f.st.mode === "custom"
+            anchors.fill: parent; spacing: 14; visible: f.st.mode === "custom"
             Rectangle {
                 id: hues; Layout.fillWidth: true; Layout.leftMargin: 2; implicitHeight: 20; radius: 10; border { width: activeFocus ? 2 : 0; color: Theme.ink }
                 activeFocusOnTab: true; Accessible.role: Accessible.Slider; Accessible.name: T.tr("Colours"); Accessible.focusable: true
@@ -58,32 +53,6 @@ ColumnLayout {
                     onPressed: e => at(e.x); onPositionChanged: e => at(e.x); onReleased: f.custom() }
             }
             SetChoice { model: [[.3, T.tr("Matte")], [.55, T.tr("Vivid")]]; value: f.sat; onPick: v => { f.sat = v; f.custom() } }
-        }
-    }
-    RowLayout {
-        Layout.fillWidth: true; spacing: 6; visible: f.st.styles.length > 1
-        Text { text: T.tr("Icon style"); color: Theme.dim; font.pixelSize: 14; Layout.fillWidth: true }
-        SetChoice { model: [["gloss", T.tr("Glossy")], ["drawn", T.tr("Hand-drawn")], ["matte", T.tr("Matte")]].filter(s => f.st.styles.includes(s[0])); value: f.st.style; onPick: v => Colours.style(v) }
-    }
-    RowLayout {
-        Layout.fillWidth: true; spacing: 6; visible: f.st.marks.length > 1
-        Text { text: T.tr("Start button"); color: Theme.dim; font.pixelSize: 14; Layout.fillWidth: true }
-        Repeater {
-            model: f.st.marks
-            MouseArea {
-                id: mk
-                required property string modelData
-                readonly property bool current: f.st.mark === modelData
-                implicitWidth: 44; implicitHeight: 44; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; activeFocusOnTab: true
-                Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Start button") + " " + (index + 1); Accessible.checkable: true; Accessible.checked: current; Accessible.focusable: true
-                Accessible.onPressAction: pick()
-                required property int index
-                Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick()
-                onClicked: pick()
-                function pick() { if (!current) Colours.mark(modelData) }
-                Rectangle { anchors.fill: parent; radius: 12; color: Qt.alpha(Theme.ink, mk.containsMouse ? .12 : .05); border { width: mk.current || mk.activeFocus ? 2 : 0; color: mk.activeFocus ? Theme.ink : Theme.accent } }
-                Icon { anchors.centerIn: parent; implicitSize: 28; name: Quickshell.env("HOME") + "/.local/state/avela/marks/" + mk.modelData + ".svg" }
-            }
         }
     }
 }

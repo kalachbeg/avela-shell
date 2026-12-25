@@ -1,9 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import "I18n.js" as T
 
 Item {
     id: pg
+    property alias head: page.head
+    readonly property real wide: page.wide
+    signal follow(string page, string text)      // leads to another page
+    function show(item, soft) { page.show(item, soft) }
     Component.onCompleted: Screens.look()
     // only scales that give whole pixels, as Hyprland wants them; for a step that does not fit the one next to it
     function scales(w, h, now) {
@@ -15,8 +20,31 @@ Item {
     function nearest(list, v) { return list.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a) }
     function pct(v) { return Math.round(v * 100) + "%" }
     SetPage {
-        anchors.fill: parent; bottomMargin: ask.visible ? 100 : 0
-        SetCard { title: T.tr("Brightness"); visible: Screens.kind !== ""; SetSlide { name: T.tr("Brightness"); icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) } }
+        id: page; anchors.fill: parent; bottomMargin: ask.visible ? 100 : 0
+        Rectangle {      // the screens side by side, as large as things on them are
+            id: table; visible: SetHypr.s.screens.length > 0; Layout.fillWidth: true; implicitHeight: 196; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .2) }
+            gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.ink, .04) } GradientStop { position: 1; color: Qt.alpha(Theme.accent, .2) } }
+            readonly property var sizes: SetHypr.s.screens.map(m => [m.width / m.scale, m.height / m.scale])
+            readonly property real k: Math.min((width - 60 - 16 * sizes.length) / sizes.reduce((a, s) => a + s[0], 0), 136 / Math.max(...sizes.map(s => s[1])))
+            Row {
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 } spacing: 16
+                Repeater {
+                    model: table.sizes.length
+                    Item {
+                        id: unit; required property int index
+                        readonly property var size: table.sizes[index] ?? [16, 9]
+                        anchors.bottom: parent.bottom; width: size[0] * table.k; height: size[1] * table.k + 18
+                        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: 54; height: 5; radius: 2.5; color: Qt.alpha(Theme.ink, .4) }
+                        Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 } width: 16; height: 15; color: Qt.alpha(Theme.ink, .28) }
+                        Rectangle { width: parent.width; height: parent.height - 18; radius: 10; color: "#12110f"; border { width: 1; color: Qt.alpha(Theme.ink, .3) }
+                            ClippingRectangle { anchors { fill: parent; margins: 4 } radius: 7; color: "transparent"; SetDesk { width: Math.max(parent.width, parent.height * 16 / 9); anchors.centerIn: parent }
+                                Rectangle { anchors.centerIn: parent; width: tag.implicitWidth + 24; height: 28; radius: 14; color: Qt.alpha(Theme.base, .88); Text { id: tag; anchors.centerIn: parent; text: SetHypr.s.screens[unit.index]?.name ?? ""; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; textFormat: Text.PlainText } } } }
+                    }
+                }
+            }
+        }
+        SetCard { icon: "video-display-brightness"; title: T.tr("Brightness"); visible: Screens.kind !== ""; SetSlide { name: T.tr("Brightness"); icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) } }
         Repeater {
             model: SetHypr.s.screens.map(m => m.name)
             SetCard {
@@ -29,8 +57,7 @@ Item {
                 readonly property string mode: SetHypr.now(m)[0]
                 // a new size takes its fastest rate, and the scale closest to the one before
                 function pick(to) { const mode = m.modes.filter(x => x.startsWith(to + "@")).sort((a, b) => b.split("@")[1] - a.split("@")[1])[0]; if (mode) { const [w, h] = to.split("x").map(Number); SetHypr.tryScreen(modelData, mode, pg.nearest(pg.scales(w, h), m.scale)) } }
-                title: m.title === m.name ? "" : m.title
-                SetLine { text: m.name; sub: m.width + " × " + m.height + " · " + Math.round(m.rate) + " Hz · " + T.tr("scale") + " " + pg.pct(m.scale) }
+                icon: "video-display"; title: m.title || m.name; sub: m.width + " × " + m.height + " · " + Math.round(m.rate) + " Hz · " + T.tr("scale") + " " + pg.pct(m.scale) + (m.title !== m.name ? " · " + m.name : "")
                 SetLine { visible: card.sizes.length > 1; text: T.tr("Resolution") }
                 SetChoice { visible: card.sizes.length > 1; Layout.fillWidth: true; model: card.sizes.map(x => [x, x.replace("x", " × ")]); value: card.size; onPick: v => card.pick(v) }
                 SetLine { visible: card.rates.length > 1; text: T.tr("Pictures per second"); SetChoice { Layout.maximumWidth: 420; model: card.rates.map(x => [x, Math.round(x.split("@")[1]) + " Hz"]); value: card.mode; onPick: v => SetHypr.tryScreen(card.modelData, v, card.m.scale) } }
@@ -38,12 +65,13 @@ Item {
                     SetChoice { id: options; model: pg.scales(card.m.width, card.m.height, card.m.scale).map(x => [x, pg.pct(x)]); value: model.find(x => Math.abs(x[0] - card.m.scale) < .004)?.[0]; onPick: v => SetHypr.tryScreen(card.modelData, card.mode, v) } }
             }
         }
+        SetRow { link: true; icon: "redshift-status-on"; text: T.tr("Night light"); sub: T.tr("Easier on the eyes in the evening"); note: T.tr("Desktop"); onHit: pg.follow("desktop", T.tr("Night light")) }
     }
     Rectangle {      // stays in sight, and nothing moves under the pointer
         id: ask; visible: SetHypr.trial !== null
-        x: 24; anchors { bottom: parent.bottom; bottomMargin: 18 } width: Math.min(parent.width - 48, 680); height: 70; radius: 18; color: Theme.base; border { width: 1; color: Theme.fill }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 } width: page.wide; height: 70; radius: 18; color: Theme.base; border { width: 1; color: Theme.fill }
         SetLine {
-            anchors { fill: parent; leftMargin: 18; rightMargin: 18 } text: T.tr("Keep this picture?"); sub: T.tr("Without an answer the screen goes back.")
+            anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18; verticalCenter: parent.verticalCenter } text: T.tr("Keep this picture?"); sub: T.tr("Without an answer the screen goes back.")
             SetPill { text: T.tr("Go back") + " (" + SetHypr.left + ")"; onHit: SetHypr.undo() }
             SetPill { text: T.tr("Keep"); on: true; onHit: SetHypr.keep() }
         }
