@@ -11,7 +11,7 @@ PanelWindow {
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
     readonly property bool full: Windows.filled(screen)
     readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
-    readonly property bool away: free && !held
+    readonly property bool away: free && !held && !peek.visible
     property bool held: false
     HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
     Timer { id: late; interval: 350; onTriggered: dock.held = false }
@@ -21,6 +21,8 @@ PanelWindow {
     color: "transparent"
 
     Binding { target: Ui; property: "padX"; value: (dock.screen.width - dock.width) / 2 + 40 }
+
+    DockPreview { id: peek; screen: dock.screen; apps: dock.apps; left: (dock.screen.width - dock.width) / 2 }
 
     // pinned programs in their own order, then the others that are open
     readonly property var apps: {
@@ -57,6 +59,8 @@ PanelWindow {
                     // every window shrinks to its icon
                     readonly property string where: x + " " + dock.width + modelData.windows.map(w => w.id)
                     onWhereChanged: Qt.callLater(() => { for (const w of modelData.windows) Windows.home(w, this) })
+                    onContainsMouseChanged: peek.over(this, modelData.id, containsMouse)
+                    onPressed: peek.hush(this)
                     onHit: dock.hit(modelData)
                     onMiddle: { const w = modelData.windows.find(x => x.active) ?? modelData.windows[0]; if (w) Windows.close(w) }
                 }
