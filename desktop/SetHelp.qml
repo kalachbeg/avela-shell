@@ -7,7 +7,7 @@ import Quickshell.Io
 // It outlives the pages, so a change is finished when you go to another one.
 Singleton {
     id: root
-    readonly property bool working: programs.working || printers.working || account.working || doctor.working || software.working || exe.working || backup.working || look.working || vpn.working && vpn.now?.[0][0] !== "up"      // NetworkManager goes on connecting without us
+    readonly property bool working: programs.working || printers.working || account.working || doctor.working || software.working || exe.working || backup.working || updates.working || look.working || vpn.working && vpn.now?.[0][0] !== "up"      // NetworkManager goes on connecting without us
     property Helper programs: Helper { name: "programs" }
     property Helper printers: Helper { name: "printers" }
     property Helper search: Helper { name: "printers" }      // takes long, the others need not wait for it
@@ -21,6 +21,7 @@ Singleton {
     property Helper exe: Helper { name: "exe" }
     property Helper look: Helper { name: "look" }
     property Helper doctor: Helper { name: "doctor" }
+    property Helper updates: Helper { name: "updates" }
 
     component Helper: Scope {
         id: h
@@ -28,7 +29,7 @@ Singleton {
         property var queue: []      // [what to do, what to give it unseen]
         property var now: null
         property int ends: 0
-        readonly property bool working: [now, ...queue].some(q => q && !["list", "info", "found", "plan", "look", "browse", "versions", "sizes"].includes(q[0][0]))      // a change, not only a look
+        readonly property bool working: [now, ...queue].some(q => q && !["list", "info", "found", "plan", "look", "browse", "versions", "sizes", "check", "refresh", "state"].includes(q[0][0]))      // a change, not only a look
         signal said(var args, var answer)
         function run(args, secret) { if (!secret && queue.some(q => q[0].join("\n") === args.join("\n"))) return; queue = [...queue, [args, secret ?? ""]]; go() }
         function go() { if (now || !queue.length) return; now = queue[0]; queue = queue.slice(1); ends = 0; job.stdinEnabled = now[1] !== ""; job.exec(["python3", "-I", `${Prefs.folder}/session/${name}.py`, ...now[0]]) }
