@@ -15,7 +15,7 @@ die() { printf '%s\n' "$*" >&2; exit 1; }
 # the login is known by its first process and the moment that one started: every login has another, and none is left after a crash
 born() { local s; s=$(cat "/proc/$1/stat" 2>/dev/null) || return 1; s=${s##*) }; set -- $s; [ $# -ge 20 ] && printf '%s' "${20}"; }
 login() { pgrep -o -u "$(id -u)" -x startplasma-way; }
-write_mark() { mkdir -p "$run/avela"; printf '%s %s %s\n' "$1" "$(born "$1")" "$2" > "$mark.new" && mv "$mark.new" "$mark"; }
+write_mark() { mkdir -p "$run/avela"; printf '%s %s %s\n' "$1" "$(born "$1")" "$2" > "$mark.new" && mv "$mark.new" "$mark"; [ "$2" != avela ] || printf '%s\n' "$dir" > "$run/avela/dir"; }
 who() {      # avela, plasma, or nothing when this login has not decided
   local p s w; read -r p s w 2>/dev/null < "$mark" || return 0
   [[ $p =~ ^[0-9]+$ && -n $s ]] && [ "$(born "$p")" = "$s" ] && printf '%s' "$w"

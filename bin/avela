@@ -34,7 +34,8 @@ case "$1 $2" in
 "all ") exec python3 -I $D/settings.py ;;
 "set "*) exec python3 -I $D/settings.py "$2" "$3" ;;
 "color "*) shift; c=~/.local/share/avela/color/avela-color; [ -x $c ] || c=$(dirname "$(dirname "$(readlink -f "$0")")")/color/avela-color; exec "$c" "$@" ;;
-"settings "*) if [ -n "${AVELA_DIR:-}" ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then      # Avela's own session; the second word is a page
+"settings "*) a=${AVELA_DIR:-$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/avela/dir" 2>/dev/null)}
+  if [ -n "$a" ] && { [ -n "${AVELA_WINDOW:-}" ] || "$a/session/shell.sh" mine; }; then export AVELA_DIR=$a      # Avela's own shell draws this desktop; the second word is a page
     quickshell ipc -p "$AVELA_DIR/desktop/settings.qml" call settings open "${2:-look}" >/dev/null 2>&1 || AVELA_PAGE=${2:-look} exec quickshell -n -p "$AVELA_DIR/desktop/settings.qml"
     exit
   fi

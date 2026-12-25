@@ -10,8 +10,8 @@ PROC, SYS, IDS = '/proc', '/sys', '/usr/share/hwdata/pci.ids'
 TICK, PAGE = os.sysconf('SC_CLK_TCK'), os.sysconf('SC_PAGE_SIZE')
 ME = os.getuid()
 # ending one of these would end the session or its sound, so they are never offered
-KEEP = {'systemd', '(sd-pam)', 'Hyprland', 'start-hyprland', 'quickshell', 'dbus-broker', 'dbus-broker-launch', 'dbus-daemon', 'Xwayland',
-        'pipewire', 'pipewire-pulse', 'wireplumber', 'greetd', 'kwin_wayland', 'plasmashell'}
+KEEP = {'systemd', '(sd-pam)', 'quickshell', 'dbus-broker', 'dbus-broker-launch', 'dbus-daemon', 'Xwayland',
+        'pipewire', 'pipewire-pulse', 'wireplumber', 'greetd', 'kwin_wayland', 'kwin_wayland_wrapper', 'startplasma-wayland', 'ksmserver', 'kded6', 'plasmashell'}
 KEEP |= {n[:15] for n in KEEP}      # as the kernel shortens them
 RUNNERS = re.compile(r'^(python|perl|ruby|node|java|bash|dash|zsh|fish|sh|gjs|electron|bwrap|env)[\d.]*$')
 

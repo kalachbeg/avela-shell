@@ -327,12 +327,6 @@ def paint_signs(text):
         for f in os.listdir(d) if os.path.isdir(d) else []:
             p=f'{d}/{f}'; t='' if os.path.islink(p) or not f.endswith('.svg') else read(p); n=re.sub(r'(\.ColorScheme-Text \{ color: |<g class="ColorScheme-Text" color=")#[0-9a-f]{6}',r'\g<1>'+c,t)
             if n!=t: put(p,n)
-def paint_bars(text,surface):
-    """title bars of Avela's own session: the same surface and text"""
-    c=lambda v:hx([x/255 for x in v])[1:]; ground=shade([25,24,22],surface) if surface else ints('1a1915'); ink=fit(written(text),[ground]) if text else ints('f6f4ed')
-    lua=f'if hl.plugin.hyprbars then hl.config({{ plugin = {{ hyprbars = {{ bar_color = "rgba({c(ground)}e6)", ["col.text"] = "rgb({c(ink)})" }} }} }}) end'
-    put(ST+'/titlebar.lua',lua+'\n')
-    if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'): run('hyprctl','eval',lua)
 def apply(look,done,todo):
     """paints the jobs in todo; False when a newer choice came in between, which then goes on from here"""
     def note(*jobs): done.update((j,look[j]) for j in jobs); put(ST+'/applied',json.dumps(done))
@@ -369,7 +363,7 @@ def switch_icons():
         run('gsettings','set','org.gnome.desktop.interface','icon-theme','Avela')
 def paint_scheme(look):
     # last: programs empty their picture caches when the scheme changes, so the new icons must be in place by now
-    acc,text,surface=look; now=scheme(); paint_signs(text); paint_bars(text,surface)
+    acc,text,surface=look; now=scheme(); paint_signs(text)
     if now.startswith('AvelaMat'):
         name='AvelaMat2' if now=='AvelaMat' else 'AvelaMat'   # a new name, or KDE thinks nothing changed
         make_scheme(look,name)
