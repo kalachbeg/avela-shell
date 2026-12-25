@@ -37,6 +37,7 @@ PanelWindow {
             else if (what === "hide") win.visible = false
         }
     }
+    Connections { target: Charge; function onLow(d) { win.show(d.icon, d.title + ": " + d.charge + "%", d.charge / 100) } }
     Timer { id: hide; interval: 1600; onTriggered: win.visible = false }
     Surface {
         id: face; anchors.fill: parent

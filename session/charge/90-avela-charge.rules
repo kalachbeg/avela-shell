@@ -1,0 +1,3 @@
+# receivers whose battery level avela-charge can ask for
+ACTION!="remove", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1b84|1ace", TAG+="systemd", ENV{SYSTEMD_WANTS}+="avela-charge.service"
+ACTION!="remove", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1b1c", ATTRS{idProduct}=="2b07", TAG+="systemd", ENV{SYSTEMD_WANTS}+="avela-charge.service"

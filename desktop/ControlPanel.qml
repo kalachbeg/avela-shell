@@ -18,7 +18,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    onVisibleChanged: if (visible) { sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); keys.forceActiveFocus() }
+    onVisibleChanged: if (visible) { sure = ""; Focus.asked = false; Colours.refresh(); Screens.look(); Charge.look(); keys.forceActiveFocus() }
 
     property string sure: ""
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -46,12 +46,6 @@ PanelWindow {
         }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => { if (e.button === Qt.RightButton) tile.more(); else if (tile.usable) tile.toggled() } }
     }
-    component Choice: RowLayout {
-        property string title; property string key; property var options
-        Layout.fillWidth: true; spacing: 6
-        Text { text: title; color: Theme.dim; font.pixelSize: 11; Layout.fillWidth: true }
-        Repeater { model: options; Chip { required property var modelData; text: modelData[1]; on: Prefs[key] === modelData[0]; onHit: Prefs.set(key, modelData[0]) } }
-    }
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Item { id: keys; focus: true; Keys.onEscapePressed: Ui.close() }
@@ -71,6 +65,7 @@ PanelWindow {
                 FocusTile {}
                 GameTile {}
             }
+            ChargeRow { id: charge; Layout.fillWidth: true }
             FocusCard { id: time }
             PhoneTile { id: phone; onHit: Ui.toggle("phone", win.screen) }
             RowLayout {
@@ -81,7 +76,7 @@ PanelWindow {
                     onHit: Prefs.set("mixer", !Prefs.mixer); activeFocusOnTab: true; border { width: activeFocus ? 2 : 0; color: Theme.ink } Accessible.name: T.tr("Volume of each program"); Accessible.checkable: true; Accessible.checked: Prefs.mixer; Accessible.onPressAction: hit(); Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit()
                 }
             }
-            SoundMore { Layout.fillWidth: true; shown: win.visible; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 704 - (time.visible ? time.height + 10 : 0) - (phone.visible ? phone.height + 10 : 0); Layout.topMargin: visible ? 0 : -10 }
+            SoundMore { Layout.fillWidth: true; shown: win.visible; open: shown && Prefs.mixer && !!Sound.out; most: win.height - 704 - (time.visible ? time.height + 10 : 0) - (phone.visible ? phone.height + 10 : 0) - (charge.visible ? charge.height + 10 : 0); Layout.topMargin: visible ? 0 : -10 }
             Slide { Layout.fillWidth: true; visible: !!Sound.mic; icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: Sound.mic?.volume ?? 0; muted: Sound.mic?.muted ?? false; onMoved: v => Sound.set(Sound.mic, v); onIconClicked: Sound.mic.muted = !Sound.mic.muted }
             Slide { Layout.fillWidth: true; visible: Screens.kind !== ""; icon: "video-display-brightness"; value: Screens.level; onMoved: v => Screens.set(v) }
 
@@ -100,9 +95,6 @@ PanelWindow {
                     Round { width: 30; height: 30; icon: "media-skip-forward-symbolic"; tip: T.tr("Next"); opacity: win.player?.canGoNext ? 1 : .4; onHit: if (win.player?.canGoNext) win.player.next() } }
             }
 
-            ColourPicker { Layout.fillWidth: true }
-            Choice { title: T.tr("Top bar"); key: "bar"; options: [["full", T.tr("Bar")], ["hidden", T.tr("Hidden")]] }
-            Choice { title: T.tr("Weather on the desktop"); key: "weather"; options: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]] }
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
                 Round { icon: "configure-symbolic"; tip: T.tr("Settings"); onHit: win.settings("look") }
