@@ -59,8 +59,11 @@ Singleton {
     function keep() {
         if (!file.ready || !room || !state.items || !on) return
         const p = {}; for (const i of items) { if (places[i.id]) p[i.id] = places[i.id]; else if (cells[i.id] !== undefined) p[i.id] = at(cells[i.id]) }
+        for (const id of ahead) if (places[id]) p[id] = places[id]
+        ahead = ahead.filter(id => !byId[id])
         save(p)
     }
+    property var ahead: []      // have a place, but were not read yet
     function save(p) { if (JSON.stringify(p) === JSON.stringify(places)) return; places = p; if (file.ready) file.setText(JSON.stringify(p) + "\n") }
     FileView {
         id: file; property bool ready: false
@@ -69,9 +72,9 @@ Singleton {
         onLoadFailed: { ready = true; root.keep() }
     }
     // puts these at the wished places; where another one stands, the next free place is taken
-    function put(ids, wished) {
+    function put(ids, wished, gone) {
         const p = Object.assign({}, places), full = {}
-        for (const id in cells) if (!ids.includes(id)) { full[cells[id]] = true; p[id] = at(cells[id]) }
+        for (const id in cells) if (!ids.includes(id) && id !== gone) { full[cells[id]] = true; p[id] = at(cells[id]) }
         if (more) full[room - 1] = true
         ids.forEach((id, k) => { let n = Math.max(0, Math.min(room - 1, wished[k])); for (let i = 0; i < room && full[n]; i++) n = (n + 1) % room; full[n] = true; p[id] = at(n) })
         save(p)
@@ -111,20 +114,22 @@ Singleton {
     function work(args, then) { job.createObject(root, { command: ["python3", "-I", Prefs.folder + "/session/files.py", ...args], then: then ?? null, running: true }) }
     function trouble(why) { Quickshell.execDetached(["notify-send", "-a", "Avela", "-i", "dialog-warning", "--", T.tr("That did not work"), why.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")]) }
     // new ones get the place that was asked for and are chosen
-    function made(r, cell, name) {
-        const ids = (r.made ?? []).map(u => u.slice(u.lastIndexOf("/") + 1)).map(n => Object.keys(byId).find(k => k === n) ?? encodeURIComponent(decode(n)))
+    function made(r, cell, name, gone) {
+        const ids = (r.made ?? []).map(u => u.slice(u.lastIndexOf("/") + 1).replace(/[!$&'()*+,;=:@]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()))      // an address, written like the ids
         if (!ids.length || !(r.made[0].startsWith(folder + "/"))) return
-        if (cell >= 0) put(ids, ids.map((_, k) => cell + k))
-        choose(ids); if (name) naming = ids[0]
+        ahead = ids.filter(id => !byId[id])
+        if (cell >= 0) put(ids, ids.map((_, k) => cell + k), gone)
+        choose(ids); if (name) { naming = ids[0]; nameIt() }
     }
     function decode(n) { try { return decodeURIComponent(n) } catch (e) { return n } }
     property string naming: ""      // is to be named as soon as it is there
-    onItemsChanged: if (naming && byId[naming]) { const id = naming; naming = ""; Qt.callLater(() => rename(id)) }
+    onItemsChanged: Qt.callLater(nameIt)
+    function nameIt() { if (naming && byId[naming] && cells[naming] !== undefined) { const id = naming; naming = ""; rename(id) } }
 
     function open(ids) { const l = uris(ids); if (l.length) work(["open", ...l], r => { if (r.ask?.length) show("ask", { list: r.ask }); else if (r.failed?.length === 1 && byId[ids[0]]?.what === "file") openWith(ids) }) }
     function openWith(ids) { const l = uris(ids); if (l.length) work(["apps", l[0]], r => show("with", { uris: l, apps: Array.isArray(r) ? r : [], point: data.point })) }
     function rename(id) { if (byId[id] && cells[id] !== undefined) show("rename", { id: id }) }
-    function named(id, name) { const old = places[id]; work(["rename", byId[id].uri, name], r => made(r, old ? spot(old) : -1)) }
+    function named(id, name) { const old = places[id]; work(["rename", byId[id].uri, name], r => made(r, old ? spot(old) : -1, false, id)) }
     function trash(ids) { const l = uris(ids); if (l.length) work(["trash", ...l]) }
     function clip(ids) { const l = uris(ids); if (l.length) work(["clip", ...l]) }
     function paste(cell) { work(["clipped"], r => { if (r.files?.length) bring(r.cut ? "move" : "copy", "", r.files, cell) }) }
