@@ -22,22 +22,26 @@ PanelWindow {
 
     // the pointer comes to an icon or leaves it
     function over(icon, id, inside) {
-        if (inside) { next = [icon, id]; gone.stop(); if (icon !== hushed) { wait.interval = visible ? 70 : 450; wait.restart() } }
+        if (inside) { next = [icon, id]; gone.stop(); if (icon !== hushed) { wait.interval = open ? 70 : 450; wait.restart() } }
         else if (next?.[0] === icon) { next = null; hushed = null; wait.stop(); if (!hand.hovered) gone.restart() }
     }
-    function hush(icon) { hushed = icon; wait.stop(); visible = false }
-    Timer { id: wait; onTriggered: { if (!win.next || !Prefs.previews || Ui.popup !== "") return; if (apps.find(a => a.id === win.next[1])?.windows.length) { win.at = win.next[0]; win.app = win.next[1]; win.visible = true } else win.visible = false } }
-    Timer { id: gone; interval: 280; onTriggered: win.visible = false }
-    onWindowsChanged: if (!windows.length) visible = false
-    Connections { target: Ui; function onPopupChanged() { if (Ui.popup !== "") win.visible = false } function onLockedChanged() { win.visible = false } }
+    function hush(icon) { hushed = icon; wait.stop(); open = false }
+    Timer { id: wait; onTriggered: { if (!win.next || !Prefs.previews || Ui.popup !== "") return; if (apps.find(a => a.id === win.next[1])?.windows.length) { win.at = win.next[0]; win.app = win.next[1]; win.open = true } else win.open = false } }
+    Timer { id: gone; interval: 280; onTriggered: win.open = false }
+    onWindowsChanged: if (!windows.length) open = false
+    Connections { target: Ui; function onPopupChanged() { if (Ui.popup !== "") win.open = false } function onLockedChanged() { win.open = false } }
 
-    visible: false
+    // it grows upwards out of the dock and goes back the same way
+    property bool open: false
+    property real up: open ? 1 : 0
+    Behavior on up { NumberAnimation { duration: Theme.ms(win.open ? 240 : 150); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+    visible: open || up > 0
     WlrLayershell.namespace: "on-screen-display"
     BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
     exclusionMode: ExclusionMode.Ignore
     anchors { bottom: true; left: true; right: true }
     margins.bottom: 66
-    implicitHeight: Math.max(1, face.height); color: "transparent"
+    implicitHeight: Math.max(1, face.full); color: "transparent"
     mask: Region { item: face }
 
     // side by side; many windows become smaller and take more rows
@@ -47,7 +51,8 @@ PanelWindow {
 
     Surface {
         id: face
-        width: grid.width + 20; height: col.height + 20; anchors.bottom: parent.bottom; clip: true
+        readonly property real full: col.height + 20
+        width: grid.width + 20; height: Math.round(full * win.up); anchors.bottom: parent.bottom; clip: true; opacity: Math.min(1, win.up * 1.6)
         x: Math.max(8, Math.min(win.screen.width - width - 8, win.left + (win.at ? win.at.parent.x + win.at.x + win.at.width / 2 : 0) - width / 2))
         HoverHandler { id: hand; onHoveredChanged: if (hovered) gone.stop(); else if (!win.next) gone.restart() }
         Column {
@@ -62,7 +67,7 @@ PanelWindow {
                         color: modelData.active ? Qt.alpha(Theme.accent, area.containsMouse ? .3 : .22) : Qt.alpha(Theme.ink, area.containsMouse ? .13 : .06)
                         Behavior on color { ColorAnimation { duration: 120 } }
                         Accessible.role: Accessible.Button; Accessible.name: modelData.title; Accessible.onPressAction: go()
-                        function go() { Windows.show(modelData); win.visible = false }
+                        function go() { Windows.show(modelData); win.open = false }
                         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton; onClicked: e => { if (e.button === Qt.MiddleButton) Windows.close(it.modelData); else it.go() } }
                         Text { x: 10; width: parent.width - 46; height: 32; verticalAlignment: Text.AlignVCenter; text: it.modelData.title; textFormat: Text.PlainText; elide: Text.ElideRight; color: Theme.ink; font.pixelSize: 12 }
                         Rectangle {
