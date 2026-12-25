@@ -31,6 +31,7 @@
   <a href="#colours"><kbd>&nbsp;Colours&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
+  <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
 </p>
 
@@ -124,6 +125,8 @@ Every program, full screen, one click from the dock.
 </tr>
 </table>
 
+**Make it yours.** Icons come in three styles: hand-drawn, glossy and matte. The start button has four signs to pick from, and there are ten wallpapers, from a quiet night forest to neon rain.
+
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
 <a id="colours"></a>
@@ -154,6 +157,8 @@ Everything is in the settings window. If you prefer the terminal:
 | <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
+| <code>avela color style drawn&#124;gloss&#124;matte</code> | how the icons are drawn |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | the sign on the start button |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 
@@ -173,6 +178,51 @@ To **update**, run the install command again. To **remove** Avela:
 ```sh
 ~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your own clone
 ```
+
+<a id="session"></a>
+
+## Next: a desktop of its own
+
+Avela is also growing into a shell that does not need Plasma, with its own bar, dock, launchpad, settings, notifications, lock screen and window title bars, on top of Hyprland and Quickshell.
+
+> [!WARNING]
+> This part is **experimental**. The install command above does not set it up, and it has had little use on real screens so far. Keep Plasma as your daily desktop.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
+<b>Calendar</b><br>
+Click the clock for the weather, your plans, notes and notifications.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
+<b>Launchpad</b><br>
+Press Super for every program and one search field.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Settings of the Avela session with a live preview" width="100%"><br>
+<b>Settings</b><br>
+Every change shows in a live preview.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-welcome.png" alt="Welcome window" width="100%"><br>
+<b>Welcome</b><br>
+The first start asks for your colour, icons and wallpaper.
+</td>
+</tr>
+</table>
+
+With `hyprland`, `quickshell`, `make` and `gcc` installed, you can look at it in a window, without leaving your desktop:
+
+```sh
+git clone https://github.com/kalachbeg/avela-shell.git
+avela-shell/session/avela-session
+```
+
+The first start prepares icons and colours in your home folder. The calendar fetches weather from Open-Meteo, but only after you pick a town.
 
 <a id="questions"></a>
 

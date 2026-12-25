@@ -31,6 +31,7 @@
   <a href="#colours"><kbd>&nbsp;Renkler&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
+  <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
 </p>
 
@@ -124,6 +125,8 @@ Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 </tr>
 </table>
 
+**Kendine göre ayarla.** Simgelerin üç tarzı var: elle çizilmiş, parlak ve mat. Başlat düğmesi için dört işaret, duvar kâğıdı olarak da sakin bir gece ormanından neon yağmura kadar on resim seni bekliyor.
+
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
 <a id="colours"></a>
@@ -152,7 +155,10 @@ Hepsi ayarlar penceresinde var. Terminali seviyorsan:
 | :-- | :-- |
 | <code>avela settings</code> | ayarları açar |
 | <code>avela bar full&#124;hidden</code> | üst bar: hep görünür ya da gerekene kadar gizli |
+| <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
+| <code>avela color style drawn&#124;gloss&#124;matte</code> | simgelerin çizim tarzı |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | başlat düğmesindeki işaret |
 | <code>avela color auto</code> | rengi duvar kâğıdından alır |
 | <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 
@@ -172,6 +178,51 @@ Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 ```sh
 ~/.local/share/avela-source/uninstall.sh     # ya da kendi indirdiğin klasörde ./uninstall.sh
 ```
+
+<a id="session"></a>
+
+## Sırada: kendi başına bir masaüstü
+
+Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi barı, dock'u, launchpad'i, ayarları, bildirimleri, kilit ekranı ve pencere başlıkları var; Hyprland ve Quickshell üzerinde çalışıyor.
+
+> [!WARNING]
+> Bu bölüm **deneme aşamasında**. Yukarıdaki kurulum komutu bunu kurmaz ve gerçek ekranlarda henüz çok az kullanıldı. Günlük masaüstün Plasma olarak kalsın.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
+<b>Takvim</b><br>
+Saate tıkla: hava durumu, planların, notların ve bildirimler.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
+<b>Launchpad</b><br>
+Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Canlı önizlemeli ayarlar" width="100%"><br>
+<b>Ayarlar</b><br>
+Her değişikliği canlı önizlemede görürsün.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-welcome.png" alt="Karşılama penceresi" width="100%"><br>
+<b>Karşılama</b><br>
+İlk açılışta rengini, simgelerini ve duvar kâğıdını sorar.
+</td>
+</tr>
+</table>
+
+`hyprland`, `quickshell`, `make` ve `gcc` kuruluysa masaüstünden çıkmadan, bir pencerede bakabilirsin:
+
+```sh
+git clone https://github.com/kalachbeg/avela-shell.git
+avela-shell/session/avela-session
+```
+
+İlk açılış simgeleri ve renkleri ev klasöründe hazırlar. Takvim hava durumunu Open-Meteo'dan alır, ama yalnızca sen bir şehir seçtikten sonra.
 
 <a id="questions"></a>
 

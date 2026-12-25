@@ -31,6 +31,7 @@
   <a href="#colours"><kbd>&nbsp;Farver&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
+  <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
 </p>
 
@@ -124,6 +125,8 @@ Alle programmer i fuld skærm, ét klik fra docken.
 </tr>
 </table>
 
+**Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fire tegn at vælge imellem, og der er ti baggrunde, fra en stille natteskov til neonregn.
+
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
 <a id="colours"></a>
@@ -152,7 +155,10 @@ Det hele findes i indstillingerne. Foretrækker du terminalen:
 | :-- | :-- |
 | <code>avela settings</code> | åbner indstillingerne |
 | <code>avela bar full&#124;hidden</code> | toplinje: altid synlig eller skjult, til du skal bruge den |
+| <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
+| <code>avela color style drawn&#124;gloss&#124;matte</code> | hvordan ikonerne er tegnet |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | tegnet på startknappen |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 
@@ -172,6 +178,51 @@ Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Ave
 ```sh
 ~/.local/share/avela-source/uninstall.sh     # eller ./uninstall.sh i din egen kopi
 ```
+
+<a id="session"></a>
+
+## På vej: et selvstændigt skrivebord
+
+Avela er også ved at blive en skal, der ikke behøver Plasma, med egen toplinje, dock, launchpad, indstillinger, notifikationer, låseskærm og titellinjer, oven på Hyprland og Quickshell.
+
+> [!WARNING]
+> Denne del er **på forsøgsstadiet**. Installationskommandoen ovenfor sætter den ikke op, og den er kun brugt lidt på rigtige skærme. Behold Plasma som dit daglige skrivebord.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-calendar.png" alt="Kalender med vejr, noter og notifikationer" width="100%"><br>
+<b>Kalender</b><br>
+Klik på uret, og se vejret, dine planer, noter og notifikationer.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-launchpad.png" alt="Launchpad i Avela-sessionen" width="100%"><br>
+<b>Launchpad</b><br>
+Tryk på Super, og få alle programmer og ét søgefelt.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Indstillinger med direkte forhåndsvisning" width="100%"><br>
+<b>Indstillinger</b><br>
+Alle ændringer vises med det samme i en forhåndsvisning.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-welcome.png" alt="Velkomstvindue" width="100%"><br>
+<b>Velkomst</b><br>
+Første start spørger om din farve, dine ikoner og din baggrund.
+</td>
+</tr>
+</table>
+
+Har du `hyprland`, `quickshell`, `make` og `gcc`, kan du se den i et vindue uden at forlade dit skrivebord:
+
+```sh
+git clone https://github.com/kalachbeg/avela-shell.git
+avela-shell/session/avela-session
+```
+
+Første start gør ikoner og farver klar i din hjemmemappe. Kalenderen henter vejret fra Open-Meteo, men først når du har valgt en by.
 
 <a id="questions"></a>
 
