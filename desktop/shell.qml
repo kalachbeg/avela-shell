@@ -27,6 +27,7 @@ ShellRoot {
     Lock {}
     Notifications {}
     History {}
+    Clipboard {}
     TrayMenu {}
     DeskPopup {}
 }

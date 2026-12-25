@@ -24,6 +24,7 @@ ShellRoot {
         ["printers", "printer", T.tr("Printers"), T.tr("What prints, and what waits to be printed"), "SetPrinters.qml"],
         ["network", "network-wireless", T.tr("Network"), T.tr("Cable, Wi-Fi and VPN"), "SetNetwork.qml", T.tr("Connections")],
         ["bluetooth", "preferences-system-bluetooth", "Bluetooth", T.tr("Headphones, mice and other wireless devices"), "SetBluetooth.qml"],
+        ["power", "preferences-system-power-management", T.tr("Power and sleep"), T.tr("When you are away, and what starts by itself"), "SetPower.qml"],
         ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml", T.tr("Computer")]]
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
@@ -32,7 +33,8 @@ ShellRoot {
         [T.tr("Icons on the desktop"), "desktop"],
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
-    readonly property var moreWords: [...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"]]
+    readonly property var moreWords: [...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"],
+        ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Start by themselves"].map(t => [T.tr(t), "power"])]
     property int page: Math.max(0, pages.findIndex(p => p[0] === Quickshell.env("AVELA_PAGE")))
     function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }      // Turkish i
     readonly property var found: {
