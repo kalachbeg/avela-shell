@@ -24,8 +24,8 @@ mine() { case $(who) in avela) return 0 ;; plasma) return 1 ;; *) [ -e "$keep" ]
 
 # DIR: writes the units there. They ask at every start whose turn it is, and without Avela's files the answer is always Plasma.
 units() {
-  case $dir$self in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir" ;; esac
-  local d=$1 qs; qs=$(command -v quickshell) || die "quickshell is missing."
+  case $dir$HOME in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir, $HOME" ;; esac
+  local d=$1
   mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" || return 1
   cat > "$d/avela-shell.service" <<U
 # written by Avela
@@ -41,7 +41,7 @@ Type=exec
 Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20}
 ExecCondition="$self" mine
 ExecStartPre="$self" clear
-ExecStart=$qs -p "$dir/desktop/shell.qml"
+ExecStart="$HOME/.local/lib/avela/avela-shell" -p "$dir/desktop/shell.qml"
 ExecStartPost="$self" wait
 ExecStopPost=-"$self" sweep
 Restart=always
@@ -80,17 +80,16 @@ checks() {
   for f in quickshell pgrep python3 magick; do command -v $f >/dev/null || die "$f is missing."; done
   for f in desktop/shell.qml desktop/Ui.qml desktop/TopBar.qml desktop/Dock.qml desktop/I18n.js desktop/settings.qml session/prepare color/avela-color icons/build.py; do [ -r "$dir/$f" ] || die "$dir/$f is missing."; done
   f=$(find "$dir/desktop" -xtype l | head -1); [ -z "$f" ] || die "$f points to nothing."
-  permit || die "KWin would not let Avela see the windows: the permission file is missing."
+  permit || die "KWin would not let Avela see the windows: its permission file could not be written."
 }
-# KWin shows the list of windows only to programs whose .desktop file asks for it
+# KWin tells about windows only to a program that a .desktop file names. So the shell runs from a copy of Quickshell of its own:
+# naming the common one would let every program written for it see them. After an update of Quickshell it is copied again.
 permit() {
-  local from=$dir/session/avela-shell.desktop to=${XDG_DATA_HOME:-$HOME/.local/share}/applications/avela-shell.desktop
-  [ -r "$from" ] || return 1
-  if ! cmp -s "$from" /usr/share/applications/avela-shell.desktop && ! cmp -s "$from" "$to"; then
-    mkdir -p "${to%/*}" && cp "$from" "$to.new" && mv "$to.new" "$to" || return 1
-    kbuildsycoca6 >/dev/null 2>&1
-  fi
-  return 0
+  local from bin=$HOME/.local/lib/avela/avela-shell entry=${XDG_DATA_HOME:-$HOME/.local/share}/applications/avela-shell.desktop text
+  from=$(readlink -f "$(command -v quickshell)") || return 1
+  text=$(printf '[Desktop Entry]\nType=Application\nName=Avela\nExec=%s\nIcon=avela-start\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management,zkde_screencast_unstable_v1' "$bin")
+  cmp -s "$from" "$bin" || { mkdir -p "${bin%/*}" && cp "$from" "$bin.new" && chmod 755 "$bin.new" && mv "$bin.new" "$bin"; } || return 1
+  [ "$(cat "$entry" 2>/dev/null)" = "$text" ] || { mkdir -p "${entry%/*}" && printf '%s\n' "$text" > "$entry.new" && mv "$entry.new" "$entry" && { kbuildsycoca6 >/dev/null 2>&1; true; }; }
 }
 
 on() {

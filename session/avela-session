@@ -9,7 +9,8 @@ kde=(XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 QT_QPA_
 if [ "${1:-}" = --inside ]; then      # started by the window's own KWin, further down
   "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
   dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP KDE_FULL_SESSION KDE_SESSION_VERSION QT_QPA_PLATFORMTHEME AVELA_WINDOW >/dev/null 2>&1
-  exec quickshell -p "$AVELA_DIR/desktop/shell.qml"
+  "$AVELA_DIR/session/shell.sh" permit; sleep 1      # KWin reads the new permission first
+  exec "$HOME/.local/lib/avela/avela-shell" -p "$AVELA_DIR/desktop/shell.qml"
 fi
 
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
@@ -17,9 +18,11 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   size=${1:-1600x900}; [[ $size =~ ^[0-9]+x[0-9]+$ ]] || { echo "avela-session [WIDTHxHEIGHT]" >&2; exit 1; }
   outside=$WAYLAND_DISPLAY; [[ $outside = /* ]] || outside=$run/$outside
   # a bus and a runtime folder of its own, and every change to the settings goes into a copy that is gone afterwards
-  box=(--dev-bind / / --die-with-parent --perms 0700 --tmpfs "$run" --bind "$outside" "$run/outside" --tmpfs /tmp/.X11-unix)
+  box=(--dev-bind / / --die-with-parent --perms 0700 --tmpfs "$run" --bind "$outside" "$run/outside" --perms 1777 --tmpfs /tmp --perms 1777 --tmpfs /tmp/.X11-unix)      # KWin's X server wants a /tmp that is ours or root's
+  case $AVELA_DIR in /tmp/*) box+=(--ro-bind "$AVELA_DIR" "$AVELA_DIR") ;; esac
   for s in pipewire-0 pulse; do [ ! -e "$run/$s" ] || box+=(--bind "$run/$s" "$run/$s"); done
-  for d in "$HOME/.config" "$HOME/.local/share" "$HOME/.local/state" "$HOME/.cache"; do mkdir -p "$d"; d=$(readlink -f "$d"); box+=(--overlay-src "$d" --tmp-overlay "$d"); done
+  for d in "$HOME/.config" "$HOME/.local/share" "$HOME/.local/state" "$HOME/.local/lib" "$HOME/.cache"; do mkdir -p "$d"; d=$(readlink -f "$d"); box+=(--overlay-src "$d" --tmp-overlay "$d"); done
+  bwrap "${box[@]}" true 2>/dev/null || { echo "The window needs a copy of your settings, which cannot be made here: $(bwrap "${box[@]}" true 2>&1 | head -1)" >&2; exit 1; }
   exec env -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u QT_QPA_PLATFORM -u SESSION_MANAGER "${kde[@]}" AVELA_WINDOW=1 PATH="$AVELA_DIR/session/window:$PATH" \
     bwrap "${box[@]}" dbus-run-session -- kwin_wayland --wayland-display "$run/outside" --width "${size%x*}" --height "${size#*x}" --no-lockscreen --socket avela-window --xwayland --exit-with-session "$self --inside"
 fi

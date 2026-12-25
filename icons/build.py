@@ -66,7 +66,7 @@ for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
     if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
-open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and os.rename(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
+open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
 for r,_,fs in os.walk(T):
     for f in fs:
