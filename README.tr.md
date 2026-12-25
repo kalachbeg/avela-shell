@@ -98,32 +98,10 @@ cd avela-shell
 
 ## Kısa bir tur
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/start-menu.png" alt="Başlat menüsü" width="100%"><br>
-<b>Başlat menüsü</b><br>
-Sabitlenen programlar, arama ve güç düğmeleri. Yaz ve Enter'a bas.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/control-panel.png" alt="Kontrol paneli" width="100%"><br>
-<b>Kontrol paneli</b><br>
-Ağ, Bluetooth, ses, parlaklık, müzik, renkler ve güç tek yerde.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/settings.png" alt="Ayarlar" width="100%"><br>
-<b>Ayarlar</b><br>
-En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/launchpad.png" alt="Launchpad" width="100%"><br>
-<b>Launchpad</b><br>
-Bütün programlar tam ekranda, dock'tan tek tık uzakta.
-</td>
-</tr>
-</table>
+- **Başlat menüsü:** Sabitlenen programlar, arama ve güç düğmeleri. Yaz ve Enter'a bas.
+- **Kontrol paneli:** Ağ, Bluetooth, ses, parlaklık, müzik, renkler ve güç tek yerde.
+- **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
+- **Launchpad:** Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 
 **Kendine göre ayarla.** Simgelerin üç tarzı var: elle çizilmiş, parlak ve mat. Başlat düğmesi için dört işaret, duvar kâğıdı olarak da sakin bir gece ormanından neon yağmura kadar on resim seni bekliyor.
 

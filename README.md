@@ -98,32 +98,10 @@ cd avela-shell
 
 ## A tour
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/start-menu.png" alt="Start menu" width="100%"><br>
-<b>Start menu</b><br>
-Pinned programs, search and the power buttons. Type and press Enter.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/control-panel.png" alt="Control panel" width="100%"><br>
-<b>Control panel</b><br>
-Network, Bluetooth, sound, brightness, music, colours and power in one place.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/settings.png" alt="Settings" width="100%"><br>
-<b>Settings</b><br>
-The things people change most, on ten simple pages. The rest opens in System Settings.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/launchpad.png" alt="Launchpad" width="100%"><br>
-<b>Launchpad</b><br>
-Every program, full screen, one click from the dock.
-</td>
-</tr>
-</table>
+- **Start menu:** Pinned programs, search and the power buttons. Type and press Enter.
+- **Control panel:** Network, Bluetooth, sound, brightness, music, colours and power in one place.
+- **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
+- **Launchpad:** Every program, full screen, one click from the dock.
 
 **Make it yours.** Icons come in three styles: hand-drawn, glossy and matte. The start button has four signs to pick from, and there are ten wallpapers, from a quiet night forest to neon rain.
 

@@ -98,32 +98,10 @@ cd avela-shell
 
 ## En rundtur
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/start-menu.png" alt="Startmenu" width="100%"><br>
-<b>Startmenu</b><br>
-Fastgjorte programmer, søgning og tænd/sluk-knapper. Skriv, og tryk Enter.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/control-panel.png" alt="Kontrolpanel" width="100%"><br>
-<b>Kontrolpanel</b><br>
-Netværk, Bluetooth, lyd, lysstyrke, musik, farver og strøm samlet ét sted.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/settings.png" alt="Indstillinger" width="100%"><br>
-<b>Indstillinger</b><br>
-Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/launchpad.png" alt="Launchpad" width="100%"><br>
-<b>Launchpad</b><br>
-Alle programmer i fuld skærm, ét klik fra docken.
-</td>
-</tr>
-</table>
+- **Startmenu:** Fastgjorte programmer, søgning og tænd/sluk-knapper. Skriv, og tryk Enter.
+- **Kontrolpanel:** Netværk, Bluetooth, lyd, lysstyrke, musik, farver og strøm samlet ét sted.
+- **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
+- **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
 **Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fire tegn at vælge imellem, og der er ti baggrunde, fra en stille natteskov til neonregn.
 
