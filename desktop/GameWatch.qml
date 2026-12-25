@@ -6,9 +6,10 @@ import Quickshell.Io
 Scope {
     id: root
     // the window in front goes first, then one on another screen
-    readonly property var full: { const l = Windows.list.filter(w => w.full && !w.minimized && w.here); return l.find(w => w.active) ?? l.find(w => key === w.id + " " + w.appId) ?? l[0] ?? null }
+    readonly property var full: { const l = Windows.list.filter(w => w.full && !w.minimized && w.here); return l.find(w => w.active) ?? l.find(w => before.key === w.id + " " + w.appId) ?? l[0] ?? null }
     property string key: ""
-    onFullChanged: { const k = full ? full.id + " " + full.appId : ""; if (k !== key) { key = k; settle.restart() } }
+    readonly property var before: ({ key: "" })      // the same key, for the line above: read there without being asked again when it changes
+    onFullChanged: { const k = full ? full.id + " " + full.appId : ""; if (k !== key) { before.key = k; key = k; settle.restart() } }
     readonly property bool wanted: Game.auto
     readonly property string rules: Game.yes.join("/")
     onRulesChanged: settle.restart()
