@@ -25,3 +25,21 @@ restore_keys() {
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null; }
 set_icons() { if [ -x /usr/lib/plasma-changeicons ]; then /usr/lib/plasma-changeicons "$1" || true; else kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; fi; }
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
+# takes away what session/prepare and the colour engine gave this user, when Avela on Plasma is not installed
+drop_look() {
+  local f kde=$HOME/.config/kdeglobals
+  if grep -qs $'^kdeglobals\tGeneral\tColorScheme\t$' "$saved" && [ -e "$kde" ]; then      # nobody had chosen colours
+    python3 -I - "$kde" <<'P'
+import re,sys,os
+p=os.path.realpath(sys.argv[1]); t=open(p,encoding='utf-8').read(); n=re.sub(r'(?ms)^\[(Colors:[^\n]*|WM)\]\n.*?(?=^\[|\Z)','',t)
+open(p+'.avela','w',encoding='utf-8').write(n); os.replace(p+'.avela',p)
+P
+  fi
+  restore_keys
+  if [ -s "$state/fastfetch.last" ] && ! cmp -s "$state/fastfetch.last" "$HOME/.config/fastfetch/config.jsonc"; then sed -i '/^fastfetch/d' "$state/new-files" 2>/dev/null || true; fi      # yours by now
+  while IFS= read -r f; do case $f in gtk-?.0/noctalia.css|fastfetch/config.jsonc|btop/themes/avela.theme|avela-color.json) rm -f "$HOME/.config/$f"; rmdir -p --ignore-fail-on-non-empty "$HOME/.config/${f%/*}" 2>/dev/null || true ;; esac; done < <(cat "$state/new-files" 2>/dev/null)
+  if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors"; rmdir "$HOME/.icons" 2>/dev/null || true; fi
+  rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors" "${HOME:?}/.local/state/avela"
+  rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
+  for f in assets/wallpapers/*.jpg assets/wallpapers/*.png; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
+}

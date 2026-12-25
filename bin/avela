@@ -33,7 +33,7 @@ case "$1 $2" in
 "shell "*) s=$(dirname "$(dirname "$(readlink -f "$0")")")/session/shell.sh; [ -x "$s" ] || s=/usr/share/avela/session/shell.sh; [ -x "$s" ] || { echo "This copy of Avela has no shell of its own." >&2; exit 1; }; exec "$s" "${@:2}" ;;
 "all ") exec python3 -I $D/settings.py ;;
 "set "*) exec python3 -I $D/settings.py "$2" "$3" ;;
-"color "*) shift; exec ~/.local/share/avela/color/avela-color "$@" ;;
+"color "*) shift; c=~/.local/share/avela/color/avela-color; [ -x $c ] || c=$(dirname "$(dirname "$(readlink -f "$0")")")/color/avela-color; exec "$c" "$@" ;;
 "settings "*) if [ -n "${AVELA_DIR:-}" ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then      # Avela's own session; the second word is a page
     quickshell ipc -p "$AVELA_DIR/desktop/settings.qml" call settings open "${2:-look}" >/dev/null 2>&1 || AVELA_PAGE=${2:-look} exec quickshell -n -p "$AVELA_DIR/desktop/settings.qml"
     exit
