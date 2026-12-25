@@ -9,7 +9,7 @@ PanelWindow {
     id: win
     visible: Ui.popup === "desk"
     screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "avela-desk"
+    WlrLayershell.namespace: "on-screen-display"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
