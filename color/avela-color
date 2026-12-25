@@ -286,7 +286,7 @@ def styled():
             for f in sorted(os.listdir(d)) if os.path.isdir(d) else ():
                 if not f.endswith('.svg'): continue
                 if any(os.path.lexists(f'{ICON}/{d2}/16/{f}') for d2 in ('actions','status')): continue      # the thin signs of toolbars stay thin
-                if not f.startswith('avela') and not os.path.lexists(f'{ICON}/logo/64/{f[:-4]}.png'): r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # KDE would take 'avela' for avela-start and avela-trash; a logo that is still in place is a brand
+                if (not f.startswith('avela') or f=='avela-settings.svg') and not os.path.lexists(f'{ICON}/logo/64/{f[:-4]}.png'): r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # KDE would take 'avela' for avela-start and avela-trash; a logo that is still in place is a brand
     return r
 def matte(name):
     p=f'{ICON}/toned/64/{name}.png'      # the logo of a program
