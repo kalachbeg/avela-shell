@@ -15,15 +15,17 @@ Item {
     readonly property bool busy: wait.running || look.running || show.running
     function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }
 
-    // [text, page, icon], the same pages as in settings.qml
+    // [text, page, icon, a word on it, what to run instead of the page], the same pages as in settings.qml
     readonly property var places: {
         const look = "preferences-desktop-theme", desk = "preferences-desktop-plasma", scr = "video-display", snd = "audio-card", net = "network-wireless", bt = "preferences-system-bluetooth", inp = "input-mouse", pow = "preferences-system-power-management"
         return [["Appearance", "look", look], ["Colours", "look", look], ["Animations", "look", look], ["Wallpaper image", "wallpaper", "preferences-desktop-wallpaper"], ["Desktop", "desktop", desk], ["Top bar", "desktop", desk], ["Dock", "desktop", desk], ["Weather on the desktop", "desktop", desk],
             ["Night light", "desktop", desk], ["Do not disturb", "desktop", desk], ["Notifications", "desktop", desk], ["Display", "screen", scr], ["Resolution", "screen", scr], ["Brightness", "screen", scr], ["Sound", "sound", snd], ["Microphone", "sound", snd],
-            ["Network", "network", net], ["Wi-Fi", "network", net], ["Bluetooth", "bluetooth", bt], ["Phone", "phone", "smartphone"], ["Mouse and keyboard", "input", inp], ["Natural scrolling", "input", inp], ["Keyboard", "input", "input-keyboard"], ["Power and sleep", "power", pow], ["Lock the screen", "power", "system-lock-screen"], ["Go to sleep", "power", pow], ["Start by themselves", "power", "system-run"], ["System", "about", "hwinfo"], ["Remove programs", "software", "applications-other"], ["Ready to use", "ready", "emblem-checked"]].map(p => [T.tr(p[0]), p[1], p[2]])
+            ["Network", "network", net], ["Wi-Fi", "network", net], ["Bluetooth", "bluetooth", bt], ["Phone", "phone", "smartphone"], ["Mouse and keyboard", "input", inp], ["Natural scrolling", "input", inp], ["Keyboard", "input", "input-keyboard"], ["Power and sleep", "power", pow], ["Lock the screen", "power", "system-lock-screen"], ["Go to sleep", "power", pow], ["Start by themselves", "power", "system-run"], ["System", "about", "hwinfo"], ["Remove programs", "software", "applications-other"], ["Ready to use", "ready", "emblem-checked"],
+            ...["What is wrong?", "No sound", "No internet", "Bluetooth does not work", "The picture is wrong", "The printer does not print", "The disk is full", "The computer is slow", "A program closes by itself", "Help"].map(t => [t, "doctor", "help-browser"]),
+            ["Copy text from the screen", "desktop", "document-scan", "Draw a frame around the words and choose Extract Text", ReadText.ready ? ReadText.start : null]].map(p => [T.tr(p[0]), p[1], p[2], p[3] ? T.tr(p[3]) : "", p[4]])
     }
 
-    onQChanged: { look.running = false; look.got = []; files = files.filter(f => fits(f[0])); if (q.length > 1) wait.restart(); else { wait.stop(); files = [] } }
+    onQChanged: { if (q.length === 1) ReadText.look(); look.running = false; look.got = []; files = files.filter(f => fits(f[0])); if (q.length > 1) wait.restart(); else { wait.stop(); files = [] } }
     function fits(path) { return q.length > 1 && fold(path.slice(path.lastIndexOf("/") + 1)).includes(fold(q)) }
     Timer { id: wait; interval: 170; onTriggered: look.start() }
     Process {

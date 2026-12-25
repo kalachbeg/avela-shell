@@ -17,6 +17,8 @@ Singleton {
         list = [copy(), ...list].slice(0, 100)
         n.summaryChanged.connect(change); n.bodyChanged.connect(change)
     }
+    // a word of the shell itself
+    function note(app, icon, title, text) { list = [{ key: ++last, time: new Date(), app: app, icon: icon, title: title, text: text }, ...list].slice(0, 100) }
     function remove(key) { list = list.filter(e => e.key !== key) }
     function clear() { list = [] }
 }
