@@ -59,6 +59,7 @@ def work():
             if not todo: break
             i = todo[0]; note(lambda s: s.update(now=i, part=0)); why = 'offline' if hub.returncode else fetch(i)
             if why in ('offline', 'space'): note(lambda s: s.update(why=why, now='', part=0, ended=round(time.time()))); return      # the others would end the same way; they stay noted
+            if not why: subprocess.run(['dbus-send', '--session', '--type=signal', '/KIconLoader', 'org.kde.KIconLoader.iconChanged', 'int32:0'], stdin=subprocess.DEVNULL, capture_output=True)      # KDE looks for its icon only then
             note(lambda s: (s['todo'].remove(i), s['failed' if why else 'done'].append(i)))
         note(lambda s: s.update(now='', part=0, ended=round(time.time())))
 def begin(): subprocess.Popen([sys.executable, '-I', os.path.realpath(__file__), 'work'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)

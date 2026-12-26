@@ -51,8 +51,9 @@ ColumnLayout {
     }
     Text {
         Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 12; lineHeight: 1.15; Accessible.role: Accessible.StaticText; Accessible.name: text
-        text: Get.why === "trial" ? T.tr("Avela is only being tried out in a window here, so nothing is installed.") : Get.why === "flatpak" ? T.tr("The part that fetches programs, Flatpak, is not on this computer. You can add it in the settings under Ready to use.")
+        text: Get.why === "trial" ? T.tr("Avela is only being tried out in a window here, so nothing is installed.") : Get.why === "flatpak" ? T.tr("The part that fetches programs, Flatpak, is not on this computer yet.")
             : f.n ? T.tr("About %1 to fetch.").replace("%1", Qt.locale().formattedDataSize(Get.size * 1e6, Get.size < 1000 ? 0 : 1, Locale.DataSizeSIFormat)) + " " + T.tr("No password is needed.") : T.tr("None is fine too: there are thousands more in the store.")
     }
+    Loader { active: Get.why === "flatpak"; visible: active; Layout.fillWidth: true; sourceComponent: SetGet { packages: "flatpak"; onHere: Get.look() } }
     Item { Layout.fillHeight: true }
 }

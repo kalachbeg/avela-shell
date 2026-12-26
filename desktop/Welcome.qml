@@ -56,7 +56,7 @@ PanelWindow {
             const s = Get.s, names = l => l.map(Get.name).join(", "); if (win.open) return
             if (s.why === "space") note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "dialog-warning", "--", T.tr("There is not enough room on the disk"), T.tr("Not fetched:") + " " + names(s.todo)])
             else if (s.failed.length) note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "dialog-warning", "--", T.tr("Not all programs could be fetched"), T.tr("Try these in the store:") + " " + names(s.failed)])
-            else if (s.done.length) note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "emblem-success", "--", T.tr("Your programs are ready"), T.tr("You find them in the start menu:") + " " + names(s.done)])
+            else if (s.done.length) note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "emblem-success", "--", T.tr("Your programs are ready"), T.tr(Get.later ? "You find them in the start menu after the next login:" : "You find them in the start menu:") + " " + names(s.done)])
         }
     }
 
