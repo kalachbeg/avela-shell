@@ -155,7 +155,7 @@ Widget {
                 // all dots are always there, the column only shows more or fewer of them
                 Item { id: bar; required property int index; width: dots.one; height: dots.one * dots.high
                     Item { anchors.bottom: parent.bottom; width: parent.width; height: dots.one * (dots.heights[bar.index] ?? 1); clip: true
-                        Column { anchors.bottom: parent.bottom; Repeater { model: dots.high; Item { required property int index; width: dots.one; height: dots.one; Rectangle { anchors.centerIn: parent; width: dots.one * .62; height: width; radius: width / 2; color: index < 2 ? me.tint : me.ink } } } } } }
+                        Column { anchors.bottom: parent.bottom; Repeater { model: dots.high; Item { required property int index; width: dots.one; height: dots.one; Rectangle { anchors.centerIn: parent; width: dots.one * .62; height: width; radius: width / 2; color: index >= dots.high - 2 ? me.tint : me.ink } } } } } }
             }
         }
     }
