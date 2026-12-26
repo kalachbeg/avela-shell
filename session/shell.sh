@@ -47,7 +47,7 @@ ExecStopPost=-"$self" sweep
 Restart=always
 # direct: only the last failure counts as one and calls Plasma's panels
 RestartMode=direct
-RestartSec=500ms
+RestartSec=100ms
 TimeoutStartSec=60
 TimeoutStopSec=5
 # programs started from the dock live on when the shell stops; sweep ends its helpers
