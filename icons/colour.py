@@ -1,5 +1,5 @@
 """More coloured drawings, 48 px (emblems 22): folders, places, file types, devices, programs, settings, emblems, weather.
-Kept apart from apps.py: logos.sh looks for a logo for every name there, these are always drawn."""
+Kept apart from apps.py, which holds the programs that had a logo of their own before the marks in brand.py came."""
 from pref import *
 from pref import X as XX
 from sys_ import FM,PLA

@@ -1,4 +1,4 @@
-"""Build the Avela icon theme. Optional: run logos.sh first to add the logos of installed programs."""
+"""Build the Avela icon theme."""
 import json,os,shutil,subprocess,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import apps,sys_,pref,panel,actions,colour as c2
@@ -63,8 +63,9 @@ STYLE=[('places','Places'),('mimes','MimeTypes'),('devices','Devices'),('apps','
 for d,_ in STYLE: os.makedirs(f'{N}/Style/{d}/scalable')
 try: now=json.load(open(os.path.expanduser('~/.config/avela-color.json'))).get('style')
 except (OSError,ValueError): now=None
-os.symlink(f'{OWN}/brands/{now if os.path.isdir(f"{OWN}/brands/{now}") else "matte"}',N+'/Brand')      # the colour engine turns this to the chosen style
-dirs=[('Brand/small','Applications'),('Brand/scalable','Applications')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
+now=now if os.path.isdir(f'{OWN}/brands/{now}') else 'matte'
+os.symlink(f'{OWN}/brands/{now}',N+'/Brand'); os.symlink(f'{OWN}/plates/{now}',N+'/Plate')      # the colour engine turns these to the chosen style
+dirs=[('Brand/small','Applications'),('Brand/scalable','Applications')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[('Plate/scalable','Applications')]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
 o='[Icon Theme]\nName=Avela\nComment=Matte icons\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
@@ -79,4 +80,5 @@ for r,_,fs in os.walk(T):
         if os.path.islink(p): continue
         if (f.endswith('.svg') and any(x in open(p).read() for x in (fam+paper if '/mimes/' in p else fam))) or f in('plasmadiscover.png','org.kde.dolphin.png'):
             q=os.path.join(K,os.path.relpath(p,T)); os.makedirs(os.path.dirname(q),exist_ok=True); shutil.copy(p,q)
+subprocess.run([sys.executable,'plates.py'])      # programs nobody drew for get a plate round their own icon
 if not os.environ.get('AVELA_NO_APPLY'): subprocess.run(['../color/avela-color','--force'])

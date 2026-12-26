@@ -45,7 +45,9 @@ def layers(b,small):
 def put(body,cx,cy,k): return g(body,f'translate({f(cx-50*k)} {f(cy-50*k)}) scale({f(k)})')
 def stroke(l,c,w=None,o=1,t=''):
     return f'<path d="{l["d"]}" fill="none" stroke="{G._f(c)}" stroke-width="{f(float(l["w"] if w is None else w))}" stroke-linecap="{l["cap"]}" stroke-linejoin="{l["join"]}"{G._o(o)}'+(f' transform="{t}"' if t else '')+'/>'
-def shape(l,c,o=1,t=''): return stroke(l,c,None,o,t) if 'w' in l else p(l['d'],c,o,t)
+def shape(l,c,o=1,t=''):
+    if 'img' in l: return '<image x="%s" y="%s" width="%s" height="%s" xlink:href="%s"%s/>'%(*map(f,l['box']),l['img'],G._o(o)) if c=='img' else ''      # a picture has no outline to shade or to give a shadow
+    return stroke(l,c,None,o,t) if 'w' in l else p(l['d'],c,o,t)
 def col(l,tone=None): return paint(l['c'],tone,'w' in l)
 SMALL=1.16      # at 16 px the plate fills the picture and the mark its plate
 # ---------- matte
@@ -120,6 +122,7 @@ def drawn(b,small=False,name=''):
     def body():
         o=''
         for l in layers(b,small):
+            if 'img' in l: o+=shape(l,'img'); continue
             c=d_tones(mid(l['c']))
             if small: o+=shape(l,c[1],l['o'])                                  # no room for the pen at 16 px: flat pieces inside one firm line
             elif 'w' in l: o+=(stroke(l,DR.INK,l['w']*1.2+2*DR.D()) if l['h'] else '')+stroke(l,c[1],l['w']*1.2,l['o'])       # the pen would eat a thin line
@@ -127,6 +130,7 @@ def drawn(b,small=False,name=''):
             else: o+=DR.fill(l['d'],c[1],l['o'])
         return o
     def field(l):
+        if 'img' in l: return shape(l,'img')
         v=HEX.findall(l['c']); o=shape(l,d_tones(v[0])[1],l['o'])
         if len(v)>1 and l['c'][0]!='o' and 'w' not in l: o+=cut(l['d'],p({'>':'M50 -20H130V120H50z','\\':'M130 -30V130H-30z','/':'M-30 -30H130V130z'}.get(l['c'][0],'M-20 50H120V130H-20z'),d_tones(v[-1])[1]),256)      # two flat fields instead of a run of colour
         return o

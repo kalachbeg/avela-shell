@@ -90,7 +90,6 @@ cd avela-shell
 | `--no-packages` | paket kurmaz |
 | `--no-layout` | panellerine ve duvar kâğıdına dokunmaz |
 | `--no-apply` | yalnızca dosyaları kopyalar |
-| `--logos` | kurulu programlarının logolarını da renge uydurur; bunlar bilgisayarında kalır |
 
 </details>
 

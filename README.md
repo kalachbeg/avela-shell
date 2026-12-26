@@ -90,7 +90,6 @@ cd avela-shell
 | `--no-packages` | install no packages |
 | `--no-layout` | keep your own panels and wallpaper |
 | `--no-apply` | only copy the files |
-| `--logos` | also tone the logos of your installed programs; they stay on your computer |
 
 </details>
 

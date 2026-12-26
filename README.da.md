@@ -90,7 +90,6 @@ cd avela-shell
 | `--no-packages` | installerer ingen pakker |
 | `--no-layout` | beholder dine paneler og din baggrund |
 | `--no-apply` | kopierer kun filerne |
-| `--logos` | toner også logoerne på dine installerede programmer; de bliver på din computer |
 
 </details>
 

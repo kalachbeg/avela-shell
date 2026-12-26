@@ -5,7 +5,6 @@
 #   ./install.sh --no-packages  do not install packages
 #   ./install.sh --no-layout    keep your own panels and wallpaper
 #   ./install.sh --no-apply     only copy the files
-#   ./install.sh --logos        also tone the logos of your installed programs (stays on this computer)
 #   ./install.sh --login        only Avela's login screen for the whole computer; asks first, and can be undone
 #   ./install.sh --session      Avela as a desktop of its own on the login screen, next to Plasma; asks first, and can be undone
 #   ./install.sh --updates      only the part that installs updates from Avela's settings; can be undone
@@ -16,10 +15,10 @@ cd "$(dirname "$(readlink -f "$0")")"
 case " $* " in *" --login "*) exec lib/login.sh on "$@" ;; esac
 case " $* " in *" --session "*) exec lib/session.sh on "$@" ;; esac
 case " $* " in *" --updates "*) exec lib/updates.sh on "$@" ;; esac
-yes=0 packages=1 layout=1 apply=1 logos=0
+yes=0 packages=1 layout=1 apply=1
 for a in "$@"; do case $a in
-  --yes) yes=1 ;; --no-packages) packages=0 ;; --no-layout) layout=0 ;; --no-apply) apply=0; layout=0; packages=0 ;; --logos) logos=1 ;;
-  *) sed -n '2,11p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
+  --yes) yes=1 ;; --no-packages) packages=0 ;; --no-layout) layout=0 ;; --no-apply) apply=0; layout=0; packages=0 ;; --logos) ;;      # the icons of installed programs get their plates anyway now
+  *) sed -n '2,10p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
 esac; done
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, not as root." >&2; exit 1; }
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }
@@ -48,7 +47,6 @@ elif [ $packages = 1 ]; then
 fi
 
 lack=(); for c in python3 magick qml6 qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
-if [ $logos = 1 ] && ! command -v rsvg-convert >/dev/null; then lack+=(rsvg-convert); fi
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
@@ -80,7 +78,6 @@ entry "StartupWMClass=local.avela.qml" > "$data/applications/avela-settings.desk
 entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gives the window its icon
 
 say "Building the icons"
-if [ $logos = 1 ]; then "$app/icons/logos.sh"; fi
 AVELA_NO_APPLY=1 python3 "$app/icons/build.py"
 "$app/color/avela-pointer" paint 2>/dev/null || note "The mouse pointers could not be drawn: rsvg-convert is missing."
 cp "$data/icons/Avela/apps/scalable/avela-settings.svg" "$data/icons/hicolor/scalable/apps/"      # also there with another icon theme

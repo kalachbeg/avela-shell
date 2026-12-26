@@ -1,5 +1,4 @@
 from lib import *
-import os
 import math
 CR='#efe6da'; DK='#35302c'; BR='~a88560'; BL='#c4a27c'; BD='#5f4a37'
 def rays(n,r0,r1,w,c1,c2): return ''.join(T(R(24-w/2,24-r1,w,r1-r0,w/2,c1 if i%2 else c2),f'rotate({i*360/n} 24 24)') for i in range(n))
@@ -51,10 +50,3 @@ A['kmenuedit']=R(4,5,32,38,4,BR)+R(4,5,32,8,4,BL)+lines(CR,18,4,9,20)+pencil('#7
 A['preferences-desktop-emoticons']=C(24,24,20,'~e2b04e')+R(15,16,4.500,8,2.200,'#5f4a2a')+R(28.500,16,4.500,8,2.200,'#5f4a2a')+P('M13 28h22a11 11 0 0 1-22 0z','#5f4a2a')+P('M18 36a8 8 0 0 1 12 0 11 11 0 0 1-12 0z','#d9776c')
 A['preferences-desktop-theme']=P('M24 5C12 5 4 13 4 24s8 19 18 19c4 0 5-3 4-6s1-5 5-5h5c5 0 8-4 8-9C44 12 35 5 24 5z','~b98a5a')+C(14,22,3.500,'#c9584f')+C(20,13,3.500,'#e2b04e')+C(30,13,3.500,'#6fa564')+C(37,21,3.500,'#6f9cc0')
 ALIAS={'com.discordapp.Discord':['discord'],'com.spotify.Client':['spotify','spotify-client'],'org.videolan.VLC':['vlc'],'org.kde.dolphin':['system-file-manager','file-manager'],'utilities-terminal':['konsole','org.kde.konsole','terminal'],'preferences-system':['systemsettings','org.kde.systemsettings','applications-system'],'vscode':['com.microsoft.VSCode','com.visualstudio.code','visual-studio-code','code'],'unityhub':['unity','unity-editor','unity-editor-icon'],'plasmadiscover':['org.kde.discover','system-software-install'],'spectacle':['org.kde.spectacle','applets-screenshooter'],'gwenview':['org.kde.gwenview'],'kate':['org.kde.kate'],'kwrite':['org.kde.kwrite','accessories-text-editor'],'okular':['org.kde.okular'],'ark':['org.kde.ark'],'accessories-calculator':['kcalc','org.kde.kcalc'],'utilities-system-monitor':['org.kde.plasma-systemmonitor','ksysguard'],'hwinfo':['org.kde.kinfocenter'],'rider':['jetbrains-rider'],'gvim':['vim'],'org.pulseaudio.pavucontrol':['multimedia-volume-control'],'kdeconnect':['org.kde.kdeconnect'],'preferences-desktop-theme':['preferences-desktop-theme-global','qt6ct'],'preferences-desktop-emoticons':['face-smile'],'steam':['com.valvesoftware.Steam']}
-# Well-known programs whose own logo is used when logos.sh finds it on this computer. Nothing is drawn for them here.
-# Others go in ~/.config/avela/logos, one per line: icon-name alias alias
-LOGOS=['firefox','google-chrome','chromium','brave-desktop','vivaldi','steam','com.discordapp.Discord','com.spotify.Client','org.videolan.VLC','org.telegram.desktop','signal-desktop','com.obsproject.Studio','audacity','blender','org.inkscape.Inkscape','qbittorrent','virtualbox','libreoffice-startcenter','libreoffice-writer','libreoffice-calc','libreoffice-impress','vscode','rider','unityhub','github-desktop','gvim','CMakeSetup','nvidia-settings','nvtop']
-_own=os.path.expanduser('~/.config/avela/logos')
-if os.path.exists(_own):       # your own additions, one per line: icon-name alias alias
-    for l in open(_own):
-        if l.split(): LOGOS.append(l.split()[0]); ALIAS[l.split()[0]]=l.split()[1:]

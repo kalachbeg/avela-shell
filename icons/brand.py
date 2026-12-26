@@ -84,6 +84,7 @@ def move(d,x,y,s=1):
 # ---------- layers
 def F(d,c,o=1,h=1,fine=0): return {'d':d,'c':c,'o':o,'h':h,'fine':fine}                                    # h: 1 lies on the plate as a piece of its own, 0 is printed on what is below
 def S(d,c,w,o=1,h=1,fine=0,cap='round',join='round'): return {'d':d,'c':c,'o':o,'h':h,'fine':fine,'w':w,'cap':cap,'join':join}
+def I(href,x,y,w,h): return {'img':href,'c':'img','o':1,'h':0,'fine':0,'box':(x,y,w,h)}                           # a picture from outside, for programs nobody drew (plates.py)
 B={}; NAMES={}
 def app(names,plate,*mark,face=(),small=None,k=1,bleed=0):
     """names: the icon name first, then every other name the program goes by. plate: its colour. mark: the layers.
