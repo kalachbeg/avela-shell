@@ -1053,6 +1053,8 @@ const table = {
     "Blue": ["Blå", "Mavi"],
     "Violet": ["Violet", "Mor"],
     "Grey": ["Grå", "Gri"],
+    "New windows use it, open ones keep what they have": ["Nye vinduer bruger den, åbne beholder deres", "Yeni pencereler kullanır, açık olanlar olduğu gibi kalır"],
+    "Open a terminal": ["Åbn en terminal", "Yeni terminal aç"],
     "Weather on the desktop": ["Vejr på skrivebordet", "Masaüstünde hava"],
     "When": ["Hvornår", "Ne zaman"],
     "When you are away": ["Når du er væk", "Uzaktayken"],

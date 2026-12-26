@@ -18,7 +18,7 @@ ShellRoot {
         ["look", "preferences-desktop-theme", T.tr("Appearance"), T.tr("Colours, icons and movement"), "SetLook.qml", T.tr("Personal")],
         ["wallpaper", "preferences-desktop-wallpaper", T.tr("Wallpaper image"), T.tr("The picture behind everything"), "SetWallpapers.qml"],
         ["desktop", "preferences-desktop-plasma", T.tr("Desktop"), T.tr("Bar, dock, weather and messages"), "SetDesktop.qml"],
-        ["pets", "preferences-desktop-emoticons", T.tr("Your pet"), T.tr("Animals on the dock and the top bar"), "SetPets.qml"],
+        ["pets", "face-smile", T.tr("Your pet"), T.tr("Animals on the dock and the top bar"), "SetPets.qml"],
         ["terminal", "utilities-terminal", T.tr("Terminal"), T.tr("The figure that greets you, and the font"), "SetTerminal.qml"],
         ["programs", "preferences-desktop-default-applications", T.tr("Default programs"), T.tr("What opens your files, links and mail"), "SetPrograms.qml"],
         ["software", "applications-other", T.tr("Programs"), T.tr("What is installed, and how to remove it"), "SetSoftware.qml"],
