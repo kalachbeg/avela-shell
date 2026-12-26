@@ -29,7 +29,7 @@ on() {
   for c in greetd kwin_wayland quickshell dbus-run-session; do command -v $c >/dev/null || die "$c is missing."; done
   id greeter >/dev/null 2>&1 || die "The user \"greeter\" is missing; it comes with greetd."
   there greetd.service && [ -f "$R$conf" ] && [ -f "$R$pam" ] || die "greetd is not installed completely."
-  for e in session/avela-login desktop/login.qml desktop/LockFace.qml assets/wallpapers/avela-night-forest.jpg; do as greeter test -r "$R$to/$e" || die "The login screen cannot read $to/$e."; done
+  for e in session/avela-login desktop/login.qml desktop/LockFace.qml assets/wallpapers/avela-glass-dark.jpg; do as greeter test -r "$R$to/$e" || die "The login screen cannot read $to/$e."; done
   for e in "$R"/usr/share/wayland-sessions/*.desktop; do t=$(sed -n 's/^TryExec=//p' "$e" 2>/dev/null | head -1); if [ -f "$e" ] && { [ -z "$t" ] || command -v "$t" >/dev/null || [ -x "$R$t" ]; }; then ok=1; fi; done
   [ -n "$ok" ] || die "There is no session to log in to."
 

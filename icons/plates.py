@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Programs nobody drew for: their own icon on a plate that suits it, in the four packs.
+"""Programs nobody drew for: their own icon on the plate of each of the four packs.
 usage: plates.py [output folder]      default ~/.local/share/avela/icons/plates; run build.py first
-Looks at the programs installed on this computer. An icon that is a tile already is cut to our plate and takes the pack's light,
-a free shape lies on a plate tinted with its own colour. The pictures stay on this computer: logos belong to their owners.
+Looks at the programs installed on this computer. An icon that is a tile already is cut to our plate, a free shape lies on it;
+in clear glass what stands out becomes white and the ground is let through. The pictures stay on this computer: logos belong to their owners.
 More names go in ~/.config/avela/logos, one per line: icon-name alias alias"""
-import base64,glob,os,re,shutil,subprocess,sys,tempfile
+import colorsys,glob,os,re,shutil,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-import brand_packs as BP
-from brand import I
-H=os.path.expanduser; OWN=H('~/.local/share/avela/icons'); OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else OWN+'/plates'; THEME=H('~/.local/share/icons/Avela')
+from packs import PACKS,svg
+H=os.path.expanduser; OWN=H('~/.local/share/avela/icons'); OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else OWN+'/plates'; THEME=H('~/.local/share/icons/Avela'); BRANDS=OWN+'/brands'
 DATA=list(dict.fromkeys([H(os.environ.get('XDG_DATA_HOME') or '~/.local/share')]+[d.rstrip('/') for d in (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') if d]
     +['/var/lib/flatpak/exports/share',H('~/.local/share/flatpak/exports/share'),'/var/lib/snapd/desktop']))
 SIZES=('scalable','512x512','256x256','192x192','128x128','96x96','72x72','64x64','48x48')
@@ -38,42 +37,54 @@ def own(n):
             for e in ('svg','png') if s=='scalable' else ('png',):
                 if os.path.isfile(f'{d}/icons/hicolor/{s}/apps/{n}.{e}'): return f'{d}/icons/hicolor/{s}/apps/{n}.{e}'
     return next((f'{d}/pixmaps/{n}.{e}' for d in DATA for e in ('svg','png','xpm') if os.path.isfile(f'{d}/pixmaps/{n}.{e}')),None)
+def run(*a): return subprocess.run(['magick',*a],capture_output=True,text=True)
+def hls(c): return colorsys.rgb_to_hls(*[int(c[i:i+2],16)/255 for i in (0,2,4)])
+def lum(c): return sum(w*int(c[i:i+2],16) for w,i in ((.2126,0),(.7152,2),(.0722,4)))
+def of(h,l,s): return '#%02x%02x%02x'%tuple(round(v*255) for v in colorsys.hls_to_rgb(h,l,s))
 def look(n,src,tmp):
-    """the picture without its empty border, and what it is like: wide, high, how much of its box it fills, its colour, its upper and lower edge"""
+    """the picture without its empty border, and what it is like: how much of its box it fills, its colour, the colour of its upper edge, wide, high"""
     a=src
     if src.endswith('.svg'):
         a=f'{tmp}/{n}.in.png'
         if subprocess.run(['rsvg-convert','-w','256','-h','256','-a',src,'-o',a],capture_output=True).returncode: return None
-    mean=lambda *crop: ['(','mpr:q',*crop,'-resize','1x1!','-format','%[hex:u.p{0,0}] ','-write','info:','+delete',')']
-    r=subprocess.run(['magick',a+'[0]','-background','none','-alpha','on','-resize','256x256','-trim','+repage','-strip','(','+clone','-resize','64x64!','-write','mpr:q','+delete',')',
-        *mean(),*mean('-crop','32x4+16+6','+repage'),*mean('-crop','32x4+16+53','+repage'),'(','mpr:q','-alpha','extract','-format','%[fx:mean] ','-write','info:','+delete',')',
-        '-format','%w %h','-write','info:','-resize','128x128>',f'PNG32:{tmp}/{n}.png'],capture_output=True,text=True)
+    r=run(a+'[0]','-background','none','-alpha','on','-resize','256x256','-trim','+repage','-strip','(','+clone','-resize','64x64!','-write','mpr:q','+delete',')',
+        '(','mpr:q','-alpha','extract','-format','%[fx:mean] ','-write','info:','+delete',')','(','mpr:q','-resize','1x1!','-format','%[hex:u.p{0,0}] ','-write','info:','+delete',')',
+        '(','mpr:q','-crop','32x4+16+4','+repage','-resize','1x1!','-format','%[hex:u.p{0,0}] ','-write','info:','+delete',')','-format','%w %h','-write','info:',f'PNG32:{tmp}/{n}.png')
     v=r.stdout.split()
-    if r.returncode or len(v)!=6 or int(v[4])<40: return None      # too small to look good on a plate
-    return int(v[4]),int(v[5]),float(v[3]),v[0][:6].lower(),v[1][:6].lower(),v[2][:6].lower()
-def plate(c):
-    """a ground for a free shape: pale in the shape's own hue, dark under a pale shape"""
-    h,l,s=BP.hls(c); s=min(s,.6)
-    if l>.7: return BP.of(h,.27,s*.3)+' '+BP.of(h,.16,s*.3)
-    return BP.mix(BP.of(h,.95,s*.6),'f3efe8',.35)+' '+BP.mix(BP.of(h,.87,s*.55),'ddd6ca',.35)
+    if r.returncode or len(v)!=5 or int(v[3])<40: return None      # too small to look good on a plate
+    return float(v[0]),v[1][:6].lower(),v[2][:6].lower(),int(v[3]),int(v[4])
 def drawing(n,src,tmp):
+    """pack -> the picture on its plate"""
     v=look(n,src,tmp)
     if not v: return None
-    w,h,fill,c,up,down=v; tile=fill>=.86 and abs(w-h)<=.08*max(w,h)
-    k=(98/min(w,h)) if tile else (70 if fill>=.7 and abs(w-h)<=.08*max(w,h) else 64)/max(w,h)      # a round sign may be a little larger than a ragged one
-    pic=I('data:image/png;base64,'+base64.b64encode(open(f'{tmp}/{n}.png','rb').read()).decode(),50-w*k/2,50-h*k/2,w*k,h*k)
-    return {'plate':up+' '+down if tile else plate(c),'mark':[] if tile else [pic],'face':[pic] if tile else [],'small':None,'k':1,'bleed':0}
+    fill,c,edge,w,h=v; tile=fill>=.86 and abs(w-h)<=.08*max(w,h); pic=f'{tmp}/{n}.png'; r={}; hue,l,s=hls(c)
+    k=80 if fill>=.7 and abs(w-h)<=.08*max(w,h) else 74      # a round sign may be a little larger than a ragged one
+    for p in PACKS:
+        plate=f'{BRANDS}/{p}/plate.png'; o=f'{tmp}/{n}.{p}.png'; mid=['-gravity','center','-background','none','-compose','over','-extent','128x128']
+        if p=='clear':
+            grey=['(',pic,'-resize','112x112!' if tile else f'{k}x{k}',*mid,')','(','-clone','0','-background',f'#{c}' if tile else 'black','-alpha','remove','-colorspace','Gray',
+                *([*(['-negate'] if lum(c)<lum(edge) else []),'-auto-level','-level','25%,85%'] if tile else ['-auto-level','+level','45%,100%']),')',      # on a tile the ground goes, lighter or darker than its sign
+                '(','-clone','0','-alpha','extract',')','(','-clone','1,2','-compose','multiply','-composite',')','-delete','0-2']
+            q=run(*grey,'-write','mpr:m','+delete','-size','128x128','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite',plate,'+swap','-compose','over','-composite','-strip','PNG32:'+o)
+        elif tile: q=run(pic,'-resize','116x116!',*mid,'(',f'{BRANDS}/normal/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+o)
+        else:
+            g=min(s,.6); up,down=((of(hue,.27,g*.3),of(hue,.16,g*.3)) if l>.7 else (of(hue,.96,g*.6),of(hue,.88,g*.55)))      # pale in the shape's own hue, dark under a pale shape
+            ground=['(','-size','128x128',f'gradient:{up}-{down}','(',plate,'-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite',')'] if p=='normal' else [plate]
+            tone=['-modulate','170,100'] if p=='dark' and l<.3 and s>.25 else ['-channel','RGB','-negate','+channel'] if (p=='dark' and l<.3 or p=='light' and l>.82) else []      # a dark sign would drown in graphite, a white one in porcelain
+            q=run(*ground,'(',pic,'-resize',f'{k}x{k}',*mid,*tone,')','-compose','over','-composite','-strip','PNG32:'+o)
+        if q.returncode: return None
+        r[p]=o
+    return r
 if __name__=='__main__':
     if not os.path.isdir(THEME): sys.exit('The icon theme is not built yet: run build.py first.')
     have=known(); todo={n:(own(n),a) for n,a in programs().items() if n not in have}; new=OUT+'.new'; shutil.rmtree(new,ignore_errors=True)
-    for pack in BP.PACKS: os.makedirs(f'{new}/{pack}/scalable')
+    for pack in PACKS: os.makedirs(f'{new}/{pack}/scalable')
     with tempfile.TemporaryDirectory(dir=os.path.dirname(OUT)) as tmp, ThreadPoolExecutor(4) as pool:
         got=list(pool.map(lambda q: (q[0],drawing(q[0],q[1][0],tmp)) if q[1][0] else (q[0],None),todo.items()))
-    for n,b in got:
-        if not b: continue
-        for pack in BP.PACKS:
-            d=f'{new}/{pack}/scalable'; open(f'{d}/{n}.svg','w').write(BP.icon(pack,n,b).replace('<svg ','<svg xmlns:xlink="http://www.w3.org/1999/xlink" ',1))
-            for x in todo[n][1]:
-                if x not in have and not os.path.lexists(f'{d}/{x}.svg'): os.symlink(n+'.svg',f'{d}/{x}.svg')
+        for n,b in got:
+            for pack in b or ():
+                d=f'{new}/{pack}/scalable'; open(f'{d}/{n}.svg','w').write(svg(b[pack]))
+                for x in todo[n][1]:
+                    if x not in have and not os.path.lexists(f'{d}/{x}.svg'): os.symlink(n+'.svg',f'{d}/{x}.svg')
     old=OUT+'.old'; shutil.rmtree(old,ignore_errors=True); os.path.exists(OUT) and os.rename(OUT,old); os.rename(new,OUT); shutil.rmtree(old,ignore_errors=True)
     print(sum(1 for _,b in got if b),'plates for programs of this computer,',sum(1 for _,b in got if not b),'without a picture of their own')

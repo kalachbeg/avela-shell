@@ -29,7 +29,7 @@ PanelWindow {
     Connections { target: Ui; function onLockedChanged() { win.greet() } }
     function greet() { if (first && !Ui.locked && Ui.popup === "") Ui.toggle("welcome", null) }
 
-    // ---- the steps, each in a file of its own: a new one gets a line here. The first and the last stand in the middle with the mascot
+    // ---- the steps, each in a file of its own: a new one gets a line here. The first and the last stand in the middle with the sign
     readonly property var pages: [
         ["WelcomeHello.qml"],
         ["WelcomeKeys.qml", T.tr("Does your keyboard fit?"), T.tr("Write a few words, with the letters that are special in your language.")],
@@ -77,7 +77,7 @@ PanelWindow {
         const s = Colours.st
         if (s.mode !== "auto" || Object.keys(s.parts).length) Colours.choose("auto")
         if (s.tones !== "natural") Colours.mix("natural")
-        if (s.style !== "drawn" && s.styles.includes("drawn")) Colours.style("drawn")
+        if (s.style !== "normal" && s.styles.includes("normal")) Colours.style("normal")
         step = last
     }
 
@@ -97,7 +97,7 @@ PanelWindow {
             id: card
             readonly property int side: root.width >= 960 ? 340 : 0
             readonly property int room: Math.min(root.width - 24, 600)
-            property real wide: win.aside ? 0 : 1      // with the mascot in the middle, or narrow at the side
+            property real wide: win.aside ? 0 : 1      // with the sign in the middle, or narrow at the side
             Behavior on wide { Glide { duration: Theme.come } }
             width: room + Math.round(side * wide); height: Math.min(root.height - 136, 640)      // bar and dock stay in sight
             x: Math.round((root.width - width) / 2 * wide + Math.max(12, Math.min(72, (root.width - room) * .05)) * (1 - wide)); anchors.verticalCenter: parent.verticalCenter; opacity: win.shown; scale: .94 + .06 * win.shown
@@ -107,14 +107,14 @@ PanelWindow {
                 id: pane; width: Math.round(card.side * card.wide); height: parent.height; visible: width > 0; topLeftRadius: 28; bottomLeftRadius: 28; color: "transparent"
                 Item {      // folds away towards the text, itself it does not change
                     anchors.right: parent.right; width: card.side; height: parent.height; opacity: card.wide
-                    Rectangle {     // a soft light in the chosen colour behind her
+                    Rectangle {     // a soft light in the chosen colour behind it
                         anchors.fill: parent
                         gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.accent, .05) } GradientStop { position: 1; color: Qt.alpha(Theme.accent, .36) } }
                     }
-                    MascotFigure {
-                        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: 440; height: 440; whole: true; around: false; awake: win.open && pane.visible
+                    Logo {
+                        anchors.centerIn: parent; width: 200; awake: win.open && pane.visible && !Mood.still
                         transform: Translate { y: (1 - win.shown) * 26 }
-                        Accessible.role: Accessible.Graphic; Accessible.name: T.tr("The mascot of Avela")
+                        Accessible.role: Accessible.Graphic; Accessible.name: T.tr("The logo of Avela")
                     }
                     Text { x: 34; y: 34; text: "Avela"; color: Theme.ink; font.pixelSize: 30; font.weight: Font.DemiBold }
                 }

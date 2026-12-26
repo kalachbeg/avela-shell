@@ -26,7 +26,7 @@ ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty |
 
 # ---- packages
 # what Avela needs, then the programs that make a new system ready to use
-need=(python python-gobject imagemagick librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support kscreen qt6-multimedia qt6-imageformats ffmpeg)
+need=(python python-gobject imagemagick libwebp librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support kscreen qt6-multimedia qt6-imageformats ffmpeg)
 apps=(dolphin konsole kate ark gwenview okular spectacle discover btop fastfetch ttf-jetbrains-mono)
 aur=(darkly-bin kwin-effects-better-blur-dx)       # application style and window blur
 has_aur() { case $1 in darkly-bin) pacman -Qq darkly >/dev/null 2>&1 || pacman -Qq darkly-bin >/dev/null 2>&1 ;; *) pacman -Qq "$1" >/dev/null 2>&1 ;; esac; }
@@ -71,7 +71,7 @@ cp shell/ControlPanel.qml shell/ColorPicker.qml "$data/plasma/plasmoids/avela.co
 theme=$data/plasma/desktoptheme/avela
 mkdir -p "$theme"; cp theme/metadata.json theme/plasmarc "$theme/"; python3 theme/build.py "$theme"
 cp color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"       # your own versions go in ~/.config/avela/hicolor
-cp assets/wallpapers/*.{png,jpg} "$data/wallpapers/" 2>/dev/null || true
+cp assets/wallpapers/*.jpg "$data/wallpapers/" 2>/dev/null || true
 cp systemd/* "$HOME/.config/systemd/user/"
 # the colour engine writes these two later, so an update must not reset them
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp color/templates/AvelaMat.colors "$data/color-schemes/"
@@ -85,7 +85,7 @@ entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gi
 say "Building the icons"
 AVELA_NO_APPLY=1 python3 "$app/icons/build.py"
 "$app/color/avela-pointer" paint 2>/dev/null || note "The mouse pointers could not be drawn: rsvg-convert is missing."
-cp "$data/icons/Avela/apps/scalable/avela-settings.svg" "$data/icons/hicolor/scalable/apps/"      # also there with another icon theme
+cp -L "$data/icons/Avela/Brand/scalable/avela-settings.svg" "$data/icons/hicolor/scalable/apps/"      # also there with another icon theme
 kbuildsycoca6 >/dev/null 2>&1 || true
 [ $apply = 1 ] || { say "Files are in place. Nothing was switched on."; exit 0; }
 
@@ -132,11 +132,11 @@ if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/n
       else cp "$appletsrc" "$state/panels-before"; fi
     fi
     script "$(cat lib/layout.js)" >/dev/null || note "The panels could not be created. Add the Avela widgets by right-clicking a panel."
-    if [ -e "$data/wallpapers/avela-night-forest.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-night-forest.jpg" >/dev/null || true; fi
+    if [ -e "$data/wallpapers/avela-glass-dark.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-glass-dark.jpg" >/dev/null || true; fi
   fi
 fi
 
-[ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "drawn"}' > "$HOME/.config/avela-color.json"      # a new user starts with the hand-drawn icons
+[ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "normal"}' > "$HOME/.config/avela-color.json"
 "$app/color/avela-color" --force || note "The colours could not be applied. Try: avela color palette"
 systemctl --user daemon-reload
 systemctl --user enable --now avela-color.path 2>/dev/null || note "The colour service did not start. Log out and in, then run the installer again."

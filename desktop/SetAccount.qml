@@ -35,7 +35,7 @@ SetPage {
             ClippingRectangle {
                 anchors { fill: parent; margins: 6 } radius: 48; color: Qt.alpha(Theme.accent, .16); Accessible.role: Accessible.Graphic; Accessible.name: T.tr("Your picture")
                 Image { anchors.fill: parent; visible: SetWho.face !== ""; source: SetWho.face; sourceSize: Qt.size(256, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true }
-                Image { anchors.fill: parent; visible: SetWho.face === ""; source: "file://" + Prefs.folder + "/assets/mascot/calm.png"; sourceClipRect: Qt.rect(120, 30, 740, 740); asynchronous: true; mipmap: true }
+                Logo { anchors.centerIn: parent; width: 56; visible: SetWho.face === "" }
             }
         }
         Column {

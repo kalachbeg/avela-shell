@@ -41,7 +41,7 @@ SetCard {
         }
     }
     Repeater {
-        model: [["folders", "Folders", "folder"], ["icons", "Icons", "preferences-desktop-icons"], ["surface", "Windows and menus", "preferences-system-windows"], ["terminal", "Terminal", "utilities-terminal"], ["text", "Text", "preferences-desktop-font"]]
+        model: [["folders", "Folders", "folder"], ["surface", "Windows and menus", "preferences-system-windows"], ["terminal", "Terminal", "utilities-terminal"], ["text", "Text", "preferences-desktop-font"]]
         RowLayout {
             id: part
             required property var modelData

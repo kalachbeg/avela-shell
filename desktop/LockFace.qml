@@ -11,7 +11,7 @@ Item {
     property string user
     property string fullName
     property string avatar
-    property string art         // folder with Avela's own pictures; without it the first letter stands for a missing picture
+    property string art         // folder with Avela's own pictures
     property string sign        // the sign of the start button: a file, or a name in the icon theme
     property bool caps: false       // Caps Lock is on
     property string layout          // the keyboard layout, when there are several
@@ -133,9 +133,9 @@ Item {
         Item {
             readonly property real k: Math.max(1, face.height / 300)
             width: Math.ceil(face.width / k); height: Math.ceil(face.height / k); scale: k; transformOrigin: Item.TopLeft
-            Image { id: pic; anchors.fill: parent; visible: false; property bool lost: false      // no picture, or one that cannot be read: the night forest
-                readonly property string forest: face.art ? "file://" + face.art + "/wallpapers/avela-night-forest.jpg" : ""
-                source: forest && (lost || face.picture.toString() === "") ? forest : face.picture; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(width * 2, height * 2); mipmap: true; onStatusChanged: { if (status === Image.Error) Qt.callLater(() => lost = true); probe.requestPaint() } }
+            Image { id: pic; anchors.fill: parent; visible: false; property bool lost: false      // no picture, or one that cannot be read: our dark glass
+                readonly property string ours: face.art ? "file://" + face.art + "/wallpapers/avela-glass-dark.jpg" : ""
+                source: ours && (lost || face.picture.toString() === "") ? ours : face.picture; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(width * 2, height * 2); mipmap: true; onStatusChanged: { if (status === Image.Error) Qt.callLater(() => lost = true); probe.requestPaint() } }
             MultiEffect { anchors.fill: parent; visible: pic.status === Image.Ready; source: pic; blurEnabled: true; blur: .6 + .4 * face.there; blurMax: 28; saturation: .2; autoPaddingEnabled: false }
         }
     }
@@ -202,34 +202,12 @@ Item {
         }
 
         RectangularShadow { anchors.fill: head; radius: head.radius; blur: 40; offset.y: 8; color: "#55000000" }
-        Rectangle {     // the picture of the user, else Avela's own face, else the first letter
-            id: head; anchors.horizontalCenter: parent.horizontalCenter; width: face.px(124); height: width; radius: width / 2; color: own.shown ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, .2)) : Theme.solid
-            Text { anchors.centerIn: parent; visible: photo.status !== Image.Ready && !own.shown; text: face.name.charAt(0).toUpperCase(); color: Theme.dark; font.pixelSize: face.px(50); font.weight: Font.DemiBold }
+        Rectangle {     // the picture of the user, else Avela's sign: its light comes often while the password is checked, a wrong one turns it red
+            id: head; anchors.horizontalCenter: parent.horizontalCenter; width: face.px(124); height: width; radius: width / 2; color: Qt.tint(Theme.base, Qt.alpha(face.mood === "hot" ? Theme.bad : Theme.accent, .2))
             Image { id: photo; anchors.fill: parent; visible: false; source: face.avatar === "" ? "" : face.avatar[0] === "/" ? "file://" + face.avatar : face.avatar; sourceSize: Qt.size(256, 256); fillMode: Image.PreserveAspectCrop; mipmap: true; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: head.radius; visible: false; layer.enabled: true }
             MultiEffect { anchors.fill: parent; visible: photo.status === Image.Ready; source: photo; maskEnabled: true; maskSource: round; maskThresholdMin: .5; maskSpreadAtMin: 1 }
-            Item {     // calm; busy while the password is checked; not amused by a wrong one
-                id: own; anchors.fill: parent
-                layer.enabled: shown; layer.smooth: true; layer.textureSize: Qt.size(width * 2, height * 2)
-                layer.effect: MultiEffect { maskEnabled: true; maskSource: round; maskThresholdMin: .5; maskSpreadAtMin: 1 }
-                readonly property bool shown: face.art !== "" && photo.status !== Image.Ready && !broken
-                property bool broken: false
-                property bool rest: false       // the other two are read once the first one is there
-                visible: shown
-                Repeater {
-                    model: [["calm", 120, 30, 740], ["busy", 150, 0, 790], ["hot", 60, 20, 880]]      // left, top and size of the square with the face
-                    Image {
-                        required property var modelData
-                        required property int index
-                        anchors.fill: parent; asynchronous: true; mipmap: true
-                        source: own.shown && (index === 0 || own.rest) ? "file://" + face.art + "/mascot/" + modelData[0] + ".png" : ""
-                        sourceClipRect: Qt.rect(modelData[1], modelData[2], modelData[3], modelData[3])
-                        onStatusChanged: if (index === 0) { if (status === Image.Ready) own.rest = true; else if (status === Image.Error) own.broken = true }
-                        opacity: face.mood === modelData[0] ? 1 : 0; visible: opacity > 0
-                        Behavior on opacity { NumberAnimation { duration: Theme.ms(350); easing.type: Easing.InOutSine } }
-                    }
-                }
-            }
+            Logo { anchors.centerIn: parent; width: face.px(70); visible: photo.status !== Image.Ready; tone: face.mood === "hot" ? Theme.bad : Theme.accent; awake: face.mood === "busy" && Theme.pace > 0; pace: 4 }
             Rectangle { anchors.fill: parent; radius: head.radius; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.ink, .3) } }
         }
         Text {

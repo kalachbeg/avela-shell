@@ -11,7 +11,7 @@ avela-color set NAME       a ready set: main colour and parts at once
 avela-color ground NAME    dark or light: the same tones for a dark or a light ground
 avela-color reset          every part follows again
 avela-color mine           the parts get their own colours from before back
-avela-color style NAME     how the icons are drawn: matte, gloss, drawn or glass
+avela-color style NAME     which pack of icons: normal, light, dark or clear
 avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
 avela-color coat NAME      what it is made of: plain, glass or ice
 avela-color look JSON      all of these at once, as session/look.py gives them
@@ -20,11 +20,11 @@ avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
 """
-import base64, colorsys, fcntl, json, os, re, shutil, subprocess, sys, time
+import base64, colorsys, fcntl, glob, json, os, re, shutil, subprocess, sys, tempfile, time
 sys.dont_write_bytecode=True
 import tones
 H=os.path.expanduser; D=os.path.dirname(os.path.realpath(__file__)); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
-STYLES=H('~/.local/share/avela/icons/styles'); LEAF='#9cb44a'      # other ways to draw the icons, one folder each; their default colour
+STYLES=H('~/.local/share/avela/icons/styles'); LEAF='#9cb44a'; VIOLET='#7341b9'      # the packs of icons, one folder each; the default colour of folders, and the one they are painted in
 CONF=H('~/.config/avela-color.json'); BASE='#d3b492'      # colour the masters are drawn in
 # default look, five tones: cream (folders), light olive (accent), green, dark olive, bark (surfaces)
 CREAM,OLIVE,GREEN,MOSS,BARK=('#f0d273', '#c6c452', '#87a52c', '#777b22', '#70601a')
@@ -80,7 +80,7 @@ def conf():
     try: c=json.loads(read(CONF))
     except ValueError: c={}
     if not isinstance(c,dict): c={}
-    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'own':{},'style':'matte','mark':'','coat':'plain','tones':'','ground':'dark','scene':{},'shell':{}}
+    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'own':{},'style':'normal','mark':'','coat':'plain','tones':'','ground':'dark','scene':{},'shell':{}}
     if not ('mode' in c or 'accent' in c or os.path.exists(ST+'/applied')): r.update(mode='auto',tones='natural')      # nobody has chosen anything here yet: match the wallpaper
     r.update({k:v for k,v in c.items() if k in r and type(v) is type(r[k])})
     if r['mode'] not in ('auto','palette','custom'):       # file from the first version
@@ -88,14 +88,14 @@ def conf():
     if r['tones'] not in tones.LOOKS: r['tones']=''       # one colour for everything, as before there were tones
     if r['ground']!='light': r['ground']='dark'
     global LIGHT; LIGHT=r['ground']=='light'
-    if r['style'] not in styles(): r['style']='matte'
+    if r['style'] not in styles(): r['style']=next((n for n in ('clear' if r['style']=='glass' else 'normal',*styles()) if n in styles()),'')      # the packs of earlier versions had other names
     if r['mark'] not in marks(): r['mark']=marks()[0]
     if r['coat'] not in COATS: r['coat']='plain'
     for p in ('parts','own'): r[p]={k:v.lower() for k,v in r[p].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
     return r
-def styles(): return ['matte']+[n for n in ('gloss','drawn','glass') if os.path.isdir(f'{STYLES}/{n}/masters')]
+def styles(): return [n for n in ('normal','light','dark','clear') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
-def marks(): return ['own']*os.path.exists(OWNMARK)+['pear','fold','block','leaf']      # the first one is used until another is chosen
+def marks(): return ['own']*os.path.exists(OWNMARK)+['avela','pear','fold','block','leaf']      # the first one is used until another is chosen
 COATS=('plain','glass','ice')      # what the sign is made of
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
@@ -166,7 +166,7 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-night-forest.jpg') if own and os.path.isfile(f)),'')
+    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-glass-dark.jpg') if own and os.path.isfile(f)),'')      # who had the night forest from before keeps it
 def scene(f):
     """the colours in the wallpaper; of a film those of a picture from its start"""
     if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
@@ -405,7 +405,8 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     def subrgb(m):
         x='%02x%02x%02x'%tuple(map(int,m.groups())); return ';'.join(map(str,fit(ints(M[x]),[ground]))) if x in M else m[0]
     one,two=[fit(new.get(n,ints(acc)),[ground]) for n in ('Color2','Color5')]
-    put(ST+'/terminal-sign',conf().get('mark')=='own' and os.path.isfile(OWNMARK) and pane(OWNMARK,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
+    flat={'own':OWNMARK,'avela':D+'/templates/marks/avela.svg'}.get(conf()['mark'],'')      # a sign of one colour is a pane of glass here, a drawn one the avocado
+    put(ST+'/terminal-sign',os.path.isfile(flat) and pane(flat,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
     ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign'); new=facts(new,one,two)
     if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
 def paint_editor(ansi,page):
@@ -455,7 +456,7 @@ def paint_gtk(acc,text,surface,*_):
 def styled():
     """name -> its place in the theme and its drawing in every style. The place is the same whatever the style, because running programs remember it."""
     r={}
-    for n in styles()[1:]:
+    for n in styles():
         for kind in ('places','mimes','devices','apps','preferences'):
             d=f'{STYLES}/{n}/masters/{kind}/scalable'
             for f in sorted(os.listdir(d)) if os.path.isdir(d) else ():
@@ -463,18 +464,24 @@ def styled():
                 if any(os.path.lexists(f'{ICON}/{d2}/16/{f}') for d2 in ('actions','status')): continue      # the thin signs of toolbars stay thin
                 if (not f.startswith('avela') or f=='avela-settings.svg') and not os.path.lexists(f'{ICON}/logo/64/{f[:-4]}.png'): r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # KDE would take 'avela' for avela-start and avela-trash; a logo that is still in place is a brand
     return r
-def matte(name):
-    p=f'{ICON}/toned/64/{name}.png'      # the logo of a program
-    if os.path.exists(p): return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64"><image width="64" height="64" xlink:href="data:image/png;base64,'+base64.b64encode(open(p,'rb').read()).decode()+'"/></svg>'
-    return next((x for d in ('places','mimes','devices','apps','preferences') for x in [read(f'{ICON}/{d}/scalable/{name}.svg')] if x),'')
+def turn_folders(c,style,only='*'):
+    """the pictures of the folders in this colour: name -> SVG. Clear glass has none to turn."""
+    src=f'{STYLES}/{style}/tint'; r={}
+    if not os.path.isdir(src): return r
+    (h0,l0,s0),(h,l,s)=(colorsys.rgb_to_hls(*rgb(x)) for x in (VIOLET,c))
+    light=max(80,min(150,100+(l-l0)*110)) if style=='normal' else 100; how=f'{light:.0f},{max(0,min(170,100*s/s0)):.0f},{100+(((h-h0)*360+180)%360-180)/1.8:.1f}'
+    with tempfile.TemporaryDirectory(dir=ST) as d:
+        subprocess.run(['magick','mogrify','-path',d,'-modulate',how,'-define','png:exclude-chunks=date,time','-strip',*sorted(glob.glob(f'{src}/{only}.png'))],capture_output=True)
+        for f in os.listdir(d): r[f[:-4]]='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64"><image width="64" height="64" xlink:href="data:image/png;base64,'+base64.b64encode(open(f'{d}/{f}','rb').read()).decode()+'"/></svg>'
+    return r
 def paint_style(folders,own,style):
     """these lie in the theme's first folders, so they are found before the others"""
-    c,mine=hue(own)
-    if own.startswith('tone'): full=dress(c); sub=lambda x: full(x,kind,name)
-    else: swp=swap(mapper(LEAF if c==AVO and not mine else c,1.75,True)[0]); known={}; sub=lambda x: known.get(x) or known.setdefault(x,swp(x))
+    c,mine=hue(own); c=LEAF if c==AVO and not mine else c; mine=turn_folders(c,style) if folders else {}
+    if folders:       # the chooser shows a folder of every pack in the same colour
+        for n in styles(): put(f'{STYLES}/{n}/folder.svg',turn_folders(c,n,'folder').get('folder') or read(f'{STYLES}/{n}/masters/places/scalable/folder.svg'))
     for name,(kind,by) in styled().items():
         if (kind!='places')==folders: continue
-        t=sub(read(by[style])) if style in by else matte(name) or sub(read(next(iter(by.values()))))
+        src=by.get(style) or next(iter(by.values())); t=mine.get(os.path.basename(os.path.realpath(src))[:-4]) or read(src)
         p=f'{ICON}/Style/{kind}/scalable/{name}.svg'
         if t!=read(p): put(p,t)
         q=f'{ICON}/{kind}/scalable/{name}.svg'      # GTK does not look into the first folders
@@ -507,10 +514,10 @@ def paint_icons(folders,own,style):
     for p in png: p.wait()
     paint_style(folders,own,style)
     if not folders:
-        brands(style); t=read(f'{ICON}/Style/apps/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
+        brands(style); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
         if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
-        for f in ('avela-trash.svg','avela-trash-full.svg'): put(H('~/.local/share/icons/hicolor/scalable/apps/')+f,style!='matte' and read(f'{ICON}/Style/places/scalable/user{f[5:]}') or sub(tpl('hicolor/'+f)))
+        for f in ('avela-trash.svg','avela-trash-full.svg'): put(H('~/.local/share/icons/hicolor/scalable/apps/')+f,read(f'{ICON}/Style/places/scalable/user{f[5:]}') or sub(tpl('hicolor/'+f)))
 def paint_signs(text):
     """the thin signs of the bar; KDE programs give them their text colour themselves, others take what is in the file"""
     c=hx([x/255 for x in written(text)]) if text else hx([x/255 for x in day([240,234,226])])
@@ -633,12 +640,12 @@ def locker(f):
     have=dict(re.findall(r'(?m)^(avela\w+)=(.*)',section(read(H('~/.config/kscreenlockerrc')),'[Greeter][LnF][General]')))
     for k,v in (('avelaPicture',f if os.path.isfile(f) else ''),('avelaSign',f'{ST}/marks/{(k:=conf())["mark"]}'+('' if k['coat']=='plain' else '-'+k['coat'])+'.svg'),('avelaName',pwd.getpwuid(os.getuid()).pw_gecos.split(',')[0]),*surface()):
         if have.get(k,'')!=v: run('kwriteconfig6','--file','kscreenlockerrc','--group','Greeter','--group','LnF','--group','General','--key',k,'--',v)
-def forest(f):
-    """the picture, or the night forest when there is none"""
-    return next((x for x in (f,D+'/../assets/wallpapers/avela-night-forest.jpg',H('~/.local/share/wallpapers/avela-night-forest.jpg')) if os.path.isfile(x)),'')
+def given(f):
+    """the picture, or our dark glass when there is none"""
+    return next((x for x in (f,D+'/../assets/wallpapers/avela-glass-dark.jpg',H('~/.local/share/wallpapers/avela-glass-dark.jpg')) if os.path.isfile(x)),'')
 def plasma(f):
     """gives KDE's own login screen the wallpaper, blurred and a little darker, when session/login.sh made a place for it"""
-    f=forest(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
+    f=given(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
     if not f or not os.access(PLASMA,os.W_OK): return
     subprocess.run(['magick',f+'[0]','-auto-orient','-resize','640x640>','-blur','0x5','-resize','300%','-fill','#161514','-colorize','10','-strip','-quality','92',tmp],capture_output=True)
     if os.path.exists(tmp): os.chmod(tmp,0o644); os.replace(tmp,PLASMA+'/login.jpg')
@@ -654,7 +661,7 @@ def login(f=''):
         if ok: os.chmod(tmp,0o644); os.replace(tmp,f'{LOGIN}/{name}')
         elif os.path.exists(tmp): os.remove(tmp)
         return f'{LOGIN}/{name}' if ok else ''
-    f=forest(f)
+    f=given(f)
     if f: pic=small(f,'picture.jpg','1920x1920>')
     for x in (H('~/.face'),H('~/.face.icon'),'/var/lib/AccountsService/icons/'+u.pw_name):
         if os.path.isfile(x): face=small(x,'face.png','256x256^'); break
