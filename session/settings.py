@@ -40,12 +40,12 @@ def props(path, iface, *names):
     try: return [json.loads(x)['data'] for x in r if x]
     except ValueError: return []
 def devices():
-    """[path, is it a touchpad]"""
+    """[path, is it a touchpad], real mice before what only counts as one, such as the receiver of a keyboard"""
     r = []
-    for n in (props(AT + 'Manager', 'org.kde.KWin.InputDeviceManager', 'devicesSysNames') or [[]])[0]:
-        p = props(f'{AT}/{n}', 'org.kde.KWin.InputDevice', 'pointer', 'touchpad')
-        if len(p) == 2 and any(p): r.append((f'{AT}/{n}', p[1]))
-    return r
+    for n in (props(AT, 'org.kde.KWin.InputDeviceManager', 'devicesSysNames') or [[]])[0]:
+        p = props(f'{AT}/{n}', 'org.kde.KWin.InputDevice', 'pointer', 'touchpad', 'supportsPointerAcceleration')
+        if len(p) == 3 and any(p[:2]): r.append((not p[2], f'{AT}/{n}', p[1]))
+    return [x[1:] for x in sorted(r, key=lambda x: x[0])]
 def device(touchpad, **values):
     sig = {bool: 'b', float: 'd'}
     for path, pad in devices():
@@ -125,7 +125,7 @@ def info():
     if not gpu or 'failed' in gpu: gpu = ', '.join(re.findall(r'(?:VGA|3D|Display)[^"]*" "[^"]*" "([^"]*)"', out('lspci', '-mm')))
     ver = re.search(r'\d+\.\d+\.\d+', out('kwin_wayland', '--version'))
     return [['Computer', platform.node()], ['System', name[1] if name else ''], ['Processor', re.sub(r'\((R|TM)\)', '', cpu[1]) if cpu else ''], ['Graphics', gpu], ['Memory', f'{int(mem[1]) / 1048576:.0f} GB' if mem else ''],
-            ['Disk', f'{(st.f_blocks - st.f_bfree) * st.f_frsize / 1e9:.0f} / {st.f_blocks * st.f_frsize / 1e9:.0f} GB'], ['Kernel', platform.release()], ['KWin', ver[0] if ver else ''], ['Uptime', f'{up // 3600} h {up % 3600 // 60} min']]
+            ['Disk', f'{(st.f_blocks - st.f_bfree) * st.f_frsize / 2**30:.0f} / {(st.f_blocks - st.f_bfree + st.f_bavail) * st.f_frsize / 2**30:.0f} GB'], ['Kernel', platform.release()], ['KWin', ver[0] if ver else ''], ['Uptime', f'{up // 3600} h {up % 3600 // 60} min']]
 def pictures():
     """[file, small picture]: Avela's own, your pictures, then those of the system"""
     good = ('.png', '.jpg', '.jpeg', '.webp', '.jxl', '.avif'); r = []

@@ -10,12 +10,14 @@ SetPage {
     property string raw: ""
     property string error: ""
     property string good: ""
+    property string wrong: ""      // the service could not be installed or started
     property string open: ""       // the printer whose choices are shown
     property bool adding: false
     property bool looked: false    // the search has answered
     property var found: []
     readonly property var help: SetHelp.printers
-    readonly property string todo: !d.arch ? "" : d.service === "missing" ? "sudo pacman -S cups && sudo systemctl enable --now cups.service" : d.service === "off" ? "sudo systemctl enable --now cups.service" : ""
+    readonly property var admin: SetHelp.admin
+    readonly property string todo: !d.arch ? "" : d.service === "missing" ? "sudo pacman -Syu --needed cups && sudo systemctl enable --now cups.service" : d.service === "off" ? "sudo systemctl enable --now cups.service" : ""
     function look() { if (!help.now) help.run(["list"]) }
     function act(...args) { error = ""; good = ""; help.run(args) }
     function search() { found = []; looked = false; SetHelp.search.run(["found"]) }
@@ -31,15 +33,22 @@ SetPage {
             const text = JSON.stringify([d.service, d.printers, d.jobs]); if (text !== pg.raw) { pg.raw = text; pg.d = d }      // what has not changed stays as it is, the keyboard too
         }
     }
+    Connections { target: pg.admin; function onSaid(args, d) { pg.wrong = d.error ?? ""; pg.look() } }
     Connections { target: SetHelp.search; function onSaid(args, d) { pg.looked = true; pg.found = d.found ?? []; if (d.error) pg.error = d.error } }
 
     SetCard {
         visible: pg.d.service === "missing" || pg.d.service === "off"
         SetEmpty {
             icon: "printer"; title: pg.d.service === "off" ? T.tr("The print service is not running") : T.tr("Printing is not set up on this computer")
-            text: pg.d.service === "off" ? T.tr("CUPS is installed but turned off. Once it is started, your printers appear here by themselves.") : T.tr("The print service CUPS is missing. Install the package cups and start its service, then your printers appear here by themselves.")
+            text: pg.d.service === "off" ? T.tr("CUPS is installed but turned off. Once it is started, your printers appear here by themselves.") : T.tr("The print service CUPS is missing. Once it is there and started, your printers appear here by themselves.")
         }
-        SetCommand { text: pg.todo }
+        SetNote { text: T.tr(pg.wrong) }
+        SetWait { visible: pg.admin.working; step: pg.admin.step; word: T.tr("This takes a few seconds") }
+        SetWays {
+            visible: pg.todo !== "" && !pg.admin.working; word: pg.d.service === "off" ? T.tr("Start it now") : T.tr("Install it now"); command: pg.todo
+            about: pg.d.service === "off" ? T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.") : T.tr("sudo means: with the rights of the administrator. pacman -Syu brings the system up to date and installs the package, && goes on when that went well, and systemctl starts the service.")
+            onDone: { pg.wrong = ""; pg.admin.run(pg.d.service === "off" ? ["start", "cups"] : ["install", "cups"]) }
+        }
     }
     SetNote { text: T.tr(pg.error) }
     SetNote { bad: false; text: T.tr(pg.good) }

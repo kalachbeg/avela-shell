@@ -95,7 +95,7 @@ PanelWindow {
         const i = slots[key] ?? 0; folder.origin = Qt.point(left + (i % columns + .5) * cw, top + (Math.floor(i % per / columns) + .5) * ch - 15); power.sure = ""; folder.key = key
     }
     function hit(key, art) { if (PadStore.folders[key]) show(key); else run(key, art) }
-    function run(id, art) { const a = PadStore.byId[id]; if (!a) return; if (art && Theme.pace > 0) swell.from(id, art); Ui.close(); a.execute() }
+    function run(id, art) { const a = PadStore.byId[id]; if (!a) return; if (art && Theme.pace > 0) swell.from(id, art); Ui.close(); Start.app(a) }
 
     function menuFor(id, p, inside, byKey) {
         power.sure = ""
@@ -103,7 +103,7 @@ PanelWindow {
         if (f) { menu.show(p, [{ text: T.tr("Open folder"), icon: "document-open-symbolic", run: () => show(id) }, { text: T.tr("Rename"), icon: "document-edit-symbolic", run: () => { show(id); folder.name() } }, null, { text: T.tr("Undo folder"), icon: "edit-undo-symbolic", run: () => { soft(); PadStore.undo(id) } }], byKey); return }
         if (!a) return
         const pinned = Pins.ids.includes(id), hidden = PadStore.hidden.includes(id), l = [{ text: T.tr("Start"), icon: "media-playback-start-symbolic", run: () => run(id) }]
-        for (const x of a.actions.slice(0, 5)) l.push({ text: x.name, icon: "go-next-symbolic", run: () => { Ui.close(); x.execute() } })
+        for (const x of a.actions.slice(0, 5)) l.push({ text: x.name, icon: "go-next-symbolic", run: () => { Ui.close(); Start.app(a, x) } })
         l.push(null, { text: pinned ? T.tr("Remove from dock") : T.tr("Keep in dock"), icon: pinned ? "window-unpin-symbolic" : "window-pin-symbolic", run: () => Pins.toggle(id) })
         if (inside) l.push({ text: T.tr("Remove from folder"), icon: "edit-undo-symbolic", run: () => { soft(); PadStore.takeOut(inside, id); if (!PadStore.folders[inside]) folder.key = "" } })
         l.push({ text: hidden ? T.tr("Show again") : T.tr("Hide"), icon: hidden ? "view-visible-symbolic" : "view-hidden-symbolic", run: () => { soft(); PadStore.hide(id, !hidden) } })

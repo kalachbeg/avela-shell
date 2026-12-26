@@ -15,7 +15,7 @@ SetPage {
     Binding { target: pg.wifi; property: "scannerEnabled"; value: true; when: pg.wifiOn }
     readonly property var strength: ["none", "weak", "ok", "good", "excellent"]
     function signal(n) { return "network-wireless-signal-" + strength[Math.max(0, Math.min(4, Math.ceil(n.signalStrength * 4)))] + "-symbolic" }
-    SetCard { visible: !pg.there; SetEmpty { icon: "network-wired"; title: T.tr("The network service is not running"); text: T.tr("Avela uses NetworkManager. Once it is started, cables and networks appear here.") } }
+    SetCard { visible: !pg.there; SetEmpty { icon: "network-wired"; title: T.tr("The network service is not running"); text: T.tr("Avela uses NetworkManager. Once it is started, cables and networks appear here.") } SetGet { service: "network"; unit: "NetworkManager" } }
     Rectangle {      // how you are connected, in one look
         visible: pg.there; Layout.fillWidth: true; implicitHeight: 88; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, pg.joined.length ? .22 : 0) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(pg.joined.length ? Theme.accent : Theme.ink, pg.joined.length ? .24 : .055) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .055) } }
@@ -62,5 +62,6 @@ SetPage {
             }
         }
     }
+    SetCard { visible: pg.there && !!pg.wifi; SetLine { icon: "network-wireless"; text: T.tr("Other networks"); sub: T.tr("Hidden ones, and those with a user name, as at a university"); SetPill { text: T.tr("Open KDE's page"); onHit: Quickshell.execDetached(["kcmshell6", "kcm_networkmanagement"]) } } }
     SetVpn { visible: pg.there }
 }

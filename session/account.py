@@ -27,18 +27,24 @@ def tell(what, value):
     code, _, err = run('busctl', '--system', '--timeout=120', 'call', BUS, at, BUS + '.User', what, 's', value, wait=130)
     if code: raise Trouble('You need to be allowed to do this. Nothing was changed.' if re.search('denied|authori', err, re.I) else 'That did not work.')
 
+# offered as well, though they still have to be made ready
+MORE = 'tr_TR da_DK en_US en_GB de_DE sv_SE nb_NO nn_NO fi_FI is_IS nl_NL fr_FR es_ES it_IT pt_PT pt_BR pl_PL cs_CZ ru_RU uk_UA el_GR ja_JP ko_KR zh_CN'.split()
+NAMES = {'da': 'Dansk', 'tr': 'Türkçe', 'en': 'English', 'de': 'Deutsch', 'sv': 'Svenska', 'nb': 'Norsk bokmål', 'nn': 'Norsk nynorsk', 'fi': 'Suomi', 'is': 'Íslenska', 'nl': 'Nederlands', 'fr': 'Français', 'es': 'Español', 'it': 'Italiano', 'pt': 'Português', 'pl': 'Polski', 'cs': 'Čeština', 'ru': 'Русский', 'uk': 'Українська', 'el': 'Ελληνικά', 'ar': 'العربية', 'ja': '日本語', 'ko': '한국어', 'zh': '中文'}
 def languages():
     """[id, its own name] of those the system has made ready"""
-    names = {'da': 'Dansk', 'tr': 'Türkçe', 'en': 'English', 'de': 'Deutsch', 'sv': 'Svenska', 'nb': 'Norsk bokmål', 'nn': 'Norsk nynorsk', 'fi': 'Suomi', 'is': 'Íslenska', 'nl': 'Nederlands', 'fr': 'Français', 'es': 'Español', 'it': 'Italiano', 'pt': 'Português', 'pl': 'Polski', 'cs': 'Čeština', 'ru': 'Русский', 'uk': 'Українська', 'el': 'Ελληνικά', 'ar': 'العربية', 'ja': '日本語', 'ko': '한국어', 'zh': '中文'}; r = {}
+    r = {}
     for l in run('locale', '-a')[1].split():
         m = re.fullmatch(r'([a-z]{2,3})_([A-Z]{2})\.utf-?8(@\w+)?', l, re.I)
-        if m: r[f'{m[1]}_{m[2]}.UTF-8{m[3] or ""}'] = f'{names.get(m[1], m[1])} ({m[2]}{m[3] or ""})'
+        if m: r[f'{m[1]}_{m[2]}.UTF-8{m[3] or ""}'] = f'{NAMES.get(m[1], m[1])} ({m[2]}{m[3] or ""})'
     return sorted(([k, v] for k, v in r.items()), key=lambda x: x[1].lower())
+def more(ready):
+    if not (os.path.exists('/etc/locale.gen') and os.path.exists('/usr/bin/locale-gen')): return []
+    return [[l + '.UTF-8', f'{NAMES[l[:2]]} ({l[3:]})', l in ('tr_TR', 'da_DK', 'en_US')] for l in MORE if l + '.UTF-8' not in [x[0] for x in ready]]
 def info():
     code, out, _ = run('getent', 'passwd', str(os.getuid())); full = (out.split(':') + [''] * 5)[4].split(',')[0].strip()
     chosen = programs.groups(programs.read(LANGUAGE)).get('Formats', {}).get('LANG', '')
     now = os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or ''
-    return {'user': ME.pw_name, 'name': full or ME.pw_name, 'service': bool(account()), 'face': any(os.path.isfile(f) for f in FACES), 'wallet': os.path.exists(HOME + '/.local/share/kwalletd/kdewallet.kwl'), 'languages': languages(), 'language': chosen, 'now': re.sub(r'(?i)\.utf-?8', '.UTF-8', now)}
+    return {'user': ME.pw_name, 'name': full or ME.pw_name, 'service': bool(account()), 'face': any(os.path.isfile(f) for f in FACES), 'wallet': os.path.exists(HOME + '/.local/share/kwalletd/kdewallet.kwl'), 'languages': (l := languages()), 'more': more(l), 'language': chosen, 'now': re.sub(r'(?i)\.utf-?8', '.UTF-8', now)}
 
 def name(n):
     n = ' '.join(n.split())

@@ -44,6 +44,8 @@ SetPage {
             if (args[0] === "check") { pg.tell(); if (pg.then) { pg.then = false; pg.sure = pg.waiting > 0 && !pg.d.error } }
         }
     }
+    property string wrong: ""         // the part of the administrator could not be set up
+    Connections { target: SetHelp.admin; function onSaid(args, a) { pg.wrong = a.error ?? ""; job.seek(); pg.look("state") } }
     PackageJob {
         id: job; kind: "update"
         onRunningChanged: if (running) { pg.tell(); if (pg.also) { pg.also = false; pg.look("flatpak") } }
@@ -51,13 +53,7 @@ SetPage {
     }
 
     // ---- a box with something to type
-    component Command: Rectangle {
-        id: cmd; property string text
-        visible: text !== ""; Layout.fillWidth: true; implicitHeight: Math.max(48, line.implicitHeight + 24); radius: 14; color: Qt.alpha(Theme.ink, .06)
-        TextEdit { id: line; anchors { left: parent.left; leftMargin: 16; right: copy.left; rightMargin: 12; verticalCenter: parent.verticalCenter } readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; text: cmd.text; color: Theme.ink; selectionColor: Theme.fill; font { family: "monospace"; pixelSize: 13 } Accessible.name: text }
-        SetPill { id: copy; property bool did: false; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: did ? T.tr("Copied") : T.tr("Copy"); on: did; onHit: { Quickshell.clipboardText = cmd.text; did = true; ago.restart() }
-            Timer { id: ago; interval: 1800; onTriggered: copy.did = false } }
-    }
+    component Command: SetCommand { hint: "" }
     component Words: Text { visible: text !== ""; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Theme.ink; font.pixelSize: 13; lineHeight: 1.2; Accessible.role: Accessible.StaticText; Accessible.name: text }
 
     // ---- how it stands, and the one button
@@ -169,8 +165,10 @@ SetPage {
 
     SetCard {      // the part that needs root is not there
         icon: "dialog-password"; title: T.tr("Installing is not set up yet"); visible: pg.known && pg.s.pacman && !pg.s.root && pg.d.packages.length > 0
-        Words { text: T.tr("Avela can show you the updates. To install them it needs a small part that belongs to the administrator. Type this in a terminal, it asks for your password:") }
-        Command { text: "sudo " + Prefs.folder + "/session/root/setup" }
+        Words { text: T.tr("Avela can show you the updates. To install them it needs a small part that belongs to the administrator.") }
+        SetNote { text: T.tr(pg.wrong) }
+        SetWait { visible: SetHelp.admin.working; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
+        SetWays { visible: !SetHelp.admin.working; word: T.tr("Set it up"); command: "sudo " + Prefs.folder + "/session/root/setup"; about: T.tr("sudo means: with the rights of the administrator. setup copies two files to where only the administrator can change them."); onDone: { pg.wrong = ""; SetHelp.admin.run(["add", "updates"]) } }
     }
     SetCard {
         icon: "view-pim-news"; title: T.tr("News about updates"); sub: T.tr("From archlinux.org, in English. Read it before you install."); visible: (pg.d.news ?? []).length > 0 && !pg.busy

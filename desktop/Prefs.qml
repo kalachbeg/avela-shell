@@ -12,6 +12,7 @@ Singleton {
     property alias previews: store.previews
     property alias magnify: store.magnify
     property alias weather: store.weather
+    property alias charge: store.charge
     property alias fall: store.fall
     readonly property bool night: Night.on
     readonly property string warmth: Night.warmth
@@ -42,6 +43,7 @@ Singleton {
             property bool previews: true         // pictures of the windows above the dock
             property bool magnify: false         // icons in the dock grow under the pointer
             property string weather: "off"       // off, snow, rain
+            property bool charge: true           // battery of mouse, keyboard ... in the bar
             property string fall: "normal"       // light, normal, heavy: how much of it
             property bool quiet: false           // do not disturb
             property bool icons: true            // files on the desktop

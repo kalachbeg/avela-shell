@@ -11,7 +11,7 @@ Thank you for helping. Small things count: a clear bug report, a better word in 
 
 **Try your version**
 
-Avela has two parts: a layer on top of Plasma (`shell`, `widgets`, `theme`) and a session with a shell of its own (`desktop`, `session`). Colours, icons and translations belong to both.
+Avela has two parts: a layer on top of Plasma (`shell`, `widgets`, `theme`) and a desktop of its own (`desktop`, `session`), written with Quickshell. Colours, icons and translations belong to both, and so does KWin: it manages the windows, Avela never does. What a window rule, a KWin setting or a KDE service can already do is not built again here.
 
 The layer on Plasma:
 
@@ -21,7 +21,7 @@ systemctl --user restart plasma-plasmashell
 journalctl --user -u plasma-plasmashell -f      # messages from the widgets
 ```
 
-The shell of the session runs from your clone, without installing Avela. You need `quickshell` 0.3 or newer, KWin and `bubblewrap`:
+Avela's own desktop runs from your clone, without installing Avela. You need `quickshell` 0.3 or newer, KWin and `bubblewrap`:
 
 ```sh
 session/avela-session 1600x900                  # in a window; changed settings are forgotten when you close it
@@ -35,11 +35,15 @@ bin/avela shell off                             # goes back at once
 journalctl --user -u avela-shell -f             # messages from the shell
 ```
 
-The session is young. Save your work before the second way, and say in the pull request which of them you used.
+It is young. Save your work before the second way, and say in the pull request which of them you used.
 
 **Good to know**
 
-- Calm first: no neon, no fast movement, one clear choice per row.
+- Calm first: no neon, no fast movement, one clear choice per row. New things look like their neighbours.
+- Think of someone who came from Windows last week. A setting has a button and plain words; where only a command helps, show it ready to copy and say what it does.
+- Light: nothing measures, asks or draws while nobody looks at it. A panel that is closed costs nothing.
+- Nothing goes online unless the user asked for it.
+- What needs root is a small program of its own with a `setup` that also takes it away, like `session/root` and `session/remove`. It checks what it is given, does one thing and asks through polkit.
 - User-facing text goes through `T.tr("English text")`, with translations in `shell/I18n.js`. A new language is a new column.
 - Icons are drawn in code in `icons/`. No logos of other projects in this repository.
 - Removing files in scripts: write `"${name:?}/…"`, so an empty variable can never hit the wrong folder.
@@ -53,10 +57,10 @@ The session is young. Save your work before the second way, and say in the pull 
 | `color` | the colour engine and its templates |
 | `icons` | icon drawings and the theme builder |
 | `theme` | Plasma panel and popup backgrounds |
-| `desktop` | the shell of the Avela session, in Quickshell |
-| `session` | starts the session; small helpers behind its pages, login screen |
+| `desktop` | Avela's own desktop, in Quickshell: bar, dock, panels, settings |
+| `session` | starts that desktop; small helpers behind its pages, the parts that need root, login screen |
 | `lockscreen` | Avela's face for KDE's lock screen |
-| `lib` | panel layout, shared script functions, installer parts for session and login screen |
+| `lib` | panel layout, shared script functions, installer parts for the desktop of its own, login screen and updates |
 | `systemd` | user services |
 | `assets`, `docs` | logo, wallpapers and mascot; pictures for the README |
 

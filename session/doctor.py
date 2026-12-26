@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Looks for what is wrong with this computer. Nothing is changed by looking, and only "internet" goes online.
-doctor.py check TOPIC...    one line of JSON for each: {"topic", "results": [{"state", "text", "hint", "args", "fix", "page", "command", "private"}]}
+doctor.py check TOPIC...    one line of JSON for each: {"topic", "results": [{"state", "text", "hint", "args", "fix", "page", "command", "admin", "private"}]}
                             sound internet bluetooth screen printing disk slow programs
                             state is ok, info, warn, bad or unknown; %1 in the text stands for the first of args; private: args may hold personal names
 doctor.py fix WHAT [ARG]    one small change that can be taken back; {} or {"error"}
@@ -30,9 +30,9 @@ def read(p):
 def names(p):
     try: return sorted(os.listdir(p))
     except OSError: return []
-def say(state, text, hint='', *args, fix=None, page='', command='', private=False):
-    """fix is (words on the button, WHAT, ARG...)"""
-    return dict(state=state, text=text, hint=hint, args=[str(a) for a in args], fix=fix and {'text': fix[0], 'do': list(fix[1:])}, page=page, command=command, private=private)
+def say(state, text, hint='', *args, fix=None, page='', command='', admin=(), private=False):
+    """fix is (words on the button, WHAT, ARG...); admin is what session/admin.py does in place of the command"""
+    return dict(state=state, text=text, hint=hint, args=[str(a) for a in args], fix=fix and {'text': fix[0], 'do': list(fix[1:])}, page=page, command=command, admin=list(admin), private=private)
 def unit(name, *user):
     """active, inactive, failed, or missing; empty when systemd does not answer"""
     t = out('systemctl', *user, 'show', '-p', 'LoadState', '-p', 'ActiveState', name); v = dict(l.split('=', 1) for l in t.splitlines() if '=' in l)
@@ -105,7 +105,7 @@ def internet():
     if not shutil.which('nmcli'): return [say('unknown', 'The network could not be checked', 'The program %1 is missing.', 'nmcli')]
     end, t = run('nmcli', '-t', '-f', 'TYPE,STATE,DEVICE', 'device')
     if end is None: return [say('unknown', 'The network could not be checked', 'It did not answer in time.')]
-    if end: return [say('bad', 'The network service is not running', 'Restart the computer. If that does not help, start the service in a terminal:', command='sudo systemctl enable --now NetworkManager')]
+    if end: return [say('bad', 'The network service is not running', 'Without it there is no connection at all.', command='sudo systemctl enable --now NetworkManager', admin=['start', 'network'])]
     devs = [l.split(':', 2) for l in t.splitlines() if l.count(':') >= 2]
     cable, wifi = [d for d in devs if d[0] == 'ethernet'], [d for d in devs if d[0] == 'wifi']; on = [d for d in devs if d[0] in ('ethernet', 'wifi', 'gsm', 'cdma', 'bt') and d[1].split(' ')[0] == 'connected']
     if not cable and not wifi and not on: return [say('bad', 'No network card was found', 'If it is a USB one, plug it in again. After an update of the system a restart may be needed.')]
@@ -135,7 +135,7 @@ def internet():
     if state == 'portal': r.append(say('bad', 'This network wants you to log in first', 'Open the browser and go to any page. The login page of the hotel, train or café should appear.', fix=('Open the browser', 'browser')))
     elif named and (beyond or state == 'full'):
         r.append(say('ok', 'The internet answers')); d = far_clock(host)
-        if d is not None and abs(d) > 300: r.append(say('bad', 'The clock of this computer is wrong', 'Many pages refuse to open then. Let the clock set itself, in a terminal:', command='sudo timedatectl set-ntp true'))
+        if d is not None and abs(d) > 300: r.append(say('bad', 'The clock of this computer is wrong', 'Many pages refuse to open then. The clock can set itself.', command='sudo timedatectl set-ntp true', admin=['clock']))
     elif vpn: r.append(say('bad', 'The internet does not answer, and a VPN is on', 'Turn the VPN off and check again.', page='network'))
     elif beyond or state == 'full': r.append(say('bad', 'The internet is there, but names of pages are not found', 'Turn the connection off and on again. If that does not help, restart the router.', page='network'))
     elif not routes: r.append(say('bad', 'The router gave this computer no way out', 'Turn the connection off and on again. If that does not help, restart the router.', page='network'))
@@ -149,8 +149,8 @@ def bluetooth():
     cards = [n for n in names(SYS + '/class/bluetooth') if re.fullmatch(r'hci\d+', n)]; b = blocked('bluetooth'); service = unit('bluetooth.service')
     if b == 'hard': return [say('bad', 'Bluetooth is switched off on the computer itself', 'Look for a switch at the side, or a key with an aerial or an aeroplane on it.')]
     if not cards and not b: return [say('info', 'No Bluetooth was found in this computer', 'A small USB adapter adds it. If it was there before, turn the computer all the way off and on again.')]
-    if service == 'missing': return [say('bad', 'The Bluetooth service is not installed', 'Install it in a terminal:', command='sudo pacman -S bluez && sudo systemctl enable --now bluetooth' if shutil.which('pacman') else '')]
-    if service and service != 'active': return [say('bad', 'The Bluetooth service is not running', 'Start it in a terminal:', command='sudo systemctl enable --now bluetooth')]
+    if service == 'missing': return [say('bad', 'The Bluetooth service is not installed', '', command='sudo pacman -Syu --needed bluez && sudo systemctl enable --now bluetooth' if shutil.which('pacman') else '', admin=['install', 'bluez'])]
+    if service and service != 'active': return [say('bad', 'The Bluetooth service is not running', '', command='sudo systemctl enable --now bluetooth', admin=['start', 'bluetooth'])]
     if b == 'soft': return [say('bad', 'Bluetooth is switched off', '', fix=('Turn Bluetooth on', 'bluetooth-on'))]
     on = [bus('/org/bluez/' + c, 'org.bluez.Adapter1', 'Powered', 'org.bluez') for c in cards]
     if 'true' not in on: return [say('bad', 'Bluetooth is switched off', '', fix=('Turn Bluetooth on', 'bluetooth-on'))] if 'false' in on else [say('unknown', 'Bluetooth did not answer')]
@@ -296,7 +296,7 @@ def slow():
 
 def failed(*user):
     d = table('systemctl', *user, 'list-units', '--failed', '-o', 'json', '--no-pager')
-    return None if d is None else sorted({re.sub(r'@.*', '', u['unit'].rsplit('.', 1)[0]) for u in d if not u['unit'].startswith(('app-', 'drkonqi'))})
+    return None if d is None else sorted({re.sub(r'@.*', '', u['unit'].rsplit('.', 1)[0]) for u in d if not u['unit'].startswith(('app-', 'drkonqi', 'avela-weather.'))})
 def programs():
     r = []; d = table('python3', '-I', HERE + '/crash.py', 'list', wait=6)
     if not isinstance(d, dict) or not d.get('sees'): r.append(say('unknown', 'Programs that closed by themselves could not be looked up', 'Your account may not read the journal of the system.'))

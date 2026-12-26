@@ -51,8 +51,9 @@ PanelWindow {
             Icon { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: 30; name: "edit-paste-symbolic"; fallback: "edit-paste"; opacity: .3 }
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: find.text ? T.tr("No results") : T.tr("What you copy shows up here until you log out."); color: Theme.soft; font.pixelSize: 13 }
         }
+        Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 12 } visible: win.shown.length > 0; text: T.tr("Click one, then paste it with Ctrl+V"); color: Theme.dim; font.pixelSize: 12 }
         ListView {
-            id: list; anchors { fill: parent; topMargin: 102; leftMargin: 16; rightMargin: 16; bottomMargin: 16 } clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
+            id: list; anchors { fill: parent; topMargin: 102; leftMargin: 16; rightMargin: 16; bottomMargin: 40 } clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel { values: win.shown; objectProp: "id" }
             displaced: Transition { Glide { property: "y" } }
             delegate: Rectangle {

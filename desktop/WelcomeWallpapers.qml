@@ -8,7 +8,7 @@ GridView {
     id: grid
     readonly property string current: Prefs.wallpaper || Picture.source.toString().replace("file://", "")
     readonly property string folder: Theme.home + "/.local/share/wallpapers"
-    function title(f) { const n = f.replace(/^.*\/avela-|\.\w+$/g, "").replace(/-/g, " "); return n.charAt(0).toUpperCase() + n.slice(1) }
+    function title(f) { return Picture.named(f.replace(/^.*\/|\.\w+$/g, "")) }
     function pick(f) { if (f === current) return; Prefs.set("wallpaper", f) }      // the colours follow by themselves
     Process {
         running: true; command: ["find", grid.folder, "-maxdepth", "1", "-type", "f", "(", "-name", "avela-*.jpg", "-o", "-name", "avela-*.png", ")", "-printf", "%f\\n"]

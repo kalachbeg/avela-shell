@@ -12,7 +12,16 @@ R=${AVELA_ROOT:-}; if [ -n "$R" ]; then root=(env "AVELA_ROOT=$R"); elif [ "$(id
 to=/usr/share/avela conf=$HOME/.config
 
 if [ "$what" = off ]; then
-  by_root session session/system.sh remove
+  stays=
+  if "${root[@]}" true; then by_root session session/system.sh remove
+  else      # nobody who may do that
+    session/system.sh idle || exit 1
+    stays=$(session/system.sh left)
+    if [ -n "$stays" ]; then
+      say "These belong to the whole computer. Only an administrator can remove them, so they stay for now:"; while IFS= read -r l; do note "$l"; done <<< "$stays"
+      ask "Remove only your own part of Avela now?" || { echo "Nothing was changed." >&2; exit 1; }
+    fi
+  fi
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
   session/motion.sh off || true; session/glass.sh off || true
   # a shell that was kept for every login
@@ -23,7 +32,8 @@ if [ "$what" = off ]; then
   if [ -L "$data/plasma/shells/avela.lock" ] && [ ! -e "$conf/systemd/user/plasma-kwin_wayland.service.d/avela-lock.conf" ]; then rm -f "$data/plasma/shells/avela.lock"; fi      # its face for the lock screen
   if [ ! -e "$state/installed" ]; then drop_look; fi      # else they belong to Avela on Plasma too
   systemctl --user daemon-reload 2>/dev/null || true; kbuildsycoca6 >/dev/null 2>&1 || true
-  say "The Avela session is removed. Plasma was not changed."
+  if [ -z "$stays" ]; then say "The Avela session is removed. Plasma was not changed."
+  else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away, as administrator: sudo $PWD/session/system.sh remove"; fi
   note "Installed packages stay, and so do your own notes, folders and settings of Avela in ~/.config (avela-*)."
   exit 0
 fi
