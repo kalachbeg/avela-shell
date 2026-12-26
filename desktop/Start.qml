@@ -1,0 +1,23 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Every program that the shell starts goes through here.
+Singleton {
+    // as a service the shell gives each one a unit of its own, as KDE does: it does not end with the shell, and when the memory runs out only the greedy one is closed
+    readonly property bool units: Quickshell.env("AVELA_UNITS") === "1"
+    function run(id, command, folder) {
+        const name = id.replace(/[^A-Za-z0-9:_.]/g, c => "\\x" + c.charCodeAt(0).toString(16).padStart(2, "0")).slice(0, 150)
+        Quickshell.execDetached({ command: units ? ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "--unit=app-avela-" + name + "-" + Date.now().toString(36) + ".scope", "--", ...command] : command, workingDirectory: folder ?? "" })
+    }
+    // a: an entry of the menu; act: one of its actions
+    function app(a, act) {
+        if (!a) return
+        // the entry may belong to an older Avela with other settings
+        if (a.id === "avela-settings") { Windows.starts(a.id); Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings"]); return }
+        const c = Array.from((act ?? a).command)
+        if (!c.length) return
+        if (a.runInTerminal && !act) run(a.id, ["python3", "-I", Prefs.folder + "/session/terminal.py", "run", ...c], a.workingDirectory)
+        else { if (!act) Windows.starts(a.id); run(a.id, c, a.workingDirectory) }
+    }
+}

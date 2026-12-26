@@ -10,6 +10,8 @@ SetPage {
     property bool looked: false
     property string open: ""
     property string error: ""
+    property string way: ""        // the page that helps with the error
+    readonly property var help: SetHelp.admin
     signal follow(string page)
     // [name, icon, what it is for]
     readonly property var about: ({
@@ -18,19 +20,23 @@ SetPage {
     readonly property int missing: d.items.filter(i => i.there !== "yes").length
     function look() { SetHelp.ready.run(["list"]) }
     Component.onCompleted: look()
-    Connections { target: SetHelp.ready; function onSaid(args, d) { pg.looked = true; if (d.items) pg.d = d; pg.error = d.error ?? "" } }
+    Connections { target: SetHelp.ready; function onSaid(args, d) { pg.looked = true; if (d.items) pg.d = d; if (d.error) pg.error = d.error } }
+    Connections { target: pg.help; function onSaid(args, d) { pg.error = d.error ?? ""; pg.way = d.page ?? ""; if (!d.error) pg.open = ""; pg.look() } }
+    // what the command says, by what stands in it
+    function says(c) { return c.includes("pacman") ? T.tr("sudo means: with the rights of the administrator. pacman looks after the programs of the system. -Syu brings everything up to date and installs what is named.") : c.includes("chwd") ? T.tr("sudo means: with the rights of the administrator. chwd finds the right driver for the parts of the computer, -a means by itself.")
+        : c.includes("systemctl") ? T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.") : T.tr("flatpak looks after programs from other places than your system. remote-add tells it about one of them.") }
 
-    SetNote { text: T.tr(pg.error) }
+    RowLayout { visible: pg.error !== ""; spacing: 12; SetNote { text: T.tr(pg.error) } SetPill { visible: pg.way !== ""; text: T.tr("Updates"); onHit: pg.follow(pg.way) } }
     SetCard {
         icon: pg.missing ? "dialog-information" : "emblem-checked"; title: !pg.looked ? T.tr("Searching") : pg.missing ? T.tr("Some things are missing") : T.tr("Everything is there")
         sub: T.tr("Nothing is installed by itself")
-        corner: SetPill { text: T.tr("Look again"); usable: !SetHelp.ready.now; onHit: pg.look() }
+        corner: SetPill { text: T.tr("Look again"); usable: !SetHelp.ready.now && !pg.help.working; onHit: pg.look() }
         Repeater {
             model: ScriptModel { values: pg.d.items.map(i => i.key) }
             ColumnLayout {
                 id: one
                 required property string modelData
-                readonly property var i: pg.d.items.find(x => x.key === modelData) ?? { there: "yes", text: "", hint: "", command: "" }
+                readonly property var i: pg.d.items.find(x => x.key === modelData) ?? { there: "yes", text: "", hint: "", command: "", do: [] }
                 readonly property var a: pg.about[modelData]
                 readonly property bool shop: !!i.id && pg.d.store && i.there === "no"
                 Layout.fillWidth: true; spacing: 10
@@ -44,7 +50,8 @@ SetPage {
                             onHit: if (one.shop) Quickshell.execDetached(["xdg-open", "appstream://" + one.i.id]); else pg.open = on ? "" : one.modelData }
                     }
                 }
-                SetCommand { Layout.leftMargin: 56; text: pg.open === one.modelData ? one.i.command : ""; hint: one.modelData === "flathub" ? T.tr("Type this in a terminal:") : T.tr("Type this in a terminal. It asks for your password and also updates the system:") }
+                SetWait { visible: pg.help.working && pg.open === one.modelData; Layout.leftMargin: 56; step: pg.help.step; word: T.tr("Installing. This can take a few minutes.") }
+                SetWays { visible: pg.open === one.modelData && one.i.command !== "" && !pg.help.working; Layout.leftMargin: 56; can: one.i.do.length > 0; sure: one.modelData === "graphics"; word: one.i.do[0] === "start" ? T.tr("Start it now") : T.tr("Install it now"); command: one.i.command; about: pg.says(one.i.command); onDone: { pg.error = ""; pg.way = ""; pg.help.run(one.i.do) } }
             }
         }
     }

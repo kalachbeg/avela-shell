@@ -19,6 +19,7 @@ SetPage {
     SetCard {
         visible: pg.st.state === "missing"
         SetEmpty { icon: "smartphone"; title: T.tr("KDE Connect is not installed"); text: T.tr("Install the package kdeconnect on this computer and the app KDE Connect on your phone. Then they find each other here.") }
+        SetGet { packages: "kdeconnect"; onHere: search.restart() }
     }
     SetCard {
         visible: pg.st.state === "off" || pg.st.state === "silent"

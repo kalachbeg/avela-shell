@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "I18n.js" as T
 
 // The window is as wide as the screen and never changes its size: everything that moves does so inside it, and only the dock itself takes the pointer.
 PanelWindow {
@@ -12,7 +13,7 @@ PanelWindow {
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
     readonly property bool full: Windows.filled(screen)
     readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
-    readonly property bool away: free && !held && !peek.visible
+    readonly property bool away: free && !held && !peek.visible && Ui.popup !== "dock"
     readonly property rect ledge: away ? Qt.rect(0, 0, 0, 0) : Qt.rect(start - 10, screen.height - 60, end - start + 20, 52)      // on the screen, for the rain
     property bool held: false
     HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
@@ -67,10 +68,24 @@ PanelWindow {
     // every window shrinks to its icon: to the place it will have, also while the dock is away
     function homes() { for (let i = 0; i < icons.count; i++) { const b = icons.itemAt(i); if (b) for (const w of b.modelData.windows) Windows.home(w, b.nest) } }
     Item { id: nests; y: dock.above; x: (dock.width - dock.count * 60) / 2 }
+    function entry(id) { return DesktopEntries.applications.values.find(a => a.id === id) ?? null }
+    // the menu of a right click
+    function menu(it) {
+        const app = it.modelData, a = it.entry, w = app.windows, l = [], pinned = Pins.ids.includes(app.id)
+        if (a) for (const x of a.actions.slice(0, 6)) l.push({ text: x.name, icon: "go-next-symbolic", run: () => Start.app(a, x) })
+        if (l.length) l.push(null)
+        if (a && !w.length) l.push({ text: T.tr("Start"), icon: "media-playback-start-symbolic", run: () => Start.app(a) })
+        else if (a && app.id !== "avela-settings" && !a.actions.some(x => /new.?window/i.test(x.id))) l.push({ text: T.tr("New window"), icon: "window-new-symbolic", run: () => Start.app(a) })
+        if (a || pinned) l.push({ text: pinned ? T.tr("Remove from dock") : T.tr("Keep in dock"), icon: pinned ? "window-unpin-symbolic" : "window-pin-symbolic", run: () => Pins.toggle(app.id) })
+        if (w.length) l.push(null, { text: w.length > 1 ? T.tr("Close all windows") + " (" + w.length + ")" : T.tr("Close"), icon: "window-close-symbolic", run: () => w.forEach(x => Windows.close(x)) })
+        below(it, l)
+    }
+    function below(it, l) { peek.hush(it); if (l.length) Ui.dock(l, it.mapToItem(null, it.width / 2, 0).x, screen) }
+    function settings(page) { return () => Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", page]) }
     // one window: show or put away; more: the next one
     function hit(app) {
         const w = app.windows
-        if (!w.length) { const a = DesktopEntries.applications.values.find(a => a.id === app.id); if (a) { Windows.starts(a.id); a.execute() } }
+        if (!w.length) { if (!app.starting) Start.app(entry(app.id)) }
         else { const i = w.findIndex(x => x.active); Windows.click(i < 0 ? w[0] : w[(i + 1) % w.length]) }
     }
 
@@ -91,13 +106,18 @@ PanelWindow {
             x: dock.warp(dock.start + rest); width: dock.warp(dock.start + rest + 60) - x
             big: Prefs.magnify; near: dock.near(dock.start + rest + 30)
         }
-        Spot { icon: "avela-start"; onHit: Ui.toggle("launchpad", dock.screen) }
+        Spot {
+            icon: "avela-start"; name: T.tr("Start menu"); onHit: Ui.toggle("launchpad", dock.screen)
+            onMenu: dock.below(this, [{ text: T.tr("Settings"), icon: "configure-symbolic", run: dock.settings("look") }, { text: T.tr("Programs"), icon: "view-grid-symbolic", run: dock.settings("software") }, { text: T.tr("What is wrong?"), icon: "help-about-symbolic", run: dock.settings("doctor") },
+                null, { text: T.tr("Lock"), icon: "system-lock-screen-symbolic", run: () => Ui.lock() }])
+        }
         Repeater {
             id: icons; model: ScriptModel { values: dock.shown; objectProp: "id" }
             Spot {
                 id: it; required property var modelData
                 required property int index
-                readonly property var entry: DesktopEntries.applications.values.find(a => a.id === modelData.id) ?? null
+                readonly property var entry: dock.entry(modelData.id)
+                name: entry?.name || modelData.windows[0]?.title || modelData.id; tip: modelData.windows.length && Prefs.previews ? "" : name
                 place: 1 + dock.shown.slice(0, index).filter(a => !a.gone).length
                 gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
                 icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
@@ -107,12 +127,14 @@ PanelWindow {
                 onContainsMouseChanged: peek.over(this, modelData.id, containsMouse)
                 onPressed: peek.hush(this)
                 onHit: dock.hit(modelData)
-                onMiddle: { const w = modelData.windows.find(x => x.active) ?? modelData.windows[0]; if (w) Windows.close(w) }
+                onMiddle: if (!modelData.starting) Start.app(entry)
+                onMenu: dock.menu(this)
             }
         }
         Spot {
             place: dock.count - 1
-            icon: trash.full ? "avela-trash-full" : "avela-trash"; onHit: Quickshell.execDetached(["dolphin", "--new-window", "trash:/"])
+            icon: trash.full ? "avela-trash-full" : "avela-trash"; name: T.tr("Trash"); onHit: Quickshell.execDetached(["dolphin", "--new-window", "trash:/"])
+            onMenu: dock.below(this, [{ text: T.tr("Open the trash"), icon: "document-open-symbolic", run: hit }, ...(trash.full ? [{ text: T.tr("Empty the trash"), icon: "edit-delete-symbolic", sure: true, run: () => { Quickshell.execDetached(["ktrash6", "--empty"]); trash.full = false } }] : [])])
             Process { id: trash; property bool full: false; command: ["sh", "-c", "ls -A \"${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files\" 2>/dev/null | head -1"]; stdout: StdioCollector { onStreamFinished: trash.full = text.trim() !== "" } }
             Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: trash.running = true }
         }

@@ -38,7 +38,7 @@ StartLimitBurst=3
 OnFailure=avela-shell-back.service
 [Service]
 Type=exec
-Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20}
+Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20} AVELA_UNITS=1
 ExecCondition="$self" mine
 ExecStartPre="$self" clear
 ExecStart=$qs -p "$dir/desktop/shell.qml"
@@ -47,11 +47,13 @@ ExecStopPost=-"$self" sweep
 Restart=always
 # direct: only the last failure counts as one and calls Plasma's panels
 RestartMode=direct
-RestartSec=500ms
+RestartSec=100ms
 TimeoutStartSec=60
 TimeoutStopSec=5
 # programs started from the dock live on when the shell stops; sweep ends its helpers
 KillMode=process
+# out of memory: only the program that took it is closed
+OOMPolicy=continue
 Slice=session.slice
 U
   cat > "$d/avela-shell-back.service" <<U
@@ -64,6 +66,7 @@ ExecStart="$self" back
 U
   local ask="ExecCondition=/bin/sh -c '[ ! -x \"\$\$0\" ] || ! \"\$\$0\" mine' \"$self\""
   printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-color.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself and keeps the colours in step
+  printf '[Unit]\n# asked without a program: at the login this one is stopped again so soon that the question above counts as failed\nConditionPathExists=!%s\n' "${keep//%/%%}" >> "$d/avela-weather.service.d/avela.conf"
   # KDE's lock screen with Avela's face; the name of the package is written anew at every start of the window manager, or not
   cat > "$d/plasma-kwin_wayland.service.d/avela.conf" <<U
 # written by Avela

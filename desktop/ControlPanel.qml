@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
@@ -22,7 +23,9 @@ PanelWindow {
 
     property string sure: ""
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property var cable: Networking.devices.values.find(d => d.type !== DeviceType.Wifi && d.connected) ?? null
     readonly property var bt: Bluetooth.defaultAdapter
+    Process { id: unblock; command: ["rfkill", "unblock", "bluetooth"]; onExited: if (win.bt) win.bt.enabled = true }
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     function open(...cmd) { Ui.close(); Quickshell.execDetached(cmd) }
     function settings(page) { open(Prefs.folder + "/bin/avela", "settings", page) }
@@ -44,7 +47,7 @@ PanelWindow {
             Text { width: parent.width; text: tile.title; color: tile.on ? Theme.dark : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
             Text { width: parent.width; text: tile.sub; color: tile.on ? Qt.alpha(Theme.dark, .8) : Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
         }
-        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => { if (e.button === Qt.RightButton) tile.more(); else if (tile.usable) tile.toggled() } }
+        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => { if (e.button === Qt.RightButton) tile.more(); else if (tile.usable) tile.toggled(); else tile.more() } }
     }
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
@@ -57,12 +60,13 @@ PanelWindow {
             id: col; x: 22; y: 22; width: 344; spacing: 10; Keys.onEscapePressed: Ui.close()
             GridLayout {
                 Layout.fillWidth: true; columns: 2; columnSpacing: 10; rowSpacing: 10; uniformCellWidths: true
-                Tile { icon: "network-wireless-symbolic"; title: "Wi-Fi"; usable: !!win.wifi && Networking.wifiHardwareEnabled; on: usable && Networking.wifiEnabled
+                Tile { visible: !!win.cable && !win.wifi; icon: "network-wired-symbolic"; title: T.tr("Cable"); on: true; sub: T.tr("Connected"); onToggled: win.settings("network"); onMore: win.settings("network") }
+                Tile { visible: !win.cable || !!win.wifi; icon: "network-wireless-symbolic"; title: "Wi-Fi"; usable: !!win.wifi && Networking.wifiHardwareEnabled; on: usable && Networking.wifiEnabled
                     sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.wifi.networks.values.find(n => n.connected)?.name || T.tr("On"); onToggled: Networking.wifiEnabled = !Networking.wifiEnabled; onMore: win.settings("network") }
                 Tile { icon: "network-bluetooth-symbolic"; title: "Bluetooth"; usable: !!win.bt; on: win.bt?.enabled ?? false
-                    sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.bt.devices.values.filter(d => d.connected).map(d => d.name).join(", ") || T.tr("On"); onToggled: win.bt.enabled = !win.bt.enabled; onMore: win.settings("bluetooth") }
+                    sub: !usable ? T.tr("No adapter") : !on ? T.tr("Off") : win.bt.devices.values.filter(d => d.connected).map(d => d.name).join(", ") || T.tr("On"); onToggled: if (win.bt.state === BluetoothAdapterState.Blocked) unblock.running = true; else win.bt.enabled = !win.bt.enabled; onMore: win.settings("bluetooth") }
                 Tile { icon: on ? "notification-disabled-symbolic" : "notification-inactive-symbolic"; title: T.tr("Do not disturb"); on: Prefs.quiet; sub: on ? T.tr("On") : T.tr("Off"); onToggled: Prefs.set("quiet", !on) }
-                Tile { icon: "redshift-status-on-symbolic"; title: T.tr("Night light"); on: Prefs.night; sub: on ? T.tr("Warmer colours") : T.tr("Off"); onToggled: Prefs.set("night", !on) }
+                Tile { icon: "redshift-status-on-symbolic"; title: T.tr("Night light"); on: Prefs.night; sub: !on ? T.tr("Off") : Night.evening ? T.tr("In the evening") : T.tr("Always"); onToggled: Prefs.set("night", !on) }
                 FocusTile {}
                 GameTile {}
             }
