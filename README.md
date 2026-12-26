@@ -398,6 +398,11 @@ Avela is free and stays free. If it makes your day a little nicer, you can [buy 
 
 ## Credits
 
+Want only a part of it? The icons and the mouse pointers have a home of their own, and work without Avela:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): six packs of icons
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): twelve sets of mouse pointers
+
 Avela stands on the work of others. Thank you to everyone behind these projects:
 
 | Project | Used for |

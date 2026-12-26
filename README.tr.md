@@ -398,6 +398,11 @@ Avela ücretsiz ve öyle kalacak. Gününü biraz güzelleştiriyorsa [bana bir 
 
 ## Teşekkürler
 
+Yalnız bir parçasını mı istiyorsun? Simgelerin ve fare imleçlerinin kendi sayfası var, Avela olmadan da çalışırlar:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): altı simge paketi
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): on iki fare imleci takımı
+
 Avela başkalarının emeği üzerinde duruyor. Bu projelerin arkasındaki herkese teşekkürler:
 
 | Proje | Ne için? |

@@ -398,6 +398,11 @@ Avela er gratis og bliver ved med at være det. Gør den din dag lidt bedre, kan
 
 ## Tak til
 
+Vil du kun have en del af det? Ikonerne og musemarkørerne har deres eget sted og virker uden Avela:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): seks ikonpakker
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): tolv sæt musemarkører
+
 Avela bygger på andres arbejde. Tak til alle bag disse projekter:
 
 | Projekt | Bruges til |
