@@ -1,4 +1,7 @@
+"""Signs of the bar, the control panel and the tray. Two grids, each placed by hand: 22 px with the line (1.8) on whole numbers,
+16 px with the line (1.4) on halves, so that both are sharp on a plain screen. 18 and 20 px come from these two without scaling."""
 from lib import *
+import math
 K='currentColor'; F=.38
 N={}; S={}                    # the drawing for 22 px by name; for 16 px by the large drawing, where fitting it is not good enough
 def n(names,b,s=None,sym=1):
@@ -6,6 +9,51 @@ def n(names,b,s=None,sym=1):
     for x in names.split():
         N[x]=b
         if sym: N[x+'-symbolic']=b
+g=lambda *v: ' '.join(f'{q:.2f}'.rstrip('0').rstrip('.') for q in v)
+l=lambda d,a=1,w=1.8: L(d,K,w,a); m=lambda d,a=1,w=1.4: L(d,K,w,a)
+f=lambda d,a=.2: P(d,K,a)
+s=lambda d,a=1: f(d,.2*a)+l(d,a); z=lambda d,a=1: f(d,.2*a)+m(d,a)      # closed shape: line and soft fill, large and small
+def bx(x,y,w,h,r):
+    """a box with round corners, as a path"""
+    e=lambda c,v: c+g(v) if v else ''
+    return f'M{g(x+r,y)}{e("h",w-2*r)}a{r} {r} 0 0 1 {r} {r}{e("v",h-2*r)}a{r} {r} 0 0 1-{r} {r}{e("h",2*r-w)}a{r} {r} 0 0 1-{r}-{r}{e("v",2*r-h)}a{r} {r} 0 0 1 {r}-{r}z'
+def poly(p,r):
+    """a closed shape through the points p, its corners rounded by r"""
+    o=''
+    for i,(x,y) in enumerate(p):
+        def to(q): d=math.hypot(q[0]-x,q[1]-y); k=min(r,d/2)/d; return x+(q[0]-x)*k,y+(q[1]-y)*k
+        o+=('L' if o else 'M')+g(*to(p[i-1]))+'Q'+g(x,y,*to(p[(i+1)%len(p)]))
+    return o+'z'
+def cut(b,d,w):
+    """b with the line d taken out of it, w wide: Qt knows masks, clip paths it leaves out"""
+    return f'<mask id="c" maskUnits="userSpaceOnUse" x="-1" y="-1" width="24" height="24"><rect x="-1" y="-1" width="24" height="24" fill="#fff"/><path d="{d}" fill="#000" stroke="#000" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/></mask><g mask="url(#c)">{b}</g>'
+# ---------- things with a battery of their own
+def pen(x,y,n,h,t):
+    """a pen from its tip up to the right: n long, h half as wide, the nib t long"""
+    u=math.sqrt(.5); a=(x+t*u-h*u,y-t*u-h*u); b=(x+t*u+h*u,y-t*u+h*u); c=(x+n*u-h*u,y-n*u-h*u); e=(x+n*u+h*u,y-n*u+h*u)
+    return f'M{g(x,y)}L{g(*a)}L{g(*c)}A{h} {h} 0 0 1 {g(*e)}L{g(*b)}z',f'M{g(*a)}L{g(*b)}'
+PN,PM=pen(3.5,18.5,20,1.9,4.5),pen(2.5,13.5,14.5,1.5,3.4)
+n('avela-charge-mouse',s(bx(6,2,10,18,5))+l('M11 6v3.5'),z(bx(4.5,1.5,8,13,4))+m('M8.5 4.5v2.5'))
+n('avela-charge-keyboard',s(bx(2,5,18,12,2.5))+l('M8 14h6'+''.join(f'M{x} {y}h.01' for y in(8,11) for x in(5,8,11,14,17))),z(bx(1.5,4.5,13,8,2))+''.join(R(x,y,1,1,0,K) for y in(6,8) for x in(3,6,9,12))+R(5,10,6,1,0,K))
+HS=l('M3 15v-5a8 8 0 0 1 16 0v5')+s(bx(3,10,4,6,1.5))+s(bx(15,10,4,6,1.5)); HM=m('M2.5 10.5V7a5.5 5.5 0 0 1 11 0v3.5')+z(bx(2.5,7.5,3,4,1))+z(bx(10.5,7.5,3,4,1))
+n('avela-charge-headphones',HS,HM); n('avela-charge-headset',HS+l('M19 15v1.5a2.5 2.5 0 0 1-2.5 2.5H13')+R(10.5,17.8,3,2.4,1.2,K),HM+m('M13.5 10.5v1a2 2 0 0 1-2 2H9.5')+C(8.5,13.5,1.5,K))
+n('avela-charge-gamepad',s('M7 6h8a5 5 0 0 1 5 5v3.5a2.5 2.5 0 0 1-4.6 1.4L14 14H8l-1.4 1.9A2.5 2.5 0 0 1 2 14.5V11a5 5 0 0 1 5-5z')+l('M7 9v4M5 11h4')+C(14,12,1.1,K)+C(17,10,1.1,K),
+  z('M5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v2.7a1.8 1.8 0 0 1-3.3 1L10 10.5H6l-1.2 1.2A1.8 1.8 0 0 1 1.5 10.7V8A3.5 3.5 0 0 1 5 4.5z')+m('M5.5 6v3M4 7.5h3')+C(10,9,1,K)+C(12,7,1,K))
+n('avela-charge-pen',s(PN[0])+l(PN[1]),z(PM[0])+m(PM[1]))
+n('avela-charge-touchpad',s(bx(3,4,16,14,2.5))+l('M3 14h16M11 14v4'),z(bx(2.5,3.5,12,10,2))+m('M2.5 10.5h12M8.5 10.5v3'))
+n('avela-charge-speaker',s(bx(5,2,12,18,2.5))+s('M11 10a3 3 0 1 0 .01 0z')+C(11,6,1.2,K),z(bx(3.5,1.5,9,13,2))+z('M8 7.5a2.5 2.5 0 1 0 .01 0z')+C(8,5,1,K))
+n('avela-charge-bolt',P(poly([(13,2),(5.5,12.5),(10,12.5),(8.5,20),(16.5,9.5),(11.5,9.5)],1),K),P(poly([(9.5,1),(4,9),(7.5,9),(6,15),(12,7),(8.5,7)],.8),K))
+# while charging the bolt stands at the end of the battery with air around it; the level moves in whole pixels
+BO,BS=poly([(17.5,2),(12.5,11),(16,11),(14.5,20),(20.5,9.5),(17,9.5)],.9),poly([(12.5,1),(8.5,8.5),(11.5,8.5),(10.5,15),(15,7),(12,7)],.7)
+def bat(p,ch=0,small=0):
+    if small: w=round(8*p/100); b=z(bx(1.5,4.5,11,7,2))+(R(3,6,w,4,.5,K) if w else ''); e=R(14,6,1.2,4,.6,K)
+    else: w=round(11*p/100); b=s(bx(2,6,15,10,3))+(R(4,8,w,6,min(1,w/2),K) if w else ''); e=R(19,9,1.4,4,.7,K)
+    return cut(b,BS if small else BO,2 if small else 2.6)+P(BS if small else BO,K) if ch else b+e
+for p in range(0,101,10):
+    n(f'avela-charge-level-{p}',bat(p),bat(p,0,1)); n(f'avela-charge-level-{p}-charging',bat(p,1),bat(p,1,1))
+    for t in('','-profile-balanced','-profile-performance','-profile-powersave'): n(f'battery-{p:03}{t}',bat(p)); n(f'battery-{p:03}-charging{t}',bat(p,1))
+for nm,p in(('full',100),('good',70),('low',20),('caution',10),('empty',0)): n('battery-'+nm,bat(p)); n(f'battery-{nm}-charging',bat(p,1))
+n('battery-full-charged',bat(100,1)); N['battery-symbolic']=bat(100)
 X_=lambda:L('M3.500 3.500l15 15',K,2)
 SPK=P('M3.500 8.500H7l4.500-4v13L7 13.500H3.500z',K,.25)+L('M3.500 8.500H7l4.500-4v13L7 13.500H3.500z',K,1.800)
 w1=lambda a:L('M14.500 8.500a4 4 0 0 1 0 5',K,1.800,a); w2=lambda a:L('M17 5.500a8 8 0 0 1 0 11',K,1.800,a)
@@ -29,15 +77,7 @@ CLP=R(4,4.500,14,15,2.500,K,.2)+L('M7.500 4.500H6.500A2.500 2.500 0 0 0 4 7v10a2
 BEL=P('M11 3.500a5 5 0 0 1 5 5V12l2 3.500H4L6 12V8.500a5 5 0 0 1 5-5z',K,.22)+L('M11 3.500a5 5 0 0 1 5 5V12l2 3.500H4L6 12V8.500a5 5 0 0 1 5-5z',K,1.800); CLA=L('M9.500 18.800h3',K,1.800)
 n('notification notifications notification-inactive notification-empty',BEL+CLA); n('notification-active',BEL+CLA+C(17,5,3,K)); n('notification-disabled notifications-disabled',T(BEL+CLA,'translate(0 0)').replace('<g ','<g opacity=".5" ')+X_()); N['preferences-desktop-notification-bell-symbolic']=N['preferences-desktop-notification-symbolic']=BEL+CLA
 EJ=P('M11 3l8 9H3z',K)+R(3,15,16,3,1.500,K,.6); n('device-notifier',R(7,2,8,5,1,K,.5)+R(5,7,12,13,3,K)); n('media-eject',EJ)
-def bat(p,ch=0):
-    s=L('M4.500 6h11.500a2.500 2.500 0 0 1 2.500 2.500v5A2.500 2.500 0 0 1 16 16H4.500A2.500 2.500 0 0 1 2 13.500v-5A2.500 2.500 0 0 1 4.500 6z',K,1.700)+R(19.800,9,1.700,4,.8,K)
-    if p>4: s+=R(4.200,8.200,max(2,12.100*p/100),5.600,1,K)
-    return s+(P('M11.500 2L5.500 12h4l-1 8 6.500-10.500h-4z',K).replace('/>',' stroke="#262019" stroke-width="1.200"/>') if ch else '')
-for p in range(0,101,10):
-    for s in('','-profile-balanced','-profile-performance','-profile-powersave'): n(f'battery-{p:03}{s}',bat(p)); n(f'battery-{p:03}-charging{s}',bat(p,1))
-for nm,p in(('full',100),('good',70),('low',25),('caution',10),('empty',0)): n('battery-'+nm,bat(p)); n(f'battery-{nm}-charging',bat(p,1))
-n('battery-full-charged',bat(100,1)); n('battery-missing',bat(0)+X_()); N['battery-symbolic']=bat(100)
-n('battery-profile-performance speedometer',P('M12.500 1.500L4 12.500h6l-1.500 8L18 9.500h-6.500z',K)); n('battery-profile-powersave',P('M4 18C2 8 9 3 19 3c1 10-4 16-12 15l-2 2z',K)); n('battery-profile-balanced battery-ups',L('M4 16a8 8 0 1 1 14 0M11 13l3.500-5',K,2.400)+C(11,13,2,K))
+n('battery-missing',bat(0)+X_()); n('battery-profile-performance speedometer',P('M12.500 1.500L4 12.500h6l-1.500 8L18 9.500h-6.500z',K)); n('battery-profile-powersave',P('M4 18C2 8 9 3 19 3c1 10-4 16-12 15l-2 2z',K)); n('battery-profile-balanced battery-ups',L('M4 16a8 8 0 1 1 14 0M11 13l3.500-5',K,2.400)+C(11,13,2,K))
 n('kdeconnect-tray kdeconnectindicator kdeconnectindicatordark',R(5.500,2,11,18,2.500,K,.2)+L('M8 2h6a2.500 2.500 0 0 1 2.500 2.500v13A2.500 2.500 0 0 1 14 20H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 2zM10 16.800h2',K,1.800))
 n('media-playback-start media-playback-playing',P('M6 4a1.500 1.500 0 0 1 2.300-1.300l10 7a1.500 1.500 0 0 1 0 2.600l-10 7A1.500 1.500 0 0 1 6 18z',K)); n('media-playback-pause media-playback-paused',R(5,3,4.500,16,1.500,K)+R(12.500,3,4.500,16,1.500,K)); n('media-playback-stop media-playback-stopped',R(4,4,14,14,2.500,K)); n('media-skip-forward',P('M4 4.500l10 6.500-10 6.500z',K)+R(15,4,3,14,1.500,K)); n('media-skip-backward',P('M18 4.500L8 11l10 6.500z',K)+R(4,4,3,14,1.500,K)); n('media-record',C(11,11,7,K))
 KBD=R(2,5,18,12,2.500,K,.2)+L('M4.500 5h13A2.500 2.500 0 0 1 20 7.500v7a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 2 14.500v-7A2.500 2.500 0 0 1 4.500 5zM6 9h.01M9.300 9h.01M12.700 9h.01M16 9h.01M8 13h6',K,1.800); n('input-keyboard-virtual-on input-keyboard-virtual-show',KBD); n('input-keyboard-virtual-off input-keyboard-virtual-hide',KBD+X_()); N['input-keyboard-symbolic']=KBD
