@@ -146,17 +146,24 @@ Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: 
 
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Menuen i bjælken med grafer, temperaturer og programmer" width="100%"><br>
+<b>Menuen bag logoet</b><br>
+Klik på logoet i bjælken, og se, hvordan computeren har det, med grafer, temperaturer og programmer.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Kalender med vejr, noter og notifikationer" width="100%"><br>
 <b>Kalender</b><br>
 Klik på uret, og se vejret, dine planer, noter og notifikationer.
 </td>
-<td width="33%" valign="top">
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad i Avela-sessionen" width="100%"><br>
 <b>Launchpad</b><br>
 Tryk på Super, og få alle programmer og ét søgefelt.
 </td>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
 <img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
 <b>Indstillinger</b><br>
 Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.

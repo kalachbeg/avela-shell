@@ -146,17 +146,24 @@ Giriş ekranında **Avela**'yı seçersen ona özel yazılmış bir kabuk açıl
 
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Grafikler, sıcaklıklar ve programlarla çubuktaki menü" width="100%"><br>
+<b>Logonun altındaki menü</b><br>
+Çubuktaki logoya tıkla: bilgisayarın durumu, grafikler, sıcaklıklar ve programlar.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
 <b>Takvim</b><br>
 Saate tıkla: hava durumu, planların, notların ve bildirimler.
 </td>
-<td width="33%" valign="top">
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
 <b>Launchpad</b><br>
 Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
 <img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
 <b>Ayarlar</b><br>
 Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.

@@ -146,17 +146,24 @@ Choose **Avela** on the login screen and you get a shell written for it: the bar
 
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="The menu of the bar with graphs, temperatures and programs" width="100%"><br>
+<b>The menu behind the logo</b><br>
+Click the logo in the bar to see how the computer is doing, with graphs, temperatures and programs.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
 <b>Calendar</b><br>
 Click the clock for the weather, your plans, notes and notifications.
 </td>
-<td width="33%" valign="top">
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
 <b>Launchpad</b><br>
 Press Super for every program and one search field.
 </td>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
 <img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
 <b>Settings</b><br>
 Colours, icons, devices and the rest of the computer in one window, with a search field.
