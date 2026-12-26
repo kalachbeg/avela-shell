@@ -31,7 +31,7 @@ Row {
             Grid {
                 anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 50 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
-                    model: ["places/scalable/folder", "apps/scalable/utilities-terminal", "mimes/scalable/image-x-generic", "places/scalable/user-trash"]
+                    model: ["places/scalable/folder", "apps/scalable/" + (one.modelData[0] === "matte" ? "org.gnome.Terminal" : "utilities-terminal"), "mimes/scalable/image-x-generic", "places/scalable/user-trash"]
                     Image {
                         id: pic
                         required property string modelData
