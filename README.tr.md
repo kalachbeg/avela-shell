@@ -71,7 +71,7 @@ Bugün KDE Plasma'nın üzerinde duruyor. KDE'nin pencere yöneticisi KWin kalı
 
 ## Kurulum
 
-Bu komut Avela'yı şu anki Plasma'nın üstüne kurar. Kendi başına masaüstünün [ayrı bir komutu](#session) var.
+Tek komut yeter, gerisini terminaldeki rehber sorar: Avela [kendi başına bir masaüstü](#session) mü olsun yoksa şu anki Plasma'nın üstünde mi dursun, hangi programlar, hangi giriş ekranı.
 
 Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, EndeavourOS, Manjaro ve Arch gibi Arch tabanlı sistemlerde Konsole'u aç ve yapıştır:
 
@@ -79,11 +79,13 @@ Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, Endeavou
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Kurulum sırasıyla
+Rehber
 
-1. eksik paketleri listeler ve kurmadan önce sorar,
-2. şu anki panellerini, duvar kâğıdını ve görünümünü saklar,
-3. Avela'nın barını, dock'unu ve duvar kâğıdını yerleştirmeden önce sorar.
+1. bilgisayarına bakar ve neyin eksik olduğunu söyler,
+2. birkaç soru sorar; Enter öneriyi seçer, her adım atlanabilir,
+3. olacakların tam listesini gösterir ve ancak sen evet deyince başlar.
+
+Yarıda kesilirse aynı komut kaldığı yerden devam eder. Türkçe, İngilizce ve Danca konuşur.
 
 Bir betiği çalıştırmadan önce okumayı seviyorsan:
 
@@ -286,7 +288,7 @@ Bar, dock ve hava komutları Plasma'nın üstündeki Avela içindir; kendi masa�
 **Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # ya da kendi indirdiğin klasörde ./uninstall.sh
+~/.local/share/avela-source/uninstall.sh     # ne olduğunu gösterir, sorar ve hepsini kaldırır; ya da kendi indirdiğin klasörde ./uninstall.sh
 ```
 
 <a id="questions"></a>

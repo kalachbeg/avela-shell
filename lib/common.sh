@@ -5,10 +5,12 @@ say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }
 # root starts nothing that lies in your folder: it gets a copy that only root can change, and runs that.   by_root "PARTS TO COPY" PROGRAM ARGUMENTS...
 by_root() {
-  local d r=0 parts; read -r -a parts <<< "$1"; shift
-  d=$("${root[@]}" mktemp -d "${R:-}/usr/share/avela-copy.XXXXXX") && [ -n "$d" ] || return 1
+  local d r=0 parts broken=; read -r -a parts <<< "$1"; shift
+  trap 'broken=1' INT TERM      # the copy goes away first, also when this is broken off
+  d=$("${root[@]}" mktemp -d "${R:-}/usr/share/avela-copy.XXXXXX") && [ -n "$d" ] || { trap - INT TERM; return 1; }
   tar -c "${parts[@]}" | "${root[@]}" tar -x --no-same-owner --no-same-permissions -C "$d" && "${root[@]}" "$d/$1" "${@:2}" || r=$?
-  "${root[@]}" rm -r -- "${d:?}"; return $r
+  "${root[@]}" rm -r -- "${d:?}"; trap - INT TERM; [ -z "$broken" ] || exit 130
+  return $r
 }
 everything="assets bin color desktop icons lib lockscreen session shell terminal"
 

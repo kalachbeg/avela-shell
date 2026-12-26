@@ -30,7 +30,8 @@ if [ "$what" = picture-on ]; then
 fi
 
 if [ $packages = 1 ] && command -v pacman >/dev/null; then
-  mapfile -t missing < <(pacman -T greetd kwin quickshell kirigami plasma-workspace qt6-svg python imagemagick librsvg noto-fonts || true)
+  . lib/packages.sh
+  mapfile -t missing < <(pacman -T "${greeter[@]}" || true)
   if [ ${#missing[@]} -gt 0 ]; then
     say "The login screen needs these packages:"; note "${missing[*]}"; note "Installing them also updates your system, as Arch requires."
     quiet=(); [ $yes = 0 ] || quiet=(--noconfirm)

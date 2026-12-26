@@ -115,7 +115,7 @@ failed() {
 # Step by step this is all: a folder where USER puts the picture and plasmalogin reads it, and one file that names it.
 # plasmalogin opens it as its own user, long after it gave up being root; a missing or broken picture gives KDE's own.
 picture() {
-  if [ "$1" = off ]; then rm -f "$R$plasma"; rmdir "$R${plasma%/*}" 2>/dev/null; [ ! -d "$R$pics" ] || rm -r -- "$R$pics"; return 0; fi
+  if [ "$1" = off ]; then rm -f "$R$plasma"; rmdir "$R${plasma%/*}" 2>/dev/null; [ ! -d "$R$pics" ] || rm -r -- "$R$pics"; [ ! -e "$R$plasma" ] || die "KDE's login screen still has your picture."; return 0; fi
   normal "$1"; there plasmalogin.service && id plasmalogin >/dev/null 2>&1 || die "The login screen of KDE (plasma-login-manager) is not installed."
   folder 750 "$1" plasmalogin $pics && mkdir -p "$R${plasma%/*}" || exit 1
   put "$plasma" <<X || die "The disk is full."

@@ -71,7 +71,7 @@ I dag står det på KDE Plasma. KWin, KDE's vindueshåndtering, bliver: den er m
 
 ## Installation
 
-Det her lægger Avela på det Plasma, du har. Det selvstændige skrivebord har [sin egen kommando](#session).
+Én kommando, og en guide i terminalen spørger om resten: Avela som [sit eget skrivebord](#session) eller på det Plasma, du har, hvilke programmer og hvilken loginskærm.
 
 Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede systemer som CachyOS, EndeavourOS, Manjaro og Arch selv åbner du Konsole og indsætter:
 
@@ -79,11 +79,13 @@ Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede syst
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Installationen
+Guiden
 
-1. viser de pakker, du mangler, og spørger, før den installerer dem,
-2. gemmer dine nuværende paneler, din baggrund og dit udseende,
-3. spørger, før den sætter Avelas toplinje, dock og baggrund ind i stedet.
+1. ser på din computer og siger, hvad der mangler,
+2. stiller nogle få spørgsmål; Enter tager forslaget, og hvert trin kan springes over,
+3. viser hele listen over, hvad der vil ske, og begynder først, når du siger ja.
+
+Bliver den afbrudt, fortsætter samme kommando derfra. Den taler dansk, engelsk og tyrkisk.
 
 Vil du læse et script, før du kører det?
 
@@ -286,7 +288,7 @@ Kommandoerne til toplinje, dock og vejr gælder Avela på dit Plasma; på det se
 Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Avela:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # eller ./uninstall.sh i din egen kopi
+~/.local/share/avela-source/uninstall.sh     # viser, hvad der er, spørger og fjerner det hele; eller ./uninstall.sh i din egen kopi
 ```
 
 <a id="questions"></a>

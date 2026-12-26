@@ -42,11 +42,9 @@ fi
 
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$conf}" = "$conf" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
-need=(quickshell plasma-workspace kwin layer-shell-qt plasma-desktop plasma-integration systemsettings kscreen powerdevil polkit-kde-agent kwallet kwallet-pam xdg-desktop-portal-kde xdg-desktop-portal-gtk
-  python python-gobject imagemagick libwebp librsvg xorg-xcursorgen qt6-declarative qt6-svg qt6-wayland qt6-tools kconfig libnotify kde-cli-tools glib2 wl-clipboard xdg-utils procps-ng pipewire pipewire-pulse wireplumber noto-fonts)
-nice=(networkmanager plasma-nm bluez bluedevil upower power-profiles-daemon brightnessctl ddcutil bubblewrap spectacle dolphin konsole kate ark gwenview)
+. lib/packages.sh
 if [ $packages = 1 ] && command -v pacman >/dev/null; then
-  mapfile -t missing < <(pacman -T "${need[@]}" || true); mapfile -t extra < <(pacman -T "${nice[@]}" || true); get=()
+  mapfile -t missing < <(pacman -T "${on_its_own[@]}" || true); mapfile -t extra < <(pacman -T "${nice[@]}" || true); get=()
   if [ ${#missing[@]} -gt 0 ]; then
     say "Avela needs these packages:"; note "${missing[*]}"; note "Installing them also updates your system, as Arch requires."
     ask "Install them?" || { echo "Nothing was changed." >&2; exit 1; }; get=("${missing[@]}")

@@ -71,7 +71,7 @@ Today it stands on KDE Plasma. KWin, KDE's window manager, stays: it is mature, 
 
 ## Install
 
-This puts Avela on the Plasma you have. The desktop of its own has [its own command](#session).
+One command, and a guide in the terminal asks you the rest: Avela as a [desktop of its own](#session) or on the Plasma you have, which programs, which login screen.
 
 You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as CachyOS, EndeavourOS, Manjaro and Arch itself, open Konsole and paste:
 
@@ -79,11 +79,13 @@ You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as C
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-The installer then
+The guide
 
-1. lists the packages you are missing and asks before it installs them,
-2. saves your current panels, wallpaper and look,
-3. asks before it puts the Avela bar, dock and wallpaper in their place.
+1. looks at your computer and says what is missing,
+2. asks a few questions; Enter takes the suggestion, every step can be left out,
+3. shows the whole list of what will happen, and begins only when you say yes.
+
+Broken off halfway, the same command goes on from there. It speaks English, Danish and Turkish.
 
 If you like to read a script before you run it:
 
@@ -286,7 +288,7 @@ The ones for bar, dock and weather are for Avela on your Plasma; its own desktop
 To **update**, run the install command again. To **remove** Avela:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your own clone
+~/.local/share/avela-source/uninstall.sh     # shows what there is, asks, and takes all of it away; or ./uninstall.sh in your own clone
 ```
 
 <a id="questions"></a>

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Avela Shell: sets up the whole desktop with one command. Run it again to update.
-#   ./install.sh                everything: packages, theme, icons, panels, wallpaper
-#   ./install.sh --yes          the same without questions
+#   ./install.sh                a guide: it looks at the computer, asks what you want, and shows what will happen before it begins
+#   ./install.sh --yes          Avela on the Plasma you have, without questions: packages, theme, icons, panels, wallpaper
 #   ./install.sh --no-packages  do not install packages
 #   ./install.sh --no-layout    keep your own panels and wallpaper
 #   ./install.sh --no-apply     only copy the files
@@ -12,6 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 . lib/common.sh
+[ $# -gt 0 ] || [ ! -t 1 ] || ! { : < /dev/tty; } 2>/dev/null || exec lib/guide.sh on
 
 case " $* " in *" --login "*|*" --login-picture "*) exec lib/login.sh on "$@" ;; esac
 case " $* " in *" --session "*) exec lib/session.sh on "$@" ;; esac
@@ -25,13 +26,9 @@ esac; done
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }
 
 # ---- packages
-# what Avela needs, then the programs that make a new system ready to use
-need=(python python-gobject imagemagick libwebp librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support kscreen qt6-multimedia qt6-imageformats ffmpeg)
-apps=(dolphin konsole kate ark gwenview okular spectacle discover btop fastfetch ttf-jetbrains-mono)
-aur=(darkly-bin kwin-effects-better-blur-dx)       # application style and window blur
-has_aur() { case $1 in darkly-bin) pacman -Qq darkly >/dev/null 2>&1 || pacman -Qq darkly-bin >/dev/null 2>&1 ;; *) pacman -Qq "$1" >/dev/null 2>&1 ;; esac; }
+. lib/packages.sh
 if [ $packages = 1 ] && command -v pacman >/dev/null; then
-  mapfile -t missing < <(pacman -T "${need[@]}" "${apps[@]}" || true)
+  mapfile -t missing < <(pacman -T "${on_plasma[@]}" "${apps[@]}" || true)
   extra=(); for p in "${aur[@]}"; do has_aur "$p" || extra+=("$p"); done
   helper=$(command -v paru || command -v yay || true)
   quiet=(); [ $yes = 0 ] || quiet=(--noconfirm)

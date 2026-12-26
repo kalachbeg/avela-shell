@@ -1,11 +1,14 @@
 #!/bin/bash
 # Remove Avela and bring back the panels and the look from before it. Installed packages stay.
+#   ./uninstall.sh           in a terminal: shows what there is of Avela, asks, and takes all of it away; also as --all, with --yes without questions
 #   ./uninstall.sh --login   only bring back the login screen from before; works from a text console too
 #   ./uninstall.sh --login-picture   only take your wallpaper off KDE's login screen
 #   ./uninstall.sh --session   only Avela as a desktop of its own; works from a text console too
 #   ./uninstall.sh --updates   only the part that installs updates
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
+case " $* " in *" --all "*) exec lib/guide.sh off "$@" ;; esac
+[ $# -gt 0 ] || [ ! -t 1 ] || ! { : < /dev/tty; } 2>/dev/null || exec lib/guide.sh off
 case " $* " in *" --login "*|*" --login-picture "*) exec lib/login.sh off "$@" ;; *" --session "*) exec lib/session.sh off "$@" ;; *" --updates "*) exec lib/updates.sh off "$@" ;; esac
 . lib/common.sh || exit 1
 script 'print(1)' >/dev/null 2>&1 || { echo "Log in to Plasma first, so that your old look can be restored." >&2; exit 1; }
