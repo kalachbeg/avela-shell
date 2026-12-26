@@ -8,7 +8,8 @@ import "I18n.js" as T
 PanelWindow {
     id: dock
     WlrLayershell.namespace: "dock"
-    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius }
+    // told where the dock is, not which item: a region does not notice that the item's parent slides, and the frosted glass would stay behind
+    BackgroundEffect.blurRegion: Region { x: face.x; y: body.y; width: Theme.sheer && body.visible ? face.width : 0; height: width ? Math.max(0, Math.min(face.height, dock.height - body.y)) : 0; radius: Theme.radius }
     anchors { bottom: true; left: true; right: true }
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
     readonly property bool full: Windows.filled(screen)
