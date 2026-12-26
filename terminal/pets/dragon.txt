@@ -80,13 +80,14 @@ dd.d.huuuuh.d.dd..
 dd..haaccaad..dd..
 [points sleep from 4]
 ...haaaaaaaad.zzz.
-.d.hkkaaaakkd.dz..
-.ddphhhhhhhhpdzzz.
+.d.hkkaaaakkd.d.z.
+.ddphhhhhhhhpdz...
+.ddd.huuuuh.ddzzz.
 [points sleep2 from 1]
 ...............zzz
-....y......y....z.
-....yyaaaayy...zzz
-...haaaaaaaad.....
+....y......y.....z
+....yyaaaayy...z..
+...haaaaaaaad..zzz
 ...haaaaaaaad.....
 .d.hkkaaaakkd.d...
 .ddphhhhhhhhpdd...
