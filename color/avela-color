@@ -15,7 +15,7 @@ avela-color style NAME     which pack of icons: normal, light, dark or clear
 avela-color mark NAME      the sign of the start button: system (the one this computer runs), avela, pear, fold, block, leaf, own (~/.config/avela/hicolor/avela-start.svg), or another system such as debian
 avela-color coat NAME      what it is made of: plain, glass, ice or clear (glass without colour)
 avela-color look JSON      all of these at once, as session/look.py gives them
-avela-color pointer NAME   the mouse pointer, one of Avela's own: avela (with a leaf in your colour), black, white; a size (24, 32, 48) may follow
+avela-color pointer NAME   the mouse pointer, one of Avela's own: avela (with a leaf in your colour), black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow, plane; a size (24, 32, 48) may follow
 avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file

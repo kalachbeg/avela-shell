@@ -36,7 +36,7 @@ script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateS
 # Avela's own mouse pointers: the first one, and each of the others that was chosen once
 drop_pointers() {
   local n
-  for n in Avela-cursors Avela-cursors-{black,white}; do
+  for n in Avela-cursors Avela-cursors-{black,white,glass,bee,butterfly,ladybird,paw,avocado,rocket,snow,plane}; do
     if [ -L "$HOME/.icons/$n" ]; then rm -f "$HOME/.icons/$n"; fi
     rm -rf "${data:?}/icons/$n"
   done
