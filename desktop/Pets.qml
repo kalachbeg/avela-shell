@@ -17,6 +17,10 @@ Singleton {
     function set(key, value) { store[key] = value; file.writeAdapter() }
     function turn(place, id) { const l = root[place]; set(place, l.includes(id) ? l.filter(x => x !== id) : [...l, id].slice(-most)) }
     function sheet(id) { return "file://" + Prefs.folder + "/assets/pets/" + id + ".png" }
+    // one clock for all that moves of them, sixteen steps a second: five animals cost the pictures of one. Without anybody listening it stands still.
+    property int ears: 0
+    signal tick()
+    Timer { interval: 60; repeat: true; running: root.ears > 0; onTriggered: root.tick() }
     FileView {
         id: file; path: Quickshell.env("HOME") + "/.config/avela/pets.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
         JsonAdapter { id: store; property var dock: []; property var bar: []; property bool large: false }

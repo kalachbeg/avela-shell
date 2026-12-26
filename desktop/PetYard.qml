@@ -18,13 +18,14 @@ Item {
             readonly property Item body: stroke
             readonly property Item toy: thing.item
             readonly property alias who: pet
+            property bool behind: false      // the young still have a way to go
             function follow() { let more = false; for (let i = 0; i < little.count; i++) more = little.itemAt(i).step() || more; return more }
             anchors.fill: parent
             Pet {
                 id: pet; kind: home.modelData; k: yard.k; spot: (home.index + .5) / Math.max(1, all.count); y: yard.height - height; from: home.gap[0]; to: home.gap[1]; awake: yard.awake; toy: thing.item
                 clear: m => { for (let i = 0; i < all.count; i++) { const o = all.itemAt(i)?.who; if (o && o !== pet && Math.abs((o.mode === "walk" ? o.goal + o.width / 2 : o.middle) - m) < width * .8) return false } return true }
                 MouseArea { id: stroke; x: 5 * pet.k; y: 5 * pet.k; width: 24 * pet.k; height: 18 * pet.k; cursorShape: Qt.PointingHandCursor; onClicked: pet.stroke() }
-                onStepped: { home.follow(); young.restart() }
+                onStepped: home.behind = home.follow()
             }
             Loader { id: thing; y: yard.height - 14 * yard.k; active: !!yard.toys[home.modelData]; sourceComponent: PetToy { parent: home; y: yard.height - height; kind: yard.toys[home.modelData] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
             // two ducklings go after the duck and stop when they have caught up
@@ -42,7 +43,7 @@ Item {
                     Image { x: -(10 + Math.floor(chick.beat / 2) % 3) * chick.width; width: chick.width * 13; height: chick.height; source: Pets.sheet("toys"); smooth: false }
                 }
             }
-            Timer { id: young; interval: 60; onTriggered: if (home.follow() && yard.awake) restart() }
+            PetClock { running: home.behind && yard.awake && pet.mode !== "walk"; onTick: home.behind = home.follow() }
         }
     }
 }

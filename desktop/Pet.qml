@@ -86,7 +86,7 @@ Item {
         }
     }
     Timer { id: wink; interval: 170 }
-    Timer { running: pet.awake && pet.visible && pet.mode === "walk"; repeat: true; interval: 60; onTriggered: { pet.step(); pet.stepped() } }
+    PetClock { running: pet.awake && pet.visible && pet.mode === "walk"; onTick: { pet.step(); pet.stepped() } }
     Timer { running: pet.awake && pet.visible && pet.mode === "sleep"; repeat: true; interval: 1300; onTriggered: pet.beat++ }
 
     // somebody strokes it

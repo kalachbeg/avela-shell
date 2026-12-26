@@ -25,16 +25,20 @@ Item {
     Component.onCompleted: put()
     onToChanged: x = Math.max(from, Math.min(x, to - width))
     onFromChanged: x = Math.max(from, Math.min(x, to - width))
-    Timer {
-        running: toy.awake && toy.visible && toy.v !== 0; repeat: true; interval: 33
-        onTriggered: {
-            let n = toy.x + toy.v
-            if (n < toy.from || n > toy.to - toy.width) { toy.v *= -.6; n = Math.max(toy.from, Math.min(n, toy.to - toy.width)) }
-            toy.turn += n - toy.x; toy.x = n; toy.v *= toy.kind === "wings" ? .9 : .955; if (Math.abs(toy.v) < .22 * toy.k) toy.v = 0
+    // a ball rolls until it lies still, the butterfly comes down again by itself
+    property int beat: 0
+    PetClock {
+        running: toy.awake && toy.visible && (toy.v !== 0 || toy.kind === "wings" && toy.lift > 0)
+        onRunningChanged: toy.flap = false
+        onTick: {
+            if (toy.v) {
+                let n = toy.x + toy.v * 1.9
+                if (n < toy.from || n > toy.to - toy.width) { toy.v *= -.6; n = Math.max(toy.from, Math.min(n, toy.to - toy.width)) }
+                toy.turn += n - toy.x; toy.x = n; toy.v *= toy.kind === "wings" ? .82 : .91; if (Math.abs(toy.v) < .22 * toy.k) toy.v = 0
+            }
+            if (toy.kind === "wings" && ++toy.beat % 2) { toy.flap = !toy.flap; toy.lift = Math.max(0, toy.lift - toy.k * (toy.v ? .1 : .5)) }
         }
     }
-    // the butterfly comes down again by itself
-    Timer { running: toy.kind === "wings" && toy.awake && toy.visible && (toy.lift > 0 || toy.v !== 0); repeat: true; interval: 110; onRunningChanged: toy.flap = false; onTriggered: { toy.flap = !toy.flap; toy.lift = Math.max(0, toy.lift - toy.k * (toy.v ? .1 : .5)) } }
     Rectangle { visible: toy.kind === "wool" && Math.abs(toy.tail - toy.middle) > 5 * toy.k; color: "#b8436a"; height: toy.k; y: 12 * toy.k; x: Math.min(0, toy.tail - toy.middle) + 6 * toy.k; width: Math.abs(toy.tail - toy.middle) }
     Item {
         width: toy.width; height: toy.height; y: -toy.lift; clip: true
