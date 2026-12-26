@@ -41,6 +41,7 @@ SetCard {
             Fact { name: T.tr("Colours"); Repeater { model: card.it ? [...new Set([card.it.accent, ...Object.values(card.it.parts)])] : []; Rectangle { required property string modelData; width: 16; height: 16; radius: 8; color: modelData } } }
             Fact { visible: !!card.it?.style; name: T.tr("Icon style"); text: T.tr({ gloss: "Glossy", drawn: "Hand-drawn" }[card.it?.style] ?? "Matte") }
             Fact { visible: !!card.it?.surface; name: T.tr("Surfaces"); text: T.tr({ noisy: "Noisy glass", plain: "Plain" }[card.it?.surface] ?? "Glass") }
+            Fact { visible: !!card.it?.widgets; name: T.tr("Widgets"); text: [...new Set((card.it?.widgets ?? []).map(w => Widgets.kind(w.kind)?.name).filter(n => n))].join(", ") }
             Fact { visible: !!card.it?.weather; name: T.tr("Weather on the desktop"); text: T.tr({ snow: "Snow", rain: "Rain" }[card.it?.weather] ?? "Off") }
             Text { visible: !card.it?.picture; Layout.fillWidth: true; text: T.tr("Your own wallpaper stays"); color: Theme.dim; font.pixelSize: 12; elide: Text.ElideRight }
             Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: T.tr("You can go back to your own afterwards."); color: Theme.dim; font.pixelSize: 12 }

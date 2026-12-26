@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A look in one file, name.avela-look: colours, icon style, start sign, surfaces, bar, dock, weather and wallpaper.
+"""A look in one file, name.avela-look: colours, icon style, start sign, surfaces, bar, dock, weather, widgets and wallpaper.
 look.py save FILE [replace]    writes the look you have now
 look.py info FILE              what is in a file, checked, with its picture made small
 look.py open FILE ID           puts it on; ID as info gave it, so that it is the file you have seen
@@ -12,11 +12,12 @@ are read, and the picture is written anew by this computer before anything shows
 """
 import base64, binascii, fcntl, hashlib, json, os, re, resource, stat, subprocess, sys, tempfile, unicodedata
 HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); ENGINE = HERE + '/color/avela-color'
-PREFS = HOME + '/.config/avela-shell.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
+PREFS = HOME + '/.config/avela-shell.json'; WIDGETS = HOME + '/.config/avela/widgets.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
 OWN = HERE + '/assets/wallpapers/avela-night-forest.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
 SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'noisy', 'plain')}
 SHARES = {'clear': .1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
+OWNED = ('notes', 'photo')      # widgets with something of one's own in them: they never go into a file, and stay whatever look is put on
 PARTS = ('folders', 'icons', 'text', 'terminal', 'surface'); HEX = r'#[0-9a-f]{6}'
 class Bad(Exception): pass
 BROKEN = 'This is not a look of Avela, or it is broken.'
@@ -62,6 +63,22 @@ def measure(d):
         i += 2 + n
     return None
 
+# ---- the widgets of the desktop: which, how and where. Which kinds there are is known to desktop/Widgets.qml alone
+def widget(e):
+    """one of them without what is written in it; None for what cannot be one"""
+    if not isinstance(e, dict): return None
+    place = lambda p: [p[0], p[1]] if isinstance(p, list) and len(p) == 2 and p[0] in ('a', 'm', 'z') and type(p[1]) is int and abs(p[1]) < 10000 else ['m', 0]
+    if not all(isinstance(e.get(k), str) and re.fullmatch('[a-z]{1,20}', e[k]) for k in ('kind', 'look', 'size')) or e['kind'] in OWNED: return None
+    r = {'kind': e['kind'], 'look': e['look'], 'size': e['size'], 'screen': clean(e['screen']) if isinstance(e.get('screen'), str) else '', 'x': place(e.get('x')), 'y': place(e.get('y'))}
+    return dict(r, **{k: e[k] for k in ('plate', 'seconds') if type(e.get(k)) is bool})
+def widgets(l): return [w for w in map(widget, l[:60] if isinstance(l, list) else []) if w]
+def lay(new):
+    """puts these on the desktop, beside the notes and pictures that are there"""
+    d = mine(WIDGETS)
+    if not d and os.path.exists(WIDGETS): return      # damaged: the desktop takes care of it
+    own = [e for e in d.get('list', []) if isinstance(e, dict) and e.get('kind') in OWNED] if isinstance(d.get('list'), list) else []; used = {e.get('id') for e in own}; free = (f'w{n}' for n in range(1, 999) if f'w{n}' not in used)
+    if d or new['list']: put(WIDGETS, json.dumps({'on': new['on'], 'list': [dict(e, id=next(free)) for e in new['list']] + own}, indent=1, ensure_ascii=False).encode())
+
 # ---- a file from someone
 def load(path):
     try:
@@ -96,6 +113,7 @@ def check(d):
         if k in d:
             if not share(d[k]): raise Bad(BROKEN)
             r[k] = round(d[k], 3)
+    if widgets(d.get('widgets')): r['widgets'] = [dict(w, screen='') for w in widgets(d['widgets'])]
     if 'picture' in d:
         p = d['picture']
         if not isinstance(p, str) or len(p) > PICTURE * 4 // 3 + 4: raise Bad(BROKEN)
@@ -125,10 +143,11 @@ def shell(changes):
     if os.path.exists(PREFS) and not d: raise Bad('Your own settings could not be read.')
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
-    st = status(); p = mine(PREFS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
+    st = status(); p = mine(PREFS); w = mine(WIDGETS)
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
 def wear(look):
     shell(look['shell'])
+    if look.get('widgets'): lay(look['widgets'])
     if engine('look', json.dumps(look['colour'])).returncode: raise Bad('The colours could not be applied.')
 def picture():
     f = mine(PREFS).get('wallpaper')
@@ -139,6 +158,7 @@ def save(path, replace=False):
     path = os.path.abspath(path)
     if not replace and os.path.lexists(path): raise Bad('There is already a file with this name.')
     look, st = now(); d = {'avela-look': 1, 'name': clean(os.path.basename(path)[:-11]), 'accent': st['accent'], 'parts': st['parts'], 'style': st['style'], **{k: look['shell'][k] for k in (*SHELL, *SHARES)}}
+    if look['widgets']['on'] and look['widgets']['list']: d['widgets'] = [{k: v for k, v in e.items() if k != 'screen'} for e in look['widgets']['list']]
     if st['mark'] != 'own': d['mark'] = st['mark']      # an own sign is a drawing that could hold anything: it stays here
     try:
         with open(picture(), 'rb') as f: raw = f.read(200 << 20)
@@ -154,7 +174,7 @@ def save(path, replace=False):
 def wearing(path, seen):
     d, i = load(path)
     if i != seen: raise Bad('The file has changed. Open it again.')
-    old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in (*SHELL, *SHARES) if k in d})}; c = new['colour']
+    old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in (*SHELL, *SHARES) if k in d}), 'widgets': {'on': True, 'list': d['widgets']} if 'widgets' in d else old['widgets']}; c = new['colour']
     known = d['accent'] in [x[0] for x in st['palette']]; c['mode'] = 'palette' if known else 'custom'; c['lastPalette' if known else 'custom'] = d['accent']
     if d.get('style') in st['styles']: c['style'] = d['style']
     if d.get('mark') in st['marks'] and d['mark'] != 'own': c['mark'] = d['mark']
