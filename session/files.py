@@ -9,8 +9,10 @@ files.py folder NAME | text NAME               a new one on the desktop
 files.py rename ADDRESS NAME
 files.py move|copy|link FOLDER ADDRESS...
 files.py trash ADDRESS...
-files.py clip ADDRESS... | clipped             puts files on the clipboard, or says which are there
-What was made is printed as JSON. Nothing is overwritten or deleted: a name that is taken gets a number.
+files.py undo WHAT NOW WAS...                   takes back what one of the others did, with what it gave as "back"
+files.py clip ADDRESS... | clipped             puts files on the clipboard, or says which are there; cut.py cuts them
+files.py pasted ADDRESS...                     these were cut and are moved now: the clipboard lets go of them
+What was made is printed as JSON, and the way back. Nothing is overwritten or deleted: a name that is taken gets a number.
 """
 import ctypes, errno, json, locale, os, re, shutil, stat, subprocess, sys, tempfile
 from urllib.parse import quote_from_bytes, unquote_to_bytes, urlsplit
@@ -177,53 +179,100 @@ def retitle(p, name):
     with os.fdopen(fd, 'w', encoding='utf-8', errors='surrogateescape', newline='') as f: f.write('\n'.join(new))
     os.chmod(t, stat.S_IMODE(os.stat(p).st_mode) | (stat.S_IXUSR if ok else 0) | stat.S_IWUSR); os.replace(t, p)
 
-def copy(p, d):
+def copy(p, d, name):
     """first under a hidden name, so that half a file is never shown"""
     t = tempfile.mkdtemp(prefix=b'.avela-', dir=d)
     try:
         c = subprocess.run(['cp', '-a', '--reflink=auto', '-T', '--', p, t + b'/new'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors='replace')
         if c.returncode: raise OSError(errno.EIO, c.stderr.strip().rsplit(': ', 1)[-1] or os.strerror(errno.EIO))
-        return fresh(lambda to: rename(t + b'/new', to), d, os.path.basename(p), os.path.isdir(p))
+        return fresh(lambda to: rename(t + b'/new', to), d, name, os.path.isdir(p))
     finally: shutil.rmtree(t, ignore_errors=True)      # only the folder made above
-def bring(how, d, uris):
+def move(p, d, name):
+    """where it is now, the way back, and what did not work"""
+    try: new = fresh(lambda to: rename(p, to), d, name, os.path.isdir(p) and not os.path.islink(p)); return new, [['move', new, address(p)]], ''
+    except OSError as e:
+        if e.errno != errno.EXDEV: raise
+    new = copy(p, d, name); gone, back = trash([address(p)])      # another disk: a copy, and the old one goes to the trash
+    return new, [['trash', new, ''], *back], os.strerror(errno.EXDEV) if gone else ''
+
+# ---- the trash: gio puts things there, and we look up where they went
+def bins(p):
+    top = os.path.realpath(os.path.dirname(p))
+    while not os.path.ismount(top): top = os.path.dirname(top)
+    u = b'%d' % os.getuid(); return [(os.fsencode(os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share') + b'/Trash', b'/'), (top + b'/.Trash/' + u, top), (top + b'/.Trash-' + u, top)]
+def cards(b):
+    try: return {b + b'/info/' + n for n in os.listdir(b + b'/info') if n.endswith(b'.trashinfo')}
+    except OSError: return set()
+def origin(card, top):
+    try:
+        with open(card, 'rb') as f: m = re.search(rb'(?m)^Path=(.+)$', f.read(65536))
+    except OSError: return None
+    return m and os.path.normpath(os.path.join(top, unquote_to_bytes(m[1])))
+def trash(uris):
+    """what could not be put there, and the way back for the others"""
+    failed, back = [], []
+    for u in uris:
+        p = path(u).rstrip(b'/'); at = bins(p); had = [cards(b) for b, _ in at]
+        if not run('gio', 'trash', '--', address(p)): failed.append(u); continue
+        card = next((c for (b, top), old in zip(at, had) for c in cards(b) - old if (origin(c, top) or b'').rpartition(b'/')[2] == os.path.basename(p)), None)
+        if card: back.append(['restore', address(os.path.dirname(os.path.dirname(card)) + b'/files/' + os.path.basename(card)[:-10]), address(p)])
+    return failed, back
+def undo(steps):
     made, why = [], ''
+    try:
+        for what, now, was in reversed(steps):      # stops at the first one that does not work
+            p = path(now)
+            if what == 'trash':
+                if trash([now])[0]: raise OSError(errno.EIO, os.strerror(errno.EIO))
+            elif what == 'name': retitle(p, was); made.append(now)
+            elif what in ('move', 'restore'):
+                card = os.path.dirname(os.path.dirname(p)) + b'/info/' + os.path.basename(p) + b'.trashinfo'
+                if what == 'restore' and not os.path.isfile(card): raise OSError(errno.ENOENT, os.strerror(errno.ENOENT))
+                made.append(move(p, os.path.dirname(path(was)), os.path.basename(path(was)))[0])
+                if what == 'restore': os.unlink(card)      # the note in the trash that says where it came from
+    except (OSError, ValueError) as e: why = getattr(e, 'strerror', None) or str(e)
+    return {'made': made, 'why': why}
+
+def bring(how, d, uris):
+    made, back, why = [], [], ''
     for u in uris:
         try:
             p = path(u).rstrip(b'/'); os.lstat(p); folder = os.path.isdir(p) and not os.path.islink(p)
             if folder and how != 'link' and (os.path.realpath(d) + b'/').startswith(os.path.realpath(p) + b'/'): raise OSError(errno.EINVAL, os.strerror(errno.EINVAL))
-            if how == 'link': made.append(fresh(lambda to: os.symlink(p, to), d, os.path.basename(p), folder))
-            elif how == 'copy': made.append(copy(p, d))
-            elif os.path.realpath(os.path.dirname(p)) == os.path.realpath(d): made.append(u)      # is there already
-            else:
-                try: made.append(fresh(lambda to: rename(p, to), d, os.path.basename(p), folder))
-                except OSError as e:
-                    if e.errno != errno.EXDEV: raise
-                    made.append(copy(p, d))      # another disk: a copy, and the old one goes to the trash
-                    if not run('gio', 'trash', '--', address(p)): why = os.strerror(errno.EXDEV)
+            if how == 'move' and os.path.realpath(os.path.dirname(p)) == os.path.realpath(d): made.append(u)      # is there already
+            elif how == 'move': new, way, no = move(p, d, os.path.basename(p)); made.append(new); back += way; why = no or why
+            else: made.append(fresh(lambda to: os.symlink(p, to), d, os.path.basename(p), folder) if how == 'link' else copy(p, d, os.path.basename(p))); back.append(['trash', made[-1], ''])
         except (OSError, ValueError) as e: why = getattr(e, 'strerror', None) or str(e)
-    return {'made': made, 'why': why}
+    return {'made': made, 'back': back, 'why': why}
+def new(uri): return {'made': [uri], 'back': [['trash', uri, '']]}
+def clipped():
+    types = ask('wl-paste', '-l', timeout=2).decode('utf-8', 'replace').split()
+    if 'text/uri-list' not in types: return {'files': [], 'cut': False}
+    cut = 'application/x-kde-cutselection' in types and ask('wl-paste', '-n', '-t', 'application/x-kde-cutselection', timeout=2).strip(b'\0 \n') == b'1'
+    return {'files': [l for l in ask('wl-paste', '-n', '-t', 'text/uri-list', timeout=3).decode('utf-8', 'replace').splitlines() if l.startswith('file://')], 'cut': cut}
 
 def main(what, *a):
     if what == 'list': return show()
     if what in ('open', 'start'): return start(a, what == 'start')
     if what == 'apps': return apps(a[0])
     if what == 'with': return {'failed': [] if run('gio', 'launch', program(a[0]), *a[1:]) else list(a[1:])}
-    if what == 'folder': return {'made': [fresh(os.mkdir, desktop(), good(a[0]), True)]}
-    if what == 'text': return {'made': [fresh(lambda p: os.close(os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)), desktop(), good(a[0]))]}
+    if what == 'folder': return new(fresh(os.mkdir, desktop(), good(a[0]), True))
+    if what == 'text': return new(fresh(lambda p: os.close(os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)), desktop(), good(a[0])))
     if what == 'rename':
         p, n = path(a[0]), good(a[1])
-        if entry(p): retitle(p, a[1]); return {'made': [a[0]]}
+        e = entry(p)
+        if e: retitle(p, a[1]); return {'made': [a[0]], 'back': [['name', a[0], e['label']]]}
         if n == os.path.basename(p): return {'made': [a[0]]}
-        os.lstat(p); return {'made': [fresh(lambda to: rename(p, to), os.path.dirname(p), n, os.path.isdir(p))]}
+        os.lstat(p); to, back, _ = move(p, os.path.dirname(p), n); return {'made': [to], 'back': back}
     if what in ('move', 'copy', 'link'): return bring(what, path(a[0]) if a[0] else desktop(), a[1:])
-    if what == 'trash': return {'failed': [u for u in a if not run('gio', 'trash', '--', address(path(u)))]}
+    if what == 'trash': return dict(zip(('failed', 'back'), trash(a)))
+    if what == 'undo': return undo(list(zip(a[::3], a[1::3], a[2::3])))
     if what == 'clip':
         subprocess.run(['wl-copy', '-t', 'text/uri-list'], input=''.join(u + '\r\n' for u in a).encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return {}
-    if what == 'clipped':
-        types = ask('wl-paste', '-l', timeout=2).decode('utf-8', 'replace').split()
-        if 'text/uri-list' not in types: return {'files': []}
-        cut = 'application/x-kde-cutselection' in types and ask('wl-paste', '-n', '-t', 'application/x-kde-cutselection', timeout=2).strip(b'\0 \n') == b'1'
-        return {'files': [l for l in ask('wl-paste', '-n', '-t', 'text/uri-list', timeout=3).decode('utf-8', 'replace').splitlines() if l.startswith('file://')], 'cut': cut}
+    if what == 'clipped': return clipped()
+    if what == 'pasted':      # unless something else was copied meanwhile
+        if clipped() == {'files': list(a), 'cut': True}: run('wl-copy', '--clear')
+        return {}
     sys.exit(__doc__)
 
 if __name__ == '__main__':

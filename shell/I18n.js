@@ -95,6 +95,7 @@ const table = {
     "Copy here": ["Kopiér hertil", "Buraya kopyala"],
     "Cursors": ["Markører", "İmleçler"],
     "Custom": ["Egen", "Özel"],
+    "Cut": ["Klip", "Kes"],
     "Dark picture": ["Mørkt billede", "Koyu resim"],
     "Dark": ["Mørk", "Koyu"],
     "Dark mode": ["Mørk", "Koyu"],
