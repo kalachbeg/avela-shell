@@ -21,9 +21,7 @@ for k in sets['places']:       # small folder signs for every special folder
     if k.startswith('folder') and k+'-symbolic' not in panel.N: actions.A.setdefault(k+'-symbolic',actions.FOL)
 BOX={'emblems':22}         # drawn on this grid, the others on 48
 seen=set(); tot=0
-for n,b in (('drawn','drawn_build.py'),('gloss','gloss_build.py'),('glass','gloss_build.py')):       # the other styles, each with its own masters
-    if os.path.exists(b): subprocess.run([sys.executable,b,f'{OWN}/styles/{n}',n],check=True)
-subprocess.run([sys.executable,'brand_build.py',OWN+'/brands'],check=True)      # the marks of programs, ready in every style
+subprocess.run([sys.executable,'packs.py',OWN],check=True)      # the four packs of icons, ready beside the theme
 first={}
 def put(d,k,t):            # the same drawing under another name is only a link
     global tot
@@ -47,17 +45,19 @@ STYLE=[('places','Places'),('mimes','MimeTypes'),('devices','Devices'),('apps','
 for d,_ in STYLE: os.makedirs(f'{N}/Style/{d}/scalable')
 try: now=json.load(open(os.path.expanduser('~/.config/avela-color.json'))).get('style')
 except (OSError,ValueError): now=None
-now=now if os.path.isdir(f'{OWN}/brands/{now}') else 'matte'
+now=now if os.path.isdir(f'{OWN}/brands/{now}') else 'clear' if now=='glass' else 'normal'
 os.symlink(f'{OWN}/brands/{now}',N+'/Brand'); os.symlink(f'{OWN}/plates/{now}',N+'/Plate')      # the colour engine turns these to the chosen style
-dirs=[('Brand/small','Applications'),('Brand/scalable','Applications')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[('Plate/scalable','Applications')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
-o='[Icon Theme]\nName=Avela\nComment=Matte icons\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
+dirs=[(f'Brand/{s}','Applications') for s in ('small','scalable','large')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[('Plate/scalable','Applications')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
+o='[Icon Theme]\nName=Avela\nComment=The icons of the Avela desktop\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d[-3:] in('/16','/18','/20'): o+=f'\n[{d}]\nContext={c}\nSize={d[-2:]}\nType=Fixed\n'; continue
-    if d.startswith('Brand'): o+=f'\n[{d}]\nContext={c}\n'+('Size=16\nMinSize=8\nMaxSize=24' if d.endswith('small') else 'Size=64\nMinSize=25\nMaxSize=1024')+'\nType=Scalable\n'; continue
+    if d.startswith('Brand'): o+=f'\n[{d}]\nContext={c}\n'+({'small':'Size=16\nMinSize=8\nMaxSize=24','scalable':'Size=64\nMinSize=25\nMaxSize=96','large':'Size=128\nMinSize=97\nMaxSize=1024'}[d[6:]])+'\nType=Scalable\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
 if os.path.isdir(T+'/Style'): shutil.copytree(T+'/Style',N+'/Style',symlinks=True,dirs_exist_ok=True)      # until the colour engine paints them anew: a program that looks in between would remember that they are missing
-for p in [f'{N}/Style/{d}/scalable/{k}.svg' for d in ('devices','apps') for k in SIGNS]:       # what was copied under a name that is a sign now would be found before the sign
-    if os.path.lexists(p): os.remove(p)
+for d,_ in STYLE:       # what an earlier version drew and the packs do not have would stay in its old look for ever
+    keep=set(os.listdir(f'{OWN}/styles/normal/masters/{d}/scalable'))
+    for f in os.listdir(f'{N}/Style/{d}/scalable'):
+        if f not in keep: os.remove(f'{N}/Style/{d}/scalable/{f}')
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); full=re.compile(r'/(places|mimes|devices|apps|preferences)/')      # every colour in these can follow
 for r,ds,fs in os.walk(T):

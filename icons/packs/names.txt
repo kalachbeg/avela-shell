@@ -1,0 +1,450 @@
+programs google-chrome chrome google-chrome-stable com.google.Chrome google-chrome-beta google-chrome-unstable Google-chrome
+programs firefox org.mozilla.firefox firefox-esr firefox-developer-edition Navigator org.mozilla.Firefox firefox-beta firefox-nightly
+programs discord com.discordapp.Discord discord-canary com.discordapp.DiscordCanary discord-ptb vesktop dev.vencord.Vesktop webcord armcord legcord
+programs whatsapp com.rtosta.zapzap zapzap com.whatsapp.WhatsApp whatsapp-desktop whatsapp-for-linux whatsapp-nativefier io.github.mimbrero.WhatsAppDesktop com.github.eneshecan.WhatsAppForLinux whatsie
+programs teams com.github.IsmaelMartinez.teams_for_linux teams-for-linux com.microsoft.Teams teams_for_linux microsoft-teams teams-insiders
+programs chromium chromium-browser org.chromium.Chromium chromium-freeworld ungoogled-chromium com.github.Eloston.UngoogledChromium Chromium-browser thorium-browser
+programs brave brave-browser brave-desktop com.brave.Browser brave-browser-beta brave-browser-nightly Brave-browser brave-bin
+programs microsoft-edge com.microsoft.Edge microsoft-edge-stable microsoft-edge-beta microsoft-edge-dev msedge Microsoft-edge edge
+programs vivaldi vivaldi-stable com.vivaldi.Vivaldi vivaldi-snapshot Vivaldi-stable
+programs opera opera-stable com.opera.Opera opera-beta opera-developer opera-gx Opera
+programs zen zen-browser app.zen_browser.zen zen-alpha zen-beta zen-twilight io.github.zen_browser.zen zen-browser-bin
+programs librewolf io.gitlab.librewolf-community librewolf-bin LibreWolf
+programs torbrowser tor-browser org.torproject.torbrowser-launcher torbrowser-launcher tor-browser-en Tor-browser start-tor-browser
+programs org.gnome.Epiphany epiphany gnome-web epiphany-browser org.gnome.Epiphany.Devel applications-internet internet-web-browser browser konqueror org.kde.falkon web-browser
+programs waterfox waterfox-current net.waterfox.waterfox waterfox-g waterfox-bin
+programs telegram org.telegram.desktop telegram-desktop telegramdesktop TelegramDesktop io.github.kotatogram kotatogram-desktop com.github._64gram.desktop 64gram
+programs signal signal-desktop org.signal.Signal Signal signal-desktop-beta
+programs element im.riot.Riot element-desktop io.element.Element Element riot element-desktop-nightly schildichat-desktop
+programs slack com.slack.Slack slack-desktop Slack
+programs zoom us.zoom.Zoom Zoom zoom-client
+programs skype com.skype.Client skypeforlinux skype-desktop Skype
+programs viber com.viber.Viber viber-desktop ViberPC
+programs caprine com.sindresorhus.Caprine messenger com.facebook.Messenger messenger-desktop Caprine
+programs vscode code visual-studio-code com.visualstudio.code com.microsoft.VSCode code-oss Code code-url-handler visual-studio-code-bin
+programs rider jetbrains-rider rider-eap com.jetbrains.Rider jetbrains-rider-eap
+programs unity unity-editor unity-editor-icon Unity com.unity.UnityEditor
+programs blender org.blender.Blender blender-4 blender-bin Blender
+programs idea intellij-idea-ultimate-edition jetbrains-idea com.jetbrains.IntelliJ-IDEA-Ultimate intellij-idea idea-ultimate jetbrains-idea-ce intellij-idea-community-edition com.jetbrains.IntelliJ-IDEA-Community idea-community intellij-idea-ce
+programs pycharm pycharm-professional jetbrains-pycharm com.jetbrains.PyCharm-Professional pycharm-community jetbrains-pycharm-ce com.jetbrains.PyCharm-Community pycharm-community-edition
+programs webstorm jetbrains-webstorm com.jetbrains.WebStorm
+programs phpstorm jetbrains-phpstorm com.jetbrains.PhpStorm
+programs clion jetbrains-clion com.jetbrains.CLion clion-eap
+programs goland jetbrains-goland com.jetbrains.GoLand
+programs datagrip jetbrains-datagrip com.jetbrains.DataGrip
+programs rubymine jetbrains-rubymine com.jetbrains.RubyMine
+programs rustrover jetbrains-rustrover com.jetbrains.RustRover
+programs dataspell jetbrains-dataspell com.jetbrains.DataSpell
+programs fleet jetbrains-fleet
+programs jetbrains-toolbox toolbox jetbrains-toolbox-app
+programs aqua jetbrains-aqua
+programs android-studio com.google.AndroidStudio android-studio-beta android-studio-canary jetbrains-studio studio
+programs unityhub unity-hub com.unity.UnityHub UnityHub
+programs unreal-engine UnrealEditor unreal ue4editor ue5editor com.epicgames.UnrealEngine UE4Editor unrealengine
+programs godot org.godotengine.Godot godot-engine godot4 godot-mono org.godotengine.GodotSharp Godot_Engine godot3
+programs vscodium codium com.vscodium.codium vscodium-bin VSCodium codium-insiders
+programs code-insiders visual-studio-code-insiders com.visualstudio.code.insiders vscode-insiders
+programs sublime-text sublime_text com.sublimetext.three subl sublime-text-4 Sublime_text sublime-text-dev
+programs sublime-merge sublime_merge com.sublimemerge.App smerge
+programs nvim neovim io.neovim.nvim nvim-qt neovide dev.neovide.neovide goneovim
+programs vim gvim org.vim.Vim vim-gtk3 Gvim
+programs emacs org.gnu.emacs emacsclient emacs-gtk emacs-nox Emacs
+programs zed dev.zed.Zed zed-editor zeditor dev.zed.Zed-Preview Zed
+programs qtcreator org.qt-project.qtcreator qt-creator io.qt.QtCreator QtProject-qtcreator
+programs github-desktop io.github.shiftey.Desktop github-desktop-bin GitHub-Desktop github
+programs gitkraken com.axosoft.GitKraken gitkraken-bin GitKraken
+programs docker docker-desktop com.docker.docker Docker-Desktop rancher-desktop
+programs postman com.getpostman.Postman postman-bin Postman
+programs insomnia rest.insomnia.Insomnia insomnia-bin Insomnia
+programs arduino arduino-ide cc.arduino.IDE2 cc.arduino.arduinoide arduino-ide-bin Arduino
+programs wireshark org.wireshark.Wireshark wireshark-gtk wireshark-qt Wireshark
+programs jupyter jupyterlab jupyter-notebook org.jupyter.JupyterLab jupyterlab-desktop jupyter-lab
+programs rstudio rstudio-desktop org.rstudio.RStudio rstudio-bin RStudio
+programs filezilla org.filezillaproject.Filezilla FileZilla filezilla-client
+programs cursor cursor-bin com.cursor.Cursor cursor-ai Cursor co.anysphere.cursor
+programs alacritty Alacritty org.alacritty.Alacritty
+programs kitty kitty-terminal Kitty
+programs ghostty com.mitchellh.ghostty Ghostty
+programs libreoffice-startcenter libreoffice org.libreoffice.LibreOffice libreoffice-main soffice libreoffice7 libreoffice-still libreoffice-fresh
+programs libreoffice-writer org.libreoffice.LibreOffice.writer libreoffice-writer-x org.libreoffice.LibreOffice.Writer lowriter
+programs libreoffice-calc org.libreoffice.LibreOffice.calc org.libreoffice.LibreOffice.Calc localc
+programs libreoffice-impress org.libreoffice.LibreOffice.impress org.libreoffice.LibreOffice.Impress loimpress
+programs libreoffice-draw org.libreoffice.LibreOffice.draw org.libreoffice.LibreOffice.Draw lodraw
+programs libreoffice-base org.libreoffice.LibreOffice.base org.libreoffice.LibreOffice.Base lobase
+programs libreoffice-math org.libreoffice.LibreOffice.math org.libreoffice.LibreOffice.Math lomath
+programs onlyoffice-desktopeditors org.onlyoffice.desktopeditors onlyoffice ONLYOFFICE onlyoffice-desktopeditors-x DesktopEditors
+programs wps-office-wps wps-office com.wps.Office wps wps-office2019-wpsmain wps-office-prometheus
+programs calibre calibre-gui com.calibre_ebook.calibre calibre-ebook-viewer calibre-ebook-edit calibre-viewer
+programs obsidian md.obsidian.Obsidian obsidian-md Obsidian
+programs notion notion-app notion-app-enhanced notion-snap-reborn Notion notion-desktop
+programs logseq com.logseq.Logseq Logseq logseq-desktop
+programs joplin net.cozic.joplin_desktop joplin-desktop @joplinapp-desktop Joplin
+programs zotero org.zotero.Zotero zotero-bin Zotero
+programs anki net.ankiweb.Anki anki-bin Anki
+programs thunderbird org.mozilla.Thunderbird thunderbird-esr net.thunderbird.Thunderbird betterbird eu.betterbird.Betterbird thunderbird-beta Mail
+programs proton-mail protonmail-bridge ch.proton.bridge-gui proton-mail-bridge me.proton.Mail protonmail-desktop Proton-Mail electron-mail
+programs spotify com.spotify.Client spotify-client spotify-launcher Spotify
+programs gimp org.gimp.GIMP gimp-2.10 gimp-3 Gimp gimp-3.0
+programs vlc org.videolan.VLC vlc-media-player Vlc videolan
+programs mpv io.mpv.Mpv mpv-player Mpv gl-mpv multimedia-video-player video-player
+programs com.obsproject.Studio obs obs-studio OBS Obs
+programs audacity org.audacityteam.Audacity audacity-bin Audacity tenacity org.tenacityaudio.Tenacity
+programs kdenlive org.kde.kdenlive Kdenlive
+programs resolve davinci-resolve com.blackmagicdesign.resolve DaVinci-Resolve davinci-resolve-studio
+programs youtube-music com.github.th_ch.youtube_music youtube-music-desktop-app ytmdesktop app.ytmdesktop.ytmdesktop youtube-music-bin YouTube-Music
+programs youtube com.google.youtube freetube io.freetubeapp.FreeTube FreeTube youtube-desktop
+programs kodi tv.kodi.Kodi xbmc Kodi kodi-wayland kodi-x11
+programs plex tv.plex.PlexDesktop plex-desktop plexmediaplayer plex-media-player Plex plex-htpc tv.plex.PlexHTPC
+programs jellyfin com.github.iwalton3.jellyfin-media-player jellyfinmediaplayer org.jellyfin.JellyfinServer jellyfin-media-player Jellyfin
+programs tidal-hifi com.mastermindzh.tidal-hifi tidal tidal-desktop Tidal
+programs cider sh.cider.Cider cider-desktop apple-music Cider sh.cider.genten
+programs netflix com.netflix.Netflix netflix-desktop Netflix
+programs twitch tv.twitch.Twitch twitch-desktop streamlink-twitch-gui Twitch
+programs krita org.kde.krita krita_gif Krita
+programs inkscape org.inkscape.Inkscape inkscape-bin Inkscape
+programs darktable org.darktable.Darktable Darktable
+programs figma figma-linux io.github.Figma_Linux.figma_linux Figma figma-linux-bin
+programs drawio com.jgraph.drawio.desktop draw.io drawio-desktop Drawio
+programs freecad org.freecad.FreeCAD freecad-daily FreeCAD org.freecadweb.FreeCAD
+programs steam com.valvesoftware.Steam steam-native steam-runtime steam_icon_steam valve-steam Steam steamwebhelper
+programs lutris net.lutris.Lutris Lutris lutris-wrapper
+programs heroic com.heroicgameslauncher.hgl heroic-games-launcher heroic-games-launcher-bin Heroic
+programs bottles com.usebottles.bottles Bottles bottles-cli
+programs pupgui2 net.davidotek.pupgui2 protonup-qt ProtonUp-Qt protonup
+programs prismlauncher org.prismlauncher.PrismLauncher PrismLauncher polymc org.polymc.PolyMC multimc
+programs minecraft minecraft-launcher com.mojang.Minecraft Minecraft net.minecraft.launcher minecraft-launcher-bin
+programs retroarch org.libretro.RetroArch RetroArch com.libretro.RetroArch
+programs wine org.winehq.Wine winecfg wine-stable wine-staging winetricks wine-wow64 q4wine
+programs itch io.itch.itch itch-setup kitch
+programs gog com.gog.Galaxy gog-galaxy minigalaxy io.github.sharkwouter.Minigalaxy gogdl
+programs dolphin-emu org.DolphinEmu.dolphin-emu dolphin-emulator Dolphin-emu
+programs osu sh.ppy.osu osu-lazer osu! osu-stable
+programs moonlight com.moonlight_stream.Moonlight moonlight-qt Moonlight
+programs sunshine dev.lizardbyte.app.Sunshine Sunshine
+programs pcsx2 net.pcsx2.PCSX2 pcsx2-qt PCSX2
+programs konsole org.kde.konsole Konsole foot gnome-terminal org.gnome.Console org.gnome.Terminal terminal utilities-terminal xterm
+programs systemsettings org.kde.systemsettings systemsettings5 kcontrol
+programs qbittorrent org.qbittorrent.qBittorrent qBittorrent qbittorrent-nox
+programs transmission com.transmissionbt.Transmission transmission-gtk transmission-qt transmission-remote-gtk fragments de.haeckerfelix.Fragments
+programs deluge org.deluge_torrent.deluge deluge-gtk Deluge
+programs localsend org.localsend.localsend_app localsend_app LocalSend
+programs syncthing syncthing-gtk com.github.zocker_160.SyncThingy syncthingtray io.github.martchus.syncthingtray syncthing-ui syncthing-start
+programs kdeconnect org.kde.kdeconnect.app org.kde.kdeconnect kdeconnect-app org.kde.kdeconnect.daemon org.kde.kdeconnect-settings kdeconnect-indicator org.gnome.Shell.Extensions.GSConnect
+programs keepassxc org.keepassxc.KeePassXC keepassxc-proxy KeePassXC keepass keepass2 org.keepass.KeePass
+programs bitwarden com.bitwarden.desktop bitwarden-desktop Bitwarden
+programs 1password com.onepassword.OnePassword 1Password 1password-beta
+programs proton-pass me.proton.Pass ProtonPass proton-pass-bin
+programs seahorse org.gnome.seahorse.Application org.kde.kleopatra kgpg org.kde.kgpg gnome-keyring
+programs kwalletmanager org.kde.kwalletmanager5 kwalletmanager5 org.kde.kwalletmanager kwallet pinentry
+programs nextcloud com.nextcloud.desktopclient.nextcloud nextcloud-client Nextcloud nextcloud-desktop owncloud com.owncloud.desktopclient.owncloud
+programs dropbox com.dropbox.Client dropbox-client Dropbox nautilus-dropbox maestral com.github.samschott.maestral
+programs megasync nz.mega.MEGAsync mega megasync-bin MEGAsync
+programs onedrive onedrivegui abraunegg-onedrive onedriver com.github.jstaf.onedriver OneDriveGUI
+programs google-drive com.google.Drive google-drive-ocamlfuse grive insync
+programs protonvpn-app com.protonvpn.www protonvpn proton-vpn-gtk-app protonvpn-gui ProtonVPN
+programs nordvpn com.nordvpn.NordVPN nordvpn-gui NordVPN
+programs tailscale com.tailscale.tailscale trayscale dev.deedles.Trayscale tailscale-systray ktailctl org.fkoehler.KTailctl
+programs anydesk com.anydesk.Anydesk AnyDesk
+programs teamviewer com.teamviewer.TeamViewer TeamViewer teamviewer15
+programs rustdesk com.rustdesk.RustDesk RustDesk
+programs remmina org.remmina.Remmina Remmina krdc org.kde.krdc vinagre org.gnome.Connections gnome-connections
+programs virtualbox org.virtualbox.VirtualBox virtualbox-qt VirtualBox Oracle-VM-VirtualBox
+programs virt-manager org.virt_manager.virt-manager virt-viewer remote-viewer qemu org.qemu.QEMU quickemu quickgui
+programs gnome-boxes org.gnome.Boxes Boxes
+programs vmware-workstation com.vmware.Workstation vmware vmware-player vmplayer vmware-workstation-pro
+programs filelight org.kde.filelight Filelight
+programs baobab org.gnome.baobab disk-usage-analyzer qdirstat ncdu
+programs partitionmanager org.kde.partitionmanager kde-partitionmanager
+programs gparted org.gnome.GParted gparted-pkexec GParted disk-utility
+programs gnome-disks org.gnome.DiskUtility gnome-disk-utility org.gnome.DiskUtility.desktop kdiskfree org.kde.kdf
+programs balena-etcher com.balena.Etcher balenaEtcher balena-etcher-electron etcher
+programs k3b org.kde.k3b brasero org.gnome.Brasero xfburn
+programs isoimagewriter org.kde.isoimagewriter usbimager popsicle com.system76.Popsicle mintstick gnome-multi-writer org.gnome.MultiWriter impression io.gitlab.adhami3310.Impression ventoy
+programs timeshift timeshift-gtk timeshift-launcher Timeshift-gtk
+programs deja-dup org.gnome.DejaDup pika-backup org.gnome.World.PikaBackup vorta com.borgbase.Vorta backintime-qt kup
+programs flameshot org.flameshot.Flameshot Flameshot ksnip org.ksnip.ksnip
+programs btop htop bpytop bashtop gotop glances nvtop
+programs nvidia-settings nvidia nvidia-smi com.leinardi.gwe gwe nvidia-x-server-settings
+programs pamac-manager org.manjaro.pamac.manager pamac pamac-updater pamac-installer pamac-tray octopi octopi-notifier bauh synaptic
+programs plasmadiscover org.kde.discover plasma-discover org.gnome.Software gnome-software io.github.kolunmi.Bazaar system-software-install
+programs kate org.kde.kate kwrite org.kde.kwrite org.gnome.TextEditor gnome-text-editor gedit org.gnome.gedit mousepad org.xfce.mousepad featherpad xed pluma accessories-text-editor nota org.kde.nota
+programs okular org.kde.okular Okular
+programs evince org.gnome.Evince org.gnome.Papers papers atril xreader zathura org.pwmt.zathura qpdfview com.github.jeromerobert.pdfarranger
+programs gwenview org.kde.gwenview org.gnome.Loupe loupe eog org.gnome.eog org.gnome.Shotwell shotwell nomacs org.nomacs.ImageLounge qimgv com.interversehq.qView koko org.kde.koko image-viewer multimedia-photo-viewer
+programs spectacle org.kde.spectacle gnome-screenshot org.gnome.Screenshot
+programs elisa org.kde.elisa org.gnome.Music gnome-music juk org.kde.juk amarok org.kde.amarok audacious lollypop org.gnome.Lollypop io.bassi.Amberol amberol audio-player multimedia-audio-player
+programs ark org.kde.ark file-roller org.gnome.FileRoller peazip io.github.peazip.PeaZip xarchiver engrampa utilities-file-archiver
+programs kcalc org.kde.kcalc org.gnome.Calculator gnome-calculator qalculate-gtk io.github.Qalculate qalculate-qt io.github.Qalculate.qalculate-qt galculator speedcrunch accessories-calculator calc
+programs kcharselect org.kde.kcharselect org.gnome.Characters gnome-characters gucharmap org.gnome.font-viewer gnome-font-viewer accessories-character-map
+programs skanlite org.kde.skanlite skanpage org.kde.skanpage simple-scan org.gnome.SimpleScan xsane naps2 com.naps2.Naps2
+programs haruna org.kde.haruna dragonplayer org.kde.dragonplayer org.gnome.Totem totem org.gnome.Showtime showtime celluloid io.github.celluloid_player.Celluloid smplayer
+programs yakuake org.kde.yakuake guake tilda
+programs akregator org.kde.akregator liferea net.sourceforge.liferea rssguard io.github.martinrotter.rssguard io.gitlab.news_flash.NewsFlash newsflash
+programs kmail org.kde.kmail2 kmail2 kontact org.kde.kontact org.gnome.Evolution evolution claws-mail mailspring com.getmailspring.Mailspring internet-mail kube
+programs geary org.gnome.Geary tutanota-desktop com.tutanota.Tutanota
+programs kolourpaint org.kde.kolourpaint pinta com.github.PintaProject.Pinta mypaint org.mypaint.MyPaint drawing com.github.maoschanz.drawing tuxpaint
+programs kinfocenter org.kde.kinfocenter hardinfo hardinfo2 cpu-x io.github.thetumultuousunicornofdarkness.cpu-x hwinfo
+programs org.kde.plasma-systemmonitor plasma-systemmonitor ksysguard org.kde.ksysguard gnome-system-monitor org.gnome.SystemMonitor io.missioncenter.MissionCenter missioncenter net.nokyan.Resources resources stacer ksysguardd utilities-system-monitor
+programs kamoso org.kde.kamoso cheese org.gnome.Cheese org.gnome.Snapshot snapshot webcamoid guvcview applets-screenshooter org.kde.plasma.camera
+programs konversation org.kde.konversation hexchat io.github.Hexchat quassel quasselclient polari org.gnome.Polari halloy org.squidowl.halloy weechat irssi internet-group-chat neochat org.kde.neochat
+programs gnome-tweaks org.gnome.tweaks com.mattjakeman.ExtensionManager extension-manager org.gnome.Extensions gnome-extensions-app ca.desrt.dconf-editor dconf-editor
+programs rhythmbox org.gnome.Rhythmbox3 org.gnome.Rhythmbox pavucontrol pavucontrol-qt com.github.wwmm.easyeffects easyeffects
+programs gnome-maps org.gnome.Maps marble org.kde.marble map-globe
+programs gnome-weather org.gnome.Weather kweather org.kde.kweather weather weather-app
+programs gnome-clocks org.gnome.clocks kclock org.kde.kclock ktimer org.kde.ktimer kalarm org.kde.kalarm clock
+programs gnome-calendar org.gnome.Calendar korganizer org.kde.korganizer org.kde.merkuro.calendar merkuro-calendar org.kde.merkuro calendar merkuro
+programs org.kde.dolphin dolphin file-manager nautilus nemo org.gnome.Nautilus org.xfce.thunar pcmanfm system-file-manager thunar
+programs avela-settings applications-system gnome-control-center org.gnome.Settings preferences-system
+programs org.pulseaudio.pavucontrol
+programs btrfs-assistant
+programs kleopatra
+places folder default-folder folder-activities folder-brown folder-important inode-directory stock_folder
+places desktop folder-desktop folder-mac user-desktop
+places folder-deb folder-3dmodel folder-appimage folder-blender folder-flatpak folder-rpm folder-snap folder-unity
+places folder-android
+places folder-apps folder-packages
+places folder-tar folder-archive folder-zip
+places folder-audio
+places folder-book folder-library
+places folder-bookmark folder-bookmarks folder-favorites
+places folder-books
+places folder-calculate
+places folder-calendar
+places folder-camera folder-photos-raw
+places folder-chart folder-presentation
+places folder-cloud folder-dropbox folder-gdrive folder-nextcloud folder-onedrive folder-owncloud
+places folder-code folder-build folder-development folder-projects
+places folder-comic
+places folder-crash
+places folder-database
+places folder-unlocked folder-decrypted
+places folder-paint folder-design folder-drawing
+places folder-docker
+places folder-document folder-documents
+places folder-open folder-documents-open folder-drag-accept
+places folder-download folder-downloads
+places folder-locked folder-encrypted
+places folder-extension
+places folder-font folder-language
+places folder-game folder-games folder-godot
+places folder-git folder-github folder-gitlab
+places folder-love folder-heart
+places user-home folder-home go-home-place
+places folder-html folder_html
+places folder-image-people
+places folder-image folder-images folder-photo folder-picture folder-pictures
+places folder-java
+places folder-log folder-text folder-txt
+places folder-mail
+places folder-movies
+places folder-music folder-sound library-music
+places folder-remote folder-network network-server
+places folder-notes
+places folder-podcast
+places folder-print
+places folder-sign folder-private
+places folder-public folder-publicshare
+places folder-recent
+places folder-root
+places folder-search folder-saved-search
+places folder-script
+places folder-starred
+places folder-steam
+places folder-system
+places folder-table
+places folder-temp
+places folder-template folder-templates
+places folder-trash
+places folder-user
+places folder-users
+places folder-video folder-videos
+places folder-windows
+places network-workgroup
+places user-trash-full trashcan_full
+places user-trash trashcan_empty
+devices audio-card
+devices audio-headphones audio-headphone
+devices audio-headset
+devices audio-input-microphone
+devices audio-speakers audio-subwoofer
+devices battery
+devices camera-photo camera
+devices camera-video
+devices camera-web
+devices cdrom media-optical-audio media-optical-blu-ray media-optical-data media-optical-dvd media-optical-mixed-cd media-optical-recordable media-optical-video media-optical media-write-cd media-write-dvd media-cdrom
+devices laptop computer-laptop
+devices tv computer monitor video-display video-television
+devices drive-multidisk drive-harddisk-external drive-harddisk-usb drive-partition drive-removable-media
+devices drive-harddisk-nvme drive-harddisk-solidstate
+devices drive-harddisk-root
+devices drive drive-harddisk drive-multipartition
+devices drive-optical
+devices drive-removable-media-usb drive-removable-media-usb-pendrive usb
+devices input-gaming input-gamepad
+devices input-keyboard
+devices input-mouse
+devices input-tablet
+devices media-flash media-flash-memory-stick media-flash-sd-mmc media-flash-smart-media
+devices microphone
+devices modem network-modem
+devices phone multimedia-player-apple-ipod-touch multimedia-player-ipod-mini-blue multimedia-player phone-apple-iphone phone-battery smartphone
+devices network-wired
+devices network-wireless network-wireless-hotspot
+devices printer
+devices tablet
+preferences office-calendar
+preferences preferences-avela-about preferences-devices-cpu preferences-devices-tree preferences-system-linux
+preferences preferences-desktop-user preferences-avela-account preferences-system-users
+preferences preferences-avela-backup preferences-system-backup
+preferences preferences-avela-bluetooth preferences-system-bluetooth
+preferences preferences-desktop preferences-avela-desktop preferences-desktop-plasma
+preferences preferences-avela-doctor
+preferences preferences-scroll preferences-avela-input preferences-desktop-mouse preferences-desktop-peripherals
+preferences preferences-avela-look preferences-desktop-plasma-theme preferences-desktop-theme-applications preferences-desktop-theme-global preferences-desktop-theme preferences-gtk-config
+preferences preferences-avela-network preferences-system-network-dsl preferences-system-network-ethernet preferences-system-network-wakeonlan preferences-system-network
+preferences preferences-avela-phone preferences-kde-connect
+preferences preferences-avela-power preferences-system-power-management
+preferences preferences-avela-printers preferences-devices-printer preferences-devices-scanner
+preferences preferences-avela-programs preferences-desktop-default-applications preferences-desktop-filetype-association
+preferences preferences-avela-ready
+preferences preferences-avela-screen preferences-desktop-display-randr preferences-desktop-display preferences-desktop-screensaver
+preferences preferences-avela-software
+preferences preferences-avela-sound preferences-desktop-multimedia preferences-desktop-sound preferences-desktop-text-to-speech
+preferences preferences-avela-terminal
+preferences preferences-releasenotes preferences-avela-updates
+preferences preferences-avela-wallpaper preferences-desktop-wallpaper
+preferences preferences-desktop-accessibility
+preferences preferences-desktop-virtual preferences-desktop-activities preferences-desktop-navigation
+preferences preferences-system-splash preferences-desktop-animations preferences-desktop-effects preferences-desktop-launch-feedback preferences-system-windows-effect-coverswitch preferences-system-windows-effect-dialog-parent preferences-system-windows-effect-dimscreen preferences-system-windows-effect-eyeonscreen preferences-system-windows-effect-fade preferences-system-windows-effect-fadedesktop preferences-system-windows-effect-fadingpopups preferences-system-windows-effect-flipswitch preferences-system-windows-effect-frozenapp preferences-system-windows-effect-fullscreen preferences-system-windows-effect-glide preferences-system-windows-effect-login preferences-system-windows-effect-logout preferences-system-windows-effect-magiclamp preferences-system-windows-effect-maximize preferences-system-windows-effect-minimize preferences-system-windows-effect-scale preferences-system-windows-effect-slide preferences-system-windows-effect-squash preferences-system-windows-effect-translucency preferences-system-windows-effect-windowaperture
+preferences preferences-desktop-baloo preferences-desktop-filter preferences-desktop-search
+preferences preferences-desktop-color preferences-desktop-display-color
+preferences preferences-security preferences-desktop-cryptography preferences-security-apparmor preferences-security-kerberos preferences-web-browser-ssl
+preferences preferences-desktop-cursors
+preferences preferences-desktop-feedback preferences-desktop-notification-bell preferences-desktop-notification
+preferences preferences-desktop-font preferences-desktop-font-installer
+preferences preferences-desktop-gaming
+preferences preferences-desktop-tablet preferences-desktop-gestures-screenedges preferences-desktop-gestures-touch preferences-desktop-touchpad preferences-desktop-touchscreen
+preferences preferences-desktop-icons
+preferences preferences-desktop-keyboard preferences-desktop-keyboard-shortcut
+preferences preferences-desktop-locale
+preferences preferences preferences-desktop-menu-edit preferences-document preferences-git preferences-log
+preferences preferences-tabs preferences-desktop-theme-windowdecorations preferences-system-tabbox preferences-system-windows-actions preferences-system-windows-behavior preferences-system-windows-move preferences-system-windows-script-synchronizeskipswitcher preferences-system-windows-script-test preferences-system-windows-switcher-big-icons preferences-system-windows-switcher-compact preferences-system-windows-switcher-thumbnail-grid preferences-system-windows
+preferences preferences-desktop-thunderbolt
+preferences preferences-system-user-sudo preferences-desktop-user-password
+preferences preferences-online-accounts
+preferences preferences-plugin
+preferences preferences-security-firewall
+preferences preferences-smart-status preferences-system-disks
+preferences preferences-system-login preferences-system-services preferences-system-session-services preferences-system-startup
+preferences preferences-web-browser-cache preferences-system-network-iscsi preferences-system-network-ldap preferences-system-network-nis preferences-system-network-ntp preferences-system-network-proxy preferences-system-network-remote preferences-web-browser-adblock preferences-web-browser-cookies preferences-web-browser-identification preferences-web-browser-shortcuts preferences-web-browser-stylesheets
+preferences preferences-system-network-server preferences-system-network-server-boot preferences-system-network-server-dhcp preferences-system-network-server-dns preferences-system-network-server-ftp preferences-system-network-server-installation preferences-system-network-server-iscsi preferences-system-network-server-kerberos preferences-system-network-server-ldap preferences-system-network-server-mail preferences-system-network-server-nis preferences-system-network-server-slp preferences-system-network-server-web
+preferences preferences-system-network-share preferences-system-network-server-share-windows preferences-system-network-server-share preferences-system-network-share-windows preferences-system-network-sharing
+preferences preferences-system-network-vpn
+preferences preferences-system-performance
+preferences preferences-system-time
+preferences preferences-virtualization-vm preferences-virtualization-container preferences-virtualization-vm-install preferences-virtualization-vm-migrate preferences-virtualization-vm-new
+apps accessories-dictionary
+apps knotes accessories-notes org.kde.knotes org.kde.marknote org.gnome.Notes
+apps applications-games
+apps applications-graphics
+apps applications-multimedia
+apps baloo kfind org.kde.kfind
+apps system-help help-browser org.kde.khelpcenter khelpcenter
+apps hwinfo
+apps kget ktorrent org.kde.kget org.kde.ktorrent
+apps kpat kmines org.kde.kmines org.kde.kpat
+apps qt6ct
+apps krunner org.kde.krunner
+apps system-lock-screen
+apps system-software-update
+apps system-users
+apps user-info
+mimes application-zip android-package-archive application-bzip2 application-gzip application-java-archive application-mac-binhex40 application-vnd.android.app-bundle application-vnd.android.package-archive application-vnd.appimage application-vnd.debian.binary-package application-vnd.flatpak.ref application-vnd.flatpak application-vnd.ms-cab-compressed application-vnd.openofficeorg.extension application-vnd.rar application-vnd.snap application-vnd.squashfs application-x-7z-compressed application-x-ace application-x-alpm-package application-x-ar application-x-arc application-x-archive application-x-arj application-x-brotli application-x-bzip-compressed-tar application-x-bzip application-x-bzip2-compressed-tar application-x-bzip2 application-x-bzip3 application-x-compress application-x-compressed-tar application-x-cpio application-x-deb application-x-flatpak application-x-gzip application-x-iso9660-appimage application-x-jar application-x-java-archive application-x-lha application-x-lz4-compressed-tar application-x-lz4 application-x-lzip application-x-lzma-compressed-tar application-x-lzma application-x-lzop application-x-macbinary application-x-mimearchive application-x-ms-wim application-x-msi application-x-pak application-x-plasma application-x-rar application-x-rpm application-x-source-rpm application-x-tar application-x-tarz application-x-theme application-x-tzo application-x-xpinstall application-x-xz-compressed-tar application-x-xz-pkg application-x-xz application-x-zoo application-x-zstd-compressed-tar application-zstd libreoffice-extension package-x-generic application-x-zip-compressed application-x-zip package-x-archive
+mimes application-rss+xml application-atom+xml
+mimes encrypted application-certificate application-pgp-encrypted application-pgp-keys application-pgp application-pkcs12 application-pkcs7-mime application-pkcs8 application-pkix-cerl application-pkix-cert application-vnd.kde.kleopatra.keygroup application-x-cisco-vpn-settings application-x-openvpn-profile application-x-pem-key application-x-pkcs12 application-x-pkcs7-certificates application-x-x509-ca-cert application-x-x509-user-cert
+mimes image application-dicom application-vnd.oasis.opendocument.image image-avif image-bmp image-gif image-heic image-heif image-ico image-jp2 image-jpeg image-jpeg2000 image-jxl image-png image-qoi image-tiff image-vnd.microsoft.icon image-webp image-x-adobe-dng image-x-canon-cr2 image-x-dds image-x-exr image-x-generic image-x-ico image-x-icon image-x-nikon-nef image-x-portable-bitmap image-x-portable-pixmap image-x-sony-arw image-x-tga image-x-vnd.trolltech.qpicture image-x-win-bitmap image-x-win-bmp uri-pnm
+mimes viewbib application-epub+zip application-vnd.amazon.mobi8-ebook application-x-bzdvi application-x-chm application-x-dvi application-x-fictionbook+xml application-x-gzdvi application-x-mobipocket-ebook application-x-zip-compressed-fb2 image-vnd.djvu viewdvi x-office-book
+mimes application-gpx+xml application-geo+json application-vnd.google-earth.kml+xml application-x-marble
+mimes image-svg application-illustrator application-vnd.oasis.opendocument.draw.template application-vnd.oasis.opendocument.drawing application-vnd.oasis.opendocument.drawing.template application-vnd.oasis.opendocument.graphics-template application-vnd.oasis.opendocument.graphics application-vnd.stardivision.draw application-vnd.sun.xml.draw application-vnd.sun.xml.draw.template application-x-egon application-x-kontour application-x-krita application-x-qet-element application-x-qet-project application-x-tgif application-x-wmf image+xml-compressed.svg image+xml.svg image-openraster image-svg+xml-compressed image-svg+xml image-vnd.adobe.photoshop image-vnd.dgn image-vnd.dwg image-vnd.dxf image-x+xml.svg image-x-compressed-xcf image-x-emf image-x-eps image-x-krita image-x-psd image-x-wmf image-x-xcf image-x-xfig libreoffice-drawing-template libreoffice-drawing libreoffice-oasis-drawing-template libreoffice-oasis-drawing x-office-drawing
+mimes text-javascript application-javascript application-x-javascript text-x-javascript
+mimes application-json
+mimes text-rdf application-mathml+xml application-relaxng application-toml application-vnd.nokia.xml.qt.resource application-x-designer application-x-kcsrc application-x-m4 application-x-xliff application-x-yaml application-xml application-xsd application-xslt+xml application-yaml text-rdf+xml text-sgml text-vnd.wap.wml text-x-cmake text-x-dtd text-x-hlsl text-x-ldif text-x-makefile text-x-meson text-x-opml+xml text-x-opml text-x-patch text-x-rpm-spec text-x-toml text-x-xslfo text-xmcd text-xml
+mimes message application-mbox application-msoutlook application-vnd.ms-outlook application-vnd.stardivision.mail message-news message-partial message-rfc822 message-x-gnu-rmail x-mail-distribution-list
+mimes odf application-msonenote application-msword-template application-msword application-sxw application-vnd.ms-publisher application-vnd.ms-word.document.macroenabled.12 application-vnd.ms-word application-vnd.ms-word.template.macroenabled.12 application-vnd.oasis.opendocument.text-master application-vnd.oasis.opendocument.text-template application-vnd.oasis.opendocument.text application-vnd.oasis.opendocument.web-template application-vnd.openxmlformats-officedocument.wordprocessingml.document application-vnd.openxmlformats-officedocument.wordprocessingml.template application-vnd.scribus application-vnd.sun.xml.writer.global application-vnd.sun.xml.writer application-vnd.sun.xml.writer.template application-vnd.wordperfect application-wps-office.doc application-wps-office.docx application-wps-office.dot application-wps-office.dotx application-x-abiword application-x-applix-word application-x-kword libreoffice-master-document libreoffice-oasis-master-document libreoffice-oasis-text-template libreoffice-oasis-text libreoffice-oasis-web-template libreoffice-text-template libreoffice-text text-x-abiword vnd.ms-publisher x-office-document
+mimes none application-octet-stream unknown
+mimes audio-aac application-ogg application-x-cda application-x-it87 audio-ac3 audio-aiff audio-flac audio-midi audio-mp2 audio-mp3 audio-mp4 audio-mpeg audio-ogg audio-playlist audio-prs.sid audio-vn.rn-realmedia audio-vnd.rn-realvideo audio-vnd.wave audio-webm audio-x-adpcm audio-x-aiff audio-x-flac+ogg audio-x-flac audio-x-generic audio-x-m4b audio-x-matroska audio-x-monkey audio-x-mp2 audio-x-mpegurl audio-x-ms-wma audio-x-opus+ogg audio-x-scpls audio-x-speex+ogg audio-x-vorbis+ogg audio-x-wav
+mimes viewpdf application-pdf application-x-pdf gnome-mime-application-pdf
+mimes text-x-copying application-pgp-signature application-pkcs7-signature
+mimes text-x-php application-php application-x-php
+mimes viewps application-postscript application-x-bzpostscript application-x-gzpostscript
+mimes text-rtf application-rtf
+mimes text-x-sql application-sql application-vnd.ms-access application-vnd.ms-infopath application-vnd.oasis.opendocument.database application-vnd.sqlite3 application-x-kexi-connectiondata application-x-kexiproject-shortcut application-x-kexiproject-sqlite application-x-kexiproject-sqlite2 application-x-kexiproject-sqlite3 application-x-sqlite2 application-x-sqlite3 libreoffice-database libreoffice-oasis-database
+mimes text-x-typescript application-typescript application-x-typescript text-vnd.trolltech.linguist
+mimes application-vnd.apple.pkpass application-vnd.apple.pkpasses
+mimes text-x-dart application-vnd.dart
+mimes application-x-cue application-vnd.efi.iso application-x-apple-diskimage application-x-cd-image application-x-compressed-iso application-x-iso application-x-iso9660-image application-x-k3b application-x-raw-disk-image
+mimes application-vnd.iccprofile
+mimes font-otf application-vnd.kde.fontspackage application-vnd.ms-opentype application-x-font-afm application-x-font-bdf application-x-font-otf application-x-font-pcf application-x-font-snf application-x-font-ttf application-x-font-ttx application-x-font-type1 application-x-font-woff font-collection font-ttf font-woff font-woff2 font-x-generic fonts-package
+mimes text-x-script application-vnd.microsoft.portable-executable application-wasm application-x-core application-x-desktop application-x-executable-script application-x-executable application-x-kde-nsplugin-generated application-x-ms-dos-executable application-x-ms-shortcut application-x-msdownload application-x-mswinurl application-x-object application-x-pie-executable application-x-sharedlib application-x-shellscript text-x-dbus-service text-x-script-x text-x-shellscript text-x-systemd-unit x-kde-nsplugin-generated text-x-zig
+mimes text-csv application-vnd.ms-excel.addin.macroenabled.12 application-vnd.ms-excel.sheet.binary.macroenabled.12 application-vnd.ms-excel.sheet.macroenabled.12 application-vnd.ms-excel application-vnd.ms-excel.template.macroenabled.12 application-vnd.oasis.opendocument.chart application-vnd.oasis.opendocument.spreadsheet-template application-vnd.oasis.opendocument.spreadsheet application-vnd.openxmlformats-officedocument.spreadsheetml.sheet application-vnd.openxmlformats-officedocument.spreadsheetml.template application-vnd.stardivision.calc application-vnd.sun.xml.calc application-vnd.sun.xml.calc.template application-wps-office.xls application-wps-office.xlsx application-wps-office.xlt application-wps-office.xltx application-x-applix-spreadsheet application-x-gnumeric application-x-kmymoney application-x-labplot2 application-x-quattropro application-x-siag application-x-skg application-x-skgc libreoffice-oasis-spreadsheet-template libreoffice-oasis-spreadsheet libreoffice-spreadsheet-template libreoffice-spreadsheet x-office-spreadsheet text-x-csv
+mimes x-office-presentation application-vnd.ms-powerpoint.addin.macroenabled.12 application-vnd.ms-powerpoint.presentation.macroenabled.12 application-vnd.ms-powerpoint.slide.macroenabled.12 application-vnd.ms-powerpoint.slideshow.macroenabled.12 application-vnd.ms-powerpoint application-vnd.ms-powerpoint.template.macroenabled.12 application-vnd.oasis.opendocument.presentation-template application-vnd.oasis.opendocument.presentation application-vnd.openxmlformats-officedocument.presentationml.presentation application-vnd.openxmlformats-officedocument.presentationml.slideshow application-vnd.openxmlformats-officedocument.presentationml.template application-vnd.sun.xml.impress application-vnd.sun.xml.impress.template application-wps-office.pot application-wps-office.potx application-wps-office.ppt application-wps-office.pptx libreoffice-oasis-presentation-template libreoffice-oasis-presentation libreoffice-presentation-template libreoffice-presentation
+mimes application-x-gba-rom application-vnd.nintendo.snes.rom application-x-gameboy-rom application-x-gamecube-rom application-x-n64-rom application-x-nes-rom application-x-nintendo-ds-rom
+mimes libreoffice-formula application-vnd.oasis.opendocument.formula-template application-vnd.oasis.opendocument.formula application-vnd.stardivision.math application-vnd.sun.xml.math application-x-kformula libreoffice-oasis-formula
+mimes uri-mms application-vnd.rn-realmedia application-x-flash-video application-x-kdenlive application-x-kdenlivetitle application-x-mplayer2 application-x-shockwave-flash uri-mmst uri-rtspt uri-rtspu video-3gpp video-dv video-mlt-playlist video-mp2t video-mp4 video-mpeg video-ogg video-quicktime video-vivo video-vnd.rn-realvideo video-wavelet video-webm video-x-anim video-x-flic video-x-flv video-x-generic video-x-google-vlc-plugin video-x-javafx video-x-m4v video-x-matroska video-x-mng video-x-ms-wmp video-x-ms-wmv video-x-msvideo video-x-ogm+ogg video-x-theora+ogg video-x-wmv
+mimes application-xmind application-vnd.visio application-x-kplato
+mimes audio-x-wavpack application-x-audacity-project+sqlite3 application-x-audacity-project
+mimes text-x-awk application-x-awk
+mimes text-x-install application-x-bittorrent application-x-kgetlist application-x-nzb application-x-partial-download
+mimes application-x-blender
+mimes exec application-x-elf binary
+mimes model-3mf application-x-fbx model-gltf+json model-gltf-binary model-obj model-step model-stl model-vnd.collada+xml model-x3d+xml
+mimes text-x-sh application-x-fishscript application-x-sh application-x-zsh text-x-bash
+mimes application-x-gdscript application-x-godot-project application-x-godot-resource application-x-godot-scene application-x-godot-shader
+mimes text-x-po application-x-gettext-translation application-x-kvtml application-x-linguist text-x-gettext-translation
+mimes application-x-ipynb+json
+mimes text-x-java application-x-java-applet application-x-java text-x-java-source
+mimes application-x-kde-desktop
+mimes text-x-tex application-x-lyx text-vnd.typst text-x-bibtex text-x-texinfo
+mimes empty application-x-mswrite application-x-sif application-x-troff-man application-x-zerosize text-directory text-enriched text-plain text-richtext text-troff text-vnd.abc text-wiki text-x-cobol text-x-credits text-x-generic text-x-hex text-x-katefilelist text-x-lilypond text-x-log text-x-nfo text-x-plain text-x-readme
+mimes text-x-perl application-x-perl
+mimes application-x-pkg application-x-zstd-compressed-alpm-package
+mimes text-x-python application-x-python-bytecode text-x-python2 text-x-python3
+mimes virtualbox-hdd application-x-qemu-disk application-x-vdi-disk application-x-virtualbox-vdi application-x-virtualbox-vhd virtualbox-ova virtualbox-ovf virtualbox-vbox-extpack virtualbox-vbox virtualbox-vdi virtualbox-vhd virtualbox-vmdk
+mimes text-x-r application-x-rdata
+mimes application-x-root application-x-smb-server application-x-smb-workgroup
+mimes text-x-ruby application-x-ruby
+mimes text-vtt application-x-sami application-x-srt application-x-srtrip application-x-subrip text-x-microdvd text-x-mpsub text-x-ssa text-x-subviewer
+mimes application-x-trash
+mimes audio-opus
+mimes podcast audiobook x-media-podcast
+mimes text-calendar text-vcalendar x-office-calendar
+mimes text-csharp text-x-csharp
+mimes text-css
+mimes text-dockerfile text-x-dockerfile
+mimes text-htmlh application-xhtml+xml text-html viewhtml
+mimes text-markdown text-x-markdown
+mimes text-vcard text-x-vcard x-office-address-book x-office-contact
+mimes text-x-apport text-vnd.kde.kcrash-report
+mimes text-x-adasrc
+mimes text-x-asm
+mimes text-x-authors
+mimes text-x-c++
+mimes text-x-c++hdr text-x-c++src
+mimes text-x-changelog
+mimes text-x-chdr text-x-csrc
+mimes text-x-go
+mimes text-x-haskell
+mimes text-x-kotlin
+mimes text-x-lua
+mimes text-x-nim
+mimes text-x-objchdr text-x-objcsrc
+mimes text-x-pascal
+mimes text-x-preview
+mimes text-x-qml
+mimes text-x-rust text-rust
+mimes text-x-sass text-x-scss
+mimes text-x-scala
+mimes text-x-swift
+mimes text-x-tcl
+mimes text-x-vala
+mimes text-yaml text-x-yaml

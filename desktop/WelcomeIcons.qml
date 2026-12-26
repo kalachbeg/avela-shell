@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Io
 import "I18n.js" as T
 
-// The styles of icons, each with a few of its own icons in the colour that was chosen.
+// The packs of icons, each with a few of its own.
 Item {
     id: f
     readonly property var st: Colours.st
@@ -11,15 +11,8 @@ Item {
     readonly property int columns: Math.max(1, Math.ceil(st.styles.length / lines))
     property int across: 2      // pictures side by side, and their size where there is room for it
     property int size: 62
-    // The drawings wait in shades of brown, the colour engine turns them. This does the same for the pictures here.
-    readonly property color tone: st.parts?.folders ?? (Qt.colorEqual(st.accent || "#c6c452", "#c6c452") ? "#9cb44a" : st.follow?.folders ?? st.accent)
-    readonly property var browns: /#(a88560|b28d66|866a4d|ad8a65|86694d|c4a27c|5f4a37|d3b492|ba9976|d1b08d|b08b63|b99773|c3a788|cba781|c0a281)/gi
-    function toned(svg) {
-        const from = Qt.color("#d3b492"), k = Math.min(1.75, tone.hslSaturation / from.hslSaturation), l = Math.max(-.2, Math.min(.12, (tone.hslLightness - from.hslLightness) * .7))
-        return svg.replace(browns, m => { const c = Qt.color(m); return Qt.hsla((c.hslHue + tone.hslHue - from.hslHue + 1) % 1, Math.min(1, c.hslSaturation * k), Math.max(.06, Math.min(.94, c.hslLightness + l)), 1).toString() })
-    }
     Repeater {
-        model: [["gloss", T.tr("Glossy"), T.tr("With light and shadow")], ["glass", T.tr("Glass"), T.tr("Like frosted glass")], ["drawn", T.tr("Hand-drawn"), T.tr("Like in a picture book")], ["matte", T.tr("Matte"), T.tr("Quiet and simple")]].filter(s => f.st.styles.includes(s[0]))
+        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Clear glass"), T.tr("See right through")]].filter(s => f.st.styles.includes(s[0]))
         Rectangle {
             id: one
             required property var modelData
@@ -36,13 +29,12 @@ Item {
             Grid {
                 anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 50 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
-                    model: ["places/scalable/folder", "apps/scalable/" + (one.modelData[0] === "matte" ? "org.gnome.Terminal" : "utilities-terminal"), "mimes/scalable/image-x-generic", "places/scalable/user-trash"]
+                    model: ["styles/%/folder", "brands/%/scalable/firefox", "brands/%/scalable/spotify", "styles/%/masters/preferences/scalable/preferences-avela-look"]
                     Image {
                         id: pic
                         required property string modelData
-                        width: one.fit; height: one.fit; sourceSize: Qt.size(124, 124); mipmap: true; asynchronous: true; retainWhileLoading: true
-                        source: { const t = file.text(); return t ? "data:image/svg+xml;utf8," + encodeURIComponent(f.toned(t)) : "" }
-                        FileView { id: file; printErrors: false; path: `${Theme.home}/.local/share/avela/icons/${one.modelData[0] === "matte" ? "" : `styles/${one.modelData[0]}/`}masters/${pic.modelData}.svg` }
+                        width: one.fit; height: one.fit; sourceSize: Qt.size(124, 124); mipmap: true; asynchronous: true; cache: false; retainWhileLoading: true
+                        source: `file://${Theme.home}/.local/share/avela/icons/${modelData.replace("%", one.modelData[0])}.svg`
                     }
                 }
             }

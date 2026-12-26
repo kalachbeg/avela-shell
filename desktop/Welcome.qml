@@ -77,7 +77,7 @@ PanelWindow {
         const s = Colours.st
         if (s.mode !== "auto" || Object.keys(s.parts).length) Colours.choose("auto")
         if (s.tones !== "natural") Colours.mix("natural")
-        if (s.style !== "drawn" && s.styles.includes("drawn")) Colours.style("drawn")
+        if (s.style !== "normal" && s.styles.includes("normal")) Colours.style("normal")
         step = last
     }
 
