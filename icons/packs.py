@@ -34,7 +34,9 @@ def pictures(files,to,px,*how):
 def signs(p,s,to,which,px):
     """cut the glass signs of one size out of their picture"""
     order=open(SRC+'/glass/glass.txt').read().split(); c=2*s; os.makedirs(to,exist_ok=True)
-    subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip',f'{to}/%d.cut.png'],check=True)
+    wide,tall=map(int,subprocess.run(['magick','identify','-format','%w %h',f'{SRC}/glass/{p}-{s}.webp'],capture_output=True,text=True,check=True).stdout.split())
+    for y in range(0,tall,c):      # row by row: some distributions allow ImageMagick no more than 32 pictures at once
+        subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp[{wide}x{c}+0+{y}]','+repage','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip','-scene',str(y//c*(wide//c)),f'{to}/%d.cut.png'],check=True)
     for i,k in enumerate(order):
         if k in which: os.rename(f'{to}/{i}.cut.png',f'{to}/{k}.png')
     for f in glob.glob(to+'/*.cut.png'): os.remove(f)
