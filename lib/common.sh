@@ -10,7 +10,7 @@ by_root() {
   tar -c "${parts[@]}" | "${root[@]}" tar -x --no-same-owner --no-same-permissions -C "$d" && "${root[@]}" "$d/$1" "${@:2}" || r=$?
   "${root[@]}" rm -r -- "${d:?}"; return $r
 }
-everything="assets bin color desktop icons lib lockscreen session shell"
+everything="assets bin color desktop icons lib lockscreen session shell terminal"
 
 # set_key FILE GROUP KEY VALUE : change a KDE setting and remember, once, what it was
 set_key() {

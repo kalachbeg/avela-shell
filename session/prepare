@@ -6,9 +6,10 @@ set -u
 [ ! -e "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" ] || export AVELA_KEEP_LOOK=1
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
 python3 -I "$src/session/pins.py"      # the programs pinned in Plasma's panel come along, once
-now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
+now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/terminal/{*.py,greet.sh,pets/*,tips/*} "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 mkdir -p "$state"
+[ -e "$state/new-files" ] || [ -e "$state/installed" ] || python3 -I "$src/terminal/greeting.py" first      # a new user is greeted by the avocado, others keep what they have
 # what the colour engine will write for the first time, so that uninstall can take it away again
 if [ ! -e "$state/new-files" ]; then for f in gtk-3.0/noctalia.css gtk-4.0/noctalia.css fastfetch/config.jsonc btop/themes/avela.theme avela-color.json; do [ -e "$HOME/.config/$f" ] || echo "$f"; done > "$state/new-files"; fi
 mkdir -p "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"

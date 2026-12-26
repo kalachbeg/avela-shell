@@ -58,8 +58,8 @@ if [ $apply = 1 ] && ! script 'print(1)' >/dev/null 2>&1; then echo "Plasma is n
 # ---- files
 say "Copying Avela"
 mkdir -p "$app" "$state" "$HOME/.local/bin" "$HOME/.config/systemd/user" "$data"/{applications,konsole,color-schemes,wallpapers} "$data/icons/hicolor/scalable/apps"
-rm -rf "${app:?}/bin" "${app:?}/shell" "${app:?}/color"      # no leftovers from older versions; icons keeps your toned logos
-for d in bin shell color icons; do mkdir -p "$app/$d"; cp -r "$d/." "$app/$d/"; done
+rm -rf "${app:?}/bin" "${app:?}/shell" "${app:?}/color" "${app:?}/terminal"      # no leftovers from older versions; icons keeps your toned logos
+for d in bin shell color icons terminal; do mkdir -p "$app/$d"; cp -r "$d/." "$app/$d/"; done
 ln -sfn "$app/bin/avela" "$HOME/.local/bin/avela"
 for w in widgets/*/; do
   n=$(basename "$w"); t=$data/plasma/plasmoids/$n
@@ -136,6 +136,7 @@ if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/n
 fi
 
 [ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "drawn"}' > "$HOME/.config/avela-color.json"      # a new user starts with the hand-drawn icons
+[ -e "$state/installed" ] || python3 -I "$app/terminal/greeting.py" first || true      # and with the avocado in the terminal
 "$app/color/avela-color" --force || note "The colours could not be applied. Try: avela color palette"
 systemctl --user daemon-reload
 systemctl --user enable --now avela-color.path 2>/dev/null || note "The colour service did not start. Log out and in, then run the installer again."
