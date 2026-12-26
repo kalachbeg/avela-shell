@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, a calm desktop layer for KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Linux, made simple and beautiful." width="100%">
 </p>
 
 <p align="center">
@@ -30,7 +27,6 @@
   <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Colours&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
@@ -145,7 +141,7 @@ Choose **Avela** on the login screen and you get a shell written for it: the bar
 > This part is **experimental**. It has passed automatic tests on a virtual screen, and one real computer uses the shell, switched on inside a running Plasma session. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="The launchpad opens over the desktop and closes again" width="100%">
+  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
 </p>
 
 <table>
@@ -253,22 +249,6 @@ If you cannot log in at all: press Ctrl+Alt+F3, log in there, run `sudo /var/lib
 **Lock screen.** The Avela session uses KDE's own lock with Avela's face on it. In Plasma it is off. `/usr/share/avela/session/lock-screen on` turns it on from the next login, `off` turns it off again.
 
 </details>
-
-<a id="colours"></a>
-
-## One colour for everything
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="The same desktop changing between four colours" width="100%">
-</p>
-
-Pick a colour in the settings and windows, panels, folders, file icons, Konsole and btop
-change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
-The default is, of course, avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
-</p>
 
 <a id="commands"></a>
 

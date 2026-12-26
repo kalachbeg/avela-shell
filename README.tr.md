@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, KDE Plasma için sakin bir masaüstü katmanı" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Basit ve güzel bir Linux." width="100%">
 </p>
 
 <p align="center">
@@ -30,7 +27,6 @@
   <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Renkler&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
@@ -145,7 +141,7 @@ Giriş ekranında **Avela**'yı seçersen ona özel yazılmış bir kabuk açıl
 > Bu bölüm **deneme aşamasında**. Sanal ekranda otomatik testlerden geçti ve kabuk, tek bir gerçek bilgisayarda açık bir Plasma oturumunun içinde kullanılıyor. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="Başlat ekranı masaüstünün üstünde açılıp kapanıyor" width="100%">
+  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
 </p>
 
 <table>
@@ -253,22 +249,6 @@ Hiç giriş yapamazsan: Ctrl+Alt+F3'e bas, orada giriş yap, `sudo /var/lib/avel
 **Kilit ekranı.** Avela oturumu, KDE'nin kendi kilidini Avela görünümüyle kullanır. Plasma'da kapalıdır. `/usr/share/avela/session/lock-screen on` sonraki girişten itibaren açar, `off` yeniden kapatır.
 
 </details>
-
-<a id="colours"></a>
-
-## Her şey tek renkte
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Aynı masaüstü dört renk arasında değişiyor" width="100%">
-</p>
-
-Ayarlardan bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
-btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
-Varsayılan renk tabii ki avokado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
-</p>
 
 <a id="commands"></a>
 

@@ -84,7 +84,7 @@ PanelWindow {
                                 required property int index
                                 width: list.width; height: body.implicitHeight + 24; radius: 12; color: Qt.alpha(Theme.ink, over.hovered ? .11 : .07)
                                 Accessible.role: Accessible.ListItem; Accessible.name: [modelData.app, modelData.title, modelData.text].filter(t => t).join(", "); Accessible.focusable: true
-                                activeFocusOnTab: true; border { width: activeFocus ? 2 : on && Theme.glassy ? 1 : 0; color: activeFocus ? Theme.ink : Theme.shine } onActiveFocusChanged: if (activeFocus) list.positionViewAtIndex(index, ListView.Contain)
+                                activeFocusOnTab: true; border { width: activeFocus ? 2 : Theme.glassy ? 1 : 0; color: activeFocus ? Theme.ink : Theme.shine } onActiveFocusChanged: if (activeFocus) list.positionViewAtIndex(index, ListView.Contain)
                                 Keys.onDeletePressed: HistoryLog.remove(modelData.key)
                                 HoverHandler { id: over }
                                 Icon { id: pic; x: 12; y: 12; implicitSize: 32; name: card.modelData.icon; fallback: "dialog-information" }
