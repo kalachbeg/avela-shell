@@ -30,6 +30,7 @@ SetPage {
     }
     SetCard { icon: "preferences-system-power-management"; title: T.tr("Battery"); visible: pg.battery !== null
         SetLine { text: Math.round((pg.battery?.percentage ?? 0) * 100) + "%"; sub: pg.battery?.state === UPowerDeviceState.Charging ? T.tr("Charging") : pg.battery?.state === UPowerDeviceState.FullyCharged ? T.tr("Full") : "" } }
+    SetCharge {}
     SetCard { icon: "system-lock-screen"; title: T.tr("When you are away"); sub: T.tr("A film or a call keeps the computer awake."); visible: pg.st !== null
         SetLine { visible: pg.battery !== null; text: T.tr("These times count"); SetChoice { model: [["AC", T.tr("Plugged in")], ["Battery", T.tr("On battery")], ["LowBattery", T.tr("Battery low")]]; value: pg.st?.profile; onPick: v => pg.look(v) } }
         When { key: "dark"; list: [300, 600, 900, 1800, 0]; text: T.tr("Turn the screen off") }

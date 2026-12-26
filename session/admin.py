@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The few things in the settings that need the rights of the administrator. What may be done stands below, nothing else can be
 asked for. The system's own window asks for the password; nothing in here ever sees it. Answers in JSON, {} or {error, page}.
-admin.py parts               which of Avela's own parts are in place: {name: no | yes | old}
+admin.py parts               which of Avela's own parts are in place: {name: no | yes | old}, and for whom the one for batteries is: [mouse ...]
 admin.py add PART            puts one in place, or the newer one; admin.py drop PART takes it away
 admin.py install PACKAGES    from the list below, admin.py start SERVICE, admin.py clock, admin.py driver
 admin.py hub                 adds Flathub, admin.py app ID installs a program from there; Flatpak asks for the password itself
 """
-import hashlib, io, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile
+import hashlib, importlib.machinery, importlib.util, io, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.realpath(__file__))
 ENV = {**os.environ, 'LC_ALL': 'C.UTF-8'}; BASE = os.environ.get('AVELA_ROOT', '')      # a folder instead of the computer, for tests
 PACKAGES = set('cups cups-pdf bluez bluez-utils ffmpeg gst-libav gst-plugins-good gst-plugins-bad gst-plugins-ugly noto-fonts-emoji noto-fonts-cjk flatpak pacman-contrib vulkan-radeon vulkan-intel nvidia-utils nvidia-open'.split())
@@ -77,6 +77,10 @@ def parts():
         has = [(content(BASE + to + n), content(f'{folder(part)}/{n}')) for n, to in files.items()]
         r[part] = 'no' if all(a is None for a, _ in has) else 'yes' if all(a == b for a, b in has) else 'old'
     return r
+def receivers():
+    """the devices here that only this part can ask, as it finds them itself"""
+    try: l = importlib.machinery.SourceFileLoader('avela_charge', folder('charge') + '/avela-charge'); m = importlib.util.module_from_spec(importlib.util.spec_from_loader('avela_charge', l)); l.exec_module(m); return [d[0] for _, d in m.receivers()]
+    except (OSError, SyntaxError): return []
 def pack(part):
     """the files of a part as one archive; only yours or root's, that not everyone can write to"""
     out = io.BytesIO()
@@ -98,7 +102,7 @@ def setup(part, *words):
 
 def main(a):
     what, rest = a[0] if a else '', a[1:]
-    if a == ['parts']: return {'parts': parts()}
+    if a == ['parts']: return {'parts': parts(), 'receivers': receivers()}
     if what == 'add' and len(rest) == 1: return setup(rest[0])
     if what == 'drop' and len(rest) == 1: return setup(rest[0], '--remove')
     if what == 'install' and rest: install(rest)
