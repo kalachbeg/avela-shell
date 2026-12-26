@@ -19,7 +19,7 @@ ShellRoot {
     property bool busy: false
     property bool leaving: false
     property bool blank: false
-    property var asked: []      // users who turned out to have a password: only for them an empty field is certainly a slip. Even a cancelled question counts as a wrong try for PAM
+    property var asked: []      // users whom an empty password did not let in: they have one, so an empty field is a slip and no further try
     property string message: ""
     property string secret: ""
     property var sessions: []      // [{ name, exec, desktop }]
@@ -60,14 +60,16 @@ ShellRoot {
     }
     readonly property int chosen: Math.max(0, [last.session || who.session, "Avela", "Plasma (Wayland)"].map(n => sessions.findIndex(s => s.name === n)).find(i => i >= 0) ?? 0)
 
-    function fail(text) { busy = leaving = false; secret = ""; wrong = true; message = text || message; emptied() }      // what was said before counts: "locked for 10 minutes"
+    function fail(text) {
+        busy = leaving = false; secret = ""
+        if (blank) { asked = asked.concat(user); message = T.tr("Type your password") } else { wrong = true; message = text || message }
+        emptied()
+    }      // what was said before counts: "locked for 10 minutes"
     function submit(password) { if (busy || user === "") return; if (password === "" && asked.includes(user)) { message = T.tr("Type your password"); return } busy = true; wrong = false; message = ""; secret = password; blank = password === ""; Greetd.createSession(user) }
     Connections {
         target: Greetd
         function onAuthMessage(message, error, responseRequired, echoResponse) {
-            if (responseRequired && !root.asked.includes(root.user)) root.asked = root.asked.concat(root.user)
-            if (responseRequired && root.blank) { Greetd.cancelSession(); root.busy = false; root.message = T.tr("Type your password") }
-            else if (responseRequired) { Greetd.respond(root.secret); root.secret = "" }
+            if (responseRequired) { Greetd.respond(root.secret); root.secret = "" }
             else { if (message) root.message += (root.message ? "\n" : "") + message; Greetd.respond("") }
         }
         function onAuthFailure(message) {
