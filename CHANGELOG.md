@@ -20,6 +20,8 @@ The first numbered version. It is being tried on the branch `standalone`.
 
 - Text on dark accent colours can be read (#5).
 - The icons change on other distributions than Arch, too (#2).
+- Snow and rain fall on every screen (#6).
+- The control panel on Plasma can be used with the keyboard and a screen reader (#4).
 
 **Gone**
 
