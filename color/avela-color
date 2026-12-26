@@ -357,6 +357,9 @@ def switch_icons():
     t=re.search(r'(?m)^Theme=(.*)',section(read(H('~/.config/kdeglobals')),'[Icons]'))
     mark=ST+'/icon-switch'
     if t and (t[1].strip()=='Avela' or t[1].strip()==FALLBACK and os.path.exists(mark)):          # only a theme switch empties the icon caches of running programs
+        if not (os.environ.get('WAYLAND_DISPLAY') or os.environ.get('DISPLAY')):      # while logging in: no program to tell yet, and plasma-changeicons would wait for a screen
+            if t[1].strip()==FALLBACK: run('kwriteconfig6','--file','kdeglobals','--group','Icons','--key','Theme','Avela'); os.remove(mark)
+            return
         put(mark,''); run('/usr/lib/plasma-changeicons',FALLBACK); run('/usr/lib/plasma-changeicons','Avela'); os.remove(mark); time.sleep(1.2)
         for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):
             o=read(H(f)); n=re.sub(r'(?m)^gtk-icon-theme-name=.*','gtk-icon-theme-name=Avela',o)
