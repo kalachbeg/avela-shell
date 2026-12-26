@@ -51,8 +51,10 @@ MouseArea {
         else if (e.key === Qt.Key_Delete && !add) Desk.trash(Desk.picked)
         else if (e.key === Qt.Key_A && ctrl) Desk.choose(Object.keys(Desk.cells), Desk.current)
         else if (e.key === Qt.Key_C && ctrl) { if (Desk.canPaste) Desk.clip(Desk.picked) }
+        else if (e.key === Qt.Key_X && ctrl) { if (Desk.canPaste) Desk.take(Desk.picked) }
+        else if (e.key === Qt.Key_Z && ctrl && !add) Desk.undo()
         else if (e.key === Qt.Key_V && ctrl) { if (Desk.canPaste) Desk.paste(-1) }
-        else if (e.key === Qt.Key_Escape) Desk.choose([])
+        else if (e.key === Qt.Key_Escape) { Desk.choose([]); Desk.letGo() }
         else if (e.key === Qt.Key_Menu || e.key === Qt.Key_F10 && add) {
             const n = Desk.cells[Desk.current]
             if (Desk.picked.length && n !== undefined) Desk.menuFor(Qt.point(Desk.px(n) + cw / 2, Desk.py(n) + 60), screen, true); else Desk.menuHere(Qt.point(width / 2, height / 3), 0, screen, main)
@@ -96,7 +98,7 @@ MouseArea {
             required property var modelData
             readonly property int n: Desk.cells[modelData.id] ?? 0
             it: modelData; x: Desk.px(n) + 5; y: Desk.py(n) + 4; width: view.cw - 10; height: view.ch - 8
-            chosen: Desk.chosen.includes(modelData.id); lit: view.keyed && Window.active && Desk.current === modelData.id; target: view.into === modelData.id; faint: view.held !== "" && hand.Drag.active && chosen
+            chosen: Desk.chosen.includes(modelData.id); lit: view.keyed && Window.active && Desk.current === modelData.id; target: view.into === modelData.id; faint: view.held !== "" && hand.Drag.active && chosen || Desk.cut.includes(modelData.id)
             property point start
             property bool moved: false
             onPressed: e => {

@@ -7,10 +7,26 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string helper: Prefs.folder + "/session/settings.py"
-    property var s: ({ ready: false, screens: [], animations: true, speed: 0, accel: true, natural: false, touchnatural: false, touchpad: false, layout: "" })
+    property var s: ({ ready: false, screens: [], animations: true, speed: 0, accel: true, natural: false, touchnatural: false, touchpad: false, layout: "", layouts: "", layoutkey: "" })
     property var queue: ({})
     readonly property bool busy: apply.running || Object.keys(queue).length > 0
     function title(name) { const s = Quickshell.screens.find(s => s.name === name); return [s?.manufacturer, s?.model].filter(x => x && x !== "Unknown" && x !== "unknown").join(" ") || name }
+    // keyboards by what somebody types, in any of our languages and without accents: whole languages before their variants
+    function fold(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i") }
+    function seek(list, text) {
+        const t = fold(text.trim()), near = l => Math.min(...l.names.filter(n => n.startsWith(t)).map(n => n.length))      // the shortest name is the closest
+        const rank = l => l[0] === t ? 0 : (near(l) < Infinity ? 1 : 3) + (l[0].includes("(") ? 1 : 0)
+        return list.map(l => Object.assign([...l], { names: [l[1], ...l[2].split("|")].map(fold) })).filter(l => l[0].includes(t) || l.names.some(n => n.includes(t))).sort((a, b) => rank(a) - rank(b) || (near(a) < Infinity ? near(a) - near(b) : 0))
+    }
+    // the keyboards in use, the main one first
+    readonly property var boards: s.layouts.split(",").filter(l => l)
+    function board(list) {
+        if (boards.length < 2 && list.length > 1 && s.layoutkey === "") s = Object.assign({}, s, { layoutkey: "alt_shift_toggle" })      // the helper does the same
+        set("layouts", list.join(","))
+    }
+    function boardSwitch(on) { s = Object.assign({}, s, { layoutkey: on ? "alt_shift_toggle" : "" }); send("layoutkey", ["set", "layoutkey", String(on)]) }
+    function mainBoard(id) { board([id, ...(boards.includes(id) ? boards : boards.slice(1)).filter(l => l !== id)]) }
+    readonly property string boardKey: s.layoutkey === "" ? "" : ({ alt_shift_toggle: "Alt+Shift", lalt_lshift_toggle: "Alt+Shift", win_space_toggle: "Win+Space", ctrl_shift_toggle: "Ctrl+Shift", ctrl_alt_toggle: "Ctrl+Alt", alt_space_toggle: "Alt+Space", caps_toggle: "Caps Lock" })[s.layoutkey] ?? s.layoutkey
     function refresh() { if (!busy && !trial && !ask.running) ask.running = true }
     function set(key, value) { s = Object.assign({}, s, { [key]: value }); send(key, ["set", key, typeof value === "number" ? value.toFixed(2) : String(value)]) }
     function send(slot, args) { queue = Object.assign({}, queue, { [slot]: args }); go() }
