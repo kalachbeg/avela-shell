@@ -15,7 +15,7 @@ HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.dirname(os.path.r
 PREFS = HOME + '/.config/avela-shell.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
 OWN = HERE + '/assets/wallpapers/avela-night-forest.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
-SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'surface': ('glass', 'noisy', 'plain')}
+SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'noisy', 'plain')}
 SHARES = {'clear': .1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
 PARTS = ('folders', 'icons', 'text', 'terminal', 'surface'); HEX = r'#[0-9a-f]{6}'
 class Bad(Exception): pass
@@ -128,7 +128,7 @@ def shell(changes):
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
     st = status(); p = mine(PREFS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'tones')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'tones')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
 def wear(look):
     shell(look['shell'])
     if engine('look', json.dumps(look['colour'])).returncode: raise Bad('The colours could not be applied.')

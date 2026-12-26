@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 
 PanelWindow {
+    property rect ledge      // where the dock is, rain falls on it
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "desktop"
     exclusionMode: ExclusionMode.Ignore
@@ -22,4 +23,5 @@ PanelWindow {
     }
     LiveWall { anchors.fill: parent; picture: pic; screen: win.screen }
     DeskIcons { id: icons; anchors.fill: parent; screen: win.screen }
+    Weather { anchors.fill: parent; screen: win.screen; picture: pic.source; ledge: win.ledge }
 }

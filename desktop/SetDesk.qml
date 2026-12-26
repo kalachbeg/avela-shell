@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "fall"
 import "I18n.js" as T
 // A small picture of the desktop as it is now: wallpaper, bar, dock, and a window when wanted.
 Item {
@@ -8,6 +9,7 @@ Item {
     property string bar: Prefs.bar
     property string dock: Prefs.dock
     property string weather: "off"
+    property real force: ({ light: .3, heavy: 1 })[Prefs.fall] ?? .55
     property string mark: "avela-start"
     property bool window: false
     property bool filled: false      // the window takes the whole screen
@@ -19,16 +21,9 @@ Item {
     Behavior on tint { Tint { duration: Theme.settle } }
 
     Image { anchors.fill: parent; source: desk.picture; sourceSize: Qt.size(desk.fine ? 960 : 480, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
-    Rectangle { anchors.fill: parent; visible: desk.weather !== "off" && !desk.fine; color: "#38000000" }      // so that it shows on a light picture too
-    Repeater {      // always the same places, so nothing jumps
-        model: desk.weather === "off" ? 0 : 22
-        Rectangle {
-            required property int index
-            readonly property bool rain: desk.weather === "rain"
-            readonly property real size: 1 + index * 7 % 5 / 4
-            x: (index * 61 + 17) % 100 / 100 * desk.width; y: (index * 37 + 11) % 100 / 100 * desk.height
-            width: (rain ? 1 : 2.4 * size) * desk.u; height: rain ? 13 * size * desk.u : width; radius: width / 2; rotation: rain ? 6 : 0; color: rain ? "#dfe8ee" : "#f4f6f8"; opacity: rain ? .65 : .9
-        }
+    Loader {      // standing still, and always the same
+        anchors.fill: parent; active: desk.weather !== "off"
+        sourceComponent: Fall { rain: desk.weather === "rain"; amount: .3 + .7 * desk.force; bold: 1.7; dense: (desk.fine ? 2 : 6) * (rain ? 1.8 : 1); unit: (desk.fine ? .5 : .42) * (rain ? 1.4 : 1); picture: desk.picture; onAmountChanged: settle(); onRainChanged: settle(); Component.onCompleted: settle() }
     }
     component Pane: Rectangle { color: Qt.alpha(Theme.base, Theme.over(.93)); border { width: 1; color: Theme.edge } Grain { anchors.fill: parent; radius: parent.radius } }
 

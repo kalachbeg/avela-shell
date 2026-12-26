@@ -3,13 +3,12 @@ import QtQuick.Shapes
 import Quickshell.Io
 
 // One of our own pictures comes alive: assets/scenes/NAME.json names its parts (water, rays, mist ...), all in fractions of the picture.
-// "picture" is the wallpaper itself, cut the same way. The clock below gives the pace: nothing is drawn between its beats, and nothing at all while it rests.
+// "picture" is the wallpaper itself, cut the same way. Beat gives the pace: nothing is drawn between two beats, and nothing at all while it rests.
 Item {
     id: scene
     required property Image picture
     property string file
     property bool playing: false
-    property int rate: 30
     property var parts: []
     readonly property bool ready: parts.length > 0
     // where the whole picture lies when its sides are cut off
@@ -19,7 +18,10 @@ Item {
     readonly property real x0: (width - w) / 2
     readonly property real y0: (height - h) / 2
     property real time: 40
-    Timer { interval: Math.floor(1000 / scene.rate); running: scene.playing && scene.ready && scene.visible; repeat: true; onTriggered: { const n = Date.now(); scene.time += Math.min(.1, last ? (n - last) / 1000 : 0); last = n } property real last: 0; onRunningChanged: { last = 0; if (running && scene.time > 20000) scene.time = 40 } }
+    readonly property bool moves: playing && ready && visible
+    onMovesChanged: { Beat.ears += moves ? 1 : -1; if (moves && time > 20000) time = 40 }
+    Component.onDestruction: if (moves) Beat.ears--
+    Connections { target: Beat; enabled: scene.moves; function onBeat(s) { scene.time += s } }
     FileView { path: scene.file; printErrors: false; onLoaded: { try { scene.parts = JSON.parse(text()) } catch (e) { console.warn("scene:", e); scene.parts = [] } } onLoadFailed: scene.parts = [] }
 
     function wave(n, speed) { return Math.sin(time * speed + n * 2.399) * .6 + Math.sin(time * speed * .57 + n * 4.71) * .4 }
