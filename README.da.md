@@ -1,13 +1,21 @@
 <p align="center">
-  <a href="README.md">English</a> | <a href="README.tr.md">Türkçe</a> | <b>Dansk</b>
-</p>
-
-<p align="center">
   <img src="assets/banner.png" alt="Avela Shell. Linux, gjort enkelt og smukt." width="100%">
 </p>
 
+<div align="center">
+
+![Først åbner menuen i bjælken, så launchpad, så indstillingerne](docs/images/tour.gif)
+
+<sub>Billederne viser den næste version af Avela, et selvstændigt skrivebord, som stadig er <b>eksperimentelt</b>.<br>Kommandoen nedenfor installerer Avela oven på KDE Plasma. Det ligner, men er ikke det samme. <a href="#session">Mere om den næste version</a></sub>
+
+</div>
+
 <p align="center">
   <b>Et færdigt skrivebord med én kommando, i den farve du kan lide.</b>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.tr.md">Türkçe</a> | <b>Dansk</b>
 </p>
 
 <p align="center">
@@ -26,11 +34,6 @@
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
-  <br><sub>Billederne viser den næste version af Avela, et selvstændigt skrivebord, som stadig er <b>eksperimentelt</b>.<br>Kommandoen nedenfor installerer Avela oven på KDE Plasma. Det ligner, men er ikke det samme. <a href="#session">Mere om den næste version</a></sub>
 </p>
 
 <a id="look"></a>

@@ -1,13 +1,21 @@
 <p align="center">
-  <a href="README.md">English</a> | <b>Türkçe</b> | <a href="README.da.md">Dansk</a>
-</p>
-
-<p align="center">
   <img src="assets/banner.png" alt="Avela Shell. Basit ve güzel bir Linux." width="100%">
 </p>
 
+<div align="center">
+
+![Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor](docs/images/tour.gif)
+
+<sub>Görseller Avela'nın sonraki sürümünden: kendi başına bir masaüstü ve hâlâ <b>deneme aşamasında</b>.<br>Aşağıdaki kurulum komutu KDE Plasma'nın üstündeki Avela'yı kurar; görünüşü benzer ama aynısı değildir. <a href="#session">Sonraki sürüm hakkında</a></sub>
+
+</div>
+
 <p align="center">
   <b>Tek komutla hazır bir masaüstü, hem de istediğin renkte.</b>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <b>Türkçe</b> | <a href="README.da.md">Dansk</a>
 </p>
 
 <p align="center">
@@ -26,11 +34,6 @@
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
-  <br><sub>Görseller Avela'nın sonraki sürümünden: kendi başına bir masaüstü ve hâlâ <b>deneme aşamasında</b>.<br>Aşağıdaki kurulum komutu KDE Plasma'nın üstündeki Avela'yı kurar; görünüşü benzer ama aynısı değildir. <a href="#session">Sonraki sürüm hakkında</a></sub>
 </p>
 
 <a id="look"></a>

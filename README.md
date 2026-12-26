@@ -1,13 +1,21 @@
 <p align="center">
-  <b>English</b> | <a href="README.tr.md">Türkçe</a> | <a href="README.da.md">Dansk</a>
-</p>
-
-<p align="center">
   <img src="assets/banner.png" alt="Avela Shell. Linux, made simple and beautiful." width="100%">
 </p>
 
+<div align="center">
+
+![The panel of the bar opens, then the launchpad, then the settings](docs/images/tour.gif)
+
+<sub>The pictures show the next version of Avela, a desktop of its own that is still <b>experimental</b>.<br>The install command below gives you Avela on KDE Plasma, which looks similar but is not the same. <a href="#session">More about the next version</a></sub>
+
+</div>
+
 <p align="center">
   <b>A finished desktop from one command, in the colour you like.</b>
+</p>
+
+<p align="center">
+  <b>English</b> | <a href="README.tr.md">Türkçe</a> | <a href="README.da.md">Dansk</a>
 </p>
 
 <p align="center">
@@ -26,11 +34,6 @@
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
-  <br><sub>The pictures show the next version of Avela, a desktop of its own that is still <b>experimental</b>.<br>The install command below gives you Avela on KDE Plasma, which looks similar but is not the same. <a href="#session">More about the next version</a></sub>
 </p>
 
 <a id="look"></a>
