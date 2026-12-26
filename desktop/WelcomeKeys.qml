@@ -33,8 +33,8 @@ ColumnLayout {
     ListView {      // without a search only the main ones, not every variant
         id: list; visible: f.open !== ""; Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 4; boundsBehavior: Flickable.StopAtBounds
         function take(l) { if (f.open === "keys") SetKde.set("layout", l[0]); else SetHelp.account.run(["language", l[0]]); f.open = ""; words.input.forceActiveFocus() }
-        model: { if (f.open === "language") return f.tongue.languages; const t = f.fold(find.text.trim()); const rank = l => l[0] === t ? 0 : f.fold(l[1]).startsWith(t) ? 1 : 2
-            return t ? f.layouts.filter(l => f.fold(l[1] + " " + l[0]).includes(t)).sort((a, b) => rank(a) - rank(b)) : f.layouts.filter(l => !l[0].includes("(") || l[0] === f.now) }
+        model: { if (f.open === "language") return f.tongue.languages; const t = f.fold(find.text.trim()); const rank = l => l[0] === t ? 0 : f.fold(l[1]).startsWith(t) ? l[0].includes("(") ? 2 : 1 : 3
+            return t ? f.layouts.filter(l => f.fold(l[1] + " " + l[0]).includes(t)).sort((a, b) => rank(a) - rank(b) || a[1].localeCompare(b[1])) : f.layouts.filter(l => !l[0].includes("(") || l[0] === f.now) }
         delegate: SetRow { required property var modelData; width: ListView.view.width; text: modelData[1]; on: (f.open === "language" ? f.tongue.language || f.tongue.now : f.now) === modelData[0]; onHit: list.take(modelData) }
         SetScroll { parent: list; view: list }
     }

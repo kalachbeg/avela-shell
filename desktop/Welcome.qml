@@ -12,7 +12,7 @@ PanelWindow {
     property real shown: 0
     visible: open || shown > 0
     WlrLayershell.namespace: "utility"
-    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? win.body : null; radius: 28 }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer && win.shown > .985 ? win.body : null; radius: 28 }      // like Pop.still: it does not follow the size
     property Item body: null
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -20,7 +20,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     mask: Region { width: win.open ? win.width : 0; height: win.open ? win.height : 0 }
-    onOpenChanged: { if (open) { if (shown === 0) screen = Ui.screen ?? Windows.screen ?? Quickshell.screens[0]; if (step === last) step = 0; again = Prefs.welcomed; before = null; Colours.refresh(); if (Colours.st.mode) remember() } shown = open ? 1 : 0 }
+    onOpenChanged: { if (open) { if (shown === 0) screen = Ui.screen ?? Windows.screen ?? Quickshell.screens[0]; if (step === last) step = 0; again = Prefs.welcomed; before = null; friend = null; Colours.refresh(); if (Colours.st.mode) remember() } shown = open ? 1 : 0 }
     Appear on shown {}
 
     readonly property bool first: Prefs.ready && !Prefs.welcomed
@@ -35,8 +35,9 @@ PanelWindow {
         ["WelcomeKeys.qml", T.tr("Does your keyboard fit?"), T.tr("Write a few words, with the letters that are special in your language.")],
         ["WelcomeWallpapers.qml", T.tr("Choose a wallpaper"), T.tr("Your own pictures are in the settings.")],
         ["WelcomeColours.qml", T.tr("Choose your colour"), T.tr("Bar, menus, folders and icons follow it at once.")],
-        ["WelcomeLook.qml", T.tr("How should things look?"), T.tr("Every style takes on your colour.")],
+        ["WelcomeLook.qml", T.tr("How should things look?"), T.tr("Folders take on your colour, programs keep their own.")],
         ["WelcomeDesk.qml", T.tr("Your desktop"), T.tr("Look beside this window: it changes at once.")],
+        ["WelcomeTerminal.qml", T.tr("Who greets you in the terminal?"), T.tr("For typed commands: rarely needed, but it can be good company.")],
         ["WelcomePrograms.qml", T.tr("Which programs would you like?"), T.tr("Tick as many as you want. They come in the background while you go on.")],
         ["WelcomeReady.qml", T.tr("Ready"), T.tr("Five things worth knowing:")]]
     readonly property int last: pages.length - 1
@@ -63,14 +64,17 @@ PanelWindow {
     // ---- how it was before, for those who only wanted to look
     property var before: null
     readonly property var kept: ["bar", "dock", "weather", "fall", "surface", "pane", "clear", "grain", "wallpaper"]
-    readonly property var tones: ["mode", "pick", "lastPalette", "custom", "parts", "style", "mark", "tones"]
-    function now() { const f = (o, l) => l.reduce((r, k) => { r[k] = o[k]; return r }, {}); return { prefs: f(Prefs, kept), colour: f(Colours.st, tones) } }
+    readonly property var tones: ["mode", "pick", "lastPalette", "custom", "parts", "style", "mark", "tones", "ground"]
+    function now() { const f = (o, l) => l.reduce((r, k) => { r[k] = o[k]; return r }, {}); return { prefs: f(Prefs, kept), colour: f(Colours.st, tones), widgets: [Widgets.on, Widgets.list] } }
     function remember() { if (open && !before) before = now() }
     Connections { target: Colours; function onRead() { win.remember() } }
-    readonly property bool changed: before !== null && JSON.stringify(now()) !== JSON.stringify(before)
+    property var friend: null      // greeting and figure of the terminal; its step fills this in, nobody else asks for them
+    readonly property bool changed: before !== null && JSON.stringify(now()) !== JSON.stringify(before) || friend !== null && (friend[0] !== Pets.greeting || friend[1] !== Pets.figure)
     function undo() {
         Prefs.setAll(before.prefs)
         Colours.add(["look", JSON.stringify(before.colour)], () => true)
+        Widgets.on = before.widgets[0]; Widgets.list = before.widgets[1]; Widgets.save()
+        if (friend) { Pets.set("figure", friend[1]); Pets.set("greeting", friend[0]) }
     }
     function recommend() {
         Prefs.setAll({ bar: "full", dock: "away", weather: "off", surface: "glass" })

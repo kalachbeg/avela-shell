@@ -23,8 +23,8 @@ SetPage {
         SetField { id: find; visible: keys.all; Layout.fillWidth: true; icon: "search-symbolic"; hint: T.tr("Search"); input.Keys.onEscapePressed: keys.all = false; onAccepted: if (text && list.count) SetKde.set("layout", list.model[0][0]) }
         ListView {      // without a search only the main ones, not every variant
             id: list; visible: keys.all; Layout.fillWidth: true; implicitHeight: find.text ? Math.min(230, contentHeight) : 230; clip: true; spacing: 4; boundsBehavior: Flickable.StopAtBounds
-            model: { const t = keys.fold(find.text.trim()); const rank = l => l[0] === t ? 0 : keys.fold(l[1]).startsWith(t) ? 1 : 2
-                return t ? keys.layouts.filter(l => keys.fold(l[1] + " " + l[0]).includes(t)).sort((a, b) => rank(a) - rank(b)) : keys.layouts.filter(l => !l[0].includes("(") || l[0] === SetKde.s.layout) }
+            model: { const t = keys.fold(find.text.trim()); const rank = l => l[0] === t ? 0 : keys.fold(l[1]).startsWith(t) ? l[0].includes("(") ? 2 : 1 : 3
+                return t ? keys.layouts.filter(l => keys.fold(l[1] + " " + l[0]).includes(t)).sort((a, b) => rank(a) - rank(b) || a[1].localeCompare(b[1])) : keys.layouts.filter(l => !l[0].includes("(") || l[0] === SetKde.s.layout) }
             delegate: SetRow { required property var modelData; width: ListView.view.width; text: modelData[1]; on: SetKde.s.layout === modelData[0]; onHit: SetKde.set("layout", modelData[0]) }
         }
         SetShortcuts {}
