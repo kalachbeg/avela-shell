@@ -19,6 +19,7 @@ ShellRoot {
     property string secret: ""
     property var sessions: []      // [{ name, exec, desktop }]
     signal emptied()
+    Component.onCompleted: Theme.night = true
 
     // who can log in: the one who set this screen up, and every other ordinary user of the computer
     property var others: []

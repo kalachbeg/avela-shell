@@ -20,6 +20,7 @@ IconImage {
     LazyLoader { active: icon.path && !icon.ordinary; Process { running: true; command: ["test", "-f", decodeURIComponent(icon.name.replace(/^file:\/\//, ""))]; onExited: code => icon.ordinary = code === 0 } }
     source: again ? "" : name === "" || (path && !ordinary) ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
     asynchronous: true
-    layer.enabled: dark
-    layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: Theme.dark }
+    readonly property bool thin: Theme.turned && /-symbolic$/.test(name)      // drawn in the dark colour of text, but the login screen is never light
+    layer.enabled: dark || thin
+    layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: icon.dark ? Theme.dark : Theme.ink }
 }

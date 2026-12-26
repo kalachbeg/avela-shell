@@ -37,13 +37,7 @@ Item {
     readonly property string said: [message !== "" ? message : wrong ? T.tr("Wrong password") : "", caps ? T.tr("Caps Lock is on") : ""].filter(s => s).join("  ·  ")
     readonly property bool typing: field.text !== ""
     readonly property string mood: busy ? "busy" : wrong ? "hot" : "calm"
-    // light text on a darkened picture, on a light ground too: the two only change places
-    readonly property color base: Theme.light ? Theme.ink : Theme.base
-    readonly property color ink: Theme.light ? Theme.base : Theme.ink
-    readonly property color dim: Theme.light ? Qt.alpha(ink, .72) : Theme.dim
-    readonly property color soft: Theme.light ? Qt.tint(base, Qt.alpha(ink, .75)) : Theme.soft
-    readonly property color accent: Theme.light ? Qt.tint(Theme.accent, Qt.alpha(ink, .45)) : Theme.accent
-    readonly property color bad: "#ff8a7a"
+    readonly property color bad: Theme.bad
     readonly property string name: fullName || user
     property bool open: false       // no password is asked for: Enter is enough
     function send() { if (!busy && (field.text !== "" || login || open)) submit(field.text) }
@@ -57,7 +51,7 @@ Item {
     Timer { id: calm; interval: 5000; onTriggered: face.sure = "" }
     Timer { id: clock; property date date: new Date(); interval: 1000; repeat: true; running: true; onTriggered: { const now = new Date(); if (now.getMinutes() !== date.getMinutes() || now - date > 60000) date = now } }
 
-    component Ring: Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border { width: 1; color: Qt.alpha(face.accent, .7) } visible: parent.activeFocus }
+    component Ring: Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.accent, .7) } visible: parent.activeFocus }
     component Button: Round {
         activeFocusOnTab: true
         Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit(); Keys.onSpacePressed: hit()
@@ -67,7 +61,7 @@ Item {
         Ring {}
     }
 
-    Rectangle { anchors.fill: parent; color: face.base }
+    Rectangle { anchors.fill: parent; color: Theme.base }
     Item {      // the picture, blurred at a low resolution and stretched: the same softness on every screen
         id: soft; anchors.fill: parent
         Item {
@@ -82,7 +76,7 @@ Item {
     Rectangle {     // darker, most at the edges, so that light text can be read on any picture
         id: veil; anchors.fill: parent
         readonly property real a: .37 + .27 * face.light
-        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(face.base, veil.a + .07) } GradientStop { position: .5; color: Qt.alpha(face.base, veil.a) } GradientStop { position: 1; color: Qt.alpha(face.base, veil.a + .09) } }
+        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.base, veil.a + .07) } GradientStop { position: .5; color: Qt.alpha(Theme.base, veil.a) } GradientStop { position: 1; color: Qt.alpha(Theme.base, veil.a + .09) } }
     }
     Canvas {
         id: probe; width: 16; height: 16; opacity: 0
@@ -102,13 +96,13 @@ Item {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: card.top; bottomMargin: Math.round(face.height * .065) - (1 - face.shown) * 10 } opacity: face.shown
         layer.enabled: true
         layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: .3; shadowBlur: .7; shadowVerticalOffset: 2; blurMax: 24 }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat)); color: face.ink; font.pixelSize: Math.round(Math.max(72, Math.min(132, face.height * .1))); font.weight: Font.DemiBold; renderType: Text.NativeRendering }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale().toString(clock.date, "dddd d. MMMM"); color: face.ink; opacity: .86; font.pixelSize: 18 }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat)); color: Theme.ink; font.pixelSize: Math.round(Math.max(72, Math.min(132, face.height * .1))); font.weight: Font.DemiBold; renderType: Text.NativeRendering }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale().toString(clock.date, "dddd d. MMMM"); color: Theme.ink; opacity: .86; font.pixelSize: 18 }
     }
 
     Glass {
         id: card
-        backdrop: soft; tint: Qt.alpha(face.base, .72)
+        backdrop: soft; tint: Qt.alpha(Theme.base, .72)
         anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(face.height * .59) - 134
         width: 360; height: face.note ? 268 : 240; opacity: face.shown; scale: .96 + .04 * face.shown
         transform: Translate { id: push }
@@ -123,7 +117,7 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: face.focusInput() }
 
         Rectangle {     // the picture of the user, else Avela's own face, else the first letter
-            id: head; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 28 } width: 84; height: 84; radius: 42; color: own.shown ? Qt.alpha(face.accent, .2) : Theme.fill
+            id: head; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 28 } width: 84; height: 84; radius: 42; color: own.shown ? Qt.alpha(Theme.accent, .2) : Theme.fill
             Text { anchors.centerIn: parent; visible: photo.status !== Image.Ready && !own.shown; text: face.name.charAt(0).toUpperCase(); color: Theme.dark; font.pixelSize: 34; font.weight: Font.DemiBold }
             Image { id: photo; anchors.fill: parent; visible: false; source: face.avatar === "" ? "" : face.avatar[0] === "/" ? "file://" + face.avatar : face.avatar; sourceSize: Qt.size(168, 168); fillMode: Image.PreserveAspectCrop; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: 42; visible: false; layer.enabled: true }
@@ -150,12 +144,12 @@ Item {
                     }
                 }
             }
-            Rectangle { anchors.fill: parent; radius: 42; color: "transparent"; border { width: 1; color: Qt.alpha(face.ink, .22) } }
+            Rectangle { anchors.fill: parent; radius: 42; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.ink, .22) } }
         }
-        Text { id: who; z: 1; anchors { top: head.bottom; topMargin: 14; left: parent.left; right: parent.right; margins: 22 } horizontalAlignment: Text.AlignHCenter; text: face.name; color: face.ink; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text { id: who; z: 1; anchors { top: head.bottom; topMargin: 14; left: parent.left; right: parent.right; margins: 22 } horizontalAlignment: Text.AlignHCenter; text: face.name; color: Theme.ink; font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
         Rectangle {     // several users: a click, Space or the arrows go to the next one
             id: swap; visible: face.people > 1 && !face.busy; anchors.centerIn: who; width: Math.min(who.width, who.contentWidth + 60); height: 32; radius: 16
-            color: near.containsMouse ? Qt.alpha(face.ink, .12) : "transparent"; activeFocusOnTab: true
+            color: near.containsMouse ? Qt.alpha(Theme.ink, .12) : "transparent"; activeFocusOnTab: true
             Behavior on color { Tint {} }
             Accessible.role: Accessible.Button; Accessible.name: T.tr("Another user"); Accessible.description: face.name
             Keys.onReturnPressed: face.nextUser(1); Keys.onSpacePressed: face.nextUser(1); Keys.onDownPressed: face.nextUser(1); Keys.onUpPressed: face.nextUser(-1)
@@ -167,26 +161,26 @@ Item {
 
         Rectangle {
             id: pill; anchors { left: parent.left; right: parent.right; top: who.bottom; margins: 22; topMargin: 20 } height: 46; radius: 23
-            color: Qt.alpha(face.ink, .12); border { width: 1; color: face.wrong ? face.bad : field.activeFocus ? Qt.alpha(face.accent, .5) : "transparent" }
+            color: Qt.alpha(Theme.ink, .12); border { width: 1; color: face.wrong ? face.bad : field.activeFocus ? Qt.alpha(Theme.accent, .5) : "transparent" }
             Behavior on border.color { Tint {} }
             TextInput {
                 id: field; anchors { fill: parent; leftMargin: 20; rightMargin: tongue.visible ? 88 : 48 } verticalAlignment: TextInput.AlignVCenter
-                echoMode: TextInput.Password; passwordCharacter: "●"; passwordMaskDelay: 0; color: face.ink; font.pixelSize: 15; font.letterSpacing: text ? 2 : 0; clip: true; focus: true
-                readOnly: face.busy; opacity: face.busy ? .5 : 1; selectByMouse: true; selectionColor: face.accent; selectedTextColor: Theme.dark
+                echoMode: TextInput.Password; passwordCharacter: "●"; passwordMaskDelay: 0; color: Theme.ink; font.pixelSize: 15; font.letterSpacing: text ? 2 : 0; clip: true; focus: true
+                readOnly: face.busy; opacity: face.busy ? .5 : 1; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.dark
                 inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase; activeFocusOnTab: true
                 Accessible.role: Accessible.EditableText; Accessible.name: T.tr("Password"); Accessible.passwordEdit: true
                 onTextEdited: face.edited()
                 onAccepted: face.send()
                 Keys.onEscapePressed: { face.sure = ""; if (text) { text = ""; face.edited() } }
                 Behavior on opacity { Glide { duration: Theme.quick } }
-                Text { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; text: T.tr("Password"); color: face.soft; font.pixelSize: 15 }
+                Text { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; text: T.tr("Password"); color: Theme.soft; font.pixelSize: 15 }
             }
             Rectangle {     // the keyboard layout; a password typed in the wrong one never fits
                 id: tongue; visible: face.layout !== ""; anchors { right: go.left; rightMargin: 4; verticalCenter: parent.verticalCenter } width: 36; height: 26; radius: 13
-                color: side.containsMouse ? Qt.alpha(face.ink, .14) : "transparent"; activeFocusOnTab: true
+                color: side.containsMouse ? Qt.alpha(Theme.ink, .14) : "transparent"; activeFocusOnTab: true
                 Accessible.role: Accessible.Button; Accessible.name: T.tr("Keyboard layout") + ": " + face.layout
                 Keys.onReturnPressed: face.nextLayout(); Keys.onSpacePressed: face.nextLayout()
-                Text { anchors.centerIn: parent; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; text: face.layout; color: face.dim; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Text { anchors.centerIn: parent; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; text: face.layout; color: Theme.dim; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
                 MouseArea { id: side; anchors.fill: parent; hoverEnabled: true; onClicked: { face.nextLayout(); face.focusInput() } }
                 QQC.ToolTip.text: T.tr("Keyboard layout"); QQC.ToolTip.visible: side.containsMouse; QQC.ToolTip.delay: 600
                 Ring {}
@@ -199,24 +193,24 @@ Item {
             Item {      // waiting for the answer
                 anchors.fill: go; visible: face.busy
                 Accessible.role: Accessible.ProgressBar; Accessible.name: T.tr("Checking")
-                Rectangle { anchors.centerIn: parent; width: 20; height: 20; radius: 10; color: "transparent"; border { width: 2; color: Qt.alpha(face.ink, .16) } }
+                Rectangle { anchors.centerIn: parent; width: 20; height: 20; radius: 10; color: "transparent"; border { width: 2; color: Qt.alpha(Theme.ink, .16) } }
                 Item {
                     anchors.centerIn: parent; width: 20; height: 20
-                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -1; width: 4; height: 4; radius: 2; color: face.accent }
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -1; width: 4; height: 4; radius: 2; color: Theme.accent }
                     RotationAnimator on rotation { running: face.busy; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
                 }
             }
         }
         Text {
             anchors { top: pill.bottom; topMargin: 11; left: parent.left; right: parent.right; margins: 22 } horizontalAlignment: Text.AlignHCenter
-            opacity: face.note ? 1 : 0; text: face.said; color: face.wrong ? face.bad : face.dim
+            opacity: face.note ? 1 : 0; text: face.said; color: face.wrong ? face.bad : Theme.dim
             font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText; Accessible.role: Accessible.AlertMessage; Accessible.name: text
         }
     }
 
     Text {
         anchors { horizontalCenter: bar.horizontalCenter; bottom: bar.top; bottomMargin: 10 } visible: face.login; opacity: face.sure ? 1 : 0
-        text: face.sure + "?"; color: face.accent; font.pixelSize: 12; font.weight: Font.DemiBold; style: Text.Raised; styleColor: "#66000000"
+        text: face.sure + "?"; color: Theme.accent; font.pixelSize: 12; font.weight: Font.DemiBold; style: Text.Raised; styleColor: "#66000000"
         Behavior on opacity { Glide { duration: Theme.quick } }
     }
     Icon { visible: face.sign !== "" && !face.login; opacity: .8 * face.shown; implicitSize: 28; name: face.sign; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(Math.max(28, face.height * .05)) } }
@@ -229,11 +223,11 @@ Item {
             Item { visible: face.sign !== ""; width: 34; height: 36; Icon { anchors.centerIn: parent; implicitSize: 22; name: face.sign } }
             Rectangle {
                 id: slot; visible: face.sessions.length > 0; height: 36; width: label.implicitWidth + (face.sessions.length > 1 ? 50 : 32); radius: 18
-                color: over.containsMouse ? Qt.alpha(face.ink, .2) : Qt.alpha(face.ink, .12); activeFocusOnTab: true
+                color: over.containsMouse ? Qt.alpha(Theme.ink, .2) : Qt.alpha(Theme.ink, .12); activeFocusOnTab: true
                 Behavior on color { Tint {} }
                 Accessible.role: Accessible.Button; Accessible.name: T.tr("Session") + ": " + label.text
                 Keys.onReturnPressed: face.next(1); Keys.onSpacePressed: face.next(1); Keys.onDownPressed: face.next(1); Keys.onUpPressed: face.next(-1)
-                Text { id: label; x: 16; anchors.verticalCenter: parent.verticalCenter; text: face.sessions[face.session] ?? ""; color: face.ink; font.pixelSize: 12; font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                Text { id: label; x: 16; anchors.verticalCenter: parent.verticalCenter; text: face.sessions[face.session] ?? ""; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Icon { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } visible: face.sessions.length > 1; implicitSize: 14; name: "go-down-symbolic"; opacity: .75 }
                 MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; onClicked: { slot.forceActiveFocus(); face.next(1) } }
                 QQC.ToolTip.text: T.tr("Session"); QQC.ToolTip.visible: over.containsMouse; QQC.ToolTip.delay: 600
