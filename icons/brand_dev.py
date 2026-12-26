@@ -45,7 +45,7 @@ app('gitkraken com.axosoft.GitKraken gitkraken-bin GitKraken','1aa697 0e7a70',
 app('docker docker-desktop com.docker.docker Docker-Desktop rancher-desktop','3aa3f2 1a7fd6',
     F('M12 51h61c2-6 6.500-9 11.500-8-1 3.500 0 6 2.500 7.500-2.500 3.500-6.500 5-10.500 4.500C73 67.500 62 76 46 76 27 76 14 67 12 51z',W),
     *[F(rr(x,y,8.5,7.5,1),W,fine=fi) for x,y,fi in ((23,41,0),(33,41,0),(43,41,0),(53,41,0),(33,32,0),(43,32,0),(43,23,1))])
-app('postman com.getpostman.Postman postman-bin Postman','ff7a45 f0531c',F(disc(50,50,33),W,o=.16,h=0),F('M70 28L44 54l-9 13 13-9 26-26z',W),F('M34 68l-6 6 9-3z',W,fine=1),S('M36 58l8 8',W,4,fine=1))
+app('postman com.getpostman.Postman postman-bin Postman','ff7a45 f0531c',S(arc(50,50,35,205,262)+arc(50,50,35,25,82),W,5,o=.55,h=0,fine=1),S('M46 54L70 30',W,14),F(poly([(32,56),(44,68),(23,77)],1.5),W))
 app('insomnia rest.insomnia.Insomnia insomnia-bin Insomnia','6b3df2 4313b8',F(ring(50,50,31.5,5),W),F(disc(50,50,21)+hole(44,44,10),W))
 app('arduino arduino-ide cc.arduino.IDE2 cc.arduino.arduinoide arduino-ide-bin Arduino','1fa9ad 0b7f84',
     S('M50 50C44 40 37 36 30 36a14 14 0 0 0 0 28c7 0 14-4 20-14s13-14 20-14a14 14 0 0 1 0 28c-7 0-14-4-20-14',W,7),S('M24 50h12M64 50h12M70 44v12',W,4,fine=1))
