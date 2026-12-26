@@ -6,14 +6,14 @@ recipe() {      # sets: from, at (the exact state of the release), v, like (the 
     darkly) from=https://github.com/Bali10050/Darkly at=e5b0363d75bc2af4589cbc50e0a5b41cab526c50 v=0.6.3 like=darkly about="Darkly, the style of programs and window frames"; opts=(-DBUILD_QT5=OFF -DBUILD_QT6=ON) ;;
     better-blur) from=https://github.com/xarblu/kwin-effects-better-blur-dx at=811bce88af12b15be01d1b388dc5174451450362 v=2.6.0 like=kwin-effects-better-blur-dx about="Better Blur DX, the glass behind windows"; opts=() ;;
     quickshell) from=https://github.com/quickshell-mirror/quickshell at=4f508be500dea6e5732cc3d50382a0048b17e7b1 v=0.3.2 like=quickshell about="Quickshell, what Avela's own desktop is written with"
-      opts=(-DDISTRIBUTOR=Avela -DCRASH_HANDLER=OFF -DX11=OFF -DHYPRLAND=OFF -DI3=OFF -DSERVICE_PAM=OFF -DSERVICE_POLKIT=OFF) ;;
+      opts=(-DDISTRIBUTOR=Avela -DCRASH_HANDLER=OFF -DX11=OFF -DHYPRLAND=OFF -DSCREENCOPY=OFF -DI3=OFF -DSERVICE_PAM=OFF -DSERVICE_POLKIT=OFF) ;;
   esac
   case $tool$1 in
-    apt-getdarkly) deps=(libkf6config-dev libkf6configwidgets-dev libkf6coreaddons-dev libkf6guiaddons-dev libkf6i18n-dev libkf6iconthemes-dev libkf6windowsystem-dev libkf6colorscheme-dev libkf6kcmutils-dev libkf6style-dev libkirigami-dev libkdecorations3-dev kwin-dev qt6-declarative-dev) ;;
-    apt-getbetter-blur) deps=(kwin-dev libkdecorations3-dev libkf6configwidgets-dev libkf6colorscheme-dev libkf6kcmutils-dev libkf6widgetsaddons-dev libkf6windowsystem-dev libkf6i18n-dev libepoxy-dev libxcb1-dev libx11-dev qt6-declarative-dev) ;;
+    apt-getdarkly) deps=(libkf6config-dev libkf6configwidgets-dev libkf6coreaddons-dev libkf6guiaddons-dev libkf6i18n-dev libkf6iconthemes-dev libkf6windowsystem-dev libkf6colorscheme-dev libkf6kcmutils-dev libkf6style-dev libkirigami-dev libkdecorations3-dev kwin-dev libdrm-dev qt6-declarative-dev) ;;
+    apt-getbetter-blur) deps=(kwin-dev libdrm-dev libkdecorations3-dev libkf6configwidgets-dev libkf6colorscheme-dev libkf6kcmutils-dev libkf6widgetsaddons-dev libkf6windowsystem-dev libkf6i18n-dev libepoxy-dev libx11-dev libxcb1-dev libxcb-composite0-dev libxcb-randr0-dev libxcb-res0-dev libxcb-shm0-dev libxcb-sync-dev qt6-declarative-dev) ;;
     apt-getquickshell) deps=(qt6-base-private-dev qt6-declarative-private-dev qt6-shadertools-dev spirv-tools libcli11-dev libjemalloc-dev libwayland-dev wayland-protocols libdrm-dev libgbm-dev libegl-dev libvulkan-dev libpipewire-0.3-dev) ;;
-    *darkly) deps=("cmake(KF6"{Config,ConfigWidgets,CoreAddons,GuiAddons,I18n,IconThemes,WindowSystem,ColorScheme,KCMUtils,FrameworkIntegration,KirigamiPlatform}")" "cmake(KDecoration3)" "cmake(KWin)" "cmake(Qt6"{Quick,QuickWidgets,Svg}")") ;;
-    *better-blur) deps=("cmake(KF6"{Config,ConfigWidgets,CoreAddons,I18n,ColorScheme,KCMUtils,WidgetsAddons,WindowSystem}")" "cmake(KDecoration3)" "cmake(KWin)" "cmake(Qt6"{Quick,OpenGL,Network}")" "pkgconfig(epoxy)" "pkgconfig(xcb)" "pkgconfig(x11)") ;;
+    *darkly) deps=("cmake(KF6"{Config,ConfigWidgets,CoreAddons,GuiAddons,I18n,IconThemes,WindowSystem,ColorScheme,KCMUtils,FrameworkIntegration,KirigamiPlatform}")" "cmake(KDecoration3)" "cmake(KWin)" "cmake(Qt6"{Quick,QuickWidgets,Svg}")" "pkgconfig(libdrm)") ;;
+    *better-blur) deps=("cmake(KF6"{Config,ConfigWidgets,CoreAddons,I18n,ColorScheme,KCMUtils,WidgetsAddons,WindowSystem}")" "cmake(KDecoration3)" "cmake(KWin)" "cmake(Qt6"{Quick,OpenGL,Network}")" "pkgconfig(epoxy)" "pkgconfig(libdrm)" "pkgconfig(x11)" "pkgconfig(xcb"{,-composite,-randr,-res,-shm,-sync}")") ;;
     *quickshell) deps=("cmake(Qt6"{Quick,CorePrivate,QuickPrivate,WaylandClientPrivate,ShaderTools}")" "cmake(CLI11)" "cmake(VulkanHeaders)" spirv-tools "pkgconfig("{jemalloc,wayland-client,wayland-protocols,libdrm,gbm,egl,libpipewire-0.3}")") ;;
   esac
   case $tool in
@@ -33,6 +33,7 @@ good() {
     quickshell) own=$(quickshell --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1); [ -n "$own" ] && ! older "$own" 0.3 ;;
   esac
 }
+at_once() { awk -v c="$(nproc)" '/^MemAvailable/ { n = int($2 / 1500000); print n < 1 ? 1 : n < c ? n : c }' /proc/meminfo; }      # a compiler takes up to 1.5 GB, and a full memory stops the whole computer
 build() {
   local d full arch files; recipe "$1"; fetch "${deps[@]}" || return 1
   mkdir -p "$HOME/.cache"; d=$(mktemp -d "$HOME/.cache/avela-build.XXXXXX") && [ -n "$d" ] || return 1
@@ -43,7 +44,7 @@ make_package() {
   say "Building $about"
   { git init -q "$d/src" && git -C "$d/src" fetch -q --depth 1 "$from" "$at" && git -C "$d/src" -c advice.detachedHead=false checkout -q "$at" &&
     cmake -S "$d/src" -B "$d/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=libexec -DBUILD_TESTING=OFF "${opts[@]}" &&
-    nice cmake --build "$d/build" && DESTDIR=$d/root cmake --install "$d/build" --strip; } > "$d/log" 2>&1 < /dev/null || return 1
+    nice cmake --build "$d/build" -j "$(at_once)" && DESTDIR=$d/root cmake --install "$d/build" --strip; } > "$d/log" 2>&1 < /dev/null || return 1
   if [ $tool = apt-get ]; then
     { mkdir -p "$d/debian" "$d/root/DEBIAN" && : > "$d/debian/control" && find "$d/root" -type f -exec sh -c 'head -c4 "$1" | grep -q ELF' _ {} \; -print > "$d/files" &&
       needs=$(cd "$d" && xargs -d '\n' dpkg-shlibdeps -O --ignore-missing-info < files | sed 's/^shlibs:Depends=//') &&
