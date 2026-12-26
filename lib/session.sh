@@ -13,7 +13,7 @@ to=/usr/share/avela conf=$HOME/.config
 
 if [ "$what" = off ]; then
   stays=
-  if "${root[@]}" true; then by_root session session/system.sh remove
+  if "${root[@]}" true; then by_root "lib session" session/system.sh remove
   else      # nobody who may do that
     session/system.sh idle || exit 1
     stays=$(session/system.sh left)
