@@ -10,18 +10,25 @@ The first numbered version. It is being tried on the branch `standalone`.
 
 - A desktop of its own, next to Plasma on the login screen: bar, dock, launchpad, control panel, notifications, settings and lock screen. KWin manages the windows.
 - Six packs of icons: in colour, light, dark, clear glass, paper and a fine outline, for nearly 300 programs and games. Small sizes have drawings of their own.
-- The start button shows the sign of your own distribution; 26 are in the box.
+- The start button shows the sign of your own distribution; 26 are in the box. It can look like the icons beside it, and then follows their pack.
 - A new logo.
 - "What is wrong?" looks after sound, internet and speed, and says in plain words what to do.
 - Updates, removing programs, backups and help with programs for Windows in the settings.
 - An installer that asks step by step in the terminal, in English, Danish and Turkish. It sees what you have made your own, asks what may change, and copies all of it to `~/Avela-backup` first.
 - "Back to my old desktop" in the settings: one click brings back how it was, with Avela kept or removed.
+- The top bar can make way for a window that fills the screen, as the dock does; at the top edge it comes back and the window moves down for it.
 - Batteries of mouse, keyboard and headset in the bar.
+- Twelve mouse pointers of Avela's own: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. The settings show the arrow, the hand and the waiting one of each.
 
 **Repaired**
 
 - Text on dark accent colours can be read (#5).
 - The icons change on other distributions than Arch, too (#2).
+- Folders, files and devices in the packs Paper and Fine line were the ones of Glass; they have 199 drawings of their own now. Gears, clocks and about 140 other signs are made of true circles and straight lines.
+- The frosted glass of the dock stayed on the screen for a while after the dock had slid away.
+- The hidden top bar trembled or left again at once when the pointer came to it.
+- Snow and rain fall on every screen (#6).
+- The control panel on Plasma can be used with the keyboard and a screen reader (#4).
 
 **Gone**
 

@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, a calm desktop layer for KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Linux, made simple and beautiful." width="100%">
 </p>
 
 <p align="center">
@@ -22,15 +19,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom and a file window in between" width="100%">
-  <br><sub>The name, files and devices in these pictures are made up.</sub>
+  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom, a terminal and snow in front of the wallpaper" width="100%">
+  <br><sub>A real desktop, as it is used every day.</sub>
 </p>
 
 <p align="center">
   <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Colours&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
@@ -130,7 +126,11 @@ This is Avela on your Plasma:
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
 - **Launchpad:** Every program, full screen, one click from the dock.
 
-**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. There are also five wallpapers, from a pane of glass to dunes at sunrise.
+**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. The mouse pointer comes in twelve kinds: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. There are also five wallpapers, from a pane of glass to dunes at sunrise.
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
+</p>
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
@@ -143,22 +143,33 @@ Choose **Avela** on the login screen and you get a shell written for it: the bar
 > [!WARNING]
 > This part is **experimental**. It has passed automatic tests on a virtual screen, and one real computer uses the shell, switched on inside a running Plasma session. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
 
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
+</p>
+
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="The menu of the bar with graphs, temperatures and programs" width="100%"><br>
+<b>The menu behind the logo</b><br>
+Click the logo in the bar to see how the computer is doing, with graphs, temperatures and programs.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
 <b>Calendar</b><br>
 Click the clock for the weather, your plans, notes and notifications.
 </td>
-<td width="33%" valign="top">
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
 <b>Launchpad</b><br>
 Press Super for every program and one search field.
 </td>
-<td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Welcome window" width="100%"><br>
-<b>Welcome</b><br>
-The first start asks for your colour, icons and wallpaper.
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
+<b>Settings</b><br>
+Colours, icons, devices and the rest of the computer in one window, with a search field.
 </td>
 </tr>
 </table>
@@ -249,22 +260,6 @@ If you cannot log in at all: press Ctrl+Alt+F3, log in there, run `sudo /var/lib
 
 </details>
 
-<a id="colours"></a>
-
-## One colour for everything
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="The same desktop changing between four colours" width="100%">
-</p>
-
-Pick a colour in the settings and windows, panels, folders, file icons, Konsole and btop
-change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
-The default is, of course, avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
-</p>
-
 <a id="commands"></a>
 
 ## Commands
@@ -278,7 +273,8 @@ You never need them, everything is in the settings window. If you prefer the ter
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | which pack of icons |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | the sign on the start button; `system` is the one of your distribution |
+| <code>avela color mark system&#124;avela&#124;own</code> | the sign on the start button; `system` is the one of your distribution |
+| <code>avela color pointer black</code> | the mouse pointer: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow or plane |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 

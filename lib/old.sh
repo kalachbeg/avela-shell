@@ -94,7 +94,7 @@ from_notes() {
   [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || export QT_QPA_PLATFORM=offscreen
   if [[ $(kreadconfig6 --file kdeglobals --group General --key ColorScheme) = AvelaMat* ]]; then plasma-apply-colorscheme "${scheme:-BreezeLight}" > /dev/null; fi
   if [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = avela ]; then plasma-apply-desktoptheme "${theme:-default}" > /dev/null; fi
-  if [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" = Avela-cursors ]; then plasma-apply-cursortheme "${cursor:-breeze_cursors}" > /dev/null; fi
+  if [[ $(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme) = Avela-cursors* ]]; then plasma-apply-cursortheme "${cursor:-breeze_cursors}" > /dev/null; fi
   restore_keys; icons=$(kreadconfig6 --file kdeglobals --group Icons --key Theme); [ "$icons" != Avela ] || icons=; set_icons "${icons:-breeze}"
   forget_colours; forget_names
   if grep -qs '^plugin=avela\.' "$f"; then

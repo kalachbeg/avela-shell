@@ -84,6 +84,8 @@ cp systemd/* "$HOME/.config/systemd/user/"
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp color/templates/konsole.colorscheme "$data/konsole/AvelaMat.colorscheme"
 [ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" color/templates/Avela.profile > "$data/konsole/Avela.profile"
 cp color/templates/avela-terminal "$data/konsole/"
+# a profile from before the terminal greeting: without this line a new tab in an old window keeps the old colours
+grep -q '^Command=.' "$data/konsole/Avela.profile" || sed -i "s#^\[General\]\$#&\nCommand=$data/konsole/avela-terminal#" "$data/konsole/Avela.profile"
 entry() { printf '[Desktop Entry]\nType=Application\nName=Settings\nName[da]=Indstillinger\nName[tr]=Ayarlar\nExec=%s settings\nIcon=avela-settings\nCategories=Settings;\n%s\n' "$app/bin/avela" "$1"; }
 entry "StartupWMClass=local.avela.qml" > "$data/applications/avela-settings.desktop"
 entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gives the window its icon

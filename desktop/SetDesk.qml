@@ -69,7 +69,7 @@ Item {
         }
     }
     Pane {      // the bar
-        x: 5 * desk.u; width: parent.width - 2 * x; height: 15 * desk.u; radius: 5 * desk.u; y: (desk.bar === "hidden" ? -10 : 5) * desk.u
+        x: 5 * desk.u; width: parent.width - 2 * x; height: 15 * desk.u; radius: 5 * desk.u; y: (desk.bar === "hidden" || desk.filled && desk.bar === "away" ? -10 : 5) * desk.u
         Behavior on y { Glide {} }
         Row {
             x: 5 * desk.u; anchors.verticalCenter: parent.verticalCenter; spacing: 5 * desk.u

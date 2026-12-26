@@ -12,9 +12,10 @@ avela-color ground NAME    dark or light: the same tones for a dark or a light g
 avela-color reset          every part follows again
 avela-color mine           the parts get their own colours from before back
 avela-color style NAME     which pack of icons: normal, light, dark or clear
-avela-color mark NAME      the sign of the start button: system (the one this computer runs), avela, pear, fold, block, leaf, own (~/.config/avela/hicolor/avela-start.svg), or another system such as debian
-avela-color coat NAME      what it is made of: plain, glass, ice or clear (glass without colour)
+avela-color mark NAME      the sign of the start button: system (the one this computer runs), avela, own (~/.config/avela/hicolor/avela-start.svg), or another system such as debian
+avela-color coat NAME      what it is made of: plain, icons (a tile like the icons, and it follows their pack), colour, light or dark (only the sign, in tones of your colour), glass, ice or clear (glass without colour)
 avela-color look JSON      all of these at once, as session/look.py gives them
+avela-color pointer NAME   the mouse pointer, one of Avela's own: avela (with a leaf in your colour), black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow, plane; a size (24, 32, 48) may follow
 avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
@@ -110,8 +111,8 @@ def system():
     d=dict(re.findall(r'(?m)^(ID|ID_LIKE)=["\']?([^"\'\n]*)',read(RELEASE) or read('/usr/lib/os-release')))
     if d.get('ID')=='debian' and os.path.exists('/etc/mx-version'): return 'mxlinux'      # it leaves Debian's name in the file
     return next((k for n in [d.get('ID',''),*d.get('ID_LIKE','').split()] for k,s in SYSTEMS.items() if n.lower() in s[3].split()),'')
-def marks(): return ['own']*os.path.exists(OWNMARK)+['system']*bool(system())+['avela','pear','fold','block','leaf',*SYSTEMS]      # the first one is used until another is chosen
-COATS=('plain','glass','ice','clear')      # what the sign is made of
+def marks(): return ['own']*os.path.exists(OWNMARK)+['system']*bool(system())+['avela',*SYSTEMS]      # the first one is used until another is chosen
+COATS=('icons','colour','light','dark','plain','glass','ice','clear')      # what the sign is made of
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
     def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
@@ -133,7 +134,7 @@ def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
     c=conf(); acc=c['accent']; t=toned(c); g=lambda k,d='':c['parts'].get(k) or t and 'tone '+t[k] or d; f=lambda k:g(k,'follow '+acc)
     day_=['light']*LIGHT      # unchanged entries stay as they were noted
-    return {'start':[acc,c['mark'],c['coat'],LIGHT],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],c['scene'].get('deep',0) if LIGHT else c['scene'].get('bright',0),c['mark']]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
+    return {'start':[acc,c['mark'],c['coat'],LIGHT]+[c['style']]*(c['coat']=='icons'),'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],c['scene'].get('deep',0) if LIGHT else c['scene'].get('bright',0),c['mark']]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -300,7 +301,7 @@ def swap(M): return lambda t:rx.sub(lambda m:M[m[0].lower()],t)
 @functools.lru_cache(64)
 def steps(svg,N):
     """the pixels a sign of one colour fills when it is N of them wide"""
-    r=subprocess.run(['magick','-background','none','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
+    r=subprocess.run(['magick','-background','none','-density','960','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
     return {(x,y) for y in range(N) for x in range(N) if r[y*N+x]>=128} if len(r)==N*N else set()
 PANEL=[205,202,204]      # what a light bar and dock look like where the wallpaper behind them is dark
 def seen(v):
@@ -348,6 +349,53 @@ def glassed(acc,coat):
     if coat=='clear': return [255]*3,[255]*3      # no colour at all, like the glass icons
     h,l,s=colorsys.rgb_to_hls(*rgb(acc)); near=.17 if .4<h<.95 else .06; two=colorsys.hls_to_rgb((h+max(-near,min(near,.58-h)))%1,max(.55,l),min(1,s*1.15)); two=[x*255 for x in two]; one=mix([255]*3,ints(acc),.12)
     return (mix([236,248,255],one,.62),mix([150,205,250],two,.6)) if coat=='ice' else (one,two)
+def glyph(svg,n,colour,to=None):
+    """a sign n pixels wide in one colour, or going over into a second one: straight ones lie on whole pixels, drawings keep their colours"""
+    if len({v.lower() for v in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)})==1 or 'fill="#' not in svg: svg=re.sub(r'fill="#[0-9a-fA-F]{3,6}"',f'fill="{colour}"',svg)
+    flat=svg      # what is measured has no gradient in it
+    if to: svg=svg.replace(f'fill="{colour}"','fill="url(#avela-sign)"'); colour,ends="url(#avela-sign)",(ints(colour),ints(to))
+    D=400; b=subprocess.run(['magick','-background','none','svg:-','-resize',f'{D}x{D}','-gravity','center','-extent',f'{D}x{D}','-alpha','extract','-threshold','50%','-depth','8','gray:-'],input=flat.encode(),capture_output=True).stdout
+    if len(b)!=D*D or not any(b): return ''
+    rows=[b[y*D:y*D+D] for y in range(D)]; full=[y for y in range(D) if any(rows[y])]; left=min(rows[y].index(255) for y in full); right=max(rows[y].rindex(255) for y in full)+1; top,low=full[0],full[-1]+1
+    if len(set(rows))<60:      # every line straight: its edges move to the nearest pixel, the corners stay round
+        s=steps(flat,n+2); cells=sorted(s,key=lambda c:(c[1],c[0])); out=''
+        near=lambda x,y,a,b:((x+a,y) in s)+((x,y+b) in s)+((x+a,y+b) in s)
+        for y in sorted({y for _,y in cells}):
+            xs=[x for x,v in cells if v==y]
+            while xs:
+                x=xs[0]; w=1
+                while x+w in xs: w+=1
+                xs=xs[w:]; out+=f'M{x-1} {y-1}h{w}v1h-{w}z'
+        # a corner that fell away is there again, a little rounded
+        for x in range(1,n+1):
+            for y in range(1,n+1):
+                if (x,y) in s: continue
+                for a,c in ((1,1),(1,-1),(-1,1),(-1,-1)):
+                    if near(x,y,a,c)==3 and near(x,y,-a,-c)==0 and (x-a,y+c) not in s and (x+a,y-c) not in s:
+                        q,z=(x-1 if a>0 else x),(y-1 if c>0 else y); out+=f'M{q+a} {z}L{q+a} {z+c}L{q} {z+c}Q{q} {z} {q+a} {z}z'
+        return ('<defs>'+fade('sign',(0,0,n,n),*ends)+'</defs>' if to else '')+f'<path fill="{colour}" d="{out}"/>'
+    x,y,w,h=map(float,re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg).groups()); u=max(w,h)/D; x,y=x+w/2-max(w,h)/2+left*u,y+h/2-max(w,h)/2+top*u; w,h=(right-left)*u,(low-top)*u; k=n/max(w,h)
+    return ('<defs>'+fade('sign',(x,y,x+w,y+h),*ends)+'</defs>' if to else '')+f'<g transform="translate({(n-w*k)/2-x*k:.4f} {(n-h*k)/2-y*k:.4f}) scale({k:.5f})">'+re.search(r'<svg[^>]*>(.*)</svg>',svg,re.S)[1]+'</g>'
+def tile(svg,acc,style,N):
+    """a sign the way the icons beside it are made: on a tile in your colour, light or dark, on clear glass, or cut out of card"""
+    if style=='line': return ''
+    h,l,s=colorsys.rgb_to_hls(*rgb(acc)); of=lambda l,s:hx(colorsys.hls_to_rgb(h,l,s)); s=min(.62,s) if s>.05 else s
+    m=max(1,round(N*(.045 if style=='clear' else .06))); side=N-2*m; n=round(N*(.8 if style=='paper' else .7 if N<24 else .53)); n+=(N-n)%2
+    one,two,ink={'light':('#ffffff','#e9e7ec',of(.42,s)),'dark':('#3b3a3f','#232226',of(.76,s)),'paper':('','','#ececec'),'clear':('#ffffff','#ffffff','#ffffff')}.get(style,(of(.60,s),of(.38,s),'#ffffff'))
+    body=glyph(svg,n,ink); at=(N-n)//2
+    if not body: return ''
+    g=f'<g transform="translate({at} {at})">'; low=f'<g transform="translate({at} {at+N/40:g})" opacity=".28">'+re.sub(r'fill="#[0-9a-fA-F]{3,6}"','fill="#000000"',body)+'</g>'
+    plate='' if style=='paper' else f'<defs><linearGradient id="avela-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{one}"'+(' stop-opacity=".2"' if style=='clear' else '')+f'/><stop offset="1" stop-color="{two}"'+(' stop-opacity=".1"' if style=='clear' else '')+f'/></linearGradient></defs><rect x="{m}" y="{m}" width="{side}" height="{side}" rx="{side*.235:.2f}" fill="url(#avela-tile)"/>'
+    if style=='clear': plate+=f'<rect x="{m+.5}" y="{m+.5}" width="{side-1}" height="{side-1}" rx="{side*.235-.5:.2f}" fill="none" stroke="#ffffff" stroke-opacity=".75"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}">{plate}{low}{g}{body}</g></svg>'
+def alone(svg,acc,coat,N):
+    """a sign without any ground, just as wide and high as the tiles beside it: in your colour, a light or a dark tone of it"""
+    h,l,s=colorsys.rgb_to_hls(*rgb(acc)); of=lambda l,s:[x*255 for x in colorsys.hls_to_rgb(h,l,s)]
+    two=glassed(acc,'glass')[1]; h2=colorsys.rgb_to_hls(*(v/255 for v in two))[0]; v=min(.82,max(.6,s)) if s>.08 else s      # lively, but no neon
+    one,two=(of(.68,v),[x*255 for x in colorsys.hls_to_rgb(h2,.58,v)]) if coat=='colour' else ([255]*3,of(.86,min(.8,s))) if coat=='light' else (of(.56,min(.6,s)),of(.42,min(.6,s)))
+    if LIGHT: one,two=((of(.42,min(.6,s)),of(.32,min(.6,s))) if coat=='light' else (seen(one),seen(two)))      # pale on a pale ground could not be made out
+    m=max(1,round(N*.06)); body=glyph(svg,N-2*m,*(hx([x/255 for x in v]) for v in (one,two)))
+    return body and f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><g transform="translate({m} {m})">{body}</g></svg>'
 def start_sign(mark,acc,coat='plain',N=20,solid=False):
     """a sign as it is shown N pixels wide; solid: of one colour it is an even piece in your colours, the drawn ones stay as they are"""
     if solid: coat='glass'
@@ -356,6 +404,9 @@ def start_sign(mark,acc,coat='plain',N=20,solid=False):
     svg=swap(mapper(acc)[0])(read(OWNMARK) if mark=='own' else own or tpl(f'marks/{mark}.svg'))
     if LIGHT and coat=='plain' and (mark in SYSTEMS or mark=='avela'): svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{hx([x/255 for x in seen(ints(m[1]))])}"',svg)      # a pale colour would be lost
     if solid and mark not in SYSTEMS and len(set(re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)))!=1: return svg
+    if coat in ('icons','colour','light','dark'):
+        if made:=tile(svg,acc,conf()['style'],N) if coat=='icons' else alone(svg,acc,coat,N): return made
+        coat='clear'
     if mark not in SYSTEMS: return coated(svg,acc,coat,N,solid)
     how,bold=SYSTEMS[mark][1:3]; bold*=not own; one,two=glassed(acc,coat); light=.18 if coat=='glass' else .5; colour=re.search(r'fill="([^"]+)"',svg)[1] if coat=='plain' else ''
     if how=='grid' or how=='steps' and not colour and N<40: return stepped(svg,one,two,light,N,colour,solid) or svg
@@ -792,6 +843,7 @@ def main():
         with Lock('apply.lock'): put(ST+'/applied',json.dumps({k:v for k,v in finished().items() if k not in a}))
         a=[]
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
+    if a[:1]==['pointer']: os.execv(D+'/avela-pointer',[D+'/avela-pointer','own',*(a[1:] or ['?'])])      # KDE keeps that choice, not Avela
     if a and a[0] not in ('status','auto','palette','custom','tones','part','set','reset','mine','style','mark','coat','ground','look'): sys.exit(__doc__)
     if a[:1]==['status']: print(status()); return
     if a:                                       # note the choice at once, even while an older one is being applied

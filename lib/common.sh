@@ -59,15 +59,16 @@ keep_found() {
 }
 # colours, icons, pointers, windows: KDE's settings are turned to ours, except what is kept
 take_look() {
-  local scheme accent plugins kv; [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || local -x QT_QPA_PLATFORM=offscreen
+  local scheme accent cursor plugins kv; [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || local -x QT_QPA_PLATFORM=offscreen
   scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
   if ! kept colours && [[ $scheme != AvelaMat* ]]; then
     accent=$(kreadconfig6 --file kdeglobals --group General --key AccentColor); [ -z "$accent" ] || set_key kdeglobals General AccentColor "$accent"      # the colour engine removes it
     set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true
   fi
   kept icons || [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || { set_key kdeglobals Icons Theme Avela; set_icons Avela; }
-  if ! kept pointers && [ -e "$data/icons/Avela-cursors/index.theme" ] && [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" != Avela-cursors ]; then
-    set_key kcminputrc Mouse cursorTheme "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
+  cursor=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)
+  if ! kept pointers && [ -e "$data/icons/Avela-cursors/index.theme" ] && [[ $cursor != Avela-cursors* ]]; then      # one of Avela's own, chosen before, stays
+    set_key kcminputrc Mouse cursorTheme "$cursor"
     color/avela-pointer set Avela-cursors
   fi
   kept terminal || [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
@@ -108,6 +109,15 @@ restore_keys() {
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null || true; }      # nothing was noted: nothing was changed
 set_icons() { kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; for g in 0 1 2 3 4 5; do dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:$g 2>/dev/null || true; done; }      # what plasma-changeicons does; its place is not the same everywhere
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
+# Avela's own mouse pointers: the first one, and each of the others that was chosen once
+drop_pointers() {
+  local n
+  for n in Avela-cursors Avela-cursors-{black,white,glass,bee,butterfly,ladybird,paw,avocado,rocket,snow,plane}; do
+    if [ -L "$HOME/.icons/$n" ]; then rm -f "$HOME/.icons/$n"; fi
+    rm -rf "${data:?}/icons/$n"
+  done
+  rmdir "$HOME/.icons" 2>/dev/null || true
+}
 # the colours of GTK programs and of the text editors
 forget_colours() {
   local v g f
@@ -149,8 +159,8 @@ P
   if [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Avela'" ]; then gsettings reset org.gnome.desktop.interface icon-theme || true; fi
   forget_colours; forget_names      # first, or the folders below are not empty yet
   forget_new
-  if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors"; rmdir "$HOME/.icons" 2>/dev/null || true; fi
-  rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors"
+  drop_pointers
+  rm -rf "${data:?}/avela" "${data:?}/icons/Avela"
   if [ -e "$state/shortcuts.json" ]; then find "$state" -mindepth 1 -maxdepth 1 ! -name shortcuts.json -exec rm -rf {} +; else rm -rf "${HOME:?}/.local/state/avela"; fi      # the keys from before could not be given back yet
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,start-dock,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
@@ -162,9 +172,9 @@ P
 forget_names() {
   local f k
   for f in "$HOME/.gtkrc-2.0" "$HOME"/.config/gtk-{3,4}.0/settings.ini "$HOME/.config/xsettingsd/xsettingsd.conf"; do
-    [ ! -f "$f" ] || sed -i --follow-symlinks -E '/^(gtk-(icon|cursor)-theme-name|Net\/IconThemeName|Gtk\/CursorThemeName)[ =]+"?Avela(-cursors)?"?$/d' "$f"
+    [ ! -f "$f" ] || sed -i --follow-symlinks -E '/^(gtk-(icon|cursor)-theme-name|Net\/IconThemeName|Gtk\/CursorThemeName)[ =]+"?Avela(-cursors(-[a-z]+)?)?"?$/d' "$f"
   done
-  if [ "$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null)" = "'Avela-cursors'" ]; then gsettings reset org.gnome.desktop.interface cursor-theme || true; fi
+  if [[ $(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null) = "'Avela-cursors"* ]]; then gsettings reset org.gnome.desktop.interface cursor-theme || true; fi
   f=$HOME/.config/kdedefaults/kdeglobals; [ ! -f "$f" ] || sed -i --follow-symlinks -E '/^(ColorScheme=AvelaMat2?|Theme=Avela)$/d' "$f"
   if [ -f "$HOME/.config/kscreenlockerrc" ]; then for k in Picture Sign Name Surface Clear Grain; do kwriteconfig6 --file kscreenlockerrc --group Greeter --group LnF --group General --key "avela$k" --delete; done; fi
   if ! python3 -I session/shortcuts.py forget >/dev/null 2>&1; then      # nobody looks after the keys just now

@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, et roligt skrivebordslag til KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Linux, gjort enkelt og smukt." width="100%">
 </p>
 
 <p align="center">
@@ -22,15 +19,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst og et filvindue imellem" width="100%">
-  <br><sub>Navnet, filerne og enhederne på billederne er opdigtede.</sub>
+  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst, en terminal og sne foran baggrunden" width="100%">
+  <br><sub>Et rigtigt skrivebord, som det bruges hver dag.</sub>
 </p>
 
 <p align="center">
   <a href="#install"><kbd>&nbsp;Installation&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Rundtur&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Farver&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
@@ -130,7 +126,11 @@ Sådan er Avela på dit Plasma:
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
+**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Musemarkøren findes i tolv udgaver: en med et blad i din farve, sort, hvid og klart glas, og for sjov en bi, en sommerfugl, en mariehøne, en pote, en avocado, et snefnug, en raket og et papirfly. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
+</p>
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
@@ -143,22 +143,33 @@ Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: 
 > [!WARNING]
 > Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen er i brug på én rigtig computer, slået til i en kørende Plasma-session. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
 
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
+</p>
+
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Menuen i bjælken med grafer, temperaturer og programmer" width="100%"><br>
+<b>Menuen bag logoet</b><br>
+Klik på logoet i bjælken, og se, hvordan computeren har det, med grafer, temperaturer og programmer.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Kalender med vejr, noter og notifikationer" width="100%"><br>
 <b>Kalender</b><br>
 Klik på uret, og se vejret, dine planer, noter og notifikationer.
 </td>
-<td width="33%" valign="top">
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad i Avela-sessionen" width="100%"><br>
 <b>Launchpad</b><br>
 Tryk på Super, og få alle programmer og ét søgefelt.
 </td>
-<td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Velkomstvindue" width="100%"><br>
-<b>Velkomst</b><br>
-Første start spørger om din farve, dine ikoner og din baggrund.
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
+<b>Indstillinger</b><br>
+Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 </td>
 </tr>
 </table>
@@ -249,22 +260,6 @@ Kan du slet ikke logge ind: Tryk Ctrl+Alt+F3, log ind der, kør `sudo /var/lib/a
 
 </details>
 
-<a id="colours"></a>
-
-## Én farve til det hele
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Det samme skrivebord skifter mellem fire farver" width="100%">
-</p>
-
-Vælg en farve i indstillingerne, så skifter vinduer, paneler, mapper, filikoner, Konsole og btop
-sammen. Tag en fra paletten, bland din egen, eller lad Avela følge din baggrund.
-Standardfarven er selvfølgelig avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Paletten: Avocado, Eng, Smør, Kaffe, Terrakotta, Rose, Lavendel, Himmel, Hav og Sten" width="640">
-</p>
-
 <a id="commands"></a>
 
 ## Kommandoer
@@ -278,7 +273,8 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | tegnet på startknappen; `system` er tegnet for din distribution |
+| <code>avela color mark system&#124;avela&#124;own</code> | tegnet på startknappen; `system` er tegnet for din distribution |
+| <code>avela color pointer black</code> | musemarkøren: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow eller plane |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 

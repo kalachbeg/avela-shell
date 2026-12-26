@@ -4,7 +4,7 @@ gives <folder>/styles/<pack>/masters/<kind>/scalable    folders, devices, settin
       <folder>/styles/<pack>/tint                       the folders as pictures, for the colour engine to turn
       <folder>/brands/<pack>/{16,18,...,48,scalable}     programs and settings, for each size they are shown at, and above
 These three are drawn for every size by themselves, or their fine rims would break up: glass/<pack>-<size>.webp has all signs side by side, 16 in a row, in the order of glass/glass.txt.
-Each pixel of the screen has two in them. Folders, devices and files of paper and line are the ones of clear.
+Each pixel of the screen has two in them. Folders, devices and files of paper and line are drawn by cards.py.
 packs/names.txt has a line for every picture: its kind, its file and the other names it goes by.
 The pictures end up inside SVG files: that way a name keeps its place in the theme whatever it is drawn with."""
 import base64,glob,os,shutil,subprocess,sys
@@ -37,7 +37,7 @@ def signs(p,s,to,which,px):
     for f in glob.glob(to+'/*.cut.png'): os.remove(f)
 def pack(p,out,known):
     tmp=f'{out}/styles/.{p}'; n=0; shutil.rmtree(tmp,ignore_errors=True)
-    look='clear' if p in GLASS else p; src=lambda k: f'{SRC}/{look}/{k}' if os.path.isdir(f'{SRC}/{look}/{k}') else f'{SRC}/normal/{k}'      # white paper is white in the light pack too
+    look='clear' if p in GLASS else p; src=lambda k: next(d for d in (f'{SRC}/{x}/{k}' for x in (p,look,'normal')) if os.path.isdir(d))      # white paper is white in the light pack too
     st,br=f'{out}/styles/{p}.new',f'{out}/brands/{p}.new'
     for d in (st,br): shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
     def write(d,pics,of=tmp):

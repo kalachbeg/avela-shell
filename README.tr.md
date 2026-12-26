@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, KDE Plasma için sakin bir masaüstü katmanı" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Basit ve güzel bir Linux." width="100%">
 </p>
 
 <p align="center">
@@ -22,15 +19,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, ortada dosya penceresi" width="100%">
-  <br><sub>Bu resimlerdeki isim, dosyalar ve aygıtlar uydurmadır.</sub>
+  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, duvar kâğıdının önünde terminal ve kar" width="100%">
+  <br><sub>Her gün kullanılan gerçek bir masaüstü.</sub>
 </p>
 
 <p align="center">
   <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Renkler&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
@@ -130,7 +126,11 @@ Plasma'nın üstünde Avela böyle:
 - **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
 - **Launchpad:** Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 
-**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
+**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Fare imlecinin on iki çeşidi var: senin renginde yapraklı olanı, siyahı, beyazı ve saydam camı; eğlencesine de arılı, kelebekli, uğur böcekli, patili, avokadolu ve kar taneli olanlar, bir roket ve bir kâğıt uçak. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%">
+</p>
 
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
@@ -143,22 +143,33 @@ Giriş ekranında **Avela**'yı seçersen ona özel yazılmış bir kabuk açıl
 > [!WARNING]
 > Bu bölüm **deneme aşamasında**. Sanal ekranda otomatik testlerden geçti ve kabuk, tek bir gerçek bilgisayarda açık bir Plasma oturumunun içinde kullanılıyor. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
 
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
+</p>
+
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Grafikler, sıcaklıklar ve programlarla çubuktaki menü" width="100%"><br>
+<b>Logonun altındaki menü</b><br>
+Çubuktaki logoya tıkla: bilgisayarın durumu, grafikler, sıcaklıklar ve programlar.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
 <b>Takvim</b><br>
 Saate tıkla: hava durumu, planların, notların ve bildirimler.
 </td>
-<td width="33%" valign="top">
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
 <b>Launchpad</b><br>
 Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
-<td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Karşılama penceresi" width="100%"><br>
-<b>Karşılama</b><br>
-İlk açılışta rengini, simgelerini ve duvar kâğıdını sorar.
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
+<b>Ayarlar</b><br>
+Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.
 </td>
 </tr>
 </table>
@@ -249,22 +260,6 @@ Hiç giriş yapamazsan: Ctrl+Alt+F3'e bas, orada giriş yap, `sudo /var/lib/avel
 
 </details>
 
-<a id="colours"></a>
-
-## Her şey tek renkte
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Aynı masaüstü dört renk arasında değişiyor" width="100%">
-</p>
-
-Ayarlardan bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
-btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
-Varsayılan renk tabii ki avokado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
-</p>
-
 <a id="commands"></a>
 
 ## Komutlar
@@ -278,7 +273,8 @@ Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsa
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | simge paketi |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
+| <code>avela color mark system&#124;avela&#124;own</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
+| <code>avela color pointer black</code> | fare imleci: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow veya plane |
 | <code>avela color auto</code> | rengi duvar kâğıdından alır |
 | <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 

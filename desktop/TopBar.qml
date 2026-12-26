@@ -9,11 +9,14 @@ PanelWindow {
     WlrLayershell.namespace: "dock"
     BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius; bottomLeftRadius: Math.round(face.bottomLeftRadius); bottomRightRadius: Math.round(face.bottomRightRadius) }
     anchors { top: true; left: true; right: true }
-    // hidden: it waits above the screen and comes when the pointer touches the edge
-    readonly property bool away: Prefs.bar === "hidden" && !over.hovered && (Ui.popup === "" || Ui.bare)
-    exclusiveZone: Prefs.bar === "hidden" ? 0 : 52
+    // hidden, or away while a window fills the screen: it waits above and comes when the pointer rests at the edge. A window that fills the screen makes room for it
+    readonly property bool hides: Prefs.bar === "hidden" || Prefs.bar === "away" && Windows.filled(screen)
+    readonly property bool away: hides && !held && (Ui.popup === "" || Ui.bare)
+    property bool held: false      // the pointer is there, or was a moment ago
+    exclusiveZone: away ? 0 : 52
     implicitHeight: 52      // with room for the shadow; only the bar itself takes the pointer
-    mask: Region { item: face }
+    // the bar slides, what takes the pointer does not: at the very edge the pointer would lose the bar as soon as it comes down
+    mask: Region { x: bar.hides ? 0 : face.x; y: bar.hides ? 0 : face.y; width: bar.hides ? bar.width : face.width; height: bar.away ? 2 : bar.hides ? 52 : face.height }
     color: "transparent"
     // one glass for the bar and the panel that hangs from it: both have to be readable
     readonly property color under: Behind.at(screen, face.x, 8, face.width, face.height)
@@ -27,7 +30,9 @@ PanelWindow {
     Component.onCompleted: Ui.bars = Object.assign({}, Ui.bars, { [screen.name]: bar })
     Component.onDestruction: if (Ui.bars[screen?.name] === bar) delete Ui.bars[screen.name]
     readonly property var hung: Ui.hung && !Ui.hung.bare && Ui.hung.win.screen === screen ? Ui.hung.form : null
-    HoverHandler { id: over }
+    HoverHandler { id: over; onHoveredChanged: { late.stop(); soon.stop(); if (!hovered) late.restart(); else if (bar.away) soon.restart(); else bar.held = true } }
+    Timer { id: soon; interval: 140; onTriggered: bar.held = true }      // the pointer that only passes by on its way to a tab or a close button does not call it
+    Timer { id: late; interval: 700; onTriggered: bar.held = false }
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Edge {
         id: face; x: 8; y: bar.away ? -34 : 8; width: bar.width - 16; height: 36; color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
