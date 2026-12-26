@@ -8,7 +8,7 @@ Item {
     property bool awake: false      // nothing moves before
     property real pace: 1           // how often the light comes
     readonly property bool alive: awake && visible && pace > 0
-    readonly property string form: "M55.4 207.5A82 82 0 0 1 46.5 120.6L82.4 48.3A42 42 0 0 1 157.6 48.3L193.5 120.6A82 82 0 0 1 184.6 207.5A19 19 0 0 1 154.7 184.1A44 44 0 0 0 159.4 137.4L123.6 65.2A4 4 0 0 0 116.4 65.2L80.6 137.4A44 44 0 0 0 85.3 184.1A19 19 0 0 1 55.4 207.5zM94 157a26 26 0 1 0 52 0a26 26 0 1 0 -52 0z"
+    readonly property string form: "M129.34 28.91L215.74 175.35A9.23 9.23 0 0 1 207.30 189.26A111.51 111.51 0 0 1 112.74 29.61A9.42 9.42 0 0 1 129.34 28.91zM87.16 68.64A124.27 124.27 0 0 0 101.24 138.87A79.68 79.68 0 0 1 31.31 188.23A8.18 8.18 0 0 1 23.87 175.91zM112.70 145.50A39.17 39.17 0 0 0 151.87 184.66A39.17 39.17 0 0 0 112.70 223.83A39.17 39.17 0 0 0 73.53 184.66A39.17 39.17 0 0 0 112.70 145.50z"
     readonly property color pale: Qt.tint(tone, "#73ffffff")
     implicitWidth: 52; implicitHeight: width
     Behavior on tone { ColorAnimation { duration: 500 } }

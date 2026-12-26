@@ -12,7 +12,7 @@ Item {
     property int across: 2      // pictures side by side, and their size where there is room for it
     property int size: 48
     Repeater {
-        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Smooth glass"), T.tr("Clear with round edges")], ["sharp", T.tr("Sharp glass"), T.tr("Clear in small steps")], ["line", T.tr("Drawing"), T.tr("Clear without a tile")]].filter(s => f.st.styles.includes(s[0]))
+        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Glass"), T.tr("Clear with round edges")], ["paper", T.tr("Paper"), T.tr("Cut out of white card")], ["line", T.tr("Drawing"), T.tr("Clear without a tile")]].filter(s => f.st.styles.includes(s[0]))
         Rectangle {
             id: one
             required property var modelData

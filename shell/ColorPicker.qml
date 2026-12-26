@@ -101,7 +101,7 @@ ColumnLayout {
     RowLayout {
         visible: f.big && (f.st.styles ?? []).length > 1; Layout.fillWidth: true; spacing: 6
         Text { text: T.tr("Icon style"); color: f.dim; font.pixelSize: 14; Layout.fillWidth: true }
-        Repeater { model: [["drawn", T.tr("Hand-drawn")], ["glass", T.tr("Glass")], ["gloss", T.tr("Glossy")], ["matte", T.tr("Matte")]].filter(m => (f.st.styles ?? []).includes(m[0]))
+        Repeater { model: [["normal", T.tr("Colourful")], ["light", T.tr("Bright")], ["dark", T.tr("Dark")], ["clear", T.tr("Glass")], ["paper", T.tr("Paper")], ["line", T.tr("Drawing")]].filter(m => (f.st.styles ?? []).includes(m[0]))
             Tab { required property var modelData; text: modelData[1]; on: f.st.style === modelData[0]; onHit: f.pick("style", modelData[0]) } }
     }
     RowLayout {

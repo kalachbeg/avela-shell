@@ -36,7 +36,7 @@ SetPage {
             visible: !pg.narrow; anchors { left: shot.right; leftMargin: 24; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 14
             Text { text: T.tr("This is how it looks"); color: Theme.ink; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.Wrap; Layout.bottomMargin: 2 }
             Fact { name: T.tr("Colours"); text: pg.colourName; Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: pg.tint; Behavior on color { Tint { duration: Theme.settle } } } }
-            Fact { name: T.tr("Icon style"); text: T.tr({ light: "Bright", dark: "Dark", clear: "Smooth glass", sharp: "Sharp glass", line: "Drawing" }[pg.st.style] ?? "Colourful"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
+            Fact { name: T.tr("Icon style"); text: T.tr({ light: "Bright", dark: "Dark", clear: "Glass", paper: "Paper", line: "Drawing" }[pg.st.style] ?? "Colourful"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
             Fact { name: T.tr("Wallpaper image"); text: Picture.title(Picture.file); ClippingRectangle { anchors.centerIn: parent; width: 30; height: 30; radius: 8; color: "transparent"; Image { anchors.fill: parent; source: Picture.source; sourceSize: Qt.size(480, 0); asynchronous: true; fillMode: Image.PreserveAspectCrop } } }
         }
     }
