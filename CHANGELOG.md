@@ -17,12 +17,14 @@ The newest is on top. Numbers follow one simple rule: the middle one goes up whe
 - Your pet, a page of its own in the settings: nine cats from orange to Scottish Fold and tuxedo, dogs, a fox, rabbits, a duck with her young, a penguin and a hedgehog live on the dock or in the top bar. Each has something to play with, from a ball of wool to an apple. They sit down, sleep more at night, and like to be stroked. A black widow or a black mamba can hang from the top bar. All of them stay at home until you let one out.
 - Eight more wallpapers with Avela's traveller, and all of them move: rain, water, mist, fireflies, leaves on the wind.
 - Every wallpaper of Avela comes in nine colours. Skin and lamplight stay as they are.
+- The programs in the dock change places: hold one, or pull it, and put it where you want it. Programs that are open but not pinned move too, and the dock remembers.
 
 **Better**
 
-- The bin and the settings of the coloured icons are drawn anew, as real things on dark glass that goes with the colour of the desktop. The terminal has a new sign, Discord is red, GitHub blue, and Claude goes from black to its orange.
-- A picture in `~/.config/avela/icons`, named like the program, takes the place of its icon in the coloured pack.
+- The bin of the coloured, the light and the dark icons is a bucket of frosted glass, and you see what is in it. The settings are a gear folded from ribbons, on blue. The terminal has a new sign, Discord is red, GitHub purple, and Claude goes from black to its orange.
+- A picture in `~/.config/avela/icons`, named like the program (or `avela-trash`), takes the place of its icon in the coloured pack.
 - The widgets that were there are set more carefully. A widget moves after a shorter drag, and pulls less towards the lines around it.
+- A new installation opens on the dark glass again and not on the night forest.
 
 ## 0.1, 26 December 2026
 
