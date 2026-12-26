@@ -17,7 +17,7 @@ Widget {
 
     // small: one ring in the other, the names below
     readonly property bool nested: look === "rings" && size === "s"
-    function tone(i) { const v = numbers.values[i]; return v.hot ? "#ff8a7a" : Theme.material.mix(tint, ink, [0, .45, .8][i]) }
+    function tone(i) { const v = numbers.values[i]; return v.hot ? Theme.alarm(back) : Theme.material.mix(tint, ink, [0, .45, .8][i]) }
     Item {
         visible: me.nested; anchors { fill: parent; margins: 16 }
         Repeater {

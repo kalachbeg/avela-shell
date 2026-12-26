@@ -14,14 +14,16 @@ Singleton {
     readonly property color base: turned ? words : ground
     readonly property color words: { if (store.shell?.ink) return store.shell.ink; const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : bright(ground) > .4 ? "#262420" : "#f7f5f1" }
     readonly property bool light: bright(base) > .4      // a light ground, text is dark on it
-    readonly property color bad: light ? "#b23a2c" : "#ff8a7a"       // something is wrong or full
+    function alarm(back) { return bright(back) > .4 ? "#b23a2c" : "#ff8a7a" }
+    readonly property color bad: alarm(base)       // something is wrong or full
     readonly property color warn: light ? "#8f5400" : "#ffb86b"
     readonly property bool oneClick: /^\[KDE\]\n(?:(?!\[).*\n)*?SingleClick=true/m.test(scheme.text())      // files open with one click
     signal painted()      // new colours are in place, the icons too
     signal chosen()       // someone made a choice, here or in another program
     signal foreign()      // KDE's settings gave the programs another accent than ours
     readonly property color dim: Qt.alpha(ink, material.quiet)
-    readonly property color dark: { const l = bright(fill) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function textOn(c) { const l = bright(c) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // the one that is easier to read
+    readonly property color dark: textOn(fill)      // text on the accent
     function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     readonly property color fill: Qt.darker(accent, 1.12)
     readonly property color soft: material.hushed
