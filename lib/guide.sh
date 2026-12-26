@@ -62,35 +62,47 @@ if [ "$what" = off ]; then
   echo; tell "$(w "Your files and programs stay." "Dine filer og programmer bliver." "Dosyaların ve programların kalır.")"; echo
   session/system.sh idle 2>/dev/null || stop "$(w "Avela is running just now. Log out, choose Plasma on the login screen, and run this again." "Avela kører lige nu. Log ud, vælg Plasma på loginskærmen, og kør dette igen." "Avela şu anda çalışıyor. Çıkış yap, giriş ekranında Plasma'yı seç ve bunu yeniden çalıştır.")"
   if [[ " ${list[*]} " = *" plasma "* ]] && ! script 'print(1)' >/dev/null 2>&1; then stop "$(w "Your old look can only come back while Plasma is running. Log in to Plasma and run this again." "Dit gamle udseende kan kun komme tilbage, mens Plasma kører. Log ind i Plasma, og kør dette igen." "Eski görünümün ancak Plasma çalışırken geri gelebilir. Plasma'ya giriş yap ve bunu yeniden çalıştır.")"; fi
+  before=$(python3 -IB lib/before.py first 2>/dev/null) exact=0
   own=() trash=0; mine() { own=(); for a in "$HOME"/.config/avela "$HOME"/.config/avela-*; do [ ! -e "$a" ] || [ "$a" = "$HOME/.config/avela-color.json" ] || own+=("$a"); done; }
   if [ $yes = 0 ]; then
     sure "$(w "Remove it?" "Fjern det?" "Kaldırılsın mı?")" || { echo; tell "$(w "Nothing was changed." "Intet er ændret." "Hiçbir şey değişmedi.")"; echo; exit 0; }
     ! command -v gio >/dev/null || mine
     if [ ${#own[@]} -gt 0 ]; then echo; sure "$(w "Your own settings and notes of Avela stay, in case you come back. Put them in the trash instead?" "Dine egne indstillinger og noter i Avela bliver, hvis du kommer tilbage. Skal de i papirkurven i stedet?" "Avela'daki kendi ayarların ve notların, geri dönersen diye kalır. Bunun yerine çöpe atılsın mı?")" no && trash=1; fi
   fi
+  if [ $yes = 0 ] && [ -n "$before" ]; then
+    day=${before##*/}; title "$(w "Your look from before Avela" "Dit udseende fra før Avela" "Avela'dan önceki görünümün")"
+    tell "$(w "A copy of your settings was made on" "Der blev lavet en kopi af dine indstillinger den" "Ayarlarının bir kopyası şu tarihte alındı:") ${day%_*}." "     " "$dim"
+    pick 1 "$(w "Bring back everything as it was that day|Every setting of the desktop, also those you changed later. What you have now is copied first." "Hent alt tilbage, som det var den dag|Alle skrivebordets indstillinger, også dem du senere har ændret. Det, du har nu, kopieres først." "Her şeyi o günkü hâline getir|Masaüstünün bütün ayarları, sonradan değiştirdiklerin de. Şu anki önce kopyalanır.")" "$(w "Only take Avela away|What Avela changed goes back. What you have set yourself since then stays." "Fjern kun Avela|Det, Avela ændrede, går tilbage. Det, du selv har indstillet siden, bliver." "Yalnızca Avela'yı kaldır|Avela'nın değiştirdikleri geri döner. O günden beri kendi ayarladıkların kalır.")"
+    [ "$choice" != 1 ] || exact=1
+  fi
   [ "${list[*]}" = plasma ] || admin || no_admin
-  log=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/avela-remove.XXXXXX") || exit 1; echo; steps=${#list[@]} bad_ones=0
+  log=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/avela-remove.XXXXXX") || exit 1; echo; steps=$((${#list[@]} + exact)) bad_ones=0
+  save_first remove >> "$log" 2>&1 || true      # with a full disk it goes on without
   for a in "${list[@]}"; do case $a in
     login) step login "$(w "Login screen" "Loginskærm" "Giriş ekranı")" ./uninstall.sh --login --yes ;;
     picture) step picture "$(w "Picture on the login screen" "Billede på loginskærmen" "Giriş ekranındaki resim")" ./uninstall.sh --login-picture --yes ;;
     plasma) step plasma "$(w "Avela on Plasma" "Avela på Plasma" "Plasma üstündeki Avela")" ./uninstall.sh ;;
     session) step session "$(w "Avela's own desktop" "Avelas eget skrivebord" "Avela'nın kendi masaüstü")" ./uninstall.sh --session --yes ;;
   esac || bad_ones=1; done
+  if [ $exact = 1 ] && [ $bad_ones = 0 ]; then step back "$(w "Your settings, as they were" "Dine indstillinger, som de var" "Ayarların, eskisi gibi")" python3 -IB lib/before.py back "$before" || bad_ones=1; fi
   if [ $trash = 1 ]; then mine; [ ${#own[@]} = 0 ] || gio trash -- "${own[@]}" 2>> "$log" || bad_ones=1; fi      # only now: the last panels were just put there
   if [ $bad_ones = 1 ]; then stop "$(w "Not everything could be removed. Run the same command again; what happened stands in" "Ikke alt kunne fjernes. Kør samme kommando igen; hvad der skete, står i" "Her şey kaldırılamadı. Aynı komutu yeniden çalıştır; olanlar şurada:") $log"; fi
   rm -f "$log"; title "$(w "Avela is removed." "Avela er fjernet." "Avela kaldırıldı.")"
   tell "$(w "Log out and in once, so that every program has its old look again." "Log ud og ind en gang, så alle programmer får deres gamle udseende igen." "Bütün programlar eski görünümünü alsın diye bir kez çıkış yapıp yeniden gir.")"
+  if [ $exact = 0 ] && [ -n "$before" ]; then tell "$(w "Your settings from before Avela are still here, this brings all of them back:" "Dine indstillinger fra før Avela er her stadig, dette henter dem alle tilbage:" "Avela'dan önceki ayarların hâlâ burada, bu hepsini geri getirir:") $before/bring-back" "  " "$dim"
+  elif [ -n "$before" ]; then tell "$(w "The copies stay until you delete them:" "Kopierne bliver, til du sletter dem:" "Kopyalar sen silene kadar kalır:") $HOME/Avela-backup" "  " "$dim"; fi
   tell "$(w "Installed programs stay. The downloaded folder can go too:" "Installerede programmer bliver. Den hentede mappe kan også slettes:" "Kurulan programlar kalır. İndirilen klasörü de silebilirsin:") $PWD" "  " "$dim"
   echo; exit 0
 fi
 
 # ================ the guide
-where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 ready=' '
-keep() { mkdir -p "$state"; { for k in where extras aur login charge parts replace; do echo "$k=${!k}"; done; for k in $ready; do echo "ready=$k"; done; } > "$kept.new" && mv "$kept.new" "$kept"; }
+where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 own= rest= ready=' '
+keep() { mkdir -p "$state"; { for k in where extras aur login charge parts replace own rest; do echo "$k=${!k}"; done; for k in $ready; do echo "ready=$k"; done; } > "$kept.new" && mv "$kept.new" "$kept"; }
 recall() {      # only words it knows; the file is read, never run
   local k v; while IFS='=' read -r k v; do case $k=$v in
     where=session|where=plasma|where=none|login=keep|login=picture|login=avela|extras=[01]|aur=[01]|charge=[01]|parts=[01]|replace=[01]) printf -v "$k" %s "$v" ;;
-    ready=packages|ready=aur|ready=session|ready=plasma|ready=login|ready=charge|ready=parts) ready+="$v " ;;
+    own=*|rest=*) [[ $v = *[!A-Za-z0-9,:_.@\\-]* ]] || printf -v "$k" %s "$v" ;;
+    ready=snapshot|ready=packages|ready=aur|ready=session|ready=plasma|ready=login|ready=charge|ready=parts) ready+="$v " ;;
   esac; done < "$kept"; [ -n "$where" ]
 }
 arch=; ! command -v pacman >/dev/null || arch=1
@@ -106,7 +118,7 @@ tell "$(w "This sets up Avela on your computer, step by step. Nothing is changed
 again=
 if [ -s "$kept" ] && recall; then
   title "$(w "Last time this was not finished" "Sidst blev det ikke færdigt" "Geçen sefer bitmemişti")"
-  if sure "$(w "Go on from there, with the same choices?" "Fortsæt derfra med de samme valg?" "Aynı seçimlerle kaldığı yerden devam edilsin mi?")"; then again=1; else rm -f "$kept"; where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 ready=' '; fi
+  if sure "$(w "Go on from there, with the same choices?" "Fortsæt derfra med de samme valg?" "Aynı seçimlerle kaldığı yerden devam edilsin mi?")"; then again=1; else rm -f "$kept"; where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 own= rest= ready=' '; fi
 fi
 
 title "$(w "Your computer" "Din computer" "Bilgisayarın")"
@@ -126,8 +138,32 @@ others=$(for f in "$R"/usr/share/{wayland-sessions,xsessions}/*.desktop; do [ ! 
 [ -z "$others" ] || fine "$(w "Stays as it is:" "Bliver, som det er:" "Olduğu gibi kalır:") $others"
 if ours || [ -e "$state/installed" ]; then fine "$(w "Avela is here already: this renews it, and what you set up in it stays" "Avela er her allerede: dette fornyer det, og det, du har indstillet, bliver" "Avela zaten var: bu onu yeniler, içinde ayarladıkların kalır")"; fi
 
+# ---- what somebody has made their own already: said first, then asked about
+command -v python3 >/dev/null || stop "$(w "Python is missing. It keeps the copy of your settings, so it has to come first:" "Python mangler. Det laver kopien af dine indstillinger, så det skal komme først:" "Python eksik. Ayarlarının kopyasını o yapar, bu yüzden önce o gerekir:") ${arch:+sudo pacman -Syu python}"
+stays=(); picks=(); labels=(); bars=(); units=()
+while IFS=$'\t' read -r a hand b c; do case $a in
+  "") ;; bar) bars+=("${b#*: }"); units+=("$c"); stays+=("$b") ;;
+  *) stays+=("$b"); if [[ " $words " = *" $a "* ]]; then i=0; while [ $i -lt ${#picks[@]} ] && [ "${picks[i]}" != "$a" ]; do i=$((i+1)); done; picks[i]=$a; labels[i]=${labels[i]:+${labels[i]}, }$b; fi ;;
+esac; done < <(python3 -IB lib/before.py look 2>/dev/null)
+if [ ${#stays[@]} -gt 0 ]; then
+  title "$(w "What you have made your own" "Det, du selv har indrettet" "Kendine göre ayarladıkların")"
+  for a in "${stays[@]}"; do tell "$a" "  $dot "; done
+fi
+
 if [ -z "$again" ]; then
   ask() { title "$1"; [ -z "${2-}" ] || tell "$2" "     " "$dim"; }
+  how=1
+  if [ ${#picks[@]} -gt 0 ]; then
+    ask "$(w "What should become of it?" "Hvad skal der ske med det?" "Bunlar ne olsun?")" "$(w "Whatever you choose, all of it is copied first and can come back." "Uanset hvad du vælger, kopieres det hele først og kan komme tilbage." "Ne seçersen seç, hepsi önce kopyalanır ve geri gelebilir.")"
+    d=1; if [ "$(coming)" = update ]; then d=2; [ "$(cat "$HOME/.config/avela/keep" 2>/dev/null | wc -w)" != 8 ] || d=3; fi      # who comes again keeps what is there
+    pick $d "$(w "Take Avela's look|Colours, icons and the rest become those of Avela. Yours are kept and come back when you want." "Tag Avelas udseende|Farver, ikoner og resten bliver Avelas. Dine gemmes og kommer tilbage, når du vil." "Avela'nın görünümünü al|Renkler, simgeler ve gerisi Avela'nınki olur. Seninkiler saklanır, istediğinde geri gelir.")" \
+      "$(w "Keep some of mine|You say which: icons, pointer, terminal, wallpaper ..." "Behold noget af mit|Du siger hvad: ikoner, markør, terminal, baggrund ..." "Benimkilerin bir kısmı kalsın|Hangileri olduğunu sen söylersin: simgeler, imleç, terminal, duvar kâğıdı ...")" \
+      "$(w "Only add Avela to the list at login|A desktop beside yours. Nothing of yours is changed." "Læg kun Avela på listen ved login|Et skrivebord ved siden af dit. Intet af dit ændres." "Avela'yı yalnızca giriş listesine ekle|Masaüstünün yanında ikinci bir masaüstü. Senin hiçbir şeyin değişmez.")" \
+      "$(w "Stop here|Nothing has been changed." "Stop her|Intet er ændret." "Burada dur|Hiçbir şey değişmedi.")"
+    case $choice in 1) own=none ;; 2) how=2 ;; 4) echo; tell "$(w "Nothing was changed." "Intet er ændret." "Hiçbir şey değişmedi.")"; echo; exit 0 ;; *) how=3 own=all where=session ;; esac      # to skip the question touches nothing
+  fi
+fi
+if [ -z "$again" ] && [ "$how" != 3 ]; then
   ask "$(w "Where should Avela live?" "Hvor skal Avela bo?" "Avela nerede dursun?")"
   d=1; if [ -e "$state/installed" ] && ! ours && [ -n "$running" ]; then d=2; fi
   a=("$(w "A desktop of its own (recommended)|You choose it when you log in. What you have now stays beside it, untouched." "Sit eget skrivebord (anbefales)|Du vælger det, når du logger ind. Det, du har nu, bliver ved siden af, urørt." "Kendi başına bir masaüstü (önerilen)|Giriş yaparken onu seçersin. Şu anki masaüstün yanında, dokunulmadan kalır.")")
@@ -136,6 +172,14 @@ if [ -z "$again" ]; then
   if [ $where = session ] && [ -e "$entry" ] && ! ours; then
     ask "$(w "Replace the other \"Avela\"?" "Erstat den anden \"Avela\"?" "Diğer \"Avela\" değiştirilsin mi?")" "$(w "The login screen already offers an \"Avela\" that this did not put there. It is kept, and comes back when you remove Avela." "Loginskærmen tilbyder allerede en \"Avela\", som ikke kommer herfra. Den gemmes og kommer tilbage, når du fjerner Avela." "Giriş ekranında buradan gelmeyen bir \"Avela\" zaten var. Saklanır ve Avela'yı kaldırınca geri gelir.")"
     sure "$(w "Replace it?" "Erstat den?" "Değiştirilsin mi?")" && replace=1
+  fi
+  if [ "$how" = 2 ] && [ $where != none ]; then
+    a=() b=(); for i in "${!picks[@]}"; do case $where-${picks[i]} in session-panels|session-wallpaper) ;; *) a+=("${picks[i]}"); b+=("${labels[i]}") ;; esac; done      # a desktop of its own never touches those
+    own=none
+    if [ ${#a[@]} -gt 0 ]; then
+      ask "$(w "What do you want to keep?" "Hvad vil du beholde?" "Neler kalsın?")"; several "${b[@]}"
+      own=; for i in $chosen; do own+=${own:+,}${a[i-1]}; done; own=${own:-none}
+    fi
   fi
   if [ $where = plasma ]; then mapfile -t more < <(missing "${apps[@]}"); elif [ $where = session ]; then mapfile -t more < <(missing "${nice[@]}"); else more=(); fi
   if [ ${#more[@]} -gt 0 ]; then
@@ -170,6 +214,11 @@ if [ -z "$again" ]; then
     fi
   fi
 fi
+if [ -z "$again" ] && [ "$where" = session ] && [ ${#bars[@]} -gt 0 ]; then
+  title "$(w "Shall these rest while Avela runs?" "Skal disse hvile, mens Avela kører?" "Avela çalışırken bunlar dinlensin mi?")"
+  tell "$(w "They start by themselves and would lie over Avela's bar and dock, or answer in its place. On your other desktops they start as always:" "De starter af sig selv og ville ligge oven på Avelas bjælke og dock eller svare i stedet for den. På dine andre skriveborde starter de som altid:" "Kendiliğinden başlıyorlar; Avela'nın çubuğunun ve dock'unun üstünde durur ya da onun yerine cevap verirler. Diğer masaüstlerinde her zamanki gibi başlarlar:") $(printf '%s, ' "${bars[@]}" | sed 's/, $//')" "     " "$dim"
+  if sure "$(w "Let them rest?" "Lad dem hvile?" "Dinlensinler mi?")"; then rest=$(IFS=,; echo "${units[*]}"); fi
+fi
 
 # ---- what that means
 get=(); case $where in session) get=("${on_its_own[@]}"); [ $extras = 0 ] || get+=("${nice[@]}") ;; plasma) get=("${on_plasma[@]}"); [ $extras = 0 ] || get+=("${apps[@]}") ;; esac
@@ -177,9 +226,26 @@ get=(); case $where in session) get=("${on_its_own[@]}"); [ $extras = 0 ] || get
 if [ ${#get[@]} -gt 0 ]; then mapfile -t get < <(missing "${get[@]}" | sort -u); fi
 todo=(); [ ${#get[@]} = 0 ] || todo+=(packages); [ $aur = 0 ] || todo+=(aur); [ $where = none ] || todo+=($where); [ $login = keep ] || todo+=(login); [ $charge = 0 ] || todo+=(charge); [ $parts = 0 ] || todo+=(parts)
 [ ${#todo[@]} -gt 0 ] || { echo; tell "$(w "Then there is nothing to do. Nothing was changed." "Så er der intet at gøre. Intet er ændret." "O zaman yapılacak bir şey yok. Hiçbir şey değişmedi.")"; echo; exit 0; }
-title "$(w "This is what will happen" "Det her vil ske" "Şunlar olacak")"
 line() { tell "$1" "  $dot "; }
-if [ "${todo[*]}" != plasma ]; then
+rooted=1; [ "${todo[*]}" != plasma ] || rooted=
+snap=; [ -z "$rooted" ] || snap=$(snapshots); [ -z "$snap" ] || todo=(snapshot "${todo[@]}"); todo=(copy "${todo[@]}")
+# would something that is installed have to go for them?
+carefully=(--noconfirm)
+if [ ${#get[@]} -gt 0 ]; then
+  mapfile -t clash < <(LC_ALL=C pacman -Sp --noconfirm -- "${get[@]}" 2>&1 >/dev/null | sed -nE 's/^:: (.*) (and|conflicts with) (.*) are in conflict.*/\1 - \3/p' | sort -u)
+  if [ ${#clash[@]} -gt 0 ]; then
+    title "$(w "These cannot be installed side by side" "Disse kan ikke være installeret samtidig" "Bunlar yan yana kurulu olamaz")"; for a in "${clash[@]}"; do line "$a"; done
+    tell "$(w "When you go on, your package manager asks about each of them before it takes anything away." "Hvis du fortsætter, spørger din pakkehåndtering om hver af dem, før den fjerner noget." "Devam edersen paket yöneticin, bir şeyi kaldırmadan önce her birini sorar.")" "     " "$dim"
+    sure "$(w "Go on?" "Fortsæt?" "Devam edilsin mi?")" no || { echo; tell "$(w "Nothing was changed." "Intet er ændret." "Hiçbir şey değişmedi.")"; echo; exit 0; }
+    carefully=()
+  fi
+fi
+title "$(w "This is what will happen" "Det her vil ske" "Şunlar olacak")"
+echo; tell "$(w "First, the way back:" "Først vejen tilbage:" "Önce geri dönüş yolu:")"
+line "$(w "all settings of your desktop are copied to a folder with today's date in" "alle skrivebordets indstillinger kopieres til en mappe med dagens dato i" "masaüstünün bütün ayarları bugünün tarihini taşıyan bir klasöre kopyalanır:") $HOME/Avela-backup"
+if [ -n "$snap" ]; then line "$(w "a snapshot of the whole system is made, with the name \"Before Avela\"" "der laves et øjebliksbillede af hele systemet med navnet \"Before Avela\"" "bütün sistemin \"Before Avela\" adlı bir anlık görüntüsü alınır") ($snap)"
+elif [ -n "$rooted" ]; then line "$(w "this computer makes no snapshots of the whole system (snapper or Timeshift), so the copy has to do" "denne computer laver ikke øjebliksbilleder af hele systemet (snapper eller Timeshift), så kopien må række" "bu bilgisayar bütün sistemin anlık görüntüsünü almıyor (snapper ya da Timeshift), bu yüzden kopyayla yetinilir")"; fi
+if [ -n "$rooted" ]; then
   echo; tell "$(w "As administrator, your password is asked once:" "Som administrator, din adgangskode bliver spurgt én gang:" "Yönetici olarak, parolan bir kez sorulur:")"
   [ ${#get[@]} = 0 ] || line "$(w "the system is updated and these programs are fetched:" "systemet opdateres, og disse programmer hentes:" "sistem güncellenir ve şu programlar indirilir:") ${get[*]}"
   [ $aur = 0 ] || line "$(w "two parts are built from the AUR:" "to dele bygges fra AUR:" "AUR'dan iki parça derlenir:") ${aur[*]}"
@@ -194,26 +260,39 @@ case $where in
   plasma) line "$(w "Plasma gets Avela's bar, dock, icons, colours and wallpaper; the old ones are saved" "Plasma får Avelas bjælke, dock, ikoner, farver og baggrund; de gamle gemmes" "Plasma, Avela'nın çubuğunu, dock'unu, simgelerini, renklerini ve duvar kâğıdını alır; eskiler kaydedilir")" ;;
   none) line "$(w "nothing" "intet" "hiçbir şey")" ;;
 esac
+named() { local i r=; for i in "${!picks[@]}"; do [[ ,$own, != *,${picks[i]},* ]] || r+="${r:+; }${labels[i]}"; done; echo "$r"; }
+if [ "$where" = session ] && [ -n "$own" ] && [ "$own" != all ]; then line "$(w "KDE's programs get Avela's colours and icons, on your Plasma as well: the two share these settings" "KDE's programmer får Avelas farver og ikoner, også på dit Plasma: de to deler disse indstillinger" "KDE programları Avela'nın renklerini ve simgelerini alır, Plasma'nda da: ikisi bu ayarları paylaşır")"; fi
+[ -z "$rest" ] || line "$(w "in Avela these do not start:" "i Avela starter disse ikke:" "Avela'da bunlar başlamaz:") $(printf '%s, ' "${bars[@]}" | sed 's/, $//')"
 echo; tell "$(w "Not touched:" "Røres ikke:" "Dokunulmaz:")"
 line "$(w "your documents, pictures and other files" "dine dokumenter, billeder og andre filer" "belgelerin, resimlerin ve diğer dosyaların")"
 [ $where = plasma ] || [ -z "$others" ] || line "$others"
+a=$(named); if [ "$own" = all ]; then line "$(w "everything you have made your own" "alt, hvad du selv har indrettet" "kendine göre ayarladığın her şey")"; elif [ -n "$a" ]; then line "$a"; fi
 [ $login != keep ] || line "$(w "the login screen you have, apart from that list" "din nuværende loginskærm, bortset fra listen" "o liste dışında şu anki giriş ekranın")"
 undo="$PWD/uninstall.sh --all"
 echo; tell "$(w "One command undoes it:" "Én kommando fortryder det hele:" "Tek komutla geri alınır:") $undo"; echo
 sure "$(w "Begin?" "Begynd?" "Başlansın mı?")" || { echo; tell "$(w "Nothing was changed." "Intet er ændret." "Hiçbir şey değişmedi.")"; echo; exit 0; }
 
 # ---- and does it
-[ "${todo[*]}" = plasma ] || admin || no_admin
-mkdir -p "$state"; log=$state/install.log; [ -n "$again" ] || : > "$log"; keep; echo; steps=${#todo[@]} later=()
-fetch() { "${root[@]}" pacman -Syu --needed --noconfirm "${get[@]}" < /dev/tty; }
+[ -z "$rooted" ] || admin || no_admin
+echo; steps=${#todo[@]} later=() news=$(coming)
+# the copy comes before all else, the list of what is done included
+number=1; at="  ${dim}1/$steps$plain  $(w "A copy of your settings" "En kopi af dine indstillinger" "Ayarlarının bir kopyası")"
+if a=$(python3 -IB lib/before.py save "$news" 2>&1) && [ -d "$a" ]; then export AVELA_SAVED=$a AVELA_SNAPSHOT=1; printf '%s %s%s%s\n' "$at" "$green" "$good" "$plain"
+else printf '%s %s%s%s\n\n' "$at" "$red" "$bad" "$plain"; stop "$a" "$(w "Without a copy nothing is changed. Everything is as it was." "Uden en kopi ændres intet. Alt er, som det var." "Kopya olmadan hiçbir şey değiştirilmez. Her şey eskisi gibi.")"; fi
+mkdir -p "$state"; log=$state/install.log; [ -n "$again" ] || : > "$log"; keep
+fetch() { "${root[@]}" pacman -Syu --needed "${carefully[@]}" "${get[@]}" < /dev/tty; }
 build() { local h; h=$(command -v paru || command -v yay) && "$h" -S --needed --noconfirm "${aur[@]}" < /dev/tty; }
 both() { session/part.sh add updates && session/part.sh add remove || { session/part.sh drop updates; session/part.sh drop remove; return 1; }; }
 broke() { stop "$(w "This step did not work, so the rest was left out. Nothing is half there. When the reason is gone, run the same command again: it goes on from here." "Dette trin virkede ikke, så resten blev sprunget over. Intet er halvt færdigt. Når årsagen er væk, så kør samme kommando igen: den fortsætter herfra." "Bu adım olmadı, bu yüzden gerisi yapılmadı. Hiçbir şey yarım kalmadı. Neden ortadan kalkınca aynı komutu yeniden çalıştır: buradan devam eder.")" "$(w "Everything it said:" "Alt, hvad den sagde:" "Söylediği her şey:") $log"; }
+if [ $where = plasma ] && [ ${#bars[@]} -gt 0 ]; then later+=("$(w "These still start by themselves and may lie over Avela's bar and dock. You switch them off in KDE's settings under Autostart:" "Disse starter stadig af sig selv og kan ligge oven på Avelas bjælke og dock. Du slår dem fra i KDE's indstillinger under Autostart:" "Bunlar hâlâ kendiliğinden başlıyor ve Avela'nın çubuğunun ve dock'unun üstünde durabilir. KDE ayarlarında Otomatik Başlatma altından kapatabilirsin:") ${bars[*]}"); fi
+mine=(); [ -z "$own" ] || mine+=("--keep=$own"); [ -z "$rest" ] || mine+=("--rest=$rest")
 for a in "${todo[@]}"; do case $a in
+  copy) ;;
+  snapshot) step snapshot "$(w "A snapshot of the system" "Et øjebliksbillede af systemet" "Sistemin anlık görüntüsü")" snapshot "$news" || later+=("$(w "The snapshot of the system could not be made. The copy of your settings is there." "Øjebliksbilledet af systemet kunne ikke laves. Kopien af dine indstillinger er der." "Sistemin anlık görüntüsü alınamadı. Ayarlarının kopyası yerinde.")") ;;
   packages) step packages "$(w "Fetching programs" "Henter programmer" "Programlar indiriliyor")" fetch || broke ;;
   aur) step aur "$(w "Building glass for windows, this takes some minutes" "Bygger glas til vinduer, det tager nogle minutter" "Pencere camı derleniyor, birkaç dakika sürer")" build || later+=("$(w "The glass for windows could not be built. Avela uses that of Plasma." "Glasset til vinduer kunne ikke bygges. Avela bruger det fra Plasma." "Pencere camı derlenemedi. Avela, Plasma'nınkini kullanır.")") ;;
-  session) o=(); [ $replace = 0 ] || o=(--replace-session); step session "$(w "Putting Avela on the computer" "Lægger Avela på computeren" "Avela bilgisayara konuyor")" ./install.sh --session --yes --no-packages "${o[@]}" || broke ;;
-  plasma) step plasma "$(w "Putting Avela on your Plasma" "Lægger Avela på dit Plasma" "Avela, Plasma'nın üstüne konuyor")" ./install.sh --yes --no-packages || broke ;;
+  session) o=(); [ $replace = 0 ] || o=(--replace-session); step session "$(w "Putting Avela on the computer" "Lægger Avela på computeren" "Avela bilgisayara konuyor")" ./install.sh --session --yes --no-packages "${o[@]}" "${mine[@]}" || broke ;;
+  plasma) step plasma "$(w "Putting Avela on your Plasma" "Lægger Avela på dit Plasma" "Avela, Plasma'nın üstüne konuyor")" ./install.sh --yes --no-packages "${mine[@]}" || broke ;;
   login) o=--login; [ $login != picture ] || o=--login-picture; step login "$(w "The login screen" "Loginskærmen" "Giriş ekranı")" ./install.sh $o --yes --no-packages || later+=("$(w "The login screen stays as it was. Try again later:" "Loginskærmen er, som den var. Prøv igen senere:" "Giriş ekranı eskisi gibi kaldı. Sonra yeniden dene:") $PWD/install.sh $o") ;;
   charge) step charge "$(w "Wireless devices" "Trådløse enheder" "Kablosuz cihazlar")" session/part.sh add charge || later+=("$(w "The service for wireless devices could not be installed. The settings offer it too." "Tjenesten til trådløse enheder kunne ikke installeres. Den findes også i indstillingerne." "Kablosuz cihaz hizmeti kurulamadı. Ayarlarda da var.")") ;;
   parts) step parts "$(w "Updates with a click" "Opdateringer med et klik" "Tek tıkla güncelleme")" both || later+=("$(w "The parts for updates could not be installed. The settings offer them too." "Delene til opdateringer kunne ikke installeres. De findes også i indstillingerne." "Güncelleme parçaları kurulamadı. Ayarlarda da var.")") ;;
@@ -232,5 +311,6 @@ case $where in
     tell "$(w "To change something: open the start menu and type Settings." "Vil du ændre noget: åbn startmenuen, og skriv Indstillinger." "Bir şeyi değiştirmek için: başlat menüsünü aç ve Ayarlar yaz.")" ;;
   none) tell "$(w "What you chose is in place." "Det, du valgte, er på plads." "Seçtiklerin yerinde.")" ;;
 esac
-echo; tell "$(w "Everything back as it was:" "Alt tilbage, som det var:" "Her şeyi eski hâline getirmek için:") $undo" "  " "$dim"
+echo; tell "$(w "The copy of your settings:" "Kopien af dine indstillinger:" "Ayarlarının kopyası:") $AVELA_SAVED" "  " "$dim"
+tell "$(w "Everything back as it was:" "Alt tilbage, som det var:" "Her şeyi eski hâline getirmek için:") $undo" "  " "$dim"
 tell "$(w "All that was said meanwhile:" "Alt, hvad der blev sagt undervejs:" "Bu sırada söylenen her şey:") $log" "  " "$dim"; echo

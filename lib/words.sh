@@ -25,6 +25,18 @@ sure() {
     tell "$(w "Please type one of the two letters, or only press Enter." "Skriv et af de to bogstaver, eller tryk bare på Enter." "İki harften birini yaz ya da yalnızca Enter'a bas.")" "  " "$dim"
   done
 }
+# several ANSWER...: the numbers to keep go to $chosen, Enter takes all of them, 0 none
+several() {
+  local n=0 a ok; for a in "$@"; do n=$((n+1)); tell "$a" "  $n) "; done
+  tell "$(w "Type the numbers with spaces between them. Enter keeps all of these, 0 none." "Skriv numrene med mellemrum. Enter beholder dem alle, 0 ingen." "Numaraları aralarına boşluk koyarak yaz. Enter hepsini, 0 hiçbirini tutar.")" "  " "$dim"
+  while :; do
+    printf '  > '; hear chosen; chosen=${chosen//,/ } ok=1
+    case $chosen in "") chosen=$(seq -s ' ' $n); return ;; 0) chosen=; return ;; esac
+    for a in $chosen; do [[ $a = [1-9] || $a = [1-9][0-9] ]] && [ "$a" -le $n ] || ok=; done
+    [ -z "$ok" ] || return 0
+    tell "$(w "Please type numbers from 1 to %d, such as 1 3, or only press Enter." "Skriv tal fra 1 til %d, for eksempel 1 3, eller tryk bare på Enter." "1 ile %d arasında sayılar yaz, örneğin 1 3, ya da yalnızca Enter'a bas." | sed "s/%d/$n/")" "  " "$dim"
+  done
+}
 # pick DEFAULT ANSWER...: the number goes to $choice, 0 is "skip"
 pick() {
   local d=$1 n=0 a; shift

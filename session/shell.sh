@@ -166,7 +166,8 @@ wait_bar() {
 # the shell's helpers share its session id, programs it started have their own
 sweep() {      # the main process is gone by now and systemd no longer tells its number, so "wait" has noted it
   "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1; "$dir/session/glass.sh" off </dev/null >/dev/null 2>&1
-  local s p; s=$(cat "$run/avela/pid" 2>/dev/null); [[ $s =~ ^[0-9]+$ ]] && [ "$s" -gt 1 ] || return 0
+  local s p; while IFS= read -r s; do case $s in */*|.*|"") ;; *) [ "$(readlink "$run/systemd/user/$s")" != /dev/null ] || rm -f "$run/systemd/user/$s" ;; esac; done < <(cat "$conf/avela/rest" 2>/dev/null)
+  s=$(cat "$run/avela/pid" 2>/dev/null); [[ $s =~ ^[0-9]+$ ]] && [ "$s" -gt 1 ] || return 0
   : > "$run/avela/pid"
   for p in $(pgrep -s "$s"); do ! grep -qs '/avela-shell\.service$' "/proc/$p/cgroup" || kill "$p" 2>/dev/null; done; return 0
 }

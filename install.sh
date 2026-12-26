@@ -4,6 +4,7 @@
 #   ./install.sh --yes          Avela on the Plasma you have, without questions: packages, theme, icons, panels, wallpaper
 #   ./install.sh --no-packages  do not install packages
 #   ./install.sh --no-layout    keep your own panels and wallpaper
+#   ./install.sh --keep=LIST    keep these of your own: colours,icons,pointers,windows,panels,wallpaper,gtk,terminal; or all, or none. Left out, what you made by hand stays
 #   ./install.sh --no-apply     only copy the files
 #   ./install.sh --login        only Avela's login screen for the whole computer; asks first, and can be undone
 #   ./install.sh --login-picture   KDE's login screen stays and gets your wallpaper, blurred; can be undone
@@ -17,16 +18,21 @@ cd "$(dirname "$(readlink -f "$0")")"
 case " $* " in *" --login "*|*" --login-picture "*) exec lib/login.sh on "$@" ;; esac
 case " $* " in *" --session "*) exec lib/session.sh on "$@" ;; esac
 case " $* " in *" --updates "*) exec lib/updates.sh on "$@" ;; esac
-yes=0 packages=1 layout=1 apply=1
+yes=0 packages=1 layout=1 apply=1 keep=
 for a in "$@"; do case $a in
-  --yes) yes=1 ;; --no-packages) packages=0 ;; --no-layout) layout=0 ;; --no-apply) apply=0; layout=0; packages=0 ;; --logos) ;;      # the icons of installed programs get their plates anyway now
-  *) sed -n '2,11p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
+  --yes) yes=1 ;; --no-packages) packages=0 ;; --no-layout) layout=0 ;; --keep=?*) keep=${a#*=} ;; --no-apply) apply=0; layout=0; packages=0 ;; --logos) ;;      # the icons of installed programs get their plates anyway now
+  *) sed -n '2,12p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
 esac; done
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, not as root." >&2; exit 1; }
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }
 
+# ---- first of all the way back
+new=$(coming); save_first "$new" || exit 1
+if [ $apply = 1 ]; then if [ -n "$keep" ]; then keep_only "$keep" || exit 1; elif [ "$new" = install ]; then keep_found; fi; fi
+
 # ---- packages
 . lib/packages.sh
+root=(sudo); R=
 if [ $packages = 1 ] && command -v pacman >/dev/null; then
   mapfile -t missing < <(pacman -T "${on_plasma[@]}" "${apps[@]}" || true)
   extra=(); for p in "${aur[@]}"; do has_aur "$p" || extra+=("$p"); done
@@ -34,7 +40,7 @@ if [ $packages = 1 ] && command -v pacman >/dev/null; then
   quiet=(); [ $yes = 0 ] || quiet=(--noconfirm)
   if [ ${#missing[@]} -gt 0 ]; then
     say "These packages are missing:"; note "${missing[*]}"; note "Installing them also updates your system, as Arch requires."
-    if ask "Install them?"; then sudo pacman -Syu --needed "${quiet[@]}" "${missing[@]}" < /dev/tty || note "Packages were not installed. Continuing with what is there."; fi
+    if ask "Install them?"; then save_system "$new"; sudo pacman -Syu --needed "${quiet[@]}" "${missing[@]}" < /dev/tty || note "Packages were not installed. Continuing with what is there."; fi
   fi
   if [ ${#extra[@]} -gt 0 ] && [ -n "$helper" ]; then
     say "Style and blur come from the AUR, which is maintained by users:"; note "${extra[*]}"
@@ -89,48 +95,28 @@ kbuildsycoca6 >/dev/null 2>&1 || true
 # ---- look
 say "Switching the desktop to Avela"
 appletsrc=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
-if [ ! -e "$state/installed" ]; then      # an update keeps what you changed since
-scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
-case $scheme in AvelaMat*) ;; *)
-  accent=$(kreadconfig6 --file kdeglobals --group General --key AccentColor); [ -z "$accent" ] || set_key kdeglobals General AccentColor "$accent"      # the colour engine removes it
-  set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true ;; esac
-[ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || { set_key kdeglobals Icons Theme Avela; set_icons Avela; }
-[ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = avela ] || { set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; }
-if [ -e "$data/icons/Avela-cursors/index.theme" ] && [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" != Avela-cursors ]; then
-  set_key kcminputrc Mouse cursorTheme "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
-  "$app/color/avela-pointer" set Avela-cursors
-fi
-[ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
-
-plugins=/usr/lib/qt6/plugins; [ -d $plugins ] || plugins=$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib64/qt6/plugins)
-if [ -e "$plugins/styles/darkly6.so" ]; then
-  set_key kdeglobals KDE widgetStyle Darkly
-  if [ -e "$plugins/org.kde.kdecoration3/org.kde.darkly.so" ]; then set_key kwinrc org.kde.kdecoration2 library org.kde.darkly; set_key kwinrc org.kde.kdecoration2 theme Darkly; fi
-fi
-if [ -e "$plugins/kwin/effects/plugins/better_blur_dx.so" ]; then
-  if [ "$(kreadconfig6 --file kwinrc --group Plugins --key better_blur_dxEnabled)" != true ]; then
-    set_key kwinrc Plugins blurEnabled false; set_key kwinrc Plugins better_blur_dxEnabled true
-    for kv in BlurStrength=12 NoiseStrength=6 Saturation=120 CornerRadius=12 BlurDecorations=true BlurMatching=true; do set_key kwinrc Effect-better-blur-dx "${kv%%=*}" "${kv#*=}"; done
-    set_key kwinrc Effect-better-blur-dx WindowClasses $'org.kde.konsole\nkonsole'
-  fi
-else set_key kwinrc Plugins blurEnabled true; fi
-qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+if [ ! -e "$state/installed" ] || [ -n "$keep" ]; then      # an update keeps what you changed since
+  take_look
+  if ! kept panels && [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" != avela ]; then set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; fi
 fi
 
-if command -v btop >/dev/null && [ ! -e "$HOME/.config/btop/btop.conf" ]; then
+if ! kept terminal && command -v btop >/dev/null && [ ! -e "$HOME/.config/btop/btop.conf" ]; then
   mkdir -p "$HOME/.config/btop/themes"; printf 'color_theme = "%s"\ntheme_background = False\n' "$HOME/.config/btop/themes/avela.theme" > "$HOME/.config/btop/btop.conf"
 fi
 
 # ---- panels and wallpaper
 if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/null; then
-  if ask "Replace your panels and wallpaper with those of Avela? The old ones are backed up."; then
+  picture=0
+  if kept panels; then note "Your own panels stay."; if [ "$new" = install ] || [ -n "$keep" ]; then picture=1; fi
+  elif ask "Replace your panels and wallpaper with those of Avela? The old ones are backed up."; then
     if [ -e "$appletsrc" ]; then
       if [ -e "$state/panels-before" ] && grep -q '^plugin=avela\.' "$appletsrc"; then cp "$appletsrc" "$HOME/.config/avela-panels.bak"
       else cp "$appletsrc" "$state/panels-before"; fi
     fi
     script "$(cat lib/layout.js)" >/dev/null || note "The panels could not be created. Add the Avela widgets by right-clicking a panel."
-    if [ -e "$data/wallpapers/avela-glass-dark.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-glass-dark.jpg" >/dev/null || true; fi
+    picture=1
   fi
+  if [ $picture = 1 ] && ! kept wallpaper && [ -e "$data/wallpapers/avela-glass-dark.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-glass-dark.jpg" >/dev/null || true; fi
 fi
 
 [ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "normal"}' > "$HOME/.config/avela-color.json"

@@ -23,6 +23,7 @@ if [ "$what" = picture-on ]; then
   note "KDE's login screen stays as it is and gets your wallpaper, blurred. When you change the wallpaper, it follows."
   note "Back: $PWD/uninstall.sh --login-picture"
   ask "Do this?" || { note "Nothing was changed."; exit 0; }
+  save_first "$(coming)" || exit 1; save_system "$(coming)"
   by_root session/login.sh session/login.sh picture "$(id -un)"
   AVELA_LOGIN_PICTURE=$R/var/lib/avela-picture color/avela-color login
   [ -s "$R/var/lib/avela-picture/login.jpg" ] || { echo "The picture could not be made, so KDE's own is shown." >&2; exit 1; }
@@ -35,7 +36,7 @@ if [ $packages = 1 ] && command -v pacman >/dev/null; then
   if [ ${#missing[@]} -gt 0 ]; then
     say "The login screen needs these packages:"; note "${missing[*]}"; note "Installing them also updates your system, as Arch requires."
     quiet=(); [ $yes = 0 ] || quiet=(--noconfirm)
-    if ! ask "Install them?" || ! sudo pacman -Syu --needed "${quiet[@]}" "${missing[@]}" < /dev/tty; then echo "Your login screen stays as it is." >&2; exit 1; fi
+    if ! ask "Install them?" || ! save_first "$(coming)" || ! save_system "$(coming)" || ! sudo pacman -Syu --needed "${quiet[@]}" "${missing[@]}" < /dev/tty; then echo "Your login screen stays as it is." >&2; exit 1; fi
   fi
 fi
 now=$(readlink "$R/etc/systemd/system/display-manager.service" || echo none); now=${now##*/}
@@ -43,6 +44,7 @@ say "Avela's login screen"
 note "It opens at the next start instead of the one you have now (${now%.service})."
 note "The old one stays installed. It comes back by itself when Avela's fails three times, and with: $PWD/uninstall.sh --login"
 ask "Use Avela's login screen?" || { note "Nothing was changed."; exit 0; }
+save_first "$(coming)" || exit 1; save_system "$(coming)"
 say "Copying Avela to $to"
 by_root "$everything" session/system.sh files
 say "Trying the login screen. It shows for a moment."

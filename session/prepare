@@ -9,6 +9,8 @@ python3 -I "$src/session/pins.py"      # the programs pinned in Plasma's panel c
 mkdir -p "$data/flatpak/exports/share/applications"      # programs fetched for this user are only noticed at once in a folder that is there when the shell starts
 now=$(cat "$src"/icons/*.{py,sh} "$src"/icons/packs/names.txt <(cd "$src/icons/packs" && ls -l --time-style=+ */*/ | awk '{ print $5, $NF }') "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/terminal/{*.py,greet.sh,pets/*,tips/*} "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
+# from here on something changes: the way back comes first. In the window for trying out all of it goes into a copy anyway
+[ -n "${AVELA_WINDOW:-}" ] || (cd "$src" && . lib/common.sh && save_first "$(coming)") || exit 1
 mkdir -p "$state"
 (. "$src/lib/common.sh"; note_new)
 mkdir -p "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"

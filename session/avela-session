@@ -38,6 +38,8 @@ if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --defau
   mkdir -p "$run/avela/xdg/xdg-desktop-portal" && printf '[General]\nLastSeenVersion=99\n' > "$run/avela/xdg/plasma-welcomerc" && export XDG_CONFIG_DIRS=$run/avela/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}
   # notices from sandboxed programs: Plasma's shell would take them, here they go the common way
   [ ! -e /usr/share/xdg-desktop-portal/portals/gtk.portal ] || sed 's/\(\.Notification=\).*/\1gtk/' /usr/share/xdg-desktop-portal/kde-portals.conf > "$run/avela/xdg/xdg-desktop-portal/kde-portals.conf" 2>/dev/null
+  # docks and bars of your own rest in Avela, when you said so at the installation; at the next login elsewhere they are back
+  while IFS= read -r n; do case $n in */*|.*|"") ;; *.service) mkdir -p "$run/systemd/user"; [ -e "$run/systemd/user/$n" ] || ln -s /dev/null "$run/systemd/user/$n" ;; esac; done < <(cat "$HOME/.config/avela/rest" 2>/dev/null)
   systemctl --user daemon-reload || echo "The service manager did not answer, so Plasma starts with its own panels." >&2
 else echo "Avela's shell cannot be started here, so Plasma starts with its own panels." >&2; fi
 exec systemd-cat -t avela-session /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland      # messages: journalctl --user -u avela-shell, and journalctl -t avela-session

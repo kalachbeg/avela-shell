@@ -12,6 +12,7 @@ case " $* " in *" --all "*) exec lib/guide.sh off "$@" ;; esac
 case " $* " in *" --login "*|*" --login-picture "*) exec lib/login.sh off "$@" ;; *" --session "*) exec lib/session.sh off "$@" ;; *" --updates "*) exec lib/updates.sh off "$@" ;; esac
 . lib/common.sh || exit 1
 script 'print(1)' >/dev/null 2>&1 || { echo "Log in to Plasma first, so that your old look can be restored." >&2; exit 1; }
+save_first remove || note "It goes on without a copy: removing Avela needs no room."
 if [ -x "$app/bin/avela" ]; then "$app/bin/avela" weather off; fi
 systemctl --user disable --now avela-color.path avela-weather.service avela-sound@eq.service avela-sound@mic.service 2>/dev/null
 
@@ -40,6 +41,7 @@ for n in launcher launchpad controlpanel trash desktops windowtitle load; do rm 
 rm -f "$HOME/.local/bin/avela" "$HOME"/.config/systemd/user/avela-{color.path,color.service,weather.service,sound@.service} "$HOME"/.config/{avelarc,avela-color.json,btop/themes/avela.theme}
 rm -f "$data"/applications/{avela-settings,local.avela.qml}.desktop "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/wallpapers/avela-{glass-dark,glass-light,ridges,dunes,waves}.jpg "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg "$data"/icons/hicolor/scalable/apps/avela-{settings,start,start-dock,trash,trash-full}.svg
 forget_files; forget_colours; forget_names
+[ -e "$HOME/.config/avela/rest" ] || rm -f "$HOME/.config/avela/keep"
 systemctl --user daemon-reload; kbuildsycoca6 >/dev/null 2>&1
 if [ $again = 1 ]; then systemctl --user start plasma-plasmashell; echo "Your last Avela panels are in ~/.config/avela-panels.bak"; fi
 echo "Avela is removed."

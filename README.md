@@ -113,6 +113,7 @@ cd avela-shell
 | :-- | :-- |
 | `--yes` | no questions |
 | `--no-packages` | install no packages |
+| `--keep=LIST` | keep your own `colours`, `icons`, `pointers`, `windows`, `panels`, `wallpaper`, `gtk` or `terminal`; also `all` or `none` |
 | `--no-layout` | keep your own panels and wallpaper |
 | `--no-apply` | only copy the files |
 
@@ -290,7 +291,26 @@ The ones for bar, dock and weather are for Avela on your Plasma; its own desktop
 - **It asks first.** Packages and panels change only after you say yes, unless you use `--yes`.
 - **It stays in your home folder.** Only the package manager asks for your password. The [desktop of its own](#session) and its login screen also copy files to the system, and only if you install them.
 - **It keeps to itself.** No account, no tracking. On your Plasma it does not go online after the installation. Its own desktop does so for three things, and only when you want them: the weather once you pick a town, looking for updates, and the internet check on the page "What is wrong?".
-- **It can be undone.** The uninstaller brings back your old panels, wallpaper and look. Installed packages stay until you remove them.
+- **It can be undone.** Everything it may change is copied first, and one command brings it back. Installed packages stay until you remove them.
+
+### If you already have a look of your own
+
+The installer looks at what you have: themes, colours, icons, pointers, panels and widgets, wallpaper, terminal, GTK settings, the login screen, and bars that start by themselves. It tells you what it found and lets you choose:
+
+1. **Take Avela's look.** Yours is copied and can come back.
+2. **Keep some of it.** You tick what stays, and Avela does the rest.
+3. **Only at login.** Avela becomes a second desktop, and yours is left as it is.
+4. **Stop.** Nothing is changed.
+
+Nothing is uninstalled, and nothing you edited by hand is replaced without asking. With `--yes` nobody can be asked, so your own panels, wallpaper and edited files stay. `--keep=icons,terminal` names what to keep; `--keep=none` keeps nothing.
+
+**There is always a copy.** Before every installation, update and removal your settings go to `~/Avela-backup`, in a folder with the date, with a list of your packages and services and a short note. When there is no room for it, the installer stops before it changes anything. The newest six stay, and always the first one.
+
+**A snapshot too, if your system can.** With Snapper or Timeshift set up, the installer makes a snapshot of the system called "Before Avela" before it installs packages or changes the system. Without them it says so and goes on with the copy.
+
+```sh
+~/Avela-backup/2026-12-26_15-04-05/bring-back     # puts your settings back as they were in that copy; works without Avela
+```
 
 To **update**, run the install command again. To **remove** Avela:
 

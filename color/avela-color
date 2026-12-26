@@ -468,7 +468,7 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     if wish: t=t.replace(wish[0],f'Opacity={1-n/100:.2f}')
     if t: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),colour.sub(lambda m:f'[{m[1]}]\nColor='+','.join(map(str,new[m[1]])),t)); tell_terminals(ground,new['Foreground'])
     if os.path.exists(ST+'/terminal/chosen'): subprocess.run([sys.executable,'-I',D+'/../terminal/greeting.py','colour',acc.lower()],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)      # the greeting is drawn in advance
-    if os.path.isdir(H('~/.config/btop')):
+    if os.path.isdir(H('~/.config/btop')) and not kept('terminal'):
         L,C,h=tones.lch(main or acc); b=ALLOF.sub(lambda m:hx([x/255 for x in day(ints(M.get(m[0]) or (m[0] if m[0] in ('ff4d6d','ffffff') else tones.nearer(m[0],h,C,.25)[1:])))])[1:],tpl('avela.theme')); chosen=re.search(r'\[selected_bg\]="(#\w{6})"',b)
         def word(m):
             v=ink if mine and m[1] in ('main_fg','title','graph_text') else ints(m[2]); return f'theme[{m[1]}]="'+hx([x/255 for x in fit(v,[ints(chosen[1]) if m[1]=='selected_fg' and chosen else ground])])+'"'
@@ -482,7 +482,7 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     flat=read(OWNMARK) if mark=='own' else start_sign(mark,acc,'plain',28) if how in ('lit','pane','badge') else tpl(f'marks/{mark}.svg') if mark=='avela' or how else ''      # a sign of one colour is a pane of glass here, a drawn one the avocado
     put(ST+'/terminal-sign',flat and pane(flat,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
     ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign'); new=facts(new,one,two)
-    if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
+    if new and not kept('terminal') and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
 def paint_editor(ansi,page):
     """the page of KWrite and Kate, in the colours of the terminal"""
     c=lambda n: hx([x/255 for x in fit(ansi.get(n,[230]*3),[page])]); ink=c('Foreground'); m=lambda a,p: hx([x/255 for x in mix(ints(a),page,p)]); red,green,gold,blue,pink,sea=[c(f'Color{i}') for i in range(1,7)]
@@ -495,9 +495,10 @@ def paint_editor(ansi,page):
         'BackgroundColor':page_,'IconBorder':page_,'CurrentLine':bar,'CurrentLineNumber':ink,'LineNumbers':m(ink,.45),'BracketMatching':m(green,.4),'CodeFolding':m(ink,.12),'IndentationLine':m(ink,.16),'Separator':m(ink,.12),'TabMarker':m(ink,.25),'WordWrapMarker':m(ink,.12),
         'ModifiedLines':m(gold,.7),'SavedLines':m(green,.7),'SearchHighlight':m(gold,.4),'ReplaceHighlight':m(green,.35),'SpellChecking':red,'TextSelection':m(green,.35),'TemplateBackground':bar,'TemplatePlaceholder':m(ink,.12),'TemplateReadOnlyPlaceholder':m(ink,.08)}},indent=1))
     for n in ('kwrite','kate'):      # only where nobody has chosen a theme
-        if not KEEP and shutil.which(n) and not re.search(r'(?m)^(Color Theme|Auto Color Theme Selection)=',section(read(H(f'~/.config/{n}rc')),'[KTextEditor Renderer]')):
+        if not KEEP and not kept('terminal') and shutil.which(n) and not re.search(r'(?m)^(Color Theme|Auto Color Theme Selection)=',section(read(H(f'~/.config/{n}rc')),'[KTextEditor Renderer]')):
             for k,v in (('Auto Color Theme Selection','false'),('Color Theme','Avela')): run('kwriteconfig6','--file',n+'rc','--group','KTextEditor Renderer','--key',k,v)
 def paint_gtk(acc,text,surface,*_):
+    if kept('gtk'): return
     k=mapper(acc)[2]; grounds=[]; front=lambda v: lum(v)<.4 if LIGHT else lum(v)>.18
     def turn(x):
         h,l,s=colorsys.rgb_to_hls(*rgb(x))
@@ -641,6 +642,7 @@ def paint_pointer(force):
         if r and r.returncode==0:
             with Lock('apply.lock'): put(ST+'/applied',json.dumps({**finished(),'pointer':want}))
 KEEP=bool(os.environ.get('AVELA_KEEP_LOOK'))      # only Avela's own pictures, nothing that Plasma or programs show
+def kept(word): return word in read(H('~/.config/avela/keep')).split()      # what somebody wanted to keep of their own when Avela came
 def switch_icons():
     """tells running programs that the pictures are new: they empty their caches and look again. No other theme in between, that showed for a moment."""
     if KEEP: return
@@ -665,7 +667,7 @@ def paint_scheme(look):
         # an accent saved by System Settings would be painted over every later choice
         run('kwriteconfig6','--file','kdeglobals','--group','General','--key','AccentColor','--delete')
         run('plasma-apply-colorscheme',name)
-    elif live()!=acc: run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
+    elif live()!=acc and not kept('colours'): run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
     # plasmashell reads the palette one step late: tell it again now that the file is written
     run('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:0','int32:0')
 def refresh_wall(c):

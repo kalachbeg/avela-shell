@@ -14,6 +14,79 @@ by_root() {
 }
 everything="assets bin color desktop icons lib lockscreen session shell terminal"
 
+# before the first change: a copy of all that may be changed (lib/before.py). Whoever calls this goes no further when it fails.   save_first install|update|remove
+save_first() {
+  [ -z "${AVELA_SAVED:-}" ] || [ ! -d "$AVELA_SAVED" ] || return 0      # the guide has done it
+  command -v python3 >/dev/null || { echo "Python is missing. It is needed to keep a copy of your settings before anything is changed." >&2; return 1; }
+  local d; d=$(python3 -IB lib/before.py save "$1") && [ -d "$d" ] || { echo "Nothing was changed." >&2; return 1; }
+  export AVELA_SAVED=$d; say "Your settings are copied"; note "$d"
+}
+coming() { if [ -e "$state/installed" ] || [ -e "$state/prepared" ]; then echo update; else echo install; fi; }
+# the program that makes snapshots of the whole system here, if there is one and it is set up
+snapshots() {
+  [ -z "${R:-}" ] || [ -n "${AVELA_SNAPSHOTS:-}" ] || return 0      # a folder instead of the computer: only when a test asks for it
+  if command -v snapper >/dev/null && grep -qsE '^SNAPPER_CONFIGS="?[^" ]' "${R:-}"/etc/conf.d/snapper "${R:-}"/etc/sysconfig/snapper "${R:-}"/etc/default/snapper; then echo snapper
+  elif command -v timeshift >/dev/null && grep -qsE '"backup_device_uuid" *: *"[^"]+"' "${R:-}"/etc/timeshift/timeshift.json "${R:-}"/etc/timeshift.json; then echo timeshift; fi
+}
+snapshot() {      # as root; "Before Avela" is how it is found again
+  local c n name="Before Avela"; [ "$1" = install ] || name="Before the update of Avela"
+  case $(snapshots) in
+    snapper) c=$("${root[@]}" snapper --csvout list-configs | awk -F, '$2 == "/" { print $1; exit }') && [ -n "$c" ] || return 1
+      n=$("${root[@]}" snapper -c "$c" create -t single -c number -u important=yes -d "$name" -p) && [ -n "$n" ] || return 1; name="$name, $n" ;;
+    timeshift) "${root[@]}" timeshift --create --scripted --comments "$name" || return 1 ;;
+    *) return 2 ;;
+  esac
+  echo "$name"; [ ! -w "${AVELA_SAVED:-}/READ-ME.txt" ] || sed -i "/^    lists /a\\    snapshot $name ($(snapshots))" "$AVELA_SAVED/READ-ME.txt"
+}
+save_system() {
+  [ -z "${AVELA_SNAPSHOT:-}" ] || return 0; export AVELA_SNAPSHOT=1
+  local r=0; say "A snapshot of the system"; snapshot "$1" || r=$?
+  case $r in 0) ;; 2) note "This computer makes none (snapper or Timeshift). The copy of your settings is there." ;; *) note "It could not be made. The copy of your settings is there, so this goes on." ;; esac
+}
+
+# what people want to keep of their own, one word a line in ~/.config/avela/keep; the colour engine reads it too
+words="colours icons pointers windows panels wallpaper gtk terminal"
+kept() { grep -qsxF -- "$1" "$HOME/.config/avela/keep"; }
+keep_only() {      # keep_only "WORDS" | all | none
+  local a f=$HOME/.config/avela/keep list=${1//,/ }; case $list in all) list=$words ;; none) list= ;; esac
+  for a in $list; do [[ " $words " = *" $a "* ]] || { echo "--keep knows: ${words// /, }, all, none" >&2; return 1; }; done
+  if [ -n "$list" ]; then mkdir -p "${f%/*}"; printf '%s\n' $list > "$f"; else rm -f "$f"; rmdir "${f%/*}" 2>/dev/null || true; fi
+}
+# nobody was asked: what was made by hand stays (or, with "all", everything somebody chose)
+keep_found() {
+  local list; list=$(python3 -IB lib/before.py look | awk -F'\t' -v a="${1:-}" -v w=" $words " '($2 == 1 || a == "all") && index(w, " " $1 " ") { print $1 }' | sort -u | paste -sd' ')
+  [ -n "$list" ] || return 0; keep_only "$list"; say "This is your own work, so it stays:"; note "$list"; note "To choose: run the installer in a terminal, or with --keep=none"
+}
+# colours, icons, pointers, windows: KDE's settings are turned to ours, except what is kept
+take_look() {
+  local scheme accent plugins kv; [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || local -x QT_QPA_PLATFORM=offscreen
+  scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
+  if ! kept colours && [[ $scheme != AvelaMat* ]]; then
+    accent=$(kreadconfig6 --file kdeglobals --group General --key AccentColor); [ -z "$accent" ] || set_key kdeglobals General AccentColor "$accent"      # the colour engine removes it
+    set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true
+  fi
+  kept icons || [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || { set_key kdeglobals Icons Theme Avela; set_icons Avela; }
+  if ! kept pointers && [ -e "$data/icons/Avela-cursors/index.theme" ] && [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" != Avela-cursors ]; then
+    set_key kcminputrc Mouse cursorTheme "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
+    color/avela-pointer set Avela-cursors
+  fi
+  kept terminal || [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
+  ! kept windows || return 0
+  plugins=/usr/lib/qt6/plugins; [ -d $plugins ] || plugins=$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib64/qt6/plugins)
+  if [ -e "$plugins/styles/darkly6.so" ]; then
+    set_key kdeglobals KDE widgetStyle Darkly
+    if [ -e "$plugins/org.kde.kdecoration3/org.kde.darkly.so" ]; then set_key kwinrc org.kde.kdecoration2 library org.kde.darkly; set_key kwinrc org.kde.kdecoration2 theme Darkly; fi
+  fi
+  if [ -e "$plugins/kwin/effects/plugins/better_blur_dx.so" ]; then
+    if [ "$(kreadconfig6 --file kwinrc --group Plugins --key better_blur_dxEnabled)" != true ]; then
+      set_key kwinrc Plugins blurEnabled false; set_key kwinrc Plugins better_blur_dxEnabled true
+      for kv in BlurStrength=12 NoiseStrength=6 Saturation=120 CornerRadius=12 BlurDecorations=true BlurMatching=true; do set_key kwinrc Effect-better-blur-dx "${kv%%=*}" "${kv#*=}"; done
+      set_key kwinrc Effect-better-blur-dx WindowClasses $'org.kde.konsole\nkonsole'
+    fi
+  else set_key kwinrc Plugins blurEnabled true; fi
+  qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+}
+
 # set_key FILE GROUP KEY VALUE : change a KDE setting and remember, once, what it was
 set_key() {
   mkdir -p "$state"; touch "$saved"
@@ -32,7 +105,7 @@ restore_keys() {
     else kwriteconfig6 --notify --file "$f" --group "$g" --key "$k" --delete; fi
   done < "$saved"
 }
-saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null; }
+saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null || true; }      # nothing was noted: nothing was changed
 set_icons() { kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; for g in 0 1 2 3 4 5; do dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:$g 2>/dev/null || true; done; }      # what plasma-changeicons does; its place is not the same everywhere
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
 # the colours of GTK programs and of the text editors
@@ -63,7 +136,7 @@ forget_new() {
 }
 # takes away what session/prepare and the colour engine gave this user, when Avela on Plasma is not installed
 drop_look() {
-  local f kde=$HOME/.config/kdeglobals
+  local f scheme kde=$HOME/.config/kdeglobals
   if grep -qs $'^kdeglobals\tGeneral\tColorScheme\t$' "$saved" && [ -e "$kde" ]; then      # nobody had chosen colours
     python3 -I - "$kde" <<'P'
 import re,sys,os
@@ -71,6 +144,7 @@ p=os.path.realpath(sys.argv[1]); t=open(p,encoding='utf-8').read(); n=re.sub(r'(
 open(p+'.avela','w',encoding='utf-8').write(n); os.replace(p+'.avela',p)
 P
   fi
+  scheme=$(saved_value kdeglobals ColorScheme); [ -z "$scheme" ] || QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true      # its colours, too, not only its name
   restore_keys
   if [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Avela'" ]; then gsettings reset org.gnome.desktop.interface icon-theme || true; fi
   forget_colours; forget_names      # first, or the folders below are not empty yet

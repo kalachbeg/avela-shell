@@ -113,6 +113,7 @@ cd avela-shell
 | :-- | :-- |
 | `--yes` | ingen spørgsmål |
 | `--no-packages` | installerer ingen pakker |
+| `--keep=LISTE` | behold dine egne `colours`, `icons`, `pointers`, `windows`, `panels`, `wallpaper`, `gtk` eller `terminal`; også `all` eller `none` |
 | `--no-layout` | beholder dine paneler og din baggrund |
 | `--no-apply` | kopierer kun filerne |
 
@@ -290,7 +291,26 @@ Kommandoerne til toplinje, dock og vejr gælder Avela på dit Plasma; på det se
 - **Det spørger først.** Pakker og paneler ændres kun, når du siger ja, medmindre du bruger `--yes`.
 - **Det bliver i din hjemmemappe.** Kun pakkehåndteringen beder om din adgangskode. [Det selvstændige skrivebord](#session) og dets loginskærm lægger også filer i systemet, men kun hvis du installerer dem.
 - **Det passer sig selv.** Ingen konto og ingen sporing. På dit Plasma går det ikke på nettet efter installationen. Det selvstændige skrivebord gør det til tre ting, og kun når du vil have dem: vejret, når du har valgt en by, at se efter opdateringer og undersøgelsen af internettet på siden "Hvad er galt?".
-- **Det kan fortrydes.** Afinstallationen giver dig dine gamle paneler, din baggrund og dit udseende tilbage. Installerede pakker bliver, til du selv fjerner dem.
+- **Det kan fortrydes.** Alt, hvad det kan ændre, bliver kopieret først, og én kommando henter det tilbage. Installerede pakker bliver, til du selv fjerner dem.
+
+### Hvis du allerede har indrettet dig
+
+Installationen ser på, hvad du har: temaer, farver, ikoner, musemarkører, paneler og widgets, baggrund, terminal, GTK-indstillinger, loginskærmen og bjælker, der starter af sig selv. Den fortæller, hvad den fandt, og lader dig vælge:
+
+1. **Tag Avelas udseende.** Dit eget bliver kopieret og kan komme tilbage.
+2. **Behold noget af det.** Du vælger, hvad der bliver, og Avela klarer resten.
+3. **Kun ved login.** Avela bliver et ekstra skrivebord, og dit eget bliver, som det er.
+4. **Stop.** Intet bliver ændret.
+
+Intet bliver afinstalleret, og intet, du har rettet i hånden, bliver erstattet uden at spørge. Med `--yes` kan ingen spørges, så dine egne paneler, din baggrund og dine rettede filer bliver. `--keep=icons,terminal` siger, hvad der skal beholdes; `--keep=none` beholder intet.
+
+**Der er altid en kopi.** Før hver installation, opdatering og fjernelse kommer dine indstillinger i `~/Avela-backup`, i en mappe med datoen, sammen med en liste over dine pakker og tjenester og en kort note. Er der ikke plads, stopper installationen, før den ændrer noget. De nyeste seks bliver, og altid den første.
+
+**Også et snapshot, hvis dit system kan.** Er Snapper eller Timeshift sat op, laver installationen et snapshot af systemet med navnet "Before Avela", før den installerer pakker eller ændrer systemet. Uden dem siger den det og går videre med kopien.
+
+```sh
+~/Avela-backup/2026-12-26_15-04-05/bring-back     # dine indstillinger, som de var i den kopi; virker uden Avela
+```
 
 Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Avela:
 
