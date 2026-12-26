@@ -88,8 +88,10 @@ def check(d):
     parts = d.get('parts', {})
     if not isinstance(parts, dict): raise Bad(BROKEN)
     r = {'accent': colour(d.get('accent')), 'parts': {k: colour(parts[k]) for k in PARTS if k in parts}, 'name': clean(d['name'][:400]) if isinstance(d.get('name'), str) else ''}
-    for k in ('style', 'mark'):
+    for k in ('style', 'mark', 'tones'):
         if k in d: r[k] = word(d[k])
+    if 'colour' in d: r['colour'] = colour(d['colour'])
+    if type(d.get('match')) is int and 0 <= d['match'] <= 4: r['match'] = d['match']
     for k, known in SHELL.items():
         if k in d and word(d[k]) in known: r[k] = d[k]      # a word of a later version is left out
     for k in SHARES:
@@ -126,7 +128,7 @@ def shell(changes):
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
     st = status(); p = mine(PREFS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'tones')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else '')}, st
 def wear(look):
     shell(look['shell'])
     if engine('look', json.dumps(look['colour'])).returncode: raise Bad('The colours could not be applied.')
@@ -139,6 +141,7 @@ def save(path, replace=False):
     path = os.path.abspath(path)
     if not replace and os.path.lexists(path): raise Bad('There is already a file with this name.')
     look, st = now(); d = {'avela-look': 1, 'name': clean(os.path.basename(path)[:-11]), 'accent': st['accent'], 'parts': st['parts'], 'style': st['style'], **{k: look['shell'][k] for k in (*SHELL, *SHARES)}}
+    if st['tones']: d.update({'tones': st['tones']}, **({'match': st['pick']} if st['mode'] == 'auto' else {'colour': st['custom'] if st['mode'] == 'custom' else st['lastPalette']}))      # what the accent was mixed from
     if st['mark'] != 'own': d['mark'] = st['mark']      # an own sign is a drawing that could hold anything: it stays here
     try:
         with open(picture(), 'rb') as f: raw = f.read(200 << 20)
@@ -155,7 +158,9 @@ def wearing(path, seen):
     d, i = load(path)
     if i != seen: raise Bad('The file has changed. Open it again.')
     old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in (*SHELL, *SHARES) if k in d})}; c = new['colour']
-    known = d['accent'] in [x[0] for x in st['palette']]; c['mode'] = 'palette' if known else 'custom'; c['lastPalette' if known else 'custom'] = d['accent']
+    c['tones'] = d['tones'] if d.get('tones') in st['looks'][st['mode']] else ''; main = c['tones'] and d.get('colour') or d['accent']      # a look without them is one colour for everything
+    known = main in [x[0] for x in st['palette']]; c['mode'] = 'palette' if known else 'custom'; c['lastPalette' if known else 'custom'] = main
+    if c['tones'] and 'match' in d and 'picture' in d: c['mode'] = 'auto'; c['pick'] = d['match']
     if d.get('style') in st['styles']: c['style'] = d['style']
     if d.get('mark') in st['marks'] and d['mark'] != 'own': c['mark'] = d['mark']
     if 'picture' in d:
