@@ -16,7 +16,7 @@ ColumnLayout {
             id: ways; spacing: 6; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             SetPill { id: copy; property bool did: false; text: did ? T.tr("Copied") : T.tr("Copy"); on: did; onHit: { Quickshell.clipboardText = cmd.text; did = true; back.restart() }
                 Timer { id: back; interval: 1800; onTriggered: copy.did = false } }
-            SetPill { text: T.tr("Open in a terminal"); onHit: Quickshell.execDetached(["python3", "-I", Prefs.folder + "/session/terminal.py", "type", cmd.text, T.tr("The command is already typed. Enter runs it.")]) }
+            SetPill { text: T.tr("Open in a terminal"); onHit: Start.go(["python3", "-I", Prefs.folder + "/session/terminal.py", "type", cmd.text, T.tr("The command is already typed. Enter runs it.")]) }
         }
     }
 }

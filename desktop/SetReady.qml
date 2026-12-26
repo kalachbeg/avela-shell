@@ -47,7 +47,7 @@ SetPage {
                         text: T.tr(one.a[0]); sub: one.i.hint ? T.tr(one.i.hint) : one.i.text || T.tr(one.a[2])
                         Text { visible: !act.visible; text: one.i.there === "yes" ? T.tr("Is there") : T.tr("Missing"); color: Theme.dim; font.pixelSize: 13 }
                         SetPill { id: act; visible: one.shop || one.i.command !== ""; text: one.shop ? T.tr("Show in the store") : T.tr("How to get it"); Accessible.name: text + ": " + T.tr(one.a[0]); on: pg.open === one.modelData
-                            onHit: if (one.shop) Quickshell.execDetached(["xdg-open", "appstream://" + one.i.id]); else pg.open = on ? "" : one.modelData }
+                            onHit: if (one.shop) Start.go(["xdg-open", "appstream://" + one.i.id]); else pg.open = on ? "" : one.modelData }
                     }
                 }
                 SetWait { visible: pg.help.working && pg.open === one.modelData; Layout.leftMargin: 56; step: pg.help.step; word: T.tr("Installing. This can take a few minutes.") }

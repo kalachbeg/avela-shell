@@ -49,7 +49,7 @@ PanelWindow {
         if (step < last && (!again || changed)) note.exec(["notify-send", "-a", T.tr("Welcome"), "-i", "avela-start", "--", T.tr("What you chose is kept"), T.tr("To go on later: Settings, Desktop, Welcome.")])
         Prefs.set("welcomed", true); Ui.close()
     }
-    function leave(...command) { finish(); if (command.length) Quickshell.execDetached(command) }
+    function leave(...command) { finish(); if (command.length) Start.go(command) }
     Process { id: note }
     Connections {      // the programs chosen here, long after the assistant was closed
         target: Get

@@ -15,7 +15,7 @@ SetPage {
     readonly property int size: Pets.asked.fontSize ?? st.fontSize ?? 11
     property string made      // the file of your own figure
     function name(f) { return f === "hello" ? T.tr("Greeting") : (st.facts ?? []).find(x => x[0] === f)?.[1] ?? f }
-    Connections { target: Pets; function onAdded(file) { pg.made = file; Quickshell.execDetached(["xdg-open", file]) } }
+    Connections { target: Pets; function onAdded(file) { pg.made = file; Start.go(["xdg-open", file]) } }
     Connections { target: Qt.application; function onStateChanged() { if (Qt.application.state === Qt.ApplicationActive && Pets.list.some(f => f.own)) Pets.look() } }      // back from drawing
 
     SetCard { icon: "utilities-terminal"; title: T.tr("Greeting in the terminal"); sub: T.tr("The sign of Avela or a little figure, with a few facts beside it")

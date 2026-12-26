@@ -82,7 +82,7 @@ PanelWindow {
         below(it, l)
     }
     function below(it, l) { peek.hush(it); if (l.length) Ui.dock(l, it.mapToItem(null, it.width / 2, 0).x, screen) }
-    function settings(page) { return () => Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", page]) }
+    function settings(page) { return () => Start.go([Prefs.folder + "/bin/avela", "settings", page]) }
     // one window: show or put away; more: the next one
     function hit(app) {
         const w = app.windows
@@ -138,7 +138,7 @@ PanelWindow {
         }
         Spot {
             place: dock.count - 1
-            icon: trash.full ? "avela-trash-full" : "avela-trash"; name: T.tr("Trash"); onHit: Quickshell.execDetached(["dolphin", "--new-window", "trash:/"])
+            icon: trash.full ? "avela-trash-full" : "avela-trash"; name: T.tr("Trash"); onHit: Start.go(["dolphin", "--new-window", "trash:/"])
             onMenu: dock.below(this, [{ text: T.tr("Open the trash"), icon: "document-open-symbolic", run: hit }, ...(trash.full ? [{ text: T.tr("Empty the trash"), icon: "edit-delete-symbolic", sure: true, run: () => { Quickshell.execDetached(["ktrash6", "--empty"]); trash.full = false } }] : [])])
             Process { id: trash; property bool full: false; command: ["sh", "-c", "ls -A \"${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files\" 2>/dev/null | head -1"]; stdout: StdioCollector { onStreamFinished: trash.full = text.trim() !== "" } }
             Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: trash.running = true }
