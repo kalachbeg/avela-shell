@@ -32,7 +32,7 @@ SetPage {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Repeater { model: (pg.kept.facts ?? []).filter(f => pg.st.now?.[f])
-                            Row { id: fact; required property string modelData; readonly property bool hello: modelData === "hello"; Say { visible: !fact.hello; width: cell.advanceWidth * 14; text: pg.name(fact.modelData); color: fig.it?.colours.a ?? Theme.accent } Say { text: pg.st.now[fact.modelData]; strong: fact.hello } } }
+                            Row { id: fact; required property string modelData; readonly property bool hello: modelData === "hello"; Say { visible: !fact.hello; width: cell.advanceWidth * 14; text: fact.modelData === "dots" ? "" : pg.name(fact.modelData); color: fig.it?.colours.a ?? Theme.accent } Say { text: pg.st.now[fact.modelData]; strong: fact.hello } } }
                     }
                 }
                 Row { visible: pg.pet && !!pg.kept.tip && !!pg.st.tips?.length; spacing: cell.advanceWidth * 2; readonly property var one: (pg.st.tips?.[0] ?? "|").split("|"); Say { text: pg.st.words?.tip ?? "" } Say { text: parent.one[0]; color: fig.it?.colours.a ?? Theme.accent } Say { text: parent.one[1] } }
@@ -75,6 +75,7 @@ SetPage {
         SetLine { visible: !!pg.kept.facts?.includes("hello") && !pg.kept.hello; text: T.tr("With your name"); SetSwitch { name: T.tr("With your name"); on: pg.kept.name ?? true; onHit: Pets.set("name", !on) } }
         SetLine { text: T.tr("Tip of the day"); sub: T.tr("Something useful to know about the terminal"); SetSwitch { name: T.tr("Tip of the day"); on: pg.kept.tip ?? true; onHit: Pets.set("tip", !on) } }
     }
+    SetBehind {}
     SetCard { icon: "preferences-desktop-font"; title: T.tr("Font"); sub: T.tr("New windows use it")
         SetLine { text: T.tr("Size"); SetPill { text: "−"; usable: pg.size > 6; Accessible.name: T.tr("Smaller"); onHit: Pets.set("fontSize", pg.size - 1) } Text { text: pg.size; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; Layout.preferredWidth: 24 } SetPill { text: "+"; usable: pg.size < 32; Accessible.name: T.tr("Larger"); onHit: Pets.set("fontSize", pg.size + 1) } }
         Flow { Layout.fillWidth: true; spacing: 6; Repeater { model: pg.st.fonts ?? []; SetPill { required property string modelData; choice: true; text: modelData; on: pg.face === modelData; onHit: Pets.set("font", modelData) } } }

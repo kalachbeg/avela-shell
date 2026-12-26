@@ -1,6 +1,6 @@
 #!/bin/bash
 # KDE's side of the glass while Avela's shell runs: how KWin blurs, and how much shows through windows and menus.
-#   glass.sh on glass|clear|noisy|plain SHARE    SHARE: how much shows through, 0 to 40 per cent. plain: everything is solid and nothing is blurred
+#   glass.sh on glass|clear|noisy|plain SHARE [STRENGTH]    SHARE: how much shows through, 0 to 40 per cent. plain: everything is solid
 #   glass.sh off                                 puts everything back as it was
 set -u
 here=$(dirname "$(readlink -f "$0")"); . "$here/../lib/common.sh" || exit 1
@@ -25,7 +25,7 @@ follow() {
   for e in Darkly Breeze; do busctl --user emit /${e}Style org.kde.$e.Style reparseConfiguration; done
 } >/dev/null 2>&1
 
-case "$#$1" in 1off|[23]on) ;; *) sed -n '2,4p' "$0" | cut -c3-; exit 1 ;; esac
+case "$#$1" in 1off|[234]on) ;; *) sed -n '2,4p' "$0" | cut -c3-; exit 1 ;; esac
 mkdir -p "$state"; exec 9>"$state/glass.lock"; flock 9
 if [ "$1" = off ]; then
   [ -e "$saved" ] || exit 0
@@ -38,18 +38,16 @@ case $kind in      # strength, noise, colour in per cent
   glass) blur=(10 2 180) ;;
   clear) blur=(6 0 170) ;;
   noisy) blur=(10 8 170) ;;
-  plain) blur=() share=0 ;;
+  plain) blur=(10 2 180) share=0 ;;
   *) exit 1 ;;
 esac
+[[ ! ${4:-} =~ ^([1-9]|1[0-5])$ ]] || blur[0]=$4
 # the better blur is used where it is installed and was chosen, else KWin's own; the note knows what it was before we turned both off
 effect=blur group=Effect-blur
 if [ -e $plugins/kwin/effects/plugins/better_blur_dx.so ] && { [ "$(saved_value kwinrc better_blur_dxEnabled)" = true ] || enabled better_blur_dx false; }; then effect=better_blur_dx group=Effect-better-blur-dx; fi
-if [ $kind = plain ]; then
-  for e in blur better_blur_dx; do ! enabled $e "$([ $e = blur ] && echo true || echo false)" || want kwinrc Plugins ${e}Enabled false; done
-else
-  want kwinrc Plugins ${effect}Enabled true
-  want kwinrc $group BlurStrength ${blur[0]}; want kwinrc $group NoiseStrength ${blur[1]}; want kwinrc $group Saturation ${blur[2]}
-fi
+# also when everything is solid: the terminal may have a ground of its own, and one that is open keeps the ground it began with. Where nobody asks for blur it costs nothing
+want kwinrc Plugins ${effect}Enabled true
+want kwinrc $group BlurStrength ${blur[0]}; want kwinrc $group NoiseStrength ${blur[1]}; want kwinrc $group Saturation ${blur[2]}
 if [ -e $plugins/styles/darkly6.so ]; then
   [ -n "$(kreadconfig6 --file darklyrc --group Common --key FloatingTitlebar)" ] || { want darklyrc Common FloatingTitlebar false; want darklyrc Style FloatingTitlebar false; }      # in one piece with the window
   for k in DolphinView DolphinSidebar ToolBar MenuBar TabBar Menu; do want darklyrc Style ${k}Opacity $((100 - share)); done
