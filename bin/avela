@@ -1,5 +1,5 @@
 #!/bin/bash
-# avela status | avela bar full|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings | avela shell on|off|status
+# avela status | avela bar full|away|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings | avela shell on|off|status
 # avela look save FILE | open FILE | back
 # avela on      after "Back to my old desktop"
 # avela color auto [n] | palette [hex] | custom [hex] | status
@@ -9,12 +9,29 @@ get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
 put() { kwriteconfig6 --file "$C" --group UI --key "$1" "$2"; }
 plasma() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1" >/dev/null; }
 once() { mkdir -p ~/.local/state/avela; exec 9>~/.local/state/avela/switch.lock; flock -w 10 9; }   # one change at a time (avelarc.lock is taken by KConfig itself)
+# Avela's own shell draws this desktop: its choices lie in a file of its own, which it follows by itself
+ours() { local a=${AVELA_DIR:-$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/avela/dir" 2>/dev/null)}; [ -n "$a" ] && { [ -n "${AVELA_WINDOW:-}" ] || "$a/session/shell.sh" mine; }; }
+choice() { python3 -I - "$@" <<'P'
+import json, os, sys
+f = os.path.realpath(os.path.expanduser('~/.config/avela-shell.json')); a = sys.argv[1:]
+try:
+    with open(f) as o: d = json.load(o)
+except FileNotFoundError: d = {}
+except ValueError: sys.exit('avela: ' + f + ' can not be read')
+if a[0] == 'status':
+    print(json.dumps({**{k: d.get(k, v) for k, v in (('bar', 'full'), ('dock', 'away'), ('weather', 'off'))}, 'night': a[1]}, separators=(',', ':'))); sys.exit()
+d[a[0]] = a[1]
+with open(f + '.new', 'w') as o: json.dump(d, o, indent=4)
+os.replace(f + '.new', f)
+P
+}
 top='var p=panels().filter(p=>p.location=="top")[0]; if(p){'
 
 bar() {
   put Bar "$1"
   case $1 in
     full) plasma "$top p.hiding='none'; p.alignment='center'; p.lengthMode='fill' }" ;;
+    away) plasma "$top p.hiding='dodgewindows'; p.alignment='center'; p.lengthMode='fill' }" ;;
     hidden) plasma "$top p.hiding='autohide'; p.alignment='center'; p.lengthMode='fill' }" ;;
   esac
 }
@@ -26,10 +43,14 @@ dock() {
   plasma "panels().filter(p=>p.location=='bottom'&&p.widgets().some(w=>w.type=='avela.launchpad'||w.type=='avela.trash')).forEach(p=>{p.hiding='$h'})"
 }
 
+if ours; then case "$1 $2" in
+"dock always"|"dock away"|"dock hidden"|"bar full"|"bar away"|"bar hidden"|"weather off"|"weather snow"|"weather rain") once; choice "$1" "$2"; exit ;;
+"status ") choice status "$(kreadconfig6 --file kwinrc --group NightColor --key Active --default false)"; exit ;;
+esac; fi
 case "$1 $2" in
 "pet "*) shift; a=$(dirname "$(dirname "$(readlink -f "$0")")"); exec python3 -I "$a/terminal/pet.py" "$@" ;;
 "dock always"|"dock away"|"dock hidden") once; dock "$2" ;;
-"bar full"|"bar hidden") once; bar "$2" ;;
+"bar full"|"bar away"|"bar hidden") once; bar "$2" ;;
 "weather off") once; put Weather off; systemctl --user disable --now avela-weather.service 2>/dev/null ;;
 "weather snow"|"weather rain") once; put Weather "$2"; systemctl --user enable avela-weather.service 2>/dev/null; systemctl --user restart avela-weather.service ;;
 "weather run") w=$(get Weather snow); exec /usr/bin/qml6 $D/Weather.qml -- "$w" ;;
@@ -51,5 +72,5 @@ case "$1 $2" in
   fi
   exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
 "exe "*) d=$(dirname "$(dirname "$(readlink -f "$0")")"); AVELA_FILE=$(realpath -- "$2") exec quickshell -p "$d/desktop/exe.qml" ;;      # a program for Windows was opened
-*) echo "avela status | bar full|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | look save|open|back | settings | shell on|off|status | pet" >&2; exit 1 ;;
+*) echo "avela status | bar full|away|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | look save|open|back | settings | shell on|off|status | pet" >&2; exit 1 ;;
 esac

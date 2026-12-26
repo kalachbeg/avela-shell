@@ -7,23 +7,19 @@
 </p>
 
 <p align="center">
-  <b>🥑 Et færdigt KDE Plasma-skrivebord med én kommando, i den farve du kan lide.</b>
+  <b>Et færdigt skrivebord med én kommando, i den farve du kan lide.</b>
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=flat-square&amp;labelColor=1b1a26">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-1f9d55?style=flat-square&amp;labelColor=1b1a26"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=flat-square&amp;labelColor=1b1a26"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst, en terminal og sne foran baggrunden" width="100%">
-  <br><sub>Et rigtigt skrivebord, som det bruges hver dag.</sub>
-</p>
-
-<p align="center">
+  <a href="#look"><kbd>&nbsp;Billeder&nbsp;</kbd></a>&nbsp;
   <a href="#install"><kbd>&nbsp;Installation&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Rundtur&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
@@ -32,7 +28,55 @@
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
 </p>
 
-<br>
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
+  <br><sub>Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
+</p>
+
+<a id="look"></a>
+
+## Tag et kig
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Menuen i bjælken med grafer, temperaturer og programmer" width="100%"><br>
+<b>Menuen bag logoet</b><br>
+Klik på logoet i bjælken, og se, hvordan computeren har det, med grafer, temperaturer og programmer.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-calendar.png" alt="Kalender med vejr, noter og notifikationer" width="100%"><br>
+<b>Kalender</b><br>
+Klik på uret, og se vejret, dine planer, noter og notifikationer.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-launchpad.png" alt="Launchpad i Avela-sessionen" width="100%"><br>
+<b>Launchpad</b><br>
+Tryk på Super, og få alle programmer og ét søgefelt.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
+<b>Indstillinger</b><br>
+Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%"><br>
+<b>Seks ikonpakker</b><br>
+Farverig, lys, mørk, glas, papir og fin streg, hvor næsten 300 programmer og spil er tegnet til dem.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/pointers.png" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%"><br>
+<b>Tolv musemarkører</b><br>
+Fra enkel sort og hvid til en bi, en mariehøne og en raket.
+</td>
+</tr>
+</table>
+
+## Hvad Avela er
 
 Et flot Linux-skrivebord plejer at koste en uge med temaer, ikonpakker og
 konfigurationsfiler, der ikke passer sammen. Avela Shell klarer det på én gang: toplinje, dock,
@@ -50,19 +94,6 @@ Du kan bruge det på to måder, og du kan godt have begge:
 | **Hvem styrer vinduerne?** | KWin, som altid | KWin, som altid |
 | **Hvor langt er det?** | her er det bedst at begynde | eksperimentelt, og her sker det nye |
 | | [Installation](#install) | [Se nærmere](#session) |
-
-## Hvor Avela er på vej hen
-
-Avela er på vej til at blive et selvstændigt skrivebord, som man kender på dets eget navn. To ting betyder mest:
-
-- **Linux gjort enkelt.** Alt kan klares med en knap i indstillingerne, forklaret i almindelige ord. Findes der en kommando, der gør det samme, står den ved siden af til dem, der vil lære den.
-- **Et let skift fra Windows eller et andet system.** Installationen skal være nogle få klare spørgsmål, og den første dag skal du kunne finde rundt uden at slå noget op.
-
-I dag står det på KDE Plasma. KWin, KDE's vindueshåndtering, bliver: den er moden, god til spil og skærme, og der er ingen grund til at bygge den igen. Det, man ser og rører ved omkring den, bliver Avelas eget, stykke for stykke. Meget af det er der allerede, noget er stadig på vej.
-
-**Kom og byg det sammen med os.** [Her er der mest brug for hjælp](#contributing).
-
----
 
 <a id="install"></a>
 
@@ -128,10 +159,6 @@ Sådan er Avela på dit Plasma:
 
 **Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Musemarkøren findes i tolv udgaver: en med et blad i din farve, sort, hvid og klart glas, og for sjov en bi, en sommerfugl, en mariehøne, en pote, en avocado, et snefnug, en raket og et papirfly. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
 
-<p align="center">
-  <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
-</p>
-
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
 <a id="session"></a>
@@ -143,36 +170,7 @@ Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: 
 > [!WARNING]
 > Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen er i brug på én rigtig computer, slået til i en kørende Plasma-session. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
 
-<p align="center">
-  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
-</p>
-
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-system.png" alt="Menuen i bjælken med grafer, temperaturer og programmer" width="100%"><br>
-<b>Menuen bag logoet</b><br>
-Klik på logoet i bjælken, og se, hvordan computeren har det, med grafer, temperaturer og programmer.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-calendar.png" alt="Kalender med vejr, noter og notifikationer" width="100%"><br>
-<b>Kalender</b><br>
-Klik på uret, og se vejret, dine planer, noter og notifikationer.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-launchpad.png" alt="Launchpad i Avela-sessionen" width="100%"><br>
-<b>Launchpad</b><br>
-Tryk på Super, og få alle programmer og ét søgefelt.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
-<b>Indstillinger</b><br>
-Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
-</td>
-</tr>
-</table>
+Billederne er [øverst på siden](#look).
 
 **Hver dag**
 
@@ -269,7 +267,7 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | Kommando | Virkning |
 | :-- | :-- |
 | <code>avela settings</code> | åbner indstillingerne |
-| <code>avela bar full&#124;hidden</code> | toplinje: altid synlig eller skjult, til du skal bruge den |
+| <code>avela bar full&#124;away&#124;hidden</code> | toplinje: altid synlig, væk mens et vindue fylder skærmen, eller skjult, til du skal bruge den |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
@@ -278,7 +276,7 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 
-Kommandoerne til toplinje, dock og vejr gælder Avela på dit Plasma; på det selvstændige skrivebord ligger de kun i indstillingerne. Hvis terminalen ikke finder `avela`, så brug `~/.local/bin/avela`.
+Hvis terminalen ikke finder `avela`, så brug `~/.local/bin/avela`.
 
 <a id="safety"></a>
 
@@ -363,6 +361,17 @@ Better Blur DX skal bygges igen til hver ny Plasma-version. Geninstaller med <co
 Dansk, engelsk og tyrkisk. Et nyt sprog er en kolonne mere i <code>shell/I18n.js</code>.
 </details>
 
+## Hvor Avela er på vej hen
+
+Avela er på vej til at blive et selvstændigt skrivebord, som man kender på dets eget navn. To ting betyder mest:
+
+- **Linux gjort enkelt.** Alt kan klares med en knap i indstillingerne, forklaret i almindelige ord. Findes der en kommando, der gør det samme, står den ved siden af til dem, der vil lære den.
+- **Et let skift fra Windows eller et andet system.** Installationen skal være nogle få klare spørgsmål, og den første dag skal du kunne finde rundt uden at slå noget op.
+
+I dag står det på KDE Plasma. KWin, KDE's vindueshåndtering, bliver: den er moden, god til spil og skærme, og der er ingen grund til at bygge den igen. Det, man ser og rører ved omkring den, bliver Avelas eget, stykke for stykke. Meget af det er der allerede, noget er stadig på vej.
+
+**Kom og byg det sammen med os.** [Her er der mest brug for hjælp](#contributing).
+
 <a id="contributing"></a>
 
 ## Vær med
@@ -376,6 +385,8 @@ Avela er stadig ungt, så én person kan gøre en stor forskel. Det her hjælper
 - **Du taler et andet sprog:** en oversættelse er en kolonne med ord.
 - **Du tegner eller designer:** ikoner, baggrunde og idéer til at gøre noget enklere.
 - **Du skriver QML, Python eller shell:** vælg en åben sag, eller kom med din egen idé.
+
+**Her kan du begynde**
 
 - [Meld et problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Foreslå noget](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
