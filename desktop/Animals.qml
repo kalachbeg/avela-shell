@@ -23,6 +23,7 @@ Singleton {
     function set(key, value) { store[key] = value; file.writeAdapter() }
     function turn(place, id) { const l = root[place]; set(place, l.includes(id) ? l.filter(x => x !== id) : [...l, id].slice(-most)) }
     function sheet(id) { return "file://" + Prefs.folder + "/assets/pets/" + id + ".png" }
+    function sharp(w, h, dots) { return Qt.size(Math.round(w * dots), Math.round(h * dots)) }      // a sheet is read in the size it is shown at: crisp, and small in memory
     // one clock for all that moves of them, sixteen steps a second: five animals cost the pictures of one. Without anybody listening it stands still.
     property int ears: 0
     signal tick()

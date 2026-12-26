@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 
 // What an animal plays with. It only moves after a push, and rolls until it lies still.
 Item {
@@ -15,8 +16,8 @@ Item {
     property bool flap: false
     property real tail: 0            // the thread of the wool lies from here
     readonly property real middle: x + 6 * k
-    readonly property bool rolls: kind === "wool" || kind === "ball" || kind === "snow"
-    readonly property int frame: kind === "wings" ? flap ? 9 : 8 : kind === "carrot" ? 4 + Math.min(3, bites) : ["wool", "ball", "snow", "apple"].indexOf(kind)
+    readonly property int roll: ((Math.round(turn / (4.2 * k)) % 8) + 8) % 8      // eight pictures for once around, so that the light stays where it is
+    readonly property int frame: kind === "wings" ? lift > 0 ? flap ? 24 : 22 : 23 : kind === "carrot" ? 18 + Math.min(3, bites) : kind === "wool" ? roll : kind === "ball" ? 8 + roll : kind === "snow" ? 16 : 17
     signal thrown()
     width: 14 * k; height: 14 * k; visible: to - from > 60 * k && bites < 4
     function any(a, b) { return a + Math.random() * (b - a) }
@@ -39,12 +40,10 @@ Item {
             if (toy.kind === "wings" && ++toy.beat % 2) { toy.flap = !toy.flap; toy.lift = Math.max(0, toy.lift - toy.k * (toy.v ? .1 : .5)) }
         }
     }
-    Rectangle { visible: toy.kind === "wool" && Math.abs(toy.tail - toy.middle) > 5 * toy.k; color: "#b8436a"; height: toy.k; y: 12 * toy.k; x: Math.min(0, toy.tail - toy.middle) + 6 * toy.k; width: Math.abs(toy.tail - toy.middle) }
+    Rectangle { visible: toy.kind === "wool" && Math.abs(toy.tail - toy.middle) > 5 * toy.k; color: "#d2587f"; height: Math.max(1, toy.k * .6); radius: height / 2; y: 12.3 * toy.k; x: Math.min(0, toy.tail - toy.middle) + 6 * toy.k; width: Math.abs(toy.tail - toy.middle) }
     Item {
-        width: toy.width; height: toy.height; y: -toy.lift; clip: true
-        // a ball turns around its own middle, which is not the middle of the picture
-        transform: Rotation { origin { x: 6 * toy.k; y: 8 * toy.k } angle: toy.rolls ? Math.round(toy.turn / (6 * toy.k)) * 90 : 0 }
-        Image { x: -toy.frame * toy.width; width: toy.width * 13; height: toy.height; source: Animals.sheet("toys"); smooth: false }
+        x: Math.round(toy.x) - toy.x; width: toy.width; height: toy.height; y: -toy.lift; clip: true
+        Image { x: -toy.frame * toy.width; width: toy.width * 29; height: toy.height; source: Animals.sheet("toys"); sourceSize: Animals.sharp(width, height, Screen.devicePixelRatio) }
     }
     MouseArea { x: 0; y: 2 * toy.k; width: 12 * toy.k; height: 12 * toy.k; enabled: toy.bites < 4; cursorShape: Qt.PointingHandCursor; onClicked: e => { toy.hit(e.x < width / 2 ? 1 : -1, toy.kind === "carrot" || toy.kind === "apple" ? 1.5 : 6); if (toy.kind === "wings") toy.lift = 12 * toy.k; toy.thrown() } }
 }
