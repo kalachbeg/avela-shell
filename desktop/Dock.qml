@@ -13,6 +13,7 @@ PanelWindow {
     readonly property bool full: Windows.filled(screen)
     readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
     readonly property bool away: free && !held && !peek.visible
+    readonly property rect ledge: away ? Qt.rect(0, 0, 0, 0) : Qt.rect(start - 10, screen.height - 60, end - start + 20, 52)      // on the screen, for the rain
     property bool held: false
     HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
     Timer { id: late; interval: 350; onTriggered: dock.held = false }

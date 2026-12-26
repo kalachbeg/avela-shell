@@ -27,7 +27,7 @@ PlasmoidItem {
                     Rectangle {
                         id: dot; anchors.centerIn: parent
                         width: cell.on ? 26 : 8; height: 8; radius: 4; antialiasing: true
-                        color: cell.on ? Kirigami.Theme.focusColor : ma.containsMouse ? "#e4dacd" : "#968877"
+                        color: cell.on ? Kirigami.Theme.focusColor : ma.containsMouse ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, .55)
                         Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                         Behavior on color { ColorAnimation { duration: 180 } }
                     }

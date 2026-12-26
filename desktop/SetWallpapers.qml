@@ -18,8 +18,7 @@ Item {
     property int row: -1      // where the keyboard is
     property int col: 0
     function show() {}
-    function pick(f) { if (f === Picture.file) return; Prefs.set("wallpaper", f); if (Colours.st.mode === "auto") follow.restart() }
-    Timer { id: follow; interval: 300; onTriggered: Colours.choose("auto", "", {}) }      // the colours come from the new picture
+    function pick(f) { if (f === Picture.file) return; Prefs.set("wallpaper", f) }      // the shell sees it and has the colours follow
     Component.onCompleted: Colours.refresh()
     function step(dx, dy) {
         if (row < 0) { row = 1; col = 0; view.positionViewAtIndex(1, ListView.Contain); return }
@@ -58,7 +57,7 @@ Item {
                         SetPill { Layout.topMargin: 10; text: T.tr("Choose a file"); onHit: ask.open() }
                     }
                 }
-                SetCard { SetLine { icon: "preferences-desktop-color"; text: T.tr("Colours from the wallpaper"); sub: T.tr("Bar, menus, folders and icons follow it at once."); SetSwitch { name: T.tr("Colours from the wallpaper"); usable: Colours.st.mode !== ""; on: Colours.st.mode === "auto"; onHit: Colours.choose(on ? "palette" : "auto", "", {}) } } }
+                SetCard { SetMatch {} }
                 SetLive { onChosen: f => pg.pick(f) }
             }
         }

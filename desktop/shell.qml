@@ -11,10 +11,9 @@ ShellRoot {
         Scope {
             id: screen
             required property var modelData
-            Wallpaper { screen: screen.modelData }
-            Weather { screen: screen.modelData }
+            Wallpaper { screen: screen.modelData; ledge: dock.ledge }
             TopBar { screen: screen.modelData }
-            Dock { screen: screen.modelData }
+            Dock { id: dock; screen: screen.modelData }
         }
     }
     SystemPanel {}
@@ -35,4 +34,5 @@ ShellRoot {
     BackupWatch {}
     SystemGlass {}
     Moods {}
+    Binding { target: Colours; property: "keeper"; value: true }
 }

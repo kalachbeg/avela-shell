@@ -27,7 +27,7 @@ SetCard {
                 required property var modelData
                 property bool lit: false; onLitChanged: card.lit = lit      // the search led here
                 group: T.tr("Glass"); text: modelData[1]; on: Theme.material.kind === modelData[0]; tall: Math.round(width * .5); onHit: Prefs.set("surface", modelData[0])
-                Material { id: stuff; kind: tile.modelData[0]; wish: card.clear; rough: Prefs.grain; base: Theme.base; ink: Theme.ink; soft: "#b3a99d" }
+                Material { id: stuff; kind: tile.modelData[0]; wish: card.clear; rough: Prefs.grain; base: Theme.base; ink: Theme.ink; soft: Theme.material.soft }
                 Image { id: wall; anchors.fill: parent; source: Picture.source; sourceSize: Qt.size(480, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true }
                 ClippingRectangle {      // a panel
                     id: pane; x: Math.round(parent.width * .13); y: Math.round(parent.height * .17); width: parent.width - 2 * x; height: parent.height - 2 * y; radius: 10; color: "transparent"

@@ -37,7 +37,7 @@ Item {
                         Behavior on width { Glide {} }
                         Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: 54; height: 5; radius: 2.5; color: Qt.alpha(Theme.ink, .4) }
                         Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 } width: 16; height: 15; color: Qt.alpha(Theme.ink, .28) }
-                        Rectangle { width: parent.width; height: parent.height - 18; radius: 10; color: "#12110f"; border { width: 1; color: Qt.alpha(Theme.ink, .3) }
+                        Rectangle { width: parent.width; height: parent.height - 18; radius: 10; color: Qt.darker(Theme.base, 1.4); border { width: 1; color: Qt.alpha(Theme.ink, .3) }
                             ClippingRectangle { anchors { fill: parent; margins: 4 } radius: 7; color: "transparent"; SetDesk { width: Math.max(parent.width, parent.height * 16 / 9); anchors.centerIn: parent }
                                 Rectangle { anchors.centerIn: parent; width: tag.implicitWidth + 24; height: 28; radius: 14; color: Qt.alpha(Theme.base, .88); Text { id: tag; anchors.centerIn: parent; text: SetKde.s.screens[unit.index]?.name ?? ""; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; textFormat: Text.PlainText } } } }
                     }

@@ -3,11 +3,12 @@ import Quickshell
 import Quickshell.Wayland
 
 PanelWindow {
+    property rect ledge      // where the dock is, rain falls on it
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "desktop"
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
-    color: "#1b1a19"
+    color: Theme.base
     id: win      // KWin takes it for the desktop by its namespace, so "show desktop" keeps it
     // the desktop takes the keyboard only when it is clicked, not by appearing
     property bool there: false
@@ -23,4 +24,5 @@ PanelWindow {
     Sample { source: pic.status === Image.Ready && Theme.sheer ? pic.source : ""; aspect: win.width / win.height; onRead: m => Behind.keep(win.screen, m) }
     LiveWall { anchors.fill: parent; picture: pic; screen: win.screen }
     DeskIcons { id: icons; anchors.fill: parent; screen: win.screen }
+    Weather { anchors.fill: parent; screen: win.screen; picture: pic.source; ledge: win.ledge }
 }
