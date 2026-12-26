@@ -41,7 +41,7 @@ PanelWindow {
             e.accepted = true
         }
         Joined {
-            id: board
+            id: board; color: pop.tone
             // on a small screen everything on the board gets smaller
             readonly property real fit: Math.min(1, (win.width - 16) / 1044, (win.height - y - 8) / 656)
             x: Math.round((win.width - width) / 2); y: pop.edge + 12; width: Math.round(1044 * fit); height: Math.round(656 * fit)
@@ -116,7 +116,7 @@ PanelWindow {
                         Column {
                             anchors { left: bell.right; leftMargin: 11; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             Text { width: parent.width; text: T.tr("Do not disturb"); color: quiet.on ? Theme.dark : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                            Text { width: parent.width; text: quiet.on ? T.tr("On") : T.tr("Off"); color: quiet.on ? "#3b3027" : Theme.dim; font.pixelSize: 11; elide: Text.ElideRight }
+                            Text { width: parent.width; text: quiet.on ? T.tr("On") : T.tr("Off"); color: quiet.on ? Qt.alpha(Theme.dark, .8) : Theme.dim; font.pixelSize: 11; elide: Text.ElideRight }
                         }
                         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: quiet.press() }
                     }

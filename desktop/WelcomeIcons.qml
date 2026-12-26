@@ -12,7 +12,7 @@ Item {
     property int across: 2      // pictures side by side, and their size where there is room for it
     property int size: 62
     // The drawings wait in shades of brown, the colour engine turns them. This does the same for the pictures here.
-    readonly property color tone: st.parts?.folders ?? (Qt.colorEqual(st.accent || "#c6c452", "#c6c452") ? "#9cb44a" : st.accent)
+    readonly property color tone: st.parts?.folders ?? (Qt.colorEqual(st.accent || "#c6c452", "#c6c452") ? "#9cb44a" : st.follow?.folders ?? st.accent)
     readonly property var browns: /#(a88560|b28d66|866a4d|ad8a65|86694d|c4a27c|5f4a37|d3b492|ba9976|d1b08d|b08b63|b99773|c3a788|cba781|c0a281)/gi
     function toned(svg) {
         const from = Qt.color("#d3b492"), k = Math.min(1.75, tone.hslSaturation / from.hslSaturation), l = Math.max(-.2, Math.min(.12, (tone.hslLightness - from.hslLightness) * .7))
@@ -36,14 +36,13 @@ Item {
             Grid {
                 anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 50 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
-                    model: ["places/scalable/folder", "apps/scalable/utilities-terminal", "mimes/scalable/image-x-generic", "places/scalable/user-trash"]
+                    model: ["places/scalable/folder", "apps/scalable/" + (one.modelData[0] === "matte" ? "org.gnome.Terminal" : "utilities-terminal"), "mimes/scalable/image-x-generic", "places/scalable/user-trash"]
                     Image {
                         id: pic
                         required property string modelData
-                        readonly property bool raw: one.modelData[0] !== "matte"
                         width: one.fit; height: one.fit; sourceSize: Qt.size(124, 124); mipmap: true; asynchronous: true; retainWhileLoading: true
-                        source: { const t = file.text(); return t ? "data:image/svg+xml;utf8," + encodeURIComponent(raw ? f.toned(t) : t) : "" }
-                        FileView { id: file; printErrors: false; path: pic.raw ? `${Theme.home}/.local/share/avela/icons/styles/${one.modelData[0]}/masters/${pic.modelData}.svg` : `${Theme.home}/.local/share/icons/Avela/${pic.modelData}.svg`; watchChanges: !pic.raw; onFileChanged: reload() }
+                        source: { const t = file.text(); return t ? "data:image/svg+xml;utf8," + encodeURIComponent(f.toned(t)) : "" }
+                        FileView { id: file; printErrors: false; path: `${Theme.home}/.local/share/avela/icons/${one.modelData[0] === "matte" ? "" : `styles/${one.modelData[0]}/`}masters/${pic.modelData}.svg` }
                     }
                 }
             }

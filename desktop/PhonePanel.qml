@@ -52,7 +52,7 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Item { id: keys; focus: true; Keys.onEscapePressed: Ui.close(); Keys.onLeftPressed: win.back() }
     Joined {
-        id: box
+        id: box; color: pop.tone
         x: win.width - width - 8; y: pop.edge + 12; width: 388; height: col.implicitHeight + 44
         edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
         MouseArea { anchors.fill: parent }

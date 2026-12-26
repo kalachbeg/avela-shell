@@ -1,17 +1,19 @@
 #!/bin/bash
 # Remove Avela and bring back the panels and the look from before it. Installed packages stay.
 #   ./uninstall.sh --login   only bring back the login screen from before; works from a text console too
+#   ./uninstall.sh --login-picture   only take your wallpaper off KDE's login screen
 #   ./uninstall.sh --session   only Avela as a desktop of its own; works from a text console too
 #   ./uninstall.sh --updates   only the part that installs updates
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
-case " $* " in *" --login "*) exec lib/login.sh off "$@" ;; *" --session "*) exec lib/session.sh off "$@" ;; *" --updates "*) exec lib/updates.sh off "$@" ;; esac
+case " $* " in *" --login "*|*" --login-picture "*) exec lib/login.sh off "$@" ;; *" --session "*) exec lib/session.sh off "$@" ;; *" --updates "*) exec lib/updates.sh off "$@" ;; esac
 . lib/common.sh || exit 1
 script 'print(1)' >/dev/null 2>&1 || { echo "Log in to Plasma first, so that your old look can be restored." >&2; exit 1; }
 if [ -x "$app/bin/avela" ]; then "$app/bin/avela" weather off; fi
 systemctl --user disable --now avela-color.path avela-weather.service avela-sound@eq.service avela-sound@mic.service 2>/dev/null
 
 [ ! -e "$state/motion.tsv" ] || session/motion.sh off
+[ ! -e "$state/glass.tsv" ] || session/glass.sh off
 scheme=$(saved_value kdeglobals ColorScheme); icons=$(saved_value kdeglobals Theme); theme=$(saved_value plasmarc name)
 plasma-apply-colorscheme "${scheme:-BreezeLight}" >/dev/null; plasma-apply-desktoptheme "${theme:-default}" >/dev/null; set_icons "${icons:-breeze}"
 [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" = Avela-cursors ] && { cursor=$(saved_value kcminputrc cursorTheme); plasma-apply-cursortheme "${cursor:-breeze_cursors}" >/dev/null; }
@@ -32,7 +34,7 @@ if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors";
 for n in launcher launchpad controlpanel trash desktops windowtitle load; do rm -rf "${data:?}/plasma/plasmoids/avela.$n"; done
 rm -f "$HOME/.local/bin/avela" "$HOME"/.config/systemd/user/avela-{color.path,color.service,weather.service,sound@.service} "$HOME"/.config/{avelarc,avela-color.json}
 rm -f "$data"/applications/{avela-settings,local.avela.qml}.desktop "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
-forget_files
+forget_files; forget_colours
 systemctl --user daemon-reload; kbuildsycoca6 >/dev/null 2>&1
 if [ $again = 1 ]; then systemctl --user start plasma-plasmashell; echo "Your last Avela panels are in ~/.config/avela-panels.bak"; fi
 echo "Avela is removed."

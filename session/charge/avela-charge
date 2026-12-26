@@ -1,11 +1,14 @@
 #!/usr/bin/python3 -I
 """How full are the mouse, keyboard and headset that talk to their own USB receiver? Linux does not tell, so this asks the receivers it knows, and only for that.
 Runs as a service (root, because of /dev/hidraw*), started when such a receiver is there, ends when it is gone. Everyone may read the answer:
-/run/avela-charge/state.json   [{"kind": "mouse" | "keyboard" | "headset", "name", "charge": 0-100, "charging": bool}]
+/run/avela-charge/state.json   [{"kind": "mouse" | "keyboard" | "headset", "name", "charge": 0-100, "charging": bool, "off": bool}]
+                               off: the receiver is there, but the device is switched off
 The questions are fixed below and none of them changes a setting. How they look was learnt from G-Helper and OpenLinkHub."""
 import glob, json, os, select, sys, time
 
-EVERY, KEEP = 300, 3600        # seconds between two questions; a device that sleeps keeps its last answer this long
+EVERY, SOON, QUICK, KEEP = 60, 5, 3, 600        # seconds between two questions; for one that is silent; on its cable, and for headsets, which are switched on and off all the time; a mouse or keyboard that sleeps keeps its last answer this long
+SELDOM, REST = 300, 1        # for a silent one that tells by itself when it is back; nobody is asked more often than this, whatever is plugged in and out
+def clock(): return time.clock_gettime(time.CLOCK_BOOTTIME)      # goes on while the computer sleeps, so everything is asked anew after that
 def packet(*b, n=64): return bytes(b) + bytes(n - len(b))
 def percent(n): return n if 0 < n <= 100 else None
 
@@ -20,15 +23,17 @@ def ask(fd, question, fits, wait=1.0):
                 if len(r) >= 16 and fits(r): return r
     except OSError: pass
     return None
-def asus(fd, report, what): return ask(fd, packet(report, 0x12, what), lambda r: r[0] == report and r[1] == 0x12 and r[2] == what)
+AWAY = b'\xff\xaa'      # the receiver answers alone: the device is off or asleep
+def asus(fd, report, what): return ask(fd, packet(report, 0x12, what), lambda r: r[0] == report and (r[1] == 0x12 and r[2] == what or r[1:3] == AWAY))
 def asus_headset(fd):
     a = asus(fd, 0xcc, 7)
+    if a and (a[6] == 0 or AWAY in (a[1:3], a[5:7])): return 0, False      # switched off
     if not a or not percent(a[6]): return None
     b = asus(fd, 0xcc, 8)
     return percent(a[6]), bool(b) and b[5] == 2
 def asus_mouse(fd):
     a = asus(fd, 3, 7)
-    return (percent(a[5]), a[10] > 0) if a and percent(a[5]) else None
+    return (percent(a[5]), a[10] > 0) if a and a[1] == 0x12 and percent(a[5]) else None
 def corsair(fd):
     def get(what): return ask(fd, packet(0, 9, 2, what, n=65), lambda r: r[0] == 1 and r[1] == 2 and r[2] == 0)
     a = get(0x0f); full = percent((a[3] | a[4] << 8) // 10) if a else None
@@ -40,31 +45,73 @@ def corsair(fd):
 KNOWN = {(0x0b05, 0x1b84, 3): [('headset', 'ROG Pelta', asus_headset)],
          (0x0b05, 0x1ace, 2): [('mouse', 'ROG', asus_mouse)],
          (0x1b1c, 0x2b07, 1): [('keyboard', 'Corsair K65 Plus', corsair)]}
+# where a device tells by itself, and how that begins: a new level, on or off its cable, back from sleep. Only these are looked at.
+TELLS = {(0x1b1c, 0x2b07, 2): ('keyboard', (b'\x01\x01\x0f', b'\x01\x01\x10', b'\x00\x01\x36\x00\x02'))}
 
-def receivers():
+def channels():
     for h in sorted(glob.glob('/sys/class/hidraw/hidraw*')):
         try:
             with open(h + '/device/uevent') as f: ident = next(l for l in f if l.startswith('HID_ID=')).strip()[7:].split(':')
             with open(os.path.realpath(h + '/device') + '/../bInterfaceNumber') as f: part = int(f.read(), 16)
             key = int(ident[1], 16), int(ident[2], 16), part
         except (OSError, StopIteration, ValueError, IndexError): continue
-        for d in KNOWN.get(key, []): yield '/dev/' + os.path.basename(h), d
+        yield '/dev/' + os.path.basename(h), key
+def receivers():
+    for node, key in channels():
+        for d in KNOWN.get(key, []): yield node, d
+
+class Ears:
+    """the channels on which devices tell by themselves"""
+    def __init__(self): self.open = {}
+    def find(self):
+        there = {node: TELLS[key] for node, key in channels() if key in TELLS}
+        for node in set(self.open) - set(there): os.close(self.open.pop(node)[0])
+        for node in set(there) - set(self.open):
+            try: self.open[node] = os.open(node, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC), *there[node]
+            except OSError: pass
+    def kinds(self): return {kind for _, kind, _ in self.open.values()}
+    def wait(self, seconds):
+        """the kinds that told something, at the latest after so many seconds"""
+        told = set(); ready = select.select([fd for fd, *_ in self.open.values()], [], [], seconds)[0]
+        for node, (fd, kind, signs) in list(self.open.items()):
+            if fd not in ready: continue
+            try:
+                while select.select([fd], [], [], 0)[0]:
+                    r = os.read(fd, 256)
+                    if not r: raise OSError
+                    if r.startswith(signs): told.add(kind)
+            except OSError: os.close(fd); del self.open[node]      # unplugged
+        return told
 
 def main():
-    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, none = {}, 0
-    while none < 3:
-        there = list(receivers()); none = 0 if there else none + 1; now = time.monotonic()
-        for node, (kind, name, how) in there:
-            try: fd = os.open(node, os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
-            except OSError: continue
+    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, asked, none, text, ears = {}, {}, {}, {}, 0, None, Ears()
+    while none < 6:
+        there = {(node, d[0]): d for node, d in receivers()}; none = 0 if there else none + 1; ears.find()
+        for d in (last, due, tries, asked):
+            for k in set(d) - set(there): del d[k]
+        for k, (kind, name, how) in there.items():
+            if clock() < due.get(k, 0): continue
+            try: fd = os.open(k[0], os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
+            except OSError: due[k] = clock() + SOON; continue
             try: r = how(fd)
             finally: os.close(fd)
-            if r: last[node, kind] = now, dict(kind=kind, name=name, charge=r[0], charging=r[1])
-        here = {(node, d[0]) for node, d in there}
-        last = {k: v for k, v in last.items() if k in here and now - v[0] < KEEP}
-        new = os.path.join(folder, '.new')
-        with open(new, 'w') as f: json.dump([v[1] for v in last.values()], f)
-        os.chmod(new, 0o644); os.replace(new, os.path.join(folder, 'state.json'))
+            asked[k] = clock(); gone = bool(r) and not r[0]
+            tries[k] = 0 if r and not gone else tries.get(k, 0) + 1
+            if gone and tries[k] == 1 and k in last: due[k] = clock() + REST; continue      # a hole in the radio is not the switch: asked once more
+            if r: last[k] = clock(), dict(kind=kind, name=name, charge=r[0], charging=r[1], off=r[0] == 0)
+            own = kind in ears.kinds()
+            if r and (r[1] or kind == 'headset'): pause = QUICK
+            elif r: pause = EVERY
+            else: pause = SELDOM if own and tries[k] > 3 else SOON
+            due[k] = clock() + pause
+        last = {k: v for k, v in last.items() if clock() - v[0] < KEEP}
+        new = json.dumps([v[1] for v in last.values()])
+        if new != text:
+            text = new; at = os.path.join(folder, '.new')
+            with open(at, 'w') as f: f.write(new)
+            os.chmod(at, 0o644); os.replace(at, os.path.join(folder, 'state.json'))
         if '--once' in sys.argv: return
-        time.sleep(EVERY if there else 10)
+        told = ears.wait(max(.1, min([5, *(d - clock() for d in due.values())])))      # new receivers are found within five seconds
+        for k in due:
+            if k[1] in told: due[k] = min(due[k], asked.get(k, 0) + REST)
 if __name__ == '__main__': main()

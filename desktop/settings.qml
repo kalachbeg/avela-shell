@@ -5,8 +5,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Widgets
 import "I18n.js" as T
+import "Everyday.js" as Everyday
 
 // The settings of Avela as a shell of its own. AVELA_PAGE=sound opens it on that page.
 ShellRoot {
@@ -35,7 +37,7 @@ ShellRoot {
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
         ...["Volume of each program", "Equaliser", "Quiet microphone"].map(t => [T.tr(t), "sound"]),
-        ...["Colours", "Surfaces", "Noisy glass", ...(Prefs.surface === "plain" ? [] : ["Transparency"]), ...(Prefs.surface === "noisy" ? ["Grain"] : []), "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper", "Moving wallpaper", "Living pictures", "Your own video"].map(t => [T.tr(t), "wallpaper"]),
+        ...["Colours", "Glass", ...(Prefs.surface === "plain" ? [] : ["See-through", "Transparency"]), "Icon style", "Start button", "Match the wallpaper", "Fine tuning", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Moving wallpaper", "Living pictures", "Your own video"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Icons on the desktop"), "desktop"], [T.tr("Copy text from the screen"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
         ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Mascot", "Reacts to the day", "Avocado on the dock"].map(t => [T.tr(t), "desktop"]),
@@ -44,16 +46,15 @@ ShellRoot {
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
     readonly property var moreWords: [...["No sound", "No internet", "Bluetooth does not work", "The picture is wrong", "The printer does not print", "The disk is full", "The computer is slow", "A program closes by itself", "Help"].map(t => [T.tr(t), "doctor"]),
         ...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"],
-        ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Start by themselves"].map(t => [T.tr(t), "power"]),
+        ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Battery of wireless devices", "Start by themselves"].map(t => [T.tr(t), "power"]),
         ...["Remove programs", "Left behind"].map(t => [T.tr(t), "software"]), ...["Graphics driver", "Films and music", "Games from Steam", "Emoji", "Asian fonts", "Flathub"].map(t => [T.tr(t), "ready"]),
         ...["Where the backup goes", "What stays out", "Older backups", "Older versions of a file", "Remind me", "Start when the disk is plugged in", "Remove old backups"].map(t => [T.tr(t), "backup"]), ...["Go back", "Look for updates by itself"].map(t => [T.tr(t), "updates"])]
     property string want: (Quickshell.env("AVELA_PAGE") ?? "").split("/").slice(1).join("/")      // software/ID opens that program
     property int page: Math.max(0, pages.findIndex(p => p[0] === (Quickshell.env("AVELA_PAGE") ?? "").split("/")[0]))
-    function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }      // Turkish i
     readonly property var found: {
-        const t = fold(q.text.trim()); if (!t) return []
-        const rank = w => fold(w[0]).startsWith(t) ? 0 : 1
-        return [...words, ...moreWords].filter(w => fold(w[0]).includes(t)).sort((a, b) => rank(a) - rank(b))
+        const t = Everyday.tight(q.text); if (!t) return []
+        const name = w => Everyday.tight(w[0]), hit = [...words, ...moreWords].filter(w => name(w).includes(t)).sort((a, b) => name(b).startsWith(t) - name(a).startsWith(t))
+        return [...hit, ...Everyday.pages(q.text).map(p => pages.find(x => x[0] === p)).filter(p => p && !hit.some(w => w[0] === p[2])).map(p => [p[2], p[0]])]
     }
     onFoundChanged: at = 0
     property int at: 0      // the one Enter opens
@@ -62,6 +63,9 @@ ShellRoot {
         q.text = ""; want = rest.join("/"); page = i; hunt.stop(); if (want && place.item?.want !== undefined) place.item.want = want
         if (text && text !== pages[i][2]) { hunt.text = text; hunt.tries = 40; hunt.start() }
     }
+
+    // the list at the left shows where you are
+    onPageChanged: Qt.callLater(() => rows.itemAt(page)?.sight())
 
     // ---- a found setting is brought into sight and lit for a moment
     function seek(item, ok) { for (const c of item.children) { if (!c.visible) continue; if (ok(c)) return c; const r = seek(c, ok); if (r) return r } return null }
@@ -91,7 +95,7 @@ ShellRoot {
         }
     }
 
-    Component.onCompleted: { Quickshell.watchFiles = false; if (Quickshell.env("AVELA_LOOK")) { SetShared.show(Quickshell.env("AVELA_LOOK")); open("look", T.tr("Share your look")) } }      // an update of the files must not interrupt a screen change
+    Component.onCompleted: { Quickshell.watchFiles = false; Qt.callLater(() => rows.itemAt(page)?.sight()); if (Quickshell.env("AVELA_LOOK")) { SetShared.show(Quickshell.env("AVELA_LOOK")); open("look", T.tr("Share your look")) } }      // an update of the files must not interrupt a screen change
 
     // finish what was clicked, then leave
     property bool leaving: false
@@ -103,8 +107,11 @@ ShellRoot {
 
     FloatingWindow {
         id: win
-        implicitWidth: Math.min(1100, (Quickshell.screens[0]?.width ?? 1920) - 80); implicitHeight: Math.min(760, (Quickshell.screens[0]?.height ?? 1080) - 180); minimumSize: Qt.size(760, 520); title: T.tr("Settings"); color: Qt.alpha(Theme.base, 1)
+        implicitWidth: Math.min(1100, (Quickshell.screens[0]?.width ?? 1920) - 80); implicitHeight: Math.min(760, (Quickshell.screens[0]?.height ?? 1080) - 180); minimumSize: Qt.size(760, 520); title: T.tr("Settings"); color: Theme.sheer ? "transparent" : Qt.alpha(Theme.base, 1); surfaceFormat.opaque: false
+        BackgroundEffect.blurRegion: Region { width: Theme.sheer ? win.width : 0; height: win.height }
         onClosed: root.leaving = true
+        Rectangle { visible: Theme.sheer; width: side.width; height: parent.height; color: Theme.surface }      // beside the page more shows through
+        Rectangle { visible: Theme.sheer; x: side.width; width: parent.width - x; height: parent.height; color: Qt.alpha(Theme.surface, (1 + Theme.surface.a) / 2) }
         Grain { anchors.fill: parent }
         Shortcut { sequences: ["Ctrl+F"]; onActivated: { q.input.forceActiveFocus(); q.input.selectAll() } }
 
@@ -132,13 +139,15 @@ ShellRoot {
                 input.Keys.onDownPressed: root.at = Math.min(root.found.length - 1, root.at + 1); input.Keys.onUpPressed: root.at = Math.max(0, root.at - 1)
             }
             Flickable {
-                id: names; anchors { top: q.bottom; topMargin: 6; bottom: parent.bottom } x: 10; width: parent.width - 20; contentHeight: list.height + 8; clip: true; boundsBehavior: Flickable.StopAtBounds
+                id: names; onHeightChanged: rows.itemAt(root.page)?.sight()
+                anchors { top: q.bottom; topMargin: 6; bottom: parent.bottom } x: 10; width: parent.width - 20; contentHeight: list.height + 8; clip: true; boundsBehavior: Flickable.StopAtBounds
                 Column {
                     id: list; width: parent.width; spacing: 2
                     Repeater {
-                        model: root.pages
+                        id: rows; model: root.pages
                         Column {
                             id: entry
+                            function sight() { nav.sight() }
                             required property var modelData
                             required property int index
                             width: parent.width
@@ -150,7 +159,8 @@ ShellRoot {
                                 Behavior on color { Tint {} }
                                 activeFocusOnTab: true; Accessible.role: Accessible.PageTab; Accessible.name: entry.modelData[2]; Accessible.selectable: true; Accessible.selected: on; Accessible.focusable: true
                                 Accessible.onPressAction: root.open(entry.modelData[0])
-                                onActiveFocusChanged: if (activeFocus) { const y = mapToItem(names.contentItem, 0, 0).y; if (y < names.contentY + 30) names.contentY = Math.max(0, y - 30); else if (y + 46 > names.contentY + names.height) names.contentY = y + 46 - names.height }
+                                onActiveFocusChanged: if (activeFocus) sight()
+                                function sight() { const y = mapToItem(names.contentItem, 0, 0).y; if (y < names.contentY + 30) names.contentY = Math.max(0, y - 30); else if (y + 46 > names.contentY + names.height) names.contentY = y + 46 - names.height }
                                 Keys.onSpacePressed: root.open(entry.modelData[0]); Keys.onReturnPressed: root.open(entry.modelData[0]); Keys.onDownPressed: nextItemInFocusChain().forceActiveFocus(); Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus(); Keys.onRightPressed: root.seek(place.item, c => c.activeFocusOnTab)?.forceActiveFocus()
                                 Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 24; name: "avela-set-" + entry.modelData[0]; fallback: entry.modelData[1] }
                                 Text { x: 46; width: parent.width - 54; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData[2]; color: Theme.ink; font.pixelSize: 14; font.weight: nav.on ? Font.DemiBold : Font.Normal }
@@ -160,6 +170,7 @@ ShellRoot {
                     }
                 }
             }
+            SetScroll { view: names }
         }
         Loader { x: side.width; width: parent.width - side.width; height: parent.height; active: q.text !== ""; sourceComponent: results; onLoaded: item.head = ["", "edit-find", T.tr("Search"), T.tr("Enter opens the marked one")] }
         Loader {

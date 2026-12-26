@@ -9,7 +9,7 @@ SetPage {
     readonly property var st: Colours.st
     readonly property bool narrow: wide < 560
     readonly property color tint: st.accent || Theme.accent
-    readonly property string colourName: st.set ? T.tr(st.set) : st.mode === "auto" ? T.tr("From the wallpaper") : st.mode === "custom" ? T.tr("Own colour") : T.tr(st.palette.find(p => Qt.colorEqual(p[0], tint))?.[1] ?? "Palette")
+    readonly property string colourName: st.set ? T.tr(st.set) : st.mode === "auto" ? T.tr("Matches the wallpaper") : st.mode === "custom" ? T.tr("Own colour") : T.tr(st.palette.find(p => Qt.colorEqual(p[0], tint))?.[1] ?? "Palette")
     readonly property string sign: Theme.home + "/.local/state/avela/marks/" + st.mark + ".svg"
     Component.onCompleted: Colours.refresh()
 
@@ -22,6 +22,7 @@ SetPage {
             Text { width: parent.width; text: parent.parent.name; color: Theme.dim; font.pixelSize: 12; elide: Text.ElideRight }
             Text { width: parent.width; text: parent.parent.text; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight } }
     }
+    SetCard { SetMatch {} }
     Rectangle {
         Layout.fillWidth: true; radius: 18; implicitHeight: shot.height + 24; border { width: 1; color: Qt.alpha(pg.tint, .22) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.ink, .055) } GradientStop { position: 1; color: Qt.alpha(pg.tint, .2) } }
@@ -39,7 +40,12 @@ SetPage {
         }
     }
 
-    SetCard { icon: "preferences-desktop-color"; title: T.tr("Colours"); sub: T.tr("Bar, menus, folders and icons follow it at once."); SetColours { Layout.fillWidth: true } }
+    SetCard {
+        icon: "preferences-desktop-color"; title: T.tr("Colours"); sub: Colours.matching ? T.tr("Five ways to mix the colours of your wallpaper") : T.tr("Choose one, and how to mix its shades")
+        SetColours { Layout.fillWidth: true }
+        SetSets { Layout.fillWidth: true; brief: pg.narrow; columns: wide < 420 ? 3 : 5 }
+    }
+    ColourParts { Layout.fillWidth: true }
     SetSurfaces {}
     SetCard {
         icon: "preferences-desktop-icons"; title: T.tr("Icon style"); sub: T.tr("Every style takes on your colour."); visible: pg.st.styles.length > 1
@@ -66,8 +72,6 @@ SetPage {
             }
         }
     }
-    SetCard { icon: "preferences-desktop-theme"; title: T.tr("Ready sets"); sub: T.tr("Colours that go well together, for every part at once"); SetSets { Layout.fillWidth: true; columns: pg.narrow ? 2 : 3 } }
-    ColourParts { Layout.fillWidth: true }
     SetShare { id: share; onSeen: pg.show(share, true) }
     SetCard { icon: "preferences-desktop-animations"; title: T.tr("Movement"); visible: SetKde.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetKde.s.animations; onHit: SetKde.set("animations", !on) } } }
 }

@@ -8,7 +8,7 @@ import "I18n.js" as T
 // Who you are: picture, name, password and language.
 SetPage {
     id: pg
-    property var d: ({ user: "", name: "", service: true, face: false, wallet: false, languages: [], language: "", now: "" })
+    property var d: ({ user: "", name: "", service: true, face: false, wallet: false, languages: [], more: [], language: "", now: "" })
     property bool ready: false
     property url fresh: ""      // a picture that was chosen but is not in use yet
     property string error: ""     // about the picture or the name
@@ -91,6 +91,7 @@ SetPage {
             SetPill { id: save; text: T.tr("Save"); usable: pg.d.service && !pg.help.working && name.text.trim() !== "" && name.text.trim() !== pg.d.name; onHit: pg.act(["name", name.text]) }
         }
         SetNote { bad: false; visible: !pg.d.service; text: T.tr("To change the name, the service accountsservice must be installed.") }
+        SetGet { visible: pg.ready && !pg.d.service; packages: "accountsservice"; onHere: pg.help.run(["info"]) }
     }
     SetCard {
         id: lock; icon: "preferences-desktop-user-password"; title: T.tr("Password"); sub: T.tr("For logging in and for the lock screen")
@@ -115,6 +116,23 @@ SetPage {
         visible: pg.ready; icon: "preferences-desktop-locale"; title: T.tr("Language and formats"); sub: T.tr("Counts from the next time you log in")
         SetRow { text: T.tr("Like the computer"); on: pg.d.language === ""; onHit: pg.act(["language", ""]) }
         Repeater { model: pg.d.languages; SetRow { required property var modelData; text: modelData[1]; note: pg.d.now === modelData[0] ? T.tr("in use now") : ""; on: pg.d.language === modelData[0]; onHit: pg.act(["language", modelData[0]]) } }
-        Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: T.tr("Only languages that are set up on this computer are listed. Avela itself speaks English, Danish and Turkish."); color: Theme.dim; font.pixelSize: 12 }
+        // not made ready on this computer yet: those Avela speaks are always on show
+        Repeater { model: pg.d.more.filter(l => l[2] || tongues.all); SetRow { required property var modelData; text: modelData[1]; note: T.tr("not set up yet"); on: tongues.want === modelData[0]; onHit: { tongues.error = ""; tongues.want = on ? "" : modelData[0] } } }
+        ColumnLayout {
+            id: tongues; property bool all: false; property string want: ""; property string error: ""
+            readonly property var admin: SetHelp.admin
+            readonly property bool mine: admin.working && admin.now?.[0][0] === "language"
+            Layout.fillWidth: true; spacing: 10; visible: pg.d.more.length > 0
+            Connections { target: tongues.admin; function onSaid(args, d) { if (args[0] !== "language") return; tongues.error = d.error ?? ""; if (!d.error) { tongues.want = ""; pg.act(["language", args[1]]) } } }
+            SetNote { text: T.tr(tongues.error) }
+            SetWait { visible: tongues.mine; step: tongues.admin.step; word: T.tr("This takes a few seconds") }
+            SetWays {
+                visible: tongues.want !== "" && !tongues.mine; usable: !tongues.admin.working; word: T.tr("Set it up and use it"); onDone: { tongues.error = ""; tongues.admin.run(["language", tongues.want]) }
+                command: "echo '" + tongues.want + " UTF-8' | sudo tee -a /etc/locale.gen && sudo locale-gen"
+                about: T.tr("The first part writes the language at the end of a list, with the rights of the administrator (sudo). locale-gen then makes everything on this list ready. Afterwards choose it above.")
+            }
+            SetPill { text: tongues.all ? T.tr("Fewer languages") : T.tr("More languages"); onHit: tongues.all = !tongues.all }
+        }
+        Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: T.tr("Avela itself speaks English, Danish and Turkish."); color: Theme.dim; font.pixelSize: 12 }
     }
 }

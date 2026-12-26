@@ -6,19 +6,20 @@
 #   ./install.sh --no-layout    keep your own panels and wallpaper
 #   ./install.sh --no-apply     only copy the files
 #   ./install.sh --login        only Avela's login screen for the whole computer; asks first, and can be undone
+#   ./install.sh --login-picture   KDE's login screen stays and gets your wallpaper, blurred; can be undone
 #   ./install.sh --session      Avela as a desktop of its own on the login screen, next to Plasma; asks first, and can be undone
 #   ./install.sh --updates      only the part that installs updates from Avela's settings; can be undone
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 . lib/common.sh
 
-case " $* " in *" --login "*) exec lib/login.sh on "$@" ;; esac
+case " $* " in *" --login "*|*" --login-picture "*) exec lib/login.sh on "$@" ;; esac
 case " $* " in *" --session "*) exec lib/session.sh on "$@" ;; esac
 case " $* " in *" --updates "*) exec lib/updates.sh on "$@" ;; esac
 yes=0 packages=1 layout=1 apply=1
 for a in "$@"; do case $a in
   --yes) yes=1 ;; --no-packages) packages=0 ;; --no-layout) layout=0 ;; --no-apply) apply=0; layout=0; packages=0 ;; --logos) ;;      # the icons of installed programs get their plates anyway now
-  *) sed -n '2,10p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
+  *) sed -n '2,11p' "$0" | cut -c3-; [ "$a" = --help ]; exit ;;
 esac; done
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, not as root." >&2; exit 1; }
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }
@@ -50,7 +51,11 @@ lack=(); for c in python3 magick qml6 qdbus6 kreadconfig6 kwriteconfig6 plasma-a
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
-if [ $apply = 1 ] && ! script 'print(1)' >/dev/null 2>&1; then echo "Plasma is not running. Log in to a Plasma session, or use --no-apply." >&2; exit 1; fi
+plasma=1      # Plasma's shell is there; only the panels need it
+if [ $apply = 1 ] && ! script 'print(1)' >/dev/null 2>&1; then
+  systemctl --user is-active -q avela-shell.service || { echo "Plasma is not running. Log in to a Plasma session, or use --no-apply." >&2; exit 1; }
+  plasma=0 layout=0
+fi
 
 # ---- files
 say "Copying Avela"
@@ -136,6 +141,12 @@ fi
 systemctl --user daemon-reload
 systemctl --user enable --now avela-color.path 2>/dev/null || note "The colour service did not start. Log out and in, then run the installer again."
 touch "$state/installed"
+if [ $plasma = 0 ]; then      # Avela draws this desktop itself, from the folder noted here
+  from=$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/avela/dir" 2>/dev/null || true)
+  if [ "$(readlink -f "$from")" != "$PWD" ]; then note "The bar and the dock you see come from ${from:-another folder}. They stay as they are; $PWD/install.sh --session renews them."
+  elif ask "Show the new version now? Bar and dock are gone for a moment, your windows stay open."; then session/shell.sh on || exit 1
+  else note "The new version comes with the next login."; fi
+fi
 say "Avela is ready."
 note "Settings: open the start menu and type Settings, or run: avela settings"
 note "Remove:   $(pwd)/uninstall.sh"

@@ -40,11 +40,14 @@ Singleton {
     property int columns: 0
     property int rows: 0
     readonly property int room: columns * rows
-    readonly property int more: Math.max(0, items.length > room ? items.length - room + 1 : 0)      // these do not fit, the last place says so
+    property var taken: ({})      // the places below a widget, see WidgetLayer.qml: whoever stood there stands elsewhere, and comes back when it is gone
+    readonly property int fit: room - Object.keys(taken).length
+    readonly property int end: { let n = room - 1; while (n > 0 && taken[n]) n--; return n }
+    readonly property int more: Math.max(0, items.length > fit ? items.length - fit + 1 : 0)      // these do not fit, the last place says so
     readonly property var cells: {
-        const m = {}, full = {}, rest = [], put = (id, n) => { m[id] = n; full[n] = true }
+        const m = {}, full = Object.assign({}, taken), rest = [], put = (id, n) => { m[id] = n; full[n] = true }
         if (!room) return m
-        if (more) full[room - 1] = true
+        if (more) full[end] = true
         for (const i of items) { const n = spot(places[i.id]); if (n >= 0 && !full[n]) put(i.id, n); else rest.push(i) }
         let n = 0; for (const id of sorted(rest, false)) { while (n < room && full[n]) n++; if (n === room) break; put(id, n) }
         return m
@@ -73,9 +76,9 @@ Singleton {
     }
     // puts these at the wished places; where another one stands, the next free place is taken
     function put(ids, wished, gone) {
-        const p = Object.assign({}, places), full = {}
+        const p = Object.assign({}, places), full = Object.assign({}, taken)
         for (const id in cells) if (!ids.includes(id) && id !== gone) { full[cells[id]] = true; p[id] = at(cells[id]) }
-        if (more) full[room - 1] = true
+        if (more) full[end] = true
         ids.forEach((id, k) => { let n = Math.max(0, Math.min(room - 1, wished[k])); for (let i = 0; i < room && full[n]; i++) n = (n + 1) % room; full[n] = true; p[id] = at(n) })
         save(p)
     }
@@ -84,7 +87,7 @@ Singleton {
         const name = i => label(i).replace(/\d+/g, n => n.padStart(12, "0"))      // 9 comes before 10
         return l.slice().sort((a, b) => rank(a) - rank(b) || (byType ? kind(a).localeCompare(kind(b)) : 0) || name(a).localeCompare(name(b))).map(i => i.id)
     }
-    function sort(byType) { const p = {}; sorted(items, byType).forEach((id, n) => { if (n < room - (more ? 1 : 0)) p[id] = at(n) }); save(p) }
+    function sort(byType) { const p = {}, free = Array.from({ length: room }, (_, n) => n).filter(n => !taken[n] && !(more && n === end)); sorted(items, byType).forEach((id, n) => { if (n < free.length) p[id] = at(free[n]) }); save(p) }
 
     // ---- how one looks. Signs that turn or hide text are left out, a name must not pretend to be another one
     function label(i) { return (i.label || i.name).replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f]/g, "").replace(/[\x00-\x1f\x7f]+/g, " ") }
@@ -162,8 +165,11 @@ Singleton {
             if (state.terminal) l.push({ text: T.tr("Terminal here"), icon: "utilities-terminal-symbolic", run: () => Quickshell.execDetached({ command: ["konsole"], workingDirectory: decode(folder.slice(7)) }) })
             l.push(null, { text: T.tr("Sort by name"), icon: "view-sort-ascending-symbolic", run: () => sort(false) }, { text: T.tr("Sort by type"), icon: "view-sort-symbolic", run: () => sort(true) }, null)
         }
-        l.push({ text: T.tr("Change wallpaper"), icon: "insert-image-symbolic", run: () => settings("wallpaper") }, { text: T.tr("Display settings"), icon: "video-display-symbolic", run: () => settings("screen") })
+        l.push({ text: T.tr("Add widget"), icon: "list-add-symbolic", run: () => Ui.toggle("widgets", screen) })
+        if (Widgets.gone) l.push({ text: T.tr("Bring back: %1").replace("%1", Widgets.kind(Widgets.gone.kind).name), icon: "edit-undo-symbolic", run: () => Widgets.back() })
+        l.push(null, { text: T.tr("Change wallpaper"), icon: "insert-image-symbolic", run: () => settings("wallpaper") }, { text: T.tr("Display settings"), icon: "video-display-symbolic", run: () => settings("screen") })
         if (main) l.push({ text: Prefs.icons ? T.tr("Hide icons") : T.tr("Show icons"), icon: Prefs.icons ? "view-hidden-symbolic" : "view-visible-symbolic", run: () => Prefs.set("icons", !Prefs.icons) })
+        if (Widgets.list.length) l.push({ text: Widgets.on ? T.tr("Hide widgets") : T.tr("Show widgets"), icon: Widgets.on ? "view-hidden-symbolic" : "view-visible-symbolic", run: () => Widgets.turn() })
         show("menu", { point: p, entries: l }, screen)
     }
     function menuDrop(p, l, to, cell, screen) {

@@ -26,7 +26,7 @@ mine() { case $(who) in avela) return 0 ;; plasma) return 1 ;; *) [ -e "$keep" ]
 units() {
   case $dir in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir" ;; esac
   local d=$1 qs; qs=$(command -v quickshell) || die "quickshell is missing."
-  mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/plasma-kwin_wayland.service.d" || return 1
+  mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/avela-color.service.d" "$d/plasma-kwin_wayland.service.d" || return 1
   cat > "$d/avela-shell.service" <<U
 # written by Avela
 [Unit]
@@ -38,7 +38,7 @@ StartLimitBurst=3
 OnFailure=avela-shell-back.service
 [Service]
 Type=exec
-Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20}
+Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20} AVELA_UNITS=1
 ExecCondition="$self" mine
 ExecStartPre="$self" clear
 ExecStart=$qs -p "$dir/desktop/shell.qml"
@@ -47,11 +47,13 @@ ExecStopPost=-"$self" sweep
 Restart=always
 # direct: only the last failure counts as one and calls Plasma's panels
 RestartMode=direct
-RestartSec=500ms
+RestartSec=100ms
 TimeoutStartSec=60
 TimeoutStopSec=5
 # programs started from the dock live on when the shell stops; sweep ends its helpers
 KillMode=process
+# out of memory: only the program that took it is closed
+OOMPolicy=continue
 Slice=session.slice
 U
   cat > "$d/avela-shell-back.service" <<U
@@ -63,7 +65,8 @@ Type=oneshot
 ExecStart="$self" back
 U
   local ask="ExecCondition=/bin/sh -c '[ ! -x \"\$\$0\" ] || ! \"\$\$0\" mine' \"$self\""
-  printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself
+  printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-color.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself and keeps the colours in step
+  printf '[Unit]\n# asked without a program: at the login this one is stopped again so soon that the question above counts as failed\nConditionPathExists=!%s\n' "${keep//%/%%}" >> "$d/avela-weather.service.d/avela.conf"
   # KDE's lock screen with Avela's face; the name of the package is written anew at every start of the window manager, or not
   cat > "$d/plasma-kwin_wayland.service.d/avela.conf" <<U
 # written by Avela
@@ -75,8 +78,8 @@ U
 }
 no_units() {
   local d=$1; grep -qs '^# written by Avela' "$d/avela-shell.service" || return 0
-  rm -f "$d/avela-shell.service" "$d/avela-shell-back.service" "$d/plasma-core.target.wants/avela-shell.service" "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-weather.service.d/avela.conf" "$d/plasma-kwin_wayland.service.d/avela.conf"
-  rmdir "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/plasma-kwin_wayland.service.d" 2>/dev/null; return 0
+  rm -f "$d/avela-shell.service" "$d/avela-shell-back.service" "$d/plasma-core.target.wants/avela-shell.service" "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-weather.service.d/avela.conf" "$d/avela-color.service.d/avela.conf" "$d/plasma-kwin_wayland.service.d/avela.conf"
+  rmdir "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/avela-color.service.d" "$d/plasma-kwin_wayland.service.d" 2>/dev/null; return 0
 }
 stop_timer() { ctl stop avela-shell-try.timer 2>/dev/null; return 0; }
 
@@ -121,6 +124,7 @@ to_plasma() {
   ctl reset-failed avela-shell.service plasma-plasmashell.service 2>/dev/null
   ctl start plasma-plasmashell.service; local r=$?
   if ctl is-enabled -q avela-weather.service 2>/dev/null; then ctl start --no-block avela-weather.service; fi
+  if ctl is-active -q avela-color.path; then ctl start --no-block avela-color.service; fi      # the wallpaper is Plasma's again
   return $r
 }
 back() {
@@ -131,7 +135,7 @@ back() {
 off() {
   stop_timer
   to_plasma || die "Plasma's panels did not start. Try: systemctl --user restart plasma-plasmashell"
-  "$dir/session/motion.sh" off      # after a crash of the whole computer nobody has done it
+  "$dir/session/motion.sh" off; "$dir/session/glass.sh" off      # after a crash of the whole computer nobody has done it
   no_units "$run/systemd/user"; no_units "$conf/systemd/user"; ctl daemon-reload
   say "Plasma's panels are back."
 }
@@ -161,7 +165,7 @@ wait_bar() {
 }
 # the shell's helpers share its session id, programs it started have their own
 sweep() {      # the main process is gone by now and systemd no longer tells its number, so "wait" has noted it
-  "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1
+  "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1; "$dir/session/glass.sh" off </dev/null >/dev/null 2>&1
   local s p; s=$(cat "$run/avela/pid" 2>/dev/null); [[ $s =~ ^[0-9]+$ ]] && [ "$s" -gt 1 ] || return 0
   : > "$run/avela/pid"
   for p in $(pgrep -s "$s"); do ! grep -qs '/avela-shell\.service$' "/proc/$p/cgroup" || kill "$p" 2>/dev/null; done; return 0
@@ -172,7 +176,7 @@ case ${1:-} in
   off) off ;;
   status) if ctl is-active -q avela-shell.service; then say "on$([ ! -e "$keep" ] || echo ", also after the next login")"; elif mine; then say "starting or stopped"; else say off; fi ;;
   mine) mine; exit $(($? ? 1 : 0)) ;;
-  clear) clear_way ;; wait) mkdir -p "$run/avela"; echo "${MAINPID:-}" > "$run/avela/pid"; wait_bar ;; back) back ;; sweep) sweep ;;
+  clear) if [ -z "$(who)" ]; then id=$(login); [ -z "$id" ] || write_mark "$id" avela; fi; clear_way ;; wait) mkdir -p "$run/avela"; echo "${MAINPID:-}" > "$run/avela/pid"; wait_bar ;; back) back ;; sweep) sweep ;;
   units) units "$run/systemd/user" ;; login) write_mark "$2" avela ;;
   *) sed -n '2,5p' "$0" | cut -c3-; exit 1 ;;
 esac

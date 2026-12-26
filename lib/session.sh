@@ -12,18 +12,28 @@ R=${AVELA_ROOT:-}; if [ -n "$R" ]; then root=(env "AVELA_ROOT=$R"); elif [ "$(id
 to=/usr/share/avela conf=$HOME/.config
 
 if [ "$what" = off ]; then
-  "${root[@]}" "$PWD/session/system.sh" remove
+  stays=
+  if "${root[@]}" true; then by_root session session/system.sh remove
+  else      # nobody who may do that
+    session/system.sh idle || exit 1
+    stays=$(session/system.sh left)
+    if [ -n "$stays" ]; then
+      say "These belong to the whole computer. Only an administrator can remove them, so they stay for now:"; while IFS= read -r l; do note "$l"; done <<< "$stays"
+      ask "Remove only your own part of Avela now?" || { echo "Nothing was changed." >&2; exit 1; }
+    fi
+  fi
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
-  session/motion.sh off || true
+  session/motion.sh off || true; session/glass.sh off || true
   # a shell that was kept for every login
-  for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
-  for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
+  for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf avela-color.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
+  for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d avela-color.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
   rm -f "$conf/avela/keep-shell"
   if [ "$(readlink "$HOME/.local/bin/avela" || true)" = $to/bin/avela ]; then rm -f "$HOME/.local/bin/avela"; fi
   if [ -L "$data/plasma/shells/avela.lock" ] && [ ! -e "$conf/systemd/user/plasma-kwin_wayland.service.d/avela-lock.conf" ]; then rm -f "$data/plasma/shells/avela.lock"; fi      # its face for the lock screen
   if [ ! -e "$state/installed" ]; then drop_look; fi      # else they belong to Avela on Plasma too
   systemctl --user daemon-reload 2>/dev/null || true; kbuildsycoca6 >/dev/null 2>&1 || true
-  say "The Avela session is removed. Plasma was not changed."
+  if [ -z "$stays" ]; then say "The Avela session is removed. Plasma was not changed."
+  else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away: $PWD/uninstall.sh --session once more, by somebody whose password sudo accepts."; fi
   note "Installed packages stay, and so do your own notes, folders and settings of Avela in ~/.config (avela-*)."
   exit 0
 fi
@@ -51,7 +61,7 @@ lack=(); for c in python3 magick rsvg-convert quickshell kwin_wayland startplasm
 v=$(quickshell --version | grep -oE '[0-9]+\.[0-9]+' | head -1); [ "$(printf '%s\n' 0.3 "$v" | sort -V | head -1)" = 0.3 ] || { echo "Avela needs Quickshell 0.3 or newer, this is $v." >&2; exit 1; }
 
 say "Copying Avela to $to"
-"${root[@]}" "$PWD/session/system.sh" session $replace
+by_root "$everything" session/system.sh session $replace
 say "Drawing the icons"
 "$R$to/session/prepare" || note "Not everything could be drawn, see $state/prepare.log. Avela tries again at the login."
 mkdir -p "$HOME/.local/bin"; [ -e "$HOME/.local/bin/avela" ] || ln -sfn $to/bin/avela "$HOME/.local/bin/avela"

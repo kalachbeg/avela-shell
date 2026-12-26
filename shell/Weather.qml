@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Window
-import QtQuick.Particles
 import org.kde.layershell as LS
+import "fall"
 // Quiet snow or rain between the wallpaper and the windows. Never takes input.
 Window {
     id: win
@@ -14,18 +14,6 @@ Window {
     LS.Window.scope: "avela-weather"
     LS.Window.exclusionZone: -1
     LS.Window.keyboardInteractivity: LS.Window.KeyboardInteractivityNone
-    ParticleSystem { id: sys; running: win.visible }
-    ImageParticle { system: sys; groups: ["snow"]; source: "assets/flake.png"; color: "#f4f6f8"; alpha: .5; alphaVariation: .22; entryEffect: ImageParticle.Fade }
-    Emitter {
-        system: sys; group: "snow"; enabled: !win.rain; x: -60; y: -20; width: win.width + 120; height: 1
-        emitRate: 7; lifeSpan: 32000; lifeSpanVariation: 5000; size: 6; sizeVariation: 4
-        velocity: PointDirection { x: 5; xVariation: 8; y: 36; yVariation: 10 }
-    }
-    Wander { system: sys; groups: ["snow"]; anchors.fill: parent; xVariance: 22; pace: 14; affectedParameter: Wander.Velocity }
-    ImageParticle { system: sys; groups: ["rain"]; source: "assets/drop.png"; color: "#dfe8ee"; alpha: .17; alphaVariation: .07; rotation: 4; entryEffect: ImageParticle.None; autoRotation: false }
-    Emitter {
-        system: sys; group: "rain"; enabled: win.rain; x: 0; y: -40; width: win.width + 100; height: 1
-        emitRate: 15; lifeSpan: Math.round(win.height / 135 * 1000) + 600; size: 26; sizeVariation: 8
-        velocity: PointDirection { x: -9; y: 150; yVariation: 15 }
-    }
+    Fall { id: fall; anchors.fill: parent; rain: win.rain; amount: .55 }
+    Timer { interval: 33; repeat: true; running: win.visible; property real last: Date.now(); onTriggered: { const n = Date.now(); fall.step(Math.max(0, (n - last) / 1000)); last = n } }
 }

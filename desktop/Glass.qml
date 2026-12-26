@@ -10,10 +10,10 @@ Item {
     property color tint: Qt.alpha(Theme.base, .64)
     property real blur: 1
     property bool shadow: true
+    property point follow      // the place of a parent that moves: what is behind is looked up again
     default property alias content: inside.data
-    readonly property rect area: { x; y; width; height; scale; backdrop?.width; backdrop?.height; return backdrop ? mapToItem(backdrop, 0, 0, width, height) : Qt.rect(0, 0, 0, 0) }
+    readonly property rect area: { x; y; follow; width; height; scale; backdrop?.width; backdrop?.height; return backdrop ? mapToItem(backdrop, 0, 0, width, height) : Qt.rect(0, 0, 0, 0) }
 
-    RectangularShadow { anchors.fill: parent; visible: glass.shadow; radius: glass.radius; blur: 44; offset.y: 12; color: "#52000000" }
     Item {
         anchors.fill: parent
         layer.enabled: true
@@ -27,16 +27,6 @@ Item {
     }
     Grain { anchors.fill: parent; radius: glass.radius }
     Rectangle { id: shape; anchors.fill: parent; radius: glass.radius; visible: false; layer.enabled: true }
-    Rectangle {     // the edge, a little brighter at the top
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.alpha(Theme.ink, .3) }
-            GradientStop { position: .4; color: Theme.line }
-            GradientStop { position: 1; color: Qt.alpha(Theme.ink, .09) }
-        }
-        layer.enabled: true
-        layer.effect: MultiEffect { maskEnabled: true; maskSource: ring }
-    }
-    Rectangle { id: ring; anchors.fill: parent; radius: glass.radius; color: "transparent"; border { width: 1; color: "white" } visible: false; layer.enabled: true }
+    Rim { pane: shape; shade: glass.shadow ? material.shade : 0 }
     Item { id: inside; anchors.fill: parent }
 }

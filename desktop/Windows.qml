@@ -26,6 +26,9 @@ Singleton {
     // a window fills this screen, on the desktop you see; the frame for taking a picture of the screen is not one
     function filled(screen) { return list.some(w => w.filled && !/spectacle$/i.test(w.appId) && !w.minimized && w.here && on(w.area) === screen) }
 
+    // the windows you can see in this part of a screen
+    function below(screen, x, y, w, h) { const l = screen.x + x, t = screen.y + y; return cells.filter(c => c.place.width > 0 && c.place.x < l + w && c.place.x + c.place.width > l && c.place.y < t + h && c.place.y + c.place.height > t) }
+
     Kde.ActivityInfo { id: act }
     Kde.TasksModel {
         id: tasks
@@ -40,6 +43,7 @@ Singleton {
             readonly property bool real: model.IsWindow === true && !model.SkipTaskbar
             readonly property string id: String(model.WinIdList?.[0] ?? "")
             readonly property bool here: model.IsOnAllVirtualDesktops === true || (model.VirtualDesktops ?? []).includes(vd.currentDesktop)
+            readonly property rect place: model.IsWindow === true && here && model.IsMinimized !== true ? model.Geometry : Qt.rect(0, 0, 0, 0)      // a property of its own: it changes all the time while a window is moved
             readonly property var it: ({ id: id, appId: String(model.AppId ?? "").replace(/\.desktop$/, ""), title: model.display ?? "", active: model.IsActive === true, minimized: model.IsMinimized === true,
                 filled: model.IsMaximized === true || model.IsFullScreen === true, full: model.IsFullScreen === true, pid: Number(model.AppPid ?? 0), here: here, area: model.ScreenGeometry, secret: model.IsExcludedFromCapture === true })
         }

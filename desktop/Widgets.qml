@@ -1,0 +1,144 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "I18n.js" as T
+
+// The widgets on the desktop: which there are, which ones were put there, and where. Kept in ~/.config/avela/widgets.json; nothing of what is not there is loaded.
+// A place is written as the nearer edge (or the middle) and the way from it, so that it survives another screen size: x: ["a" left | "m" middle | "z" right, pixels].
+Singleton {
+    id: root
+    // looks: [name, words, sizes when not those of the kind]; a size is counted in places of the desktop icons, so both share one grid. bare: without a plate at first
+    readonly property var kinds: [
+        { id: "clock", name: T.tr("Clock"), icon: "clock", bare: true, first: "m", sizes: { s: [2, 1], m: [4, 2], l: [6, 3] }, looks: [["thin", T.tr("Thin")], ["lines", T.tr("Two lines"), { s: [2, 2], m: [3, 3], l: [4, 4] }], ["serif", T.tr("Classic")], ["hands", T.tr("Hands"), { s: [2, 2], m: [3, 3], l: [4, 4] }], ["words", T.tr("In words")]] },
+        { id: "calendar", name: T.tr("Calendar"), icon: "office-calendar", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["day", T.tr("What is next")], ["month", T.tr("Month"), { s: [2, 2], m: [3, 3] }]] },
+        { id: "weather", name: T.tr("Weather"), icon: "weather-few-clouds", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [3, 4] }, looks: [["plate", T.tr("Card")], ["open", T.tr("Without a card"), { s: [2, 1], m: [3, 2] }]] },
+        { id: "music", name: T.tr("Music"), icon: "elisa", first: "m", sizes: { s: [2, 2], m: [3, 1], l: [3, 3] }, looks: [["cover", T.tr("Cover")]] },
+        { id: "system", name: T.tr("System"), icon: "utilities-system-monitor", first: "m", sizes: { s: [2, 2], m: [3, 1] }, looks: [["rings", T.tr("Rings")], ["bars", T.tr("Bars"), { s: [2, 2], m: [3, 2] }]] },
+        { id: "battery", name: T.tr("Batteries"), icon: "battery", first: "m", sizes: { s: [2, 2], m: [3, 1] }, looks: [["rings", T.tr("Rings")], ["bars", T.tr("Bars"), { s: [2, 2], m: [3, 2] }]] },
+        { id: "notes", name: T.tr("Notes"), icon: "knotes", first: "s", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["paper", T.tr("Paper")], ["glass", T.tr("Card")]] },
+        { id: "focus", name: T.tr("Focus"), icon: Prefs.folder + "/assets/focus.svg", first: "s", sizes: { s: [2, 2], m: [3, 1] }, looks: [["dial", T.tr("Avocado")]] },
+        { id: "photo", name: T.tr("Picture"), icon: "applications-graphics", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [4, 3] }, looks: [["plain", T.tr("Whole")], ["print", T.tr("Print"), { s: [2, 2], m: [3, 3], l: [4, 4] }], ["round", T.tr("Round"), { s: [2, 2], m: [3, 3], l: [4, 4] }]] }
+    ]
+    readonly property var names: ({ s: T.tr("Small"), m: T.tr("Medium"), l: T.tr("Large") })
+    function kind(id) { return kinds.find(k => k.id === id) ?? null }
+    function look(e) { const k = kind(e.kind); return k.looks.find(l => l[0] === e.look) ?? k.looks[0] }
+    function cells(e) { const k = kind(e.kind), own = look(e)[2] ?? {}; return own[e.size] ?? k.sizes[e.size] ?? Object.values(own)[0] ?? Object.values(k.sizes)[0] }
+    function sizes(e) { const own = look(e)[2], k = kind(e.kind); return ["s", "m", "l"].filter(s => k.sizes[s] && (!own || own[s])) }
+    function box(e) { const c = cells(e); return Qt.size(c[0] * Desk.cw - 10, c[1] * Desk.ch - 8) }
+
+    // ---- what is there
+    property bool on: true
+    property var list: []
+    property bool ready: false
+    property var over: null      // one in the hand: { screen, place } where it would stand
+    property string arrived: ""      // was put there just now
+    property var gone: null      // what was removed last, it can still come back
+    readonly property bool any: on && list.length > 0
+    function find(id) { return list.find(e => e.id === id) ?? null }
+    function change(id, what) { list = list.map(e => e.id === id ? tidy(Object.assign({}, e, what)) : e); save() }
+    function remove(id) { gone = find(id); list = list.filter(e => e.id !== id); save() }
+    function back() { if (!gone) return; list = [...list, gone]; gone = null; save() }
+    function turn() { on = !on; save() }
+    // for samples: one of Avela's own pictures that is not the wallpaper
+    readonly property url picture: Picture.link(Prefs.folder + "/assets/wallpapers/avela-" + (/avela-club\./.test(Picture.file) ? "morning-path" : "club") + ".jpg")
+    function fresh() { let n = 1; while (list.some(e => e.id === "w" + n)) n++; return "w" + n }
+    // place: [x, y] as they are written; without one it looks for room by itself
+    function add(kind, look, size, screen, place) {
+        const e = tidy({ id: fresh(), kind: kind, look: look, size: size, screen: screen === Quickshell.screens[0] ? "" : screen?.name ?? "" })
+        const p = place ?? room(e, screen ?? Quickshell.screens[0]); e.x = p[0]; e.y = p[1]; on = true; list = [...list, e]; save(); return e.id
+    }
+
+    // only what is known and can be; the file may have been changed by hand or cut short
+    function tidy(e) {
+        const k = e && typeof e === "object" ? kind(e.kind) : null; if (!k) return null
+        const side = p => Array.isArray(p) && ["a", "m", "z"].includes(p[0]) && isFinite(p[1]) ? [p[0], Math.round(Math.max(-9999, Math.min(9999, p[1])))] : ["m", 0], text = (t, n) => typeof t === "string" ? t.slice(0, n) : ""
+        const r = { id: text(e.id, 20), kind: k.id, look: (k.looks.find(l => l[0] === e.look) ?? k.looks[0])[0], size: e.size, screen: text(e.screen, 60), x: side(e.x), y: side(e.y) }
+        const s = sizes(r); if (!s.includes(r.size)) r.size = s.includes(k.first) ? k.first : s[0]
+        if (typeof e.plate === "boolean") r.plate = e.plate
+        if (e.seconds === true) r.seconds = true
+        if (text(e.file, 4000)) r.file = text(e.file, 4000)
+        if (text(e.text, 1)) r.text = text(e.text, 20000)
+        return r
+    }
+    property string last: ""      // as it is on the disk
+    property bool broken: false
+    function take(t) {
+        if (t === last) return; last = t
+        let d = null; try { d = JSON.parse(t) } catch (e) {}
+        broken = !d || typeof d !== "object" || !Array.isArray(d.list); if (broken) { console.warn("widgets: the file is damaged"); ready = true; return }
+        const seen = {}; list = d.list.slice(0, 60).map(tidy).filter(e => e && e.id && !seen[e.id] && (seen[e.id] = true)); on = d.on !== false; ready = true
+    }
+    function save() {
+        if (broken) { broken = false; Quickshell.execDetached(["cp", "--", file.path, file.path + ".damaged"]) ; wait.restart(); return }      // before the first change to it
+        last = JSON.stringify({ on: on, list: list }, null, 1) + "\n"; file.setText(last)
+    }
+    Timer { id: wait; interval: 400; onTriggered: root.save() }
+    FileView {
+        id: file; path: Quickshell.env("HOME") + "/.config/avela/widgets.json"; watchChanges: true; printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.take(text())
+        onLoadFailed: root.start()
+    }
+    // a new installation starts with a clock, somebody who has been here before gets nothing unasked. Only the shell decides that, the settings look on
+    property bool keeper: false
+    onKeeperChanged: start()
+    Connections { target: Prefs; function onReadyChanged() { root.start() } }
+    function start() {
+        if (ready || !Prefs.ready || !keeper || file.loaded) return
+        ready = true; if (Prefs.welcomed) return
+        list = [tidy({ id: "w1", kind: "clock", look: "thin", size: "m", x: ["m", 0], y: ["m", -60] })]; save()
+    }
+
+    // ---- places on a screen of this size. "others" are the rectangles that are taken
+    readonly property int above: Desk.top + 4       // clear of the bar and of the dock
+    readonly property int below: 72
+    readonly property int edge: Desk.left + 5
+    function where(e, w, h) {
+        const b = box(e), at = (p, all, own) => p[0] === "a" ? p[1] : p[0] === "z" ? all - own - p[1] : (all - own) / 2 + p[1]
+        return inside(Qt.rect(at(e.x, w, b.width), at(e.y, h, b.height), b.width, b.height), w, h)
+    }
+    function inside(r, w, h) { return Qt.rect(Math.round(Math.max(8, Math.min(w - r.width - 8, r.x))), Math.round(Math.max(above, Math.min(h - r.height - below, r.y))), r.width, r.height) }
+    function written(r, w, h) {
+        const one = (p, all, own) => { const m = p + own / 2 - all / 2; return Math.abs(m) < 1 ? ["m", 0] : Math.abs(m) < all / 8 ? ["m", Math.round(m)] : m < 0 ? ["a", Math.round(p)] : ["z", Math.round(all - own - p)] }
+        return [one(r.x, w, r.width), one(r.y, h, r.height)]
+    }
+    function hits(a, b) { return a.x < b.x + b.width + 7 && b.x < a.x + a.width + 7 && a.y < b.y + b.height + 7 && b.y < a.y + a.height + 7 }
+    // the nearest place where nothing else is
+    function clear(r, others, w, h) {
+        const good = p => { const q = inside(p, w, h); return others.some(o => hits(q, o)) ? null : q }
+        const now = good(r); if (now) return now
+        const xs = [r.x, edge, w - edge - r.width], ys = [r.y, above, h - below - r.height]; let best = null, far = 1e9
+        for (const o of others) { xs.push(o.x - r.width - 10, o.x + o.width + 10, o.x); ys.push(o.y - r.height - 8, o.y + o.height + 8, o.y) }
+        for (const x of xs) for (const y of ys) { const d = Math.hypot(x - r.x, y - r.y); if (d < far) { const q = good(Qt.rect(x, y, r.width, r.height)); if (q) { best = q; far = Math.hypot(q.x - r.x, q.y - r.y) } } }
+        return best ?? inside(r, w, h)
+    }
+    // all of them on one screen: { id: rectangle }
+    function layout(mine, w, h) { const r = {}, taken = []; for (const e of mine) { const p = clear(where(e, w, h), taken, w, h); r[e.id] = p; taken.push(p) } return r }
+    // one that is held near a line of the grid, the middle, or the edge of a neighbour goes there
+    function snap(held, others, w, h) {
+        const r = inside(held, w, h)
+        const near = (v, lines, reach) => lines.reduce((a, l) => Math.abs(l - v) < Math.abs(a - v) ? l : a, 1e9), pull = (v, mid, lines) => { if (Math.abs(v - mid) < 24) return mid; const l = near(v, lines); return Math.abs(l - v) < 20 ? l : v }
+        const xs = [], ys = [h - below - r.height], right = r.x + r.width / 2 > w / 2
+        for (let i = 0; i * Desk.cw < w / 2; i++) xs.push(right ? w - edge - r.width - i * Desk.cw : edge + i * Desk.cw)      // counted from the nearer side
+        for (let i = 0; i * Desk.ch < h; i++) ys.push(above + i * Desk.ch)
+        for (const o of others) { xs.push(o.x, o.x + o.width - r.width, o.x + o.width + 10, o.x - r.width - 10); ys.push(o.y, o.y + o.height - r.height, o.y + o.height + 8, o.y - r.height - 8) }
+        return clear(Qt.rect(pull(r.x, (w - r.width) / 2, xs), pull(r.y, (h - r.height) / 2, ys), r.width, r.height), others, w, h)
+    }
+    function those(screen) { const first = screen === Quickshell.screens[0]; return list.filter(e => e.screen === screen?.name || first && !Quickshell.screens.some(s => s.name === e.screen)) }
+    // for a new one: a clock belongs in the middle, everything else down the right side, where no icons are
+    function room(e, screen) {
+        const w = screen.width, h = screen.height, taken = Object.values(layout(those(screen), w, h)), b = box(e)
+        const from = e.kind === "clock" ? Qt.rect((w - b.width) / 2, (h - b.height) / 2, b.width, b.height) : Qt.rect(w - edge - b.width, above, b.width, b.height)
+        return written(clear(from, taken, w, h), w, h)
+    }
+
+    // ---- the time, for all that show it: one beat a minute, seconds only while somebody wants them
+    property int eyes: 0
+    property int quick: 0
+    property date now: Moment.date()
+    function tick() { now = Moment.date() }
+    SystemClock { enabled: root.eyes > 0; precision: root.quick > 0 ? SystemClock.Seconds : SystemClock.Minutes; onDateChanged: root.tick() }
+    onEyesChanged: if (eyes) tick()
+    Connections { target: Moment; function onMoved() { root.tick() } }
+}

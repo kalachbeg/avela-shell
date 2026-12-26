@@ -7,27 +7,63 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string engine: Prefs.folder + "/color/avela-color"
-    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], custom: "#d3b492", parts: {}, follow: {}, sets: [], set: "", style: "matte", styles: ["matte"], mark: "", marks: [] })
-    property var queue: []      // choices that wait for the one being painted
+    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, own: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "matte", styles: ["matte"], mark: "", marks: [] })
+    property var queue: []      // choices that wait for a free hand
     readonly property var next: queue[0] ?? null
+    readonly property bool busy: next !== null || one.running || two.running
+    readonly property bool matching: st.mode === "auto"      // the colours come from the wallpaper
+    readonly property var looks: st.looks?.[st.mode] ?? {}      // the ways to mix the present colours, each with a colour for every part
     signal read()
-    function refresh() { if (!ask.running && !apply.running && !next) ask.running = true }
-    function choose(mode, arg, patch) { st = Object.assign({}, st, { mode: mode, set: "" }, patch); add([mode, ...(arg === "" ? [] : [arg])], c => /^(auto|palette|custom)$/.test(c[0])) }
+    function refresh() { if (!ask.running && !busy) ask.running = true }
+    function patch(p) { st = Object.assign({}, st, p) }
+    // everything takes its colour from here: "auto" from the wallpaper, "palette" and "custom" from the one given
+    function choose(mode, colour) {
+        const tones = st.tones || "natural", t = st.looks?.[mode]?.[tones], known = t && (mode === "auto" || !colour)
+        patch(Object.assign({ mode: mode, set: "", parts: {}, tones: tones }, known ? { accent: t.accent, follow: t } : colour ? { accent: colour, follow: {} } : {}, colour && mode !== "auto" ? { [mode === "custom" ? "custom" : "lastPalette"]: colour } : {}))
+        add([mode, ...(colour ? [colour] : [])], c => c[0] !== "style" && c[0] !== "mark")
+    }
+    function match(on) { if (on) choose("auto"); else choose(st.custom && st.custom !== "#d3b492" ? "custom" : "palette") }      // without it the colour from before comes back
+    function main(i) { patch({ pick: i, parts: {}, accent: st.colors[i] }); add(["auto", String(i)], c => c[0] === "auto" || c[0] === "part") }      // another colour of the picture as the main one
+    function mix(name) { const t = looks[name]; patch(Object.assign({ tones: name, set: "", parts: {} }, t ? { accent: t.accent, follow: t } : {})); add(["tones", name], c => /^(tones|part|reset)$/.test(c[0])) }
 
     // folders, icons, text, terminal and surface: { text: "#b5a3d6", icons: "follow" }
     function part(changes) {
         const own = Object.assign({}, st.parts, changes); for (const k in own) if (own[k] === "follow") delete own[k]
-        st = Object.assign({}, st, { parts: own, set: "" })
+        patch({ parts: own, set: "" })
         add(["part", ...[].concat(...Object.entries(changes))], c => c[0] === "part" && c.every((k, i) => i % 2 === 0 || k in changes))
     }
-    function reset() { st = Object.assign({}, st, { parts: {}, set: "" }); add(["reset"], c => c[0] === "part" || c[0] === "reset") }
-    function mark(name) { st = Object.assign({}, st, { mark: name }); add(["mark", name], c => c[0] === "mark") }      // the sign of the start button
-    function style(name) { st = Object.assign({}, st, { style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss, drawn or glass
-    function pickSet(s) { st = Object.assign({}, st, { parts: s.parts, accent: s.accent, mode: "palette", lastPalette: s.accent, follow: s.shown, set: s.name }); add(["set", s.name], c => c[0] !== "style" && c[0] !== "mark") }
+    function reset() { patch({ parts: {}, set: "", tones: st.tones || "natural" }); add(["reset"], c => /^(part|reset|mine)$/.test(c[0])) }
+    function mine() { patch({ parts: st.own ?? {} }); add(["mine"], c => /^(part|reset|mine)$/.test(c[0])) }      // the own colours of the parts from before
+    function mark(name) { patch({ mark: name }); add(["mark", name], c => c[0] === "mark") }      // the sign of the start button
+    function style(name) { patch({ style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss, drawn or glass
 
-    // a newer choice of the same kind takes the place of one that still waits
+    // A newer choice of the same kind takes the place of one that still waits. The engine notes it at once, tells how it looks and
+    // only then paints; a second one may start meanwhile, the first then stops where it is.
+    property int count: 0
     function add(c, old) { queue = [...queue.filter(q => !old(q)), c]; go() }
-    function go() { if (next && !apply.running) { const c = next; queue = queue.slice(1); apply.exec([engine, ...c]) } }
-    Process { id: ask; command: [root.engine, "status"]; stdout: StdioCollector { onStreamFinished: { if (root.next || apply.running) return; try { root.st = JSON.parse(text); root.read() } catch (e) { console.warn("colours:", e) } } } }
-    Process { id: apply; onExited: { if (root.next) root.go(); else root.refresh() } }
+    function go() {
+        const hand = !one.running ? one : !two.running ? two : null; if (!next || !hand || [one, two].some(h => h.running && !h.noted)) return      // in the order of the clicks
+        const c = next; queue = queue.slice(1); hand.number = ++count; hand.noted = false; hand.exec([engine, "--tell", ...c])
+    }
+    function take(text, number) { if (number !== count || next) return; try { patch(JSON.parse(text)) } catch (e) { console.warn("colours:", e) } }
+    component Hand: Process {
+        property int number
+        property bool noted
+        stdout: SplitParser { onRead: line => { if (line[0] !== "{") return; noted = true; root.take(line, number); root.go() } }
+        onExited: code => { if (root.next) root.go(); else if (code !== 0) root.refresh(); else if (!root.busy) root.read() }
+    }
+    Hand { id: one }
+    Hand { id: two }
+    Process { id: ask; command: [root.engine, "status"]; stdout: StdioCollector { onStreamFinished: { if (root.busy) return; try { root.patch(JSON.parse(text)); root.read() } catch (e) { console.warn("colours:", e) } } } }
+
+    // ---- the shell keeps the colours in step: with the wallpaper, whoever changes it, and with an accent chosen in KDE's settings
+    property bool keeper: false
+    onKeeperChanged: if (keeper) look.restart()
+    Connections { target: Picture; enabled: root.keeper; function onFileChanged() { look.interval = 60; look.restart() } }
+    Connections { target: Theme; enabled: root.keeper; function onForeign() { look.interval = 700; look.restart() } }
+    Timer { id: look; interval: 3000; onTriggered: { if (keep.running) restart(); else keep.running = true } }
+    Process { id: keep; command: [root.engine] }
+    // chosen in another program: what is shown here would be old
+    Connections { target: Theme; function onChosen() { if (root.st.mode && !root.busy) again.restart() } }
+    Timer { id: again; interval: 250; onTriggered: root.refresh() }
 }

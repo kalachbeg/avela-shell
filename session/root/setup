@@ -5,7 +5,7 @@
 # AVELA_ROOT=folder works in that folder instead of on the computer, for tests.
 set -eu
 from=$(dirname "$(readlink -f "$0")") R=${AVELA_ROOT:-}
-if [ -n "$R" ]; then own=""; else own="-o root -g root"; [ "$(id -u)" = 0 ] || { echo "This needs root: sudo $0" >&2; exit 1; }; fi
+if [ -n "$R" ]; then own=""; else own="-o root -g root"; [ "$(id -u)" = 0 ] || { echo "This needs root. session/part.sh add updates does it for you, session/part.sh drop updates takes it away." >&2; exit 1; }; fi
 lib=$R/usr/local/lib/avela rules=$R/usr/share/polkit-1/actions
 case ${1:-} in
   "") install -d $own -m 755 "$lib" "$rules"
