@@ -18,6 +18,7 @@ ShellRoot {
         ["look", "preferences-desktop-theme", T.tr("Appearance"), T.tr("Colours, icons and movement"), "SetLook.qml", T.tr("Personal")],
         ["wallpaper", "preferences-desktop-wallpaper", T.tr("Wallpaper image"), T.tr("The picture behind everything"), "SetWallpapers.qml"],
         ["desktop", "preferences-desktop-plasma", T.tr("Desktop"), T.tr("Bar, dock, weather and messages"), "SetDesktop.qml"],
+        ["terminal", "utilities-terminal", T.tr("Terminal"), T.tr("The figure that greets you, and the font"), "SetTerminal.qml"],
         ["programs", "preferences-desktop-default-applications", T.tr("Default programs"), T.tr("What opens your files, links and mail"), "SetPrograms.qml"],
         ["software", "applications-other", T.tr("Programs"), T.tr("What is installed, and how to remove it"), "SetSoftware.qml"],
         ["account", "preferences-system-users", T.tr("Your account"), T.tr("Picture, name, password and language"), "SetAccount.qml"],
@@ -44,7 +45,7 @@ ShellRoot {
         [T.tr("Window previews"), "desktop"], [T.tr("Magnifier"), "desktop"],
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
-    readonly property var moreWords: [...["No sound", "No internet", "Bluetooth does not work", "The picture is wrong", "The printer does not print", "The disk is full", "The computer is slow", "A program closes by itself", "Help"].map(t => [T.tr(t), "doctor"]),
+    readonly property var moreWords: [...["Greeting in the terminal", "Figure", "Beside the figure", "Tip of the day", "Draw your own", "Font"].map(t => [T.tr(t), "terminal"]), ...["No sound", "No internet", "Bluetooth does not work", "The picture is wrong", "The printer does not print", "The disk is full", "The computer is slow", "A program closes by itself", "Help"].map(t => [T.tr(t), "doctor"]),
         ...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"],
         ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Battery of wireless devices", "Start by themselves"].map(t => [T.tr(t), "power"]),
         ...["Remove programs", "Left behind"].map(t => [T.tr(t), "software"]), ...["Graphics driver", "Films and music", "Games from Steam", "Emoji", "Asian fonts", "Flathub"].map(t => [T.tr(t), "ready"]),

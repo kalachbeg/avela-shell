@@ -1,0 +1,16 @@
+ls -la|shows all files in this folder, hidden ones too
+cd Documents|goes into a folder, cd .. goes back out
+Tab|finishes a command or a file name for you
+Arrow up|brings back what you typed before
+Ctrl+C|stops what is running
+Ctrl+Shift+V|pastes, Ctrl+Shift+C copies
+man ls|explains a command, q leaves again
+df -h|shows how much room is left on your disks
+less file.txt|reads a long text, q leaves again
+cp a.txt b.txt|copies a file
+mv old new|gives a file another name or place
+mkdir Pictures/Summer|makes a new folder
+dolphin .|opens this folder in a window
+btop|shows what the computer is busy with
+clear|empties the screen
+avela pet say hello|lets your figure speak

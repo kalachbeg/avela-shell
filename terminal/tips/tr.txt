@@ -1,0 +1,16 @@
+ls -la|bu klasördeki her şeyi gösterir, gizlileri de
+cd Belgeler|klasöre girer, cd .. geri çıkar
+Tab|komutu ya da dosya adını senin için tamamlar
+Yukarı ok|önceden yazdığını geri getirir
+Ctrl+C|çalışan şeyi durdurur
+Ctrl+Shift+V|yapıştırır, Ctrl+Shift+C kopyalar
+man ls|bir komutu açıklar, q ile çıkılır
+df -h|disklerde ne kadar yer kaldığını gösterir
+less dosya.txt|uzun bir metni okutur, q ile çıkılır
+cp a.txt b.txt|bir dosyayı kopyalar
+mv eski yeni|dosyanın adını ya da yerini değiştirir
+mkdir Resimler/Yaz|yeni bir klasör açar
+dolphin .|bu klasörü pencerede açar
+btop|bilgisayarın neyle uğraştığını gösterir
+clear|ekranı temizler
+avela pet say merhaba|figürünü konuşturur

@@ -393,6 +393,7 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     n=next(n for n in range(round(100-100*float(wish[1])),-1,-1) if n==0 or min(contrast(v,mix(far,ground,n/100)) for v in words)>=4.5) if wish and words else 0
     if wish: t=t.replace(wish[0],f'Opacity={1-n/100:.2f}')
     if t: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),colour.sub(lambda m:f'[{m[1]}]\nColor='+','.join(map(str,new[m[1]])),t)); tell_terminals(ground,new['Foreground'])
+    if os.path.exists(ST+'/terminal/chosen'): subprocess.run([sys.executable,'-I',D+'/../terminal/greeting.py','colour',acc.lower()],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)      # the greeting is drawn in advance
     if os.path.isdir(H('~/.config/btop')):
         L,C,h=tones.lch(main or acc); b=ALLOF.sub(lambda m:hx([x/255 for x in day(ints(M.get(m[0]) or (m[0] if m[0] in ('ff4d6d','ffffff') else tones.nearer(m[0],h,C,.25)[1:])))])[1:],tpl('avela.theme')); chosen=re.search(r'\[selected_bg\]="(#\w{6})"',b)
         def word(m):

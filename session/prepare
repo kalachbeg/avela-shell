@@ -7,7 +7,7 @@ set -u
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
 python3 -I "$src/session/pins.py"      # the programs pinned in Plasma's panel come along, once
 mkdir -p "$data/flatpak/exports/share/applications"      # programs fetched for this user are only noticed at once in a folder that is there when the shell starts
-now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
+now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/terminal/{*.py,greet.sh,pets/*,tips/*} "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 mkdir -p "$state"
 # what the colour engine will write for the first time, so that uninstall can take it away again

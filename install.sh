@@ -62,8 +62,8 @@ fi
 # ---- files
 say "Copying Avela"
 mkdir -p "$app" "$state" "$HOME/.local/bin" "$HOME/.config/systemd/user" "$data"/{applications,konsole,color-schemes,wallpapers} "$data/icons/hicolor/scalable/apps"
-rm -rf "${app:?}/bin" "${app:?}/shell" "${app:?}/color"      # no leftovers from older versions; icons keeps your toned logos
-for d in bin shell color icons; do mkdir -p "$app/$d"; cp -r "$d/." "$app/$d/"; done
+rm -rf "${app:?}/bin" "${app:?}/shell" "${app:?}/color" "${app:?}/terminal"      # no leftovers from older versions; icons keeps your toned logos
+for d in bin shell color icons terminal; do mkdir -p "$app/$d"; cp -r "$d/." "$app/$d/"; done
 ln -sfn "$app/bin/avela" "$HOME/.local/bin/avela"
 for w in widgets/*/; do
   n=$(basename "$w"); t=$data/plasma/plasmoids/$n
