@@ -14,7 +14,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     mask: Region {}
-    ParticleSystem { id: sys; running: win.visible }
+    ParticleSystem { id: sys; running: win.visible; paused: Live.resting || Windows.filled(win.screen) }      // nobody sees it, or the battery is worth more
     onRainChanged: sys.reset()
     ImageParticle { system: sys; groups: ["snow"]; source: "assets/flake.png"; color: "#f4f6f8"; alpha: .5; alphaVariation: .22; entryEffect: ImageParticle.Fade }
     Emitter {

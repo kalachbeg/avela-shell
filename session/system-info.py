@@ -12,7 +12,10 @@ ME = os.getuid()
 # ending one of these would end the session or its sound, so they are never offered
 KEEP = {'systemd', '(sd-pam)', 'quickshell', 'dbus-broker', 'dbus-broker-launch', 'dbus-daemon', 'Xwayland',
         'pipewire', 'pipewire-pulse', 'wireplumber', 'greetd', 'kwin_wayland', 'kwin_wayland_wrapper', 'startplasma-wayland', 'ksmserver', 'kded6', 'plasmashell'}
+KEEP |= {'kglobalacceld', 'kactivitymanagerd', 'org_kde_powerdevil', 'polkit-kde-authentication-agent-1', 'kwalletd6', 'ksecretd', 'xembedsniproxy', 'kscreen_backend_launcher', 'kaccess'}
 KEEP |= {n[:15] for n in KEEP}      # as the kernel shortens them
+PORTALS = ('xdg-desktop-portal', 'xdg-document-portal', 'xdg-permission-store', 'xdg-desktop-por', 'xdg-document-po', 'xdg-permission-')
+OURS = set(os.listdir(os.path.dirname(os.path.realpath(__file__))))      # the shell's own helpers count as the shell
 RUNNERS = re.compile(r'^(python|perl|ruby|node|java|bash|dash|zsh|fish|sh|gjs|electron|bwrap|env)[\d.]*$')
 
 def read(p):
@@ -175,7 +178,7 @@ def stat(pid):
     f = t[b + 2:].split()
     return (t[a + 1:b], int(f[1]), int(f[11]) + int(f[12]), int(f[19])) if len(f) > 21 else None
 class Programs:
-    def __init__(s): s.old = {}; s.known = {}; s.smooth = {}; s.at = 0; s.mine = os.getpid()
+    def __init__(s): s.old = {}; s.known = {}; s.smooth = {}; s.at = 0; s.mine = os.getpid(); s.shell = os.getppid()
     def describe(s, pid, comm):
         """(owner, program file, name to show)"""
         try: uid = os.stat(f'{PROC}/{pid}').st_uid
@@ -204,6 +207,7 @@ class Programs:
         s.known = new
         # the parts of one program (a browser has dozens) count together, under the first of them
         def top(p):
+            if raw[p][0][1] == s.shell in raw and raw[p][1][2] in OURS: return s.shell
             for _ in range(64):
                 up = raw[p][0][1]
                 if up not in raw or not raw[p][1][1] or raw[up][1][:2] != raw[p][1][:2]: break
@@ -214,7 +218,7 @@ class Programs:
         rows = {}
         for p, (st, k, mem) in raw.items():
             if p == s.mine or st[1] == s.mine: continue
-            t = top(p); r = rows.setdefault(t, dict(pid=t, start=raw[t][0][3], name=raw[t][1][2], parts=0, cpu=0, mem=0, mine=raw[t][1][0] == ME, keep=t in keep or raw[t][0][0] in KEEP or raw[t][1][2] in KEEP))
+            t = top(p); r = rows.setdefault(t, dict(pid=t, start=raw[t][0][3], name='Avela' if t == s.shell and raw[t][1][2] == 'quickshell' else raw[t][1][2], parts=0, cpu=0, mem=0, mine=raw[t][1][0] == ME, keep=t in keep or raw[t][0][0] in KEEP or raw[t][1][2] in KEEP or raw[t][1][2].startswith(PORTALS)))
             r['parts'] += 1; r['mem'] += mem; before = s.old.get((p, st[3]))
             if before is not None and dt > 0: r['cpu'] += 100 * (st[2] - before) / TICK / dt / cpus
         ready = bool(s.old); s.old = {(p, x[0][3]): x[0][2] for p, x in raw.items()}; s.at = now

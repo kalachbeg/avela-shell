@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
+import Quickshell
 import "I18n.js" as T
 
 Item {
@@ -65,6 +66,7 @@ Item {
                     SetChoice { id: options; model: pg.scales(card.m.width, card.m.height, card.m.scale).map(x => [x, pg.pct(x)]); value: model.find(x => Math.abs(x[0] - card.m.scale) < .004)?.[0]; onPick: v => SetKde.tryScreen(card.modelData, card.mode, v) } }
             }
         }
+        SetCard { SetLine { icon: "video-display"; text: T.tr("Several screens"); sub: T.tr("Arrange them, turn or mirror one, choose the main one, or switch one on again"); SetPill { text: T.tr("Open KDE's page"); onHit: Quickshell.execDetached(["kcmshell6", "kcm_kscreen"]) } } }
         SetRow { link: true; icon: "redshift-status-on"; text: T.tr("Night light"); sub: T.tr("Easier on the eyes in the evening"); note: T.tr("Desktop"); onHit: pg.follow("desktop", T.tr("Night light")) }
     }
     Rectangle {      // stays in sight, and nothing moves under the pointer

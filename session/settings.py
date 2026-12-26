@@ -125,7 +125,7 @@ def info():
     if not gpu or 'failed' in gpu: gpu = ', '.join(re.findall(r'(?:VGA|3D|Display)[^"]*" "[^"]*" "([^"]*)"', out('lspci', '-mm')))
     ver = re.search(r'\d+\.\d+\.\d+', out('kwin_wayland', '--version'))
     return [['Computer', platform.node()], ['System', name[1] if name else ''], ['Processor', re.sub(r'\((R|TM)\)', '', cpu[1]) if cpu else ''], ['Graphics', gpu], ['Memory', f'{int(mem[1]) / 1048576:.0f} GB' if mem else ''],
-            ['Disk', f'{(st.f_blocks - st.f_bfree) * st.f_frsize / 1e9:.0f} / {st.f_blocks * st.f_frsize / 1e9:.0f} GB'], ['Kernel', platform.release()], ['KWin', ver[0] if ver else ''], ['Uptime', f'{up // 3600} h {up % 3600 // 60} min']]
+            ['Disk', f'{(st.f_blocks - st.f_bfree) * st.f_frsize / 2**30:.0f} / {(st.f_blocks - st.f_bfree + st.f_bavail) * st.f_frsize / 2**30:.0f} GB'], ['Kernel', platform.release()], ['KWin', ver[0] if ver else ''], ['Uptime', f'{up // 3600} h {up % 3600 // 60} min']]
 def pictures():
     """[file, small picture]: Avela's own, your pictures, then those of the system"""
     good = ('.png', '.jpg', '.jpeg', '.webp', '.jxl', '.avif'); r = []

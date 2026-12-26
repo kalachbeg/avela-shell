@@ -17,7 +17,7 @@ SetPage {
     property var found: []
     readonly property var help: SetHelp.printers
     readonly property var admin: SetHelp.admin
-    readonly property string todo: !d.arch ? "" : d.service === "missing" ? "sudo pacman -S cups && sudo systemctl enable --now cups.service" : d.service === "off" ? "sudo systemctl enable --now cups.service" : ""
+    readonly property string todo: !d.arch ? "" : d.service === "missing" ? "sudo pacman -Syu --needed cups && sudo systemctl enable --now cups.service" : d.service === "off" ? "sudo systemctl enable --now cups.service" : ""
     function look() { if (!help.now) help.run(["list"]) }
     function act(...args) { error = ""; good = ""; help.run(args) }
     function search() { found = []; looked = false; SetHelp.search.run(["found"]) }
@@ -46,7 +46,7 @@ SetPage {
         SetWait { visible: pg.admin.working; step: pg.admin.step; word: T.tr("This takes a few seconds") }
         SetWays {
             visible: pg.todo !== "" && !pg.admin.working; word: pg.d.service === "off" ? T.tr("Start it now") : T.tr("Install it now"); command: pg.todo
-            about: pg.d.service === "off" ? T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.") : T.tr("sudo means: with the rights of the administrator. pacman -S installs a package, && goes on when that went well, and systemctl starts the service.")
+            about: pg.d.service === "off" ? T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.") : T.tr("sudo means: with the rights of the administrator. pacman -Syu brings the system up to date and installs the package, && goes on when that went well, and systemctl starts the service.")
             onDone: { pg.wrong = ""; pg.admin.run(pg.d.service === "off" ? ["start", "cups"] : ["install", "cups"]) }
         }
     }

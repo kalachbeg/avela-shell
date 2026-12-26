@@ -39,6 +39,7 @@ SetPage {
         Timer { id: later; interval: 140; onTriggered: if (tone.mine) Tone.ask("eq", tone.device, "own", ...tone.mine) }
         corner: SetSwitch { visible: !!Tone.st && tone.gone === ""; name: T.tr("Equaliser"); on: tone.me.on; usable: !Tone.busy || on; onHit: { tone.mine = null; Tone.ask("eq", tone.device, on ? "off" : "on") } }
         Text { visible: tone.gone !== "" || !tone.me.on; Layout.fillWidth: true; text: tone.gone ? T.tr("For this the package is missing:") + " " + tone.gone : T.tr("More bass, clearer voices. Every device keeps its own."); wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 13 }
+        SetGet { visible: tone.gone !== ""; packages: tone.gone; onHere: Tone.ask("look") }
         Text { visible: Tone.broken(tone.me.on, "avela.eq." + tone.device); Layout.fillWidth: true; text: T.tr("It could not start. The sound goes past it, unchanged."); wrapMode: Text.Wrap; color: Theme.accent; font.pixelSize: 13 }
         SetChoice { visible: tone.me.on; Layout.fillWidth: true; value: tone.mine ? "own" : tone.me.preset; model: [["flat", T.tr("Unchanged")], ["bass", T.tr("More bass")], ["voices", T.tr("Clear voices")], ["headphones", T.tr("Headphones")], ["own", T.tr("Your own")]]
             onPick: v => { if (v === "own") { tone.fine = true; Tone.ask("eq", tone.device, "own", ...tone.bands) } else { tone.mine = null; Tone.ask("eq", tone.device, v) } } }
@@ -75,7 +76,8 @@ SetPage {
             id: calm; readonly property string gone: Tone.st?.missing.noise ?? ""
             visible: !!Tone.st && ins.count > 0; text: T.tr("Quiet microphone"); sub: gone ? T.tr("For this the package is missing:") + " " + gone : Tone.broken(Tone.st?.noise ?? false, "avela.mic") ? T.tr("It could not start. The microphone works without it.") : T.tr("Takes fans, keys and echo out of what others hear")
             SetSwitch { visible: calm.gone === ""; name: T.tr("Quiet microphone"); on: Tone.st?.noise ?? false; usable: !Tone.busy; onHit: Tone.ask("noise", on ? "off" : "on") }
-        } }
+        }
+        SetGet { visible: calm.visible && calm.gone !== ""; packages: calm.gone; onHere: Tone.ask("look") } }
     SetCard { visible: hearing.count > 0; icon: "audio-input-microphone"; title: T.tr("Programs that listen"); sub: T.tr("How loud each one hears the microphone")
         SoundList { id: hearing; on: true; wide: true; kinds: [false]; Layout.fillWidth: true } }
 }

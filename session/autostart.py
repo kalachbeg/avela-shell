@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The programs that start by themselves. The session starts them, this only keeps the list, in the same folder as Plasma.
-autostart.py list                JSON: [{id, name, icon, on, mine}]
+autostart.py list                JSON: [{id, name, icon, about, on, mine, system}]; system: came with a package, not chosen by anybody
 autostart.py set ID true|false   switch one on or off, at the next login
 autostart.py add NAME.desktop    start this program too
 autostart.py drop ID             take out one that was added
@@ -66,7 +66,7 @@ def change(path, value):
 def main(a):
     e = entries()
     if a == ['list']:
-        r = [{'id': n, 'name': local(d, 'Name') or n[:-8], 'icon': d.get('Icon', ''), 'on': on(d), 'mine': p.startswith(MINE + '/') and not any(os.path.exists(f'{x}/{n}') for x in DIRS[1:])} for n, p in e.items() for d, _ in [known(n, p)] if meant(n, p, d)]
+        r = [{'id': n, 'name': local(d, 'Name') or n[:-8], 'icon': d.get('Icon', ''), 'about': local(d, 'Comment'), 'system': n not in ALSO and any(os.path.exists(f'{x}/{n}') for x in DIRS[1:]), 'on': on(d), 'mine': p.startswith(MINE + '/') and not any(os.path.exists(f'{x}/{n}') for x in DIRS[1:])} for n, p in e.items() for d, _ in [known(n, p)] if meant(n, p, d)]
         print(json.dumps(sorted(r, key=lambda x: x['name'].lower())))
     elif len(a) == 3 and a[0] == 'set' and a[1] in e and a[2] in ('true', 'false'):
         d, p = known(a[1], e[a[1]])

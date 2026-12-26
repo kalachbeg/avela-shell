@@ -44,6 +44,8 @@ SetPage {
 
     // ---- programs that start with the session
     property var starts: []
+    property bool parts: false      // those that came with the system are on show too
+    readonly property int hiding: starts.filter(s => s.system).length
     function cmd(...a) { return ["python3", "-I", Prefs.folder + "/session/autostart.py", ...a] }
     Process { id: read; running: true; command: pg.cmd("list"); stdout: StdioCollector { onStreamFinished: { try { pg.starts = JSON.parse(text) } catch (e) {} } } }
     Process { id: write; property var next: []; onExited: if (next.length) exec(next.shift()); else read.running = true }
@@ -61,10 +63,11 @@ SetPage {
             delegate: SetRow { required property var modelData; width: ListView.view.width; link: true; icon: modelData.icon; text: modelData.name; onHit: more.take(modelData) }
         }
         Text { visible: pg.starts.length === 0 && !more.open; text: T.tr("Nothing yet"); color: Theme.dim; font.pixelSize: 13 }
-        Repeater { model: pg.starts; SetLine {
+        Repeater { model: pg.starts.filter(s => pg.parts || !s.system); SetLine {
             required property var modelData
-            icon: modelData.icon || "application-x-executable"; text: modelData.name
+            icon: modelData.icon || "application-x-executable"; text: modelData.name; sub: modelData.system ? modelData.about : ""
             SetPill { visible: modelData.mine; text: T.tr("Remove"); onHit: { pg.starts = pg.starts.filter(x => x.id !== modelData.id); pg.change("drop", modelData.id) } }
             SetSwitch { name: modelData.name; on: modelData.on; onHit: pg.flip(modelData) } } }
+        SetLine { visible: pg.hiding > 0; text: T.tr("Parts of the system"); sub: T.tr("They came with it and do small things in the background. Better leave them on."); SetPill { text: pg.parts ? T.tr("Hide") : T.tr("Show") + " (" + pg.hiding + ")"; Accessible.name: text + ": " + T.tr("Parts of the system"); onHit: pg.parts = !pg.parts } }
     }
 }

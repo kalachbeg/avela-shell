@@ -66,6 +66,7 @@ ExecStart="$self" back
 U
   local ask="ExecCondition=/bin/sh -c '[ ! -x \"\$\$0\" ] || ! \"\$\$0\" mine' \"$self\""
   printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself
+  printf '[Unit]\n# asked without a program: at the login this one is stopped again so soon that the question above counts as failed\nConditionPathExists=!%s\n' "${keep//%/%%}" >> "$d/avela-weather.service.d/avela.conf"
   # KDE's lock screen with Avela's face; the name of the package is written anew at every start of the window manager, or not
   cat > "$d/plasma-kwin_wayland.service.d/avela.conf" <<U
 # written by Avela

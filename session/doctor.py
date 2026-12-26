@@ -149,7 +149,7 @@ def bluetooth():
     cards = [n for n in names(SYS + '/class/bluetooth') if re.fullmatch(r'hci\d+', n)]; b = blocked('bluetooth'); service = unit('bluetooth.service')
     if b == 'hard': return [say('bad', 'Bluetooth is switched off on the computer itself', 'Look for a switch at the side, or a key with an aerial or an aeroplane on it.')]
     if not cards and not b: return [say('info', 'No Bluetooth was found in this computer', 'A small USB adapter adds it. If it was there before, turn the computer all the way off and on again.')]
-    if service == 'missing': return [say('bad', 'The Bluetooth service is not installed', '', command='sudo pacman -S bluez && sudo systemctl enable --now bluetooth' if shutil.which('pacman') else '', admin=['install', 'bluez'])]
+    if service == 'missing': return [say('bad', 'The Bluetooth service is not installed', '', command='sudo pacman -Syu --needed bluez && sudo systemctl enable --now bluetooth' if shutil.which('pacman') else '', admin=['install', 'bluez'])]
     if service and service != 'active': return [say('bad', 'The Bluetooth service is not running', '', command='sudo systemctl enable --now bluetooth', admin=['start', 'bluetooth'])]
     if b == 'soft': return [say('bad', 'Bluetooth is switched off', '', fix=('Turn Bluetooth on', 'bluetooth-on'))]
     on = [bus('/org/bluez/' + c, 'org.bluez.Adapter1', 'Powered', 'org.bluez') for c in cards]
@@ -296,7 +296,7 @@ def slow():
 
 def failed(*user):
     d = table('systemctl', *user, 'list-units', '--failed', '-o', 'json', '--no-pager')
-    return None if d is None else sorted({re.sub(r'@.*', '', u['unit'].rsplit('.', 1)[0]) for u in d if not u['unit'].startswith(('app-', 'drkonqi'))})
+    return None if d is None else sorted({re.sub(r'@.*', '', u['unit'].rsplit('.', 1)[0]) for u in d if not u['unit'].startswith(('app-', 'drkonqi', 'avela-weather.'))})
 def programs():
     r = []; d = table('python3', '-I', HERE + '/crash.py', 'list', wait=6)
     if not isinstance(d, dict) or not d.get('sees'): r.append(say('unknown', 'Programs that closed by themselves could not be looked up', 'Your account may not read the journal of the system.'))

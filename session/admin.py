@@ -3,13 +3,13 @@
 asked for. The system's own window asks for the password; nothing in here ever sees it. Answers in JSON, {} or {error, page}.
 admin.py parts               which of Avela's own parts are in place: {name: no | yes | old}, and for whom the one for batteries is: [mouse ...]
 admin.py add PART            puts one in place, or the newer one; admin.py drop PART takes it away
-admin.py install PACKAGES    from the list below, admin.py start SERVICE, admin.py clock, admin.py driver
+admin.py install PACKAGES    from the list below, admin.py start SERVICE, admin.py clock, admin.py driver, admin.py language tr_TR.UTF-8
 admin.py hub                 adds Flathub, admin.py app ID installs a program from there; Flatpak asks for the password itself
 """
 import hashlib, importlib.machinery, importlib.util, io, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.realpath(__file__))
 ENV = {**os.environ, 'LC_ALL': 'C.UTF-8'}; BASE = os.environ.get('AVELA_ROOT', '')      # a folder instead of the computer, for tests
-PACKAGES = set('cups cups-pdf bluez bluez-utils ffmpeg gst-libav gst-plugins-good gst-plugins-bad gst-plugins-ugly noto-fonts-emoji noto-fonts-cjk flatpak pacman-contrib vulkan-radeon vulkan-intel nvidia-utils nvidia-open'.split())
+PACKAGES = set('cups cups-pdf bluez bluez-utils ffmpeg gst-libav gst-plugins-good gst-plugins-bad gst-plugins-ugly noto-fonts-emoji noto-fonts-cjk flatpak pacman-contrib vulkan-radeon vulkan-intel nvidia-utils nvidia-open accountsservice kdeconnect pipewire pipewire-audio wireplumber'.split())
 SERVICES = {'cups': 'cups.service', 'bluetooth': 'bluetooth.service', 'network': 'NetworkManager.service'}
 LIB = '/usr/local/lib/avela/'; RULES = '/usr/share/polkit-1/actions/'
 # the folder in session/ with its setup, and where its files go
@@ -81,6 +81,10 @@ def receivers():
     """the devices here that only this part can ask, as it finds them itself"""
     try: l = importlib.machinery.SourceFileLoader('avela_charge', folder('charge') + '/avela-charge'); m = importlib.util.module_from_spec(importlib.util.spec_from_loader('avela_charge', l)); l.exec_module(m); return [d[0] for _, d in m.receivers()]
     except (OSError, SyntaxError): return []
+# one language more: its line in /etc/locale.gen, if the system knows such a language, then the system's own tool
+LANGUAGE = '''set -eu; l=$1; grep -qxF "$l UTF-8" /usr/share/i18n/SUPPORTED; f=/etc/locale.gen
+grep -qE "^$(printf %s "$l" | sed 's/[.]/[.]/g') UTF-8[[:space:]]*$" $f || { [ -z "$(tail -c1 $f)" ] || echo >> $f; echo "$l UTF-8" >> $f; }
+exec /usr/bin/locale-gen'''
 def pack(part):
     """the files of a part as one archive; only yours or root's, that not everyone can write to"""
     out = io.BytesIO()
@@ -108,6 +112,8 @@ def main(a):
     if what == 'install' and rest: install(rest)
     elif what == 'start' and len(rest) == 1 and rest[0] in SERVICES:
         if root('/usr/bin/systemctl', 'enable', '--now', '--', SERVICES[rest[0]])[0]: raise Bad('That did not work.')
+    elif what == 'language' and len(rest) == 1 and re.fullmatch(r'[a-z]{2,3}_[A-Z]{2}\.UTF-8', rest[0]):
+        if root('/usr/bin/sh', '-c', LANGUAGE, 'avela', rest[0])[0]: raise Bad('That did not work.')
     elif a == ['clock']:
         if root('/usr/bin/timedatectl', 'set-ntp', 'true')[0]: raise Bad('That did not work.')
     elif a == ['driver']:

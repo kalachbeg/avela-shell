@@ -101,7 +101,7 @@ SetPage {
         SetWait { visible: SetHelp.admin.working && pg.mending === found.topic && !!found.r.admin?.length; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
         SetWays {
             visible: !!found.r.command && !SetHelp.admin.working; can: !!found.r.admin?.length; command: found.r.command ?? ""; about: !can ? "" : command.includes("timedatectl") ? T.tr("sudo means: with the rights of the administrator. timedatectl looks after the clock. set-ntp true lets it ask a clock on the internet.")
-                : command.includes("pacman") ? T.tr("sudo means: with the rights of the administrator. pacman -S installs a package, && goes on when that went well, and systemctl starts the service.") : T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.")
+                : command.includes("pacman") ? T.tr("sudo means: with the rights of the administrator. pacman -Syu brings the system up to date and installs the package, && goes on when that went well, and systemctl starts the service.") : T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.")
             word: ({ install: T.tr("Install it now"), clock: T.tr("Set the clock") })[found.r.admin?.[0]] ?? T.tr("Start it now"); usable: !pg.mending && !ask.running; onDone: { pg.error = ""; pg.mending = found.topic; SetHelp.admin.run(found.r.admin) }
         }
     }
