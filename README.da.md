@@ -18,6 +18,7 @@
   <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
 </p>
 
 <p align="center">
@@ -347,6 +348,8 @@ Avela er stadig ungt, så én person kan gøre en stor forskel. Det her hjælper
 - [Foreslå noget](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
 - [Spørg, eller vis dit skrivebord](https://github.com/kalachbeg/avela-shell/discussions)
 - [Guide til bidrag (på engelsk)](CONTRIBUTING.md)
+
+Avela er gratis og bliver ved med at være det. Gør den din dag lidt bedre, kan du [give en kop kaffe](https://buymeacoffee.com/kalach) ☕
 
 ## Tak til
 
