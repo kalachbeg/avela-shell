@@ -7,7 +7,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: win
     required property var below      // Dock.qml
-    readonly property int k: Animals.large ? 3 : 2
+    readonly property int k: Animals.large && Animals.dock.length * 34 * 3 <= implicitWidth - 8 ? 3 : 2      // on a short dock many of them stay small
     screen: below.screen
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top

@@ -10,8 +10,9 @@ Item {
     readonly property var wide: gaps.filter(g => g[1] - g[0] > 60 * k)
     readonly property var toys: ({ cat: "wool", dog: "ball", fox: "wings", rabbit: "carrot", penguin: "snow", hedgehog: "apple" })
     function touch(i, part) { return all.count > i ? all.itemAt(i)?.[part] ?? null : null }      // what takes a click
+    Item { id: floor; anchors.fill: parent }      // the toys lie behind the animals, so that they never hide a face
     Repeater {
-        id: all; model: yard.names.slice(0, Math.floor(yard.wide.reduce((n, g) => n + g[1] - g[0], 0) / (38 * yard.k)))      // no more than there is room for
+        id: all; model: yard.names.slice(0, Math.floor(yard.wide.reduce((n, g) => n + g[1] - g[0], 0) / (34 * yard.k)))      // no more than there is room for
         Item {
             id: home; required property string modelData; required property int index
             readonly property var gap: yard.wide[index % Math.max(1, yard.wide.length)] ?? [0, 0]
@@ -28,7 +29,7 @@ Item {
                 MouseArea { id: stroke; x: 5 * pet.k; y: 5 * pet.k; width: 24 * pet.k; height: 18 * pet.k; cursorShape: Qt.PointingHandCursor; onClicked: pet.stroke() }
                 onStepped: home.behind = home.follow()
             }
-            Loader { id: thing; y: yard.height - 14 * yard.k; active: Animals.toys && !!yard.toys[Animals.family(home.modelData)]; sourceComponent: PetToy { parent: home; y: yard.height - height; kind: yard.toys[Animals.family(home.modelData)] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
+            Loader { id: thing; y: yard.height - 14 * yard.k; active: Animals.toys && !!yard.toys[Animals.family(home.modelData)]; sourceComponent: PetToy { parent: floor; y: yard.height - height; kind: yard.toys[Animals.family(home.modelData)] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
             // two ducklings go after the duck and stop when they have caught up
             Repeater {
                 id: little; model: home.modelData === "duck" ? 2 : 0

@@ -18,6 +18,8 @@ The newest is on top. Numbers follow one simple rule: the middle one goes up whe
 
 **Better**
 
+- The bin and the settings of the coloured icons are drawn anew, as real things with light and shadow.
+- A picture in `~/.config/avela/icons`, named like the program, takes the place of its icon in the coloured pack.
 - The widgets that were there are set more carefully. A widget moves after a shorter drag, and pulls less towards the lines around it.
 
 ## 0.1, 26 December 2026

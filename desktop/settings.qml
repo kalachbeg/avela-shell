@@ -18,7 +18,7 @@ ShellRoot {
         ["look", "preferences-desktop-theme", T.tr("Appearance"), T.tr("Colours, icons and movement"), "SetLook.qml", T.tr("Personal")],
         ["wallpaper", "preferences-desktop-wallpaper", T.tr("Wallpaper image"), T.tr("The picture behind everything"), "SetWallpapers.qml"],
         ["desktop", "preferences-desktop-plasma", T.tr("Desktop"), T.tr("Bar, dock, weather and messages"), "SetDesktop.qml"],
-        ["pets", "face-smile", T.tr("Your pet"), T.tr("Animals on the dock and the top bar"), "SetPets.qml"],
+        ["pets", "preferences-desktop-emoticons", T.tr("Your pet"), T.tr("Animals on the dock and the top bar"), "SetPets.qml"],
         ["terminal", "utilities-terminal", T.tr("Terminal"), T.tr("The figure that greets you, and the font"), "SetTerminal.qml"],
         ["programs", "preferences-desktop-default-applications", T.tr("Default programs"), T.tr("What opens your files, links and mail"), "SetPrograms.qml"],
         ["software", "applications-other", T.tr("Programs"), T.tr("What is installed, and how to remove it"), "SetSoftware.qml"],
@@ -166,7 +166,7 @@ ShellRoot {
                                 onActiveFocusChanged: if (activeFocus) sight()
                                 function sight() { const y = mapToItem(names.contentItem, 0, 0).y; if (y < names.contentY + 30) names.contentY = Math.max(0, y - 30); else if (y + 46 > names.contentY + names.height) names.contentY = y + 46 - names.height }
                                 Keys.onSpacePressed: root.open(entry.modelData[0]); Keys.onReturnPressed: root.open(entry.modelData[0]); Keys.onDownPressed: nextItemInFocusChain().forceActiveFocus(); Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus(); Keys.onRightPressed: root.seek(place.item, c => c.activeFocusOnTab)?.forceActiveFocus()
-                                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 24; name: "preferences-avela-" + entry.modelData[0]; fallback: entry.modelData[1] }
+                                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 24; name: entry.modelData[0] === "pets" ? "preferences-desktop-emoticons" : "preferences-avela-" + entry.modelData[0]; fallback: entry.modelData[1] }
                                 Text { x: 46; width: parent.width - 54; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData[2]; color: Theme.ink; font.pixelSize: 14; font.weight: nav.on ? Font.DemiBold : Font.Normal }
                                 MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; onClicked: root.open(entry.modelData[0]) }
                             }

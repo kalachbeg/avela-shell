@@ -644,8 +644,8 @@ def bins(c,style):
     b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
     if all(r.values()): return r
     d=f'{b}/{style}'; h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
-    # white on a tile: colourful in all colours, bright in this colour, dark on the same dark one as the programs
-    tile=[d+('/bin-ground.png' if style=='normal' else '/plate.png')]
+    # white on a tile: bright in this colour, dark on the same dark one as the programs
+    tile=[d+'/plate.png']
     if style=='light': tile=['-size','192x192',f'gradient:{at(l+.06)}-{at(l-.14)}','(',d+'/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite']
     for n in ('','-full'):
         q=subprocess.run(['magick',*tile,'(',f'{d}/bin{n}.png',')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','PNG32:-'],capture_output=True)
