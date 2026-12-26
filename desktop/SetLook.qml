@@ -22,7 +22,7 @@ SetPage {
             Text { width: parent.width; text: parent.parent.name; color: Theme.dim; font.pixelSize: 12; elide: Text.ElideRight }
             Text { width: parent.width; text: parent.parent.text; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight } }
     }
-    SetCard { SetMatch {} }
+    SetCard { SetGround {} SetMatch {} }
     Rectangle {
         Layout.fillWidth: true; radius: 18; implicitHeight: shot.height + 24; border { width: 1; color: Qt.alpha(pg.tint, .22) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.ink, .055) } GradientStop { position: 1; color: Qt.alpha(pg.tint, .2) } }
