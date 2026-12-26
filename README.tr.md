@@ -45,6 +45,17 @@ gereken programlar, hepsi aynı sakin tarzda.
 Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bildiğin her şey
 çalışmaya devam eder ve tek komutla kaldırılır. Linux'a yeni başladıysan tam sana göre.
 
+## Avela nereye gidiyor?
+
+Avela, kendi adıyla bilinen bağımsız bir masaüstü olma yolunda ilerliyor. En çok önem verdiğimiz iki şey var:
+
+- **Linux'u basitleştirmek.** Her şey ayarlardan, bir düğmeyle ve anlaşılır sözlerle yapılabilsin. Aynı işi yapan bir komut varsa, öğrenmek isteyenler için hemen yanında dursun.
+- **Windows'tan ya da başka bir sistemden zahmetsiz geçiş.** Kurulum birkaç açık sorudan ibaret olsun, ilk gün hiçbir şeyi araştırmadan yolunu bulabilesin.
+
+Bugün KDE Plasma'nın üzerinde duruyor. KDE'nin pencere yöneticisi KWin kalıyor: olgun, oyunlarla ve ekranlarla iyi anlaşıyor, baştan yazmak için bir neden yok. Onun çevresinde gördüğün ve dokunduğun her şey ise adım adım Avela'nın kendisinin oluyor. İlk bölümünü şimdiden deneyebilirsin, aşağıda "Sırada: kendi başına bir masaüstü" başlığına bak.
+
+**Gel, birlikte yapalım.** [En çok nerede yardıma ihtiyacımız var?](#contributing)
+
 ---
 
 <a id="install"></a>
@@ -236,9 +247,19 @@ Better Blur DX her yeni Plasma sürümü için yeniden derlenmeli. <code>paru -S
 Türkçe, İngilizce ve Danca. Yeni bir dil, <code>shell/I18n.js</code> içinde bir sütun daha demek.
 </details>
 
+<a id="contributing"></a>
+
 ## Katkıda bulun
 
 Fikirler, hata bildirimleri, çeviriler ve kod katkıları beklenir; programcı olman gerekmez. Formlar İngilizce ama Türkçe yazabilirsin. Her değişiklik eklenmeden önce proje sahibi tarafından incelenir.
+
+Avela daha genç, yani tek bir kişi bile çok şey değiştirebilir. En çok bunlar işe yarar:
+
+- **Linux'ta yeniysen:** nerede takıldığını yaz. Bunu senden iyi kimse göremez.
+- **Dizüstün, birden çok ekranın ya da AMD veya Intel ekran kartın varsa:** dene ve ne olduğunu anlat.
+- **Başka bir dil biliyorsan:** çeviri, bir sütun kelimeden ibaret.
+- **Çiziyor ya da tasarlıyorsan:** simgeler, duvar kâğıtları ve bir şeyi kolaylaştıracak fikirler.
+- **QML, Python ya da kabuk betiği yazıyorsan:** açık bir konuyu seç ya da kendi fikrinle gel.
 
 - [Sorun bildir](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)

@@ -45,6 +45,17 @@ bruge for at komme i gang, alt sammen i én rolig stil.
 Det er ikke et nyt styresystem. Det ligger oven på KDE Plasma, så alt det, du kender fra KDE,
 virker stadig, og én kommando fjerner det igen. Er du ny på Linux, er det lavet til dig.
 
+## Hvor Avela er på vej hen
+
+Avela er på vej til at blive et selvstændigt skrivebord, som man kender på dets eget navn. To ting betyder mest:
+
+- **Linux gjort enkelt.** Alt kan klares med en knap i indstillingerne, forklaret i almindelige ord. Findes der en kommando, der gør det samme, står den ved siden af til dem, der vil lære den.
+- **Et let skift fra Windows eller et andet system.** Installationen skal være nogle få klare spørgsmål, og den første dag skal du kunne finde rundt uden at slå noget op.
+
+I dag står det på KDE Plasma. KWin, KDE's vindueshåndtering, bliver: den er moden, god til spil og skærme, og der er ingen grund til at bygge den igen. Det, man ser og rører ved omkring den, bliver Avelas eget, stykke for stykke. Den første del kan allerede prøves, se "På vej: et selvstændigt skrivebord" længere nede.
+
+**Kom og byg det sammen med os.** [Her er der mest brug for hjælp](#contributing).
+
 ---
 
 <a id="install"></a>
@@ -236,9 +247,19 @@ Better Blur DX skal bygges igen til hver ny Plasma-version. Geninstaller med <co
 Dansk, engelsk og tyrkisk. Et nyt sprog er en kolonne mere i <code>shell/I18n.js</code>.
 </details>
 
+<a id="contributing"></a>
+
 ## Vær med
 
 Idéer, fejlmeldinger, oversættelser og kode er velkomne, og du behøver ikke være programmør. Formularerne er på engelsk, men du må gerne skrive på dansk. Projektets ejer gennemgår alle ændringer, før de bliver en del af Avela.
+
+Avela er stadig ungt, så én person kan gøre en stor forskel. Det her hjælper mest:
+
+- **Du er ny på Linux:** fortæl os, hvor du gik i stå. Det ser ingen bedre end dig.
+- **Du har en bærbar, flere skærme eller et grafikkort fra AMD eller Intel:** prøv det, og fortæl, hvad der skete.
+- **Du taler et andet sprog:** en oversættelse er en kolonne med ord.
+- **Du tegner eller designer:** ikoner, baggrunde og idéer til at gøre noget enklere.
+- **Du skriver QML, Python eller shell:** vælg en åben sag, eller kom med din egen idé.
 
 - [Meld et problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Foreslå noget](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)

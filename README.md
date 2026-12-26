@@ -45,6 +45,17 @@ in one calm style.
 It is not a new system. It sits on top of KDE Plasma, so everything you know from KDE
 still works, and one command takes it off again. If you are new to Linux, this is for you.
 
+## Where Avela is going
+
+Avela is on its way to being a desktop of its own, one you know by its own name. Two things matter most:
+
+- **Linux made simple.** Everything can be done with a button in the settings, in plain words. Where a command does the same, it stands beside it, for those who want to learn.
+- **An easy move from Windows or another system.** Installing should be a few clear questions, and on the first day you should find your way without looking anything up.
+
+Today it stands on KDE Plasma. KWin, KDE's window manager, stays: it is mature, good with games and screens, and there is no reason to build it again. What people see and touch around it becomes Avela's own, piece by piece. The first part of it can already be tried, see "Next: a desktop of its own" below.
+
+**Come and build it with us.** [This is where help is needed most](#contributing).
+
 ---
 
 <a id="install"></a>
@@ -236,9 +247,19 @@ Better Blur DX has to be rebuilt for each new Plasma version. Reinstall it with 
 English, Danish and Turkish. A new language is one more column in <code>shell/I18n.js</code>.
 </details>
 
+<a id="contributing"></a>
+
 ## Contributing
 
 Ideas, bug reports, translations and code are welcome, and you do not have to be a programmer. The maintainer reviews every change before it becomes part of Avela.
+
+Avela is still young, so one person can make a real difference. This helps most:
+
+- **You are new to Linux:** tell us where you got stuck. Nobody sees that better than you.
+- **You have a laptop, several screens or an AMD or Intel graphics card:** try it and tell us what happened.
+- **You speak another language:** a translation is one column of words.
+- **You draw or design:** icons, wallpapers and ideas for making something simpler.
+- **You write QML, Python or shell:** pick an open issue, or bring your own idea.
 
 - [Report a problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Suggest something](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)

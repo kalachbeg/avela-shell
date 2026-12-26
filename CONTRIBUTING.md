@@ -2,6 +2,10 @@
 
 Thank you for helping. Small things count: a clear bug report, a better word in a translation, a screenshot from another distribution.
 
+**What we are building**
+
+A desktop of its own that makes Linux simple, above all for someone who came from Windows yesterday. When two solutions are possible, take the one that person understands without help. KWin stays as the window manager; the rest of what people see becomes Avela's own over time.
+
 **How a change gets in**
 
 1. For anything bigger than a small fix, open an issue first, so nobody works in vain.
