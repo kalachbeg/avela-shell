@@ -21,6 +21,7 @@ The first numbered version. It is being tried on the branch `standalone`.
 
 - Text on dark accent colours can be read (#5).
 - The icons change on other distributions than Arch, too (#2).
+- The frosted glass of the dock stayed on the screen for a while after the dock had slid away.
 - The hidden top bar trembled or left again at once when the pointer came to it.
 - Snow and rain fall on every screen (#6).
 - The control panel on Plasma can be used with the keyboard and a screen reader (#4).
