@@ -12,7 +12,7 @@ R=${AVELA_ROOT:-}; if [ -n "$R" ]; then root=(env "AVELA_ROOT=$R"); elif [ "$(id
 to=/usr/share/avela conf=$HOME/.config
 
 if [ "$what" = off ]; then
-  "${root[@]}" "$PWD/session/system.sh" remove
+  by_root session session/system.sh remove
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
   session/motion.sh off || true
   # a shell that was kept for every login
@@ -51,7 +51,7 @@ lack=(); for c in python3 magick rsvg-convert quickshell kwin_wayland startplasm
 v=$(quickshell --version | grep -oE '[0-9]+\.[0-9]+' | head -1); [ "$(printf '%s\n' 0.3 "$v" | sort -V | head -1)" = 0.3 ] || { echo "Avela needs Quickshell 0.3 or newer, this is $v." >&2; exit 1; }
 
 say "Copying Avela to $to"
-"${root[@]}" "$PWD/session/system.sh" session $replace
+by_root "$everything" session/system.sh session $replace
 say "Drawing the icons"
 "$R$to/session/prepare" || note "Not everything could be drawn, see $state/prepare.log. Avela tries again at the login."
 mkdir -p "$HOME/.local/bin"; [ -e "$HOME/.local/bin/avela" ] || ln -sfn $to/bin/avela "$HOME/.local/bin/avela"

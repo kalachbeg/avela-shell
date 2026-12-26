@@ -14,10 +14,15 @@ unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CURRENT_DE
 if [ -z "${LANG:-}" ] && [ -r /etc/locale.conf ]; then . /etc/locale.conf; export LANG; fi
 export QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_DATA_DIRS=$AVELA_DIR/look/.local/share:/usr/local/share:/usr/share
 export KWIN_WAYLAND_NO_PERMISSION_CHECKS=1      # nothing but the login screen runs here, and it asks for Caps Lock
-mkdir -p "$HOME/.config" && cd "$HOME" || exit 1
+mkdir -p "$HOME/.config" "$HOME/look" && cd "$HOME" || exit 1
 
-# the same screens and keyboard as the desktop of the user; without a choice of theirs the keyboard of the computer
-for f in kwinoutputconfig.json kxkbrc; do rm -f ".config/$f"; [ ! -f "$AVELA_LOGIN/$f" ] || cp "$AVELA_LOGIN/$f" ".config/$f"; done
+# What the user left for this screen is data and no more: ordinary files of a sane size, copied before anything reads them.
+# A pipe in place of a picture would otherwise hold up the login of everybody.
+take() { local f=$AVELA_LOGIN/$1; rm -f "$3"; if [ -f "$f" ] && [ ! -L "$f" ]; then timeout 5 head -c "$2" "$f" > "$3" || rm -f "$3"; fi; }
+take who.json 64K look/who.json; take picture.jpg 30M look/picture.jpg; take face.png 5M look/face.png; take sign.svg 1M look/sign.svg
+# the same colours, screens and keyboard as the desktop of the user; without a choice of theirs the keyboard of the computer
+for f in kdeglobals avela-color.json avela-shell.json kwinoutputconfig.json kxkbrc; do take $f 1M ".config/$f"; done
+AVELA_LOGIN=$HOME/look
 if [ ! -e .config/kxkbrc ] && [ -r /etc/vconsole.conf ]; then
   for k in LAYOUT VARIANT OPTIONS MODEL; do v=$(sed -n "s/^XKB$k=\"\?\([A-Za-z0-9_,:()-]*\)\"\?$/\1/p" /etc/vconsole.conf | tail -1); [ -z "$v" ] || export "XKB_DEFAULT_$k=$v"; done
 fi
@@ -40,7 +45,8 @@ X
 # A screen that stays black must not wait for ever: without a sign of life it is ended, and after a few tries
 # greetd gives up and the login screen from before comes back (see system.sh).
 watch() {
-  local i all; for ((i = 0; i < wait; i++)); do sleep 1; [ ! -e "$AVELA_READY" ] || return 0; kill -0 "$1" 2>/dev/null || return 0; done
+  local i all; for ((i = 0; i < wait; i++)); do sleep 1; [ ! -e "$AVELA_READY" ] || { rm -f "$HOME/.black"; return 0; }; kill -0 "$1" 2>/dev/null || return 0; done
+  touch "$HOME/.black"
   echo "The login screen did not come up in $wait seconds." | systemd-cat -t avela-login -p err
   all=$(pgrep -P "$1" -x 'kwin_wayland|dbus-daemon'); kill -TERM $all; sleep 3; kill -KILL $all "$1" 2>/dev/null
 }

@@ -11,7 +11,8 @@ ShellRoot {
     settings.watchFiles: false      // an update must not reload the running shell, least of all while locked
     id: root
     readonly property string home: Quickshell.env("HOME")
-    readonly property string look: Quickshell.env("AVELA_LOGIN") || "/var/lib/avela-login/look"      // written by "avela-color login"
+    readonly property string look: Quickshell.env("AVELA_LOGIN") || "/var/lib/avela-login/home/look"      // written by "avela-color login", copied by session/avela-login
+    function own(file) { return file ? look + "/" + file.split("/").pop() : "" }      // only pictures from that folder, wherever the note points to
     readonly property string folder: Quickshell.env("AVELA_DIR") || "/usr/share/avela"
     property bool wrong: false
     property bool busy: false
@@ -22,7 +23,7 @@ ShellRoot {
 
     // who can log in: the one who set this screen up, and every other ordinary user of the computer
     property var others: []
-    readonly property var people: (who.user ? [{ name: who.user, full: who.fullName, avatar: who.avatar }] : []).concat(others.filter(p => p.name !== who.user))
+    readonly property var people: (who.user ? [{ name: who.user, full: who.fullName, avatar: own(who.avatar) }] : []).concat(others.filter(p => p.name !== who.user))
     readonly property int person: Math.max(0, people.findIndex(p => p.name === last.user))
     readonly property string user: people[person]?.name ?? ""
     Process {
@@ -80,8 +81,8 @@ ShellRoot {
             Timer { interval: 400; running: win.backingWindowVisible; onTriggered: root.shown = true }
             LockFace {
                 id: face; anchors.fill: parent; login: true
-                picture: who.picture ? "file://" + who.picture : ""; user: root.user; fullName: root.people[root.person]?.full ?? ""; avatar: root.people[root.person]?.avatar ?? ""
-                art: root.folder + "/assets"; sign: who.sign || root.folder + "/color/templates/marks/pear.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.length
+                picture: who.picture ? "file://" + root.own(who.picture) : ""; user: root.user; fullName: root.people[root.person]?.full ?? ""; avatar: root.people[root.person]?.avatar ?? ""
+                art: root.folder + "/assets"; sign: root.own(who.sign) || root.folder + "/color/templates/marks/pear.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.length
                 busy: root.busy; wrong: root.wrong; message: root.message
                 sessions: root.sessions.map(s => s.name); session: root.chosen
                 onSubmit: password => root.submit(password)
