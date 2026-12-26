@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=for-the-badge&amp;labelColor=1b1a26">
+  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=for-the-badge&amp;labelColor=1b1a26">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=for-the-badge&amp;labelColor=1b1a26">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-1f9d55?style=for-the-badge&amp;labelColor=1b1a26"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=for-the-badge&amp;labelColor=1b1a26"></a>
 </p>
 
 <p align="center">
@@ -193,6 +193,12 @@ Den næste version har seks ikonpakker, hvor næsten 300 programmer og spil er t
 
 <p align="center">
   <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
+</p>
+
+Og tolv sæt musemarkører, fra enkel sort og hvid til en bi, en mariehøne og en raket:
+
+<p align="center">
+  <img src="docs/images/pointers.png" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%">
 </p>
 
 Den bliver bygget på grenen [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) og kommer hertil, når den er klar til alle. I README'en dér står, hvordan du prøver den.
