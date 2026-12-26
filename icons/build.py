@@ -49,7 +49,8 @@ except (OSError,ValueError): now=None
 now=now if os.path.isdir(f'{OWN}/brands/{now}') else 'clear' if now=='glass' else 'normal'
 os.symlink(f'{OWN}/brands/{now}',N+'/Brand'); os.symlink(f'{OWN}/plates/{now}',N+'/Plate')      # the colour engine turns these to the chosen style
 dirs=[(f'Brand/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'Plate/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
-o='[Icon Theme]\nName=Avela\nComment=The icons of the Avela desktop\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
+more='Conflux,' if any(os.path.isdir(d+'/icons/Conflux') for d in (os.path.expanduser('~/.local/share'),'/usr/share')) else ''      # for what we have no picture of, when it is here
+o='[Icon Theme]\nName=Avela\nComment=The icons of the Avela desktop\nInherits='+more+'breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d[-3:] in('/16','/18','/20'): o+=f'\n[{d}]\nContext={c}\nSize={d[-2:]}\nType=Fixed\n'; continue
     if d.startswith(('Brand','Plate')):

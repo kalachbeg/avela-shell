@@ -26,7 +26,7 @@ recipe() {      # sets: from, at (the exact state of the release), v, like (the 
 made_for() { local q; if [ "$1" = quickshell ]; then q=$(QT_QPA_PLATFORM=offscreen "$(command -v qml6 || command -v qml-qt6)" --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+'); echo "$v+qt$q"; else echo "$v+plasma$(plasma_version)"; fi; }
 installed_as() { case $tool in apt-get) dpkg-query -W -f '${Version}' "$1" 2>/dev/null ;; *) rpm -q --qf '%{VERSION}' "$1" 2>/dev/null | grep -v ' ' ;; esac; }
 good() {
-  local own; own=$(installed_as "avela-$1" || true); [ -z "$own" ] || { [ "$own" = "$(made_for "$1")" ]; return; }
+  local own; recipe "$1"; own=$(installed_as "avela-$1" || true); [ -z "$own" ] || { [ "$own" = "$(made_for "$1")" ]; return; }
   case $1 in
     darkly) [ -e "$(qt_plugins)/styles/darkly6.so" ] ;;
     better-blur) [ -e "$(qt_plugins)/kwin/effects/plugins/better_blur_dx.so" ] ;;
@@ -58,16 +58,24 @@ make_package() {
     if [ $tool = dnf ]; then sudo dnf install -y "$d/$pkg.rpm" < /dev/tty; else sudo zypper --non-interactive --no-gpg-checks install --allow-unsigned-rpm "$d/$pkg.rpm" < /dev/tty; fi
   fi
 }
+# those that would have to be built; Quickshell comes from Debian and Ubuntu themselves where it is new enough
+to_build() {
+  local n v; for n in "$@"; do
+    if good "$n"; then continue; fi
+    if [ "$tool-$n" = apt-get-quickshell ]; then v=$(LC_ALL=C apt-cache policy quickshell 2>/dev/null | sed -nE 's/^ *Candidate: ([0-9][0-9.]*).*/\1/p'); if [ -n "$v" ] && ! older "$v" 0.3; then continue; fi; fi
+    echo "$n"
+  done
+}
 extras() {
   local n left todo=(); for n in "$@"; do good "$n" || todo+=("$n"); done
   [ ${#todo[@]} -gt 0 ] || return 0
   say "Your system does not have these in a version that fits:"; for n in "${todo[@]}"; do recipe "$n"; note "$about ($v, $from)"; done
   # ready-made ones for Fedora, kept up to date there. With --yes nobody could say no, so no repository is added
-  if [ $tool = dnf ] && [ $yes = 0 ]; then
+  if [ $tool = dnf ] && { [ "${ready_made:-}" = 1 ] || [ $yes = 0 ]; }; then
     note "Users of Fedora keep ready-made packages of them in these COPR repositories, which get their updates with your system:"
     for n in "${todo[@]}"; do recipe "$n"; note "  $copr"; done
-    if ask "Add these repositories and install from there? With \"n\" Avela builds them here instead."; then
-      for n in "${todo[@]}"; do recipe "$n"; sudo dnf copr enable -y "$copr" < /dev/tty && sudo dnf install -y "$like" < /dev/tty || true; done
+    if [ "${ready_made:-}" = 1 ] || ask "Add these repositories and install from there? With \"n\" Avela builds them here instead."; then
+      save_system "${new:-install}"; for n in "${todo[@]}"; do recipe "$n"; sudo dnf copr enable -y "$copr" < /dev/tty && sudo dnf install -y "$like" < /dev/tty || true; done
       left=(); for n in "${todo[@]}"; do good "$n" || left+=("$n"); done; todo=("${left[@]}"); [ ${#todo[@]} -gt 0 ] || return 0
       say "Not from there:"; for n in "${todo[@]}"; do recipe "$n"; note "$about"; done
     fi

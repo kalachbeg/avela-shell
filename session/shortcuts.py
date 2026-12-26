@@ -3,6 +3,7 @@
 shortcuts.py              {mode: windows | linux}
 shortcuts.py windows      notes what is set now and changes it, at once and for good
 shortcuts.py linux        puts back what was noted
+shortcuts.py forget       takes Avela's own out of KDE's list, when Avela is removed
 What is the same in both stays alone: copy and paste, Alt+Tab, Alt+F4, the Windows key, Windows key with L, D, E, I, V and the arrows to the sides.
 """
 import json, os, sys
@@ -45,6 +46,8 @@ def main(a):
         with open(FILE + '.new', 'w', encoding='utf-8') as f: json.dump([[list(k), now[k][1]] for k in WINDOWS if k in now], f)
         os.replace(FILE + '.new', FILE); change(WINDOWS)
     elif a == ['linux'] and before is not None: change(before, back=True); os.unlink(FILE)
+    elif a == ['forget']:
+        for n in call('allActionsForComponent', '(as)', ['avela', '', 'Avela', ''])[0]: call('unregister', '(ss)', n[0], n[1])
     elif a and a not in (['windows'], ['linux']): sys.exit(__doc__)
     return {'mode': 'linux' if noted() is None else 'windows'}
 if __name__ == '__main__': print(json.dumps(main(sys.argv[1:])))

@@ -99,7 +99,7 @@ Du kan bruge det på to måder, og du kan godt have begge:
 
 ## Installation
 
-Det her lægger Avela på det Plasma, du har. Det selvstændige skrivebord har [sin egen kommando](#session).
+Én kommando, og en guide i terminalen spørger om resten: Avela som [sit eget skrivebord](#session) eller på det Plasma, du har, hvilke programmer og hvilken loginskærm.
 
 Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede systemer som CachyOS, EndeavourOS, Manjaro og Arch selv åbner du Konsole og indsætter:
 
@@ -107,11 +107,13 @@ Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede syst
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Installationen
+Guiden
 
-1. viser de pakker, du mangler, og spørger, før den installerer dem,
-2. gemmer dine nuværende paneler, din baggrund og dit udseende,
-3. spørger, før den sætter Avelas toplinje, dock og baggrund ind i stedet.
+1. ser på din computer og siger, hvad der mangler,
+2. stiller nogle få spørgsmål; Enter tager forslaget, og hvert trin kan springes over,
+3. viser hele listen over, hvad der vil ske, og begynder først, når du siger ja.
+
+Bliver den afbrudt, fortsætter samme kommando derfra. Den taler dansk, engelsk og tyrkisk.
 
 Vil du læse et script, før du kører det?
 
@@ -138,6 +140,7 @@ cd avela-shell
 | :-- | :-- |
 | `--yes` | ingen spørgsmål |
 | `--no-packages` | installerer ingen pakker |
+| `--keep=LISTE` | behold dine egne `colours`, `icons`, `pointers`, `windows`, `panels`, `wallpaper`, `gtk` eller `terminal`; også `all` eller `none` |
 | `--no-layout` | beholder dine paneler og din baggrund |
 | `--no-apply` | kopierer kun filerne |
 
@@ -282,12 +285,40 @@ Hvis terminalen ikke finder `avela`, så brug `~/.local/bin/avela`.
 - **Det spørger først.** Pakker og paneler ændres kun, når du siger ja, medmindre du bruger `--yes`.
 - **Det bliver i din hjemmemappe.** Kun pakkehåndteringen beder om din adgangskode. [Det selvstændige skrivebord](#session) og dets loginskærm lægger også filer i systemet, men kun hvis du installerer dem.
 - **Det passer sig selv.** Ingen konto og ingen sporing. På dit Plasma går det ikke på nettet efter installationen. Det selvstændige skrivebord gør det til tre ting, og kun når du vil have dem: vejret, når du har valgt en by, at se efter opdateringer og undersøgelsen af internettet på siden "Hvad er galt?".
-- **Det kan fortrydes.** Afinstallationen giver dig dine gamle paneler, din baggrund og dit udseende tilbage. Installerede pakker bliver, til du selv fjerner dem.
+- **Det kan fortrydes.** Alt, hvad det kan ændre, bliver kopieret først, og én kommando henter det tilbage. Installerede pakker bliver, til du selv fjerner dem.
+
+### Hvis du allerede har indrettet dig
+
+Installationen ser på, hvad du har: temaer, farver, ikoner, musemarkører, paneler og widgets, baggrund, terminal, GTK-indstillinger, loginskærmen og bjælker, der starter af sig selv. Den fortæller, hvad den fandt, og lader dig vælge:
+
+1. **Tag Avelas udseende.** Dit eget bliver kopieret og kan komme tilbage.
+2. **Behold noget af det.** Du vælger, hvad der bliver, og Avela klarer resten.
+3. **Kun ved login.** Avela bliver et ekstra skrivebord, og dit eget bliver, som det er.
+4. **Stop.** Intet bliver ændret.
+
+Intet bliver afinstalleret, og intet, du har rettet i hånden, bliver erstattet uden at spørge. Med `--yes` kan ingen spørges, så dine egne paneler, din baggrund og dine rettede filer bliver. `--keep=icons,terminal` siger, hvad der skal beholdes; `--keep=none` beholder intet.
+
+**Der er altid en kopi.** Før hver installation, opdatering og fjernelse kommer dine indstillinger i `~/Avela-backup`, i en mappe med datoen, sammen med en liste over dine pakker og tjenester og en kort note. Er der ikke plads, stopper installationen, før den ændrer noget. De nyeste seks bliver, og altid den første.
+
+**Også et snapshot, hvis dit system kan.** Er Snapper eller Timeshift sat op, laver installationen et snapshot af systemet med navnet "Before Avela", før den installerer pakker eller ændrer systemet. Uden dem siger den det og går videre med kopien.
+
+```sh
+~/Avela-backup/2026-12-26_15-04-05/bring-back     # dine indstillinger, som de var i den kopi; virker uden Avela
+```
+
+### Tilbage til dit gamle skrivebord
+
+Indstillingerne har to knapper til det på siden **System**:
+
+- **Tilbage til mit gamle skrivebord.** Tema, farver, ikoner, musemarkører, paneler, baggrund, terminal og låseskærm bliver, som de var. Avela bliver på computeren. "Avela" i startmenuen, eller `avela on` i en terminal, henter den tilbage med dine indstillinger.
+- **Tilbage til mit gamle skrivebord, uden Avela.** Det samme, og derefter fjernes Avela fra computeren. Den spørger to gange og beder om din adgangskode én gang, hvis den har dele i systemet. Programmer, der kom med Avela, bliver, medmindre du vælger dem.
+
+Du forbliver logget ind, og dine programmer forbliver åbne. Det, du havde indtil da, bliver kopieret først. Går strømmen midt i det hele, fortsætter det ved næste login.
 
 Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Avela:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # eller ./uninstall.sh i din egen kopi
+~/.local/share/avela-source/uninstall.sh     # viser, hvad der er, spørger og fjerner det hele; eller ./uninstall.sh i din egen kopi
 ```
 
 <a id="questions"></a>
@@ -367,6 +398,11 @@ Avela er gratis og bliver ved med at være det. Gør den din dag lidt bedre, kan
 
 ## Tak til
 
+Vil du kun have en del af det? Ikonerne og musemarkørerne har deres eget sted og virker uden Avela:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): seks ikonpakker
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): tolv sæt musemarkører
+
 Avela bygger på andres arbejde. Tak til alle bag disse projekter:
 
 | Projekt | Bruges til |
@@ -385,6 +421,10 @@ Flere detaljer og licenser står i [CREDITS.md](CREDITS.md).
 ## Licens
 
 [GPL-3.0-or-later](LICENSE). Brug det, ret i det, del det, og hold det åbent.
+
+## Stjernernes historie
+
+<a href="https://github.com/kalachbeg/avela-shell/stargazers"><img src="docs/images/stars.svg" alt="Sådan er Avela Shells stjerner vokset" width="100%"></a>
 
 <p align="center">
   <sub>Lavet med 🥑 til rolige skriveborde. Kan du lide det, hjælper en ⭐ andre med at finde det.</sub>

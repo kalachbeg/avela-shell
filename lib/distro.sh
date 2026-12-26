@@ -1,6 +1,7 @@
-# The packages Avela needs outside Arch, by their names there. install.sh and lib/session.sh share this file.
+# The packages Avela needs outside Arch, by their names there. lib/packages.sh ends with this file.
 #   lacking NAMES     those that are not installed
-#   fetch NAMES       installs them; what this system does not have is named and left out. With $yes = 1 without a question
+#   fetch NAMES       installs them; what this system does not have is named and left out. With $yes = 1 without a question, and then nothing is removed for them
+#   held NAMES        those of them that something else needs, so that they cannot go
 tool=; for a in apt-get dnf zypper; do if [ -z "$tool" ] && ! command -v pacman >/dev/null && command -v $a >/dev/null; then tool=$a; fi; done
 case $tool in
   apt-get)
@@ -30,10 +31,12 @@ case $tool in
       qt6-imageformats libQt6Svg6 qt6-wayland libnotify-tools kde-cli-tools6 glib2-tools wl-clipboard xdg-utils procps pipewire pipewire-pulseaudio wireplumber google-noto-sans-fonts)
     nice=(NetworkManager plasma6-nm bluez bluedevil6 upower brightnessctl ddcutil bubblewrap spectacle dolphin konsole kate ark gwenview) ;;
 esac
+# what lib/build.sh makes, and the same from others; Avela's login screen is only tried on Arch
+if [ -n "$tool" ]; then aur=(avela-darkly avela-better-blur avela-quickshell darkly kwin-effects-better-blur-dx quickshell); greeter=(); fi
 
 lacking() {
   local p; for p in "$@"; do case $tool in
-    apt-get) [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || echo "$p" ;;
+    apt-get) [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || { [ "$p" = quickshell ] && command -v quickshell >/dev/null; } || echo "$p" ;;      # Avela's own package of it does as well
     *) rpm -q --whatprovides "$p" >/dev/null 2>&1 || echo "$p" ;;
   esac; done
 }
@@ -46,13 +49,22 @@ offered() {
 }
 fetch() {
   local there p none=() quiet=(); [ $yes = 0 ] || quiet=(-y)
-  [ $tool != apt-get ] || sudo apt-get update || true
+  [ -n "${AVELA_SNAPSHOT:-}" ] || save_system "${new:-install}"
+  if [ $tool = apt-get ]; then sudo apt-get update || true; [ $yes = 0 ] || quiet+=(--no-remove); fi
   mapfile -t there < <(offered "$@"); for p in "$@"; do [[ " ${there[*]} " = *" $p "* ]] || none+=("$p"); done
   [ ${#none[@]} = 0 ] || note "Your system does not have these, so they are left out: ${none[*]}"
   [ ${#there[@]} -gt 0 ] || return 1
   sudo $tool install "${quiet[@]}" "${there[@]}" < /dev/tty && return 0
   [ $? = 100 ] && [ $tool = apt-get ] || return 1
   note "They do not go together at the moment, as happens in Debian testing and sid. One by one:"
-  for p in "${there[@]}"; do sudo apt-get install -y "$p" < /dev/tty > /dev/null 2>&1 || none+=("$p"); done
+  for p in "${there[@]}"; do sudo apt-get install -y --no-remove "$p" < /dev/tty > /dev/null 2>&1 || none+=("$p"); done
   [ ${#none[@]} = 0 ] || { note "These could not be installed: ${none[*]}"; return 1; }
+}
+held() {
+  local said p c all=" $* "; case $tool in
+    apt-get) LC_ALL=C dpkg --no-act --remove -- "$@" 2>&1 | sed -nE 's/^dpkg: dependency problems prevent removal of ([^: ]+).*/\1/p' ;;
+    *) said=$(LC_ALL=C rpm -e --test -- "$@" 2>&1) || while IFS= read -r c; do
+        for p in $(rpm -q --qf '%{NAME}\n' --whatprovides "$c" 2>/dev/null); do [[ $all != *" $p "* ]] || echo "$p"; done
+      done < <(sed -nE 's/^[[:space:]]*(.*) is needed by .*/\1/p' <<< "$said" | sed -E 's/ (<|>|=)+ .*//') ;;
+  esac | sort -u
 }

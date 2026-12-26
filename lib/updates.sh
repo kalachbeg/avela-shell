@@ -16,6 +16,7 @@ note "Two files for the whole computer, owned by the administrator: /usr/local/l
 note "and /usr/share/polkit-1/actions/local.avela.packages.policy. Your password is asked every time they are used."
 note "Undo: $PWD/uninstall.sh --updates"
 if [ $yes = 0 ]; then read -r -p "Install them? [y/N] " r < /dev/tty || r=; [[ $r = [YyEeJj]* ]] || { note "Nothing was changed."; exit 0; }; fi
+save_first "$(coming)" || exit 1; save_system "$(coming)"
 by_root session/root session/root/setup
 command -v checkupdates >/dev/null || note "To look for updates you also need the package pacman-contrib: sudo pacman -S pacman-contrib"
 say "Done. You find it in Avela's settings under Updates."

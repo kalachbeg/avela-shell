@@ -14,7 +14,7 @@ PACKS=('normal','light','dark','clear','paper','line'); GLASS=PACKS[3:]
 KINDS=('places','devices','preferences','apps','mimes')
 SIZES=(16,18,20,22,24,26,28,30,32,40,48); SHARE={18:20,22:24,26:30,28:30,40:48}; BIG=192; STYLE=128      # in the colour packs some sizes use the pictures of the next one, they have no fine rim; pictures hold twice the pixels that are shown, so that every one is made of whole ones
 BIN=('avela-trash','avela-trash-full')      # the bin of the dock lies on a plate like the programs; glass has it drawn, in the other packs the colour engine makes it
-COLOURS={'black':'35,0,0','grey':'95,0,0','white':'190,0,0','blue':'118,120,-41','cyan':'150,115,-75','green':'115,95,-128','yellow':'205,150,140','orange':'165,150,121','red':'112,125,92','magenta':'135,125,52','violet':'100,100,0','brown':'80,65,122'}      # folder-red and the like: light, strength and turn of the violet one
+COLOURS={'black':'#2b2b30','grey':'#7d7d86','white':'#d9d9df','blue':'#2f6be6','cyan':'#1aa5bd','green':'#3f9d4c','yellow':'#e0a812','orange':'#e8701f','red':'#d63a44','magenta':'#c93f9c','violet':'#7341b9','brown':'#8d6242'}      # folder-red and the like
 def names():
     r={}
     for l in open(SRC+'/names.txt'):
@@ -23,9 +23,12 @@ def names():
 def svg(png,n=64):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {n} {n}" width="{n}" height="{n}"><image width="{n}" height="{n}" '
             'xlink:href="data:image/png;base64,'+base64.b64encode(open(png,'rb').read()).decode()+'"/></svg>')
-def turned(v):
-    """light, strength and a turn in degrees, as ImageMagick wants them"""
-    b,s,h=map(float,v.split(',')); return f'{b:.0f},{s:.0f},{100+((h+180)%360-180)/1.8:.1f}'
+def dyed(png,colour,to,pale):
+    """the folder in another colour: its light stays, and what has no colour, like the paper, stays as it is"""
+    part=lambda c: ['(','-clone','0','-alpha','off','-colorspace','HSL','-channel',c,'-separate','+channel','-set','colorspace','sRGB']
+    subprocess.run(['magick',png,*part('B'),*(['-level','30%,100%'] if pale else []),'(','-size','1x128',f'gradient:black-{colour}',f'gradient:{colour}-white','-append',')','-clut',')',
+        *part('G'),'-level','8%,30%',')','(','-clone','0','-alpha','off',')','(','-clone','3','-clone','1','-clone','2','-composite',')','-delete','1-3',
+        '(','-clone','0','-alpha','extract',')','-delete','0','-alpha','off','-compose','CopyOpacity','-composite','-strip',to],check=True)
 def pictures(files,to,px,*how):
     os.makedirs(to,exist_ok=True); subprocess.run(['magick','mogrify','-path',to,'-format','png','-filter','Lanczos','-resize',f'{px}x{px}',*how,'-define','png:exclude-chunks=date,time','-strip',*files],check=True)
 def signs(p,s,to,which,px):
@@ -54,7 +57,7 @@ def pack(p,out,known):
                 if os.path.lexists(f'{d}/folder-{c}.svg'): os.remove(f'{d}/folder-{c}.svg')
         if k=='places' and p not in GLASS:
             shutil.copytree(tmp,st+'/tint')
-            for c,v in COLOURS.items(): subprocess.run(['magick',tmp+'/folder.png','-modulate',turned(v),'-strip',f'{tmp}/c.png'],check=True); open(f'{d}/folder-{c}.svg','w').write(svg(tmp+'/c.png'))
+            for c,v in COLOURS.items(): dyed(tmp+'/folder.png',v,f'{tmp}/c.png',p=='light'); open(f'{d}/folder-{c}.svg','w').write(svg(tmp+'/c.png'))
         elif k=='places':
             for c in COLOURS: os.symlink('folder.svg',f'{d}/folder-{c}.svg')      # glass has no colour
         shutil.rmtree(tmp)

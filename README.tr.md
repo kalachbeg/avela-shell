@@ -99,7 +99,7 @@ Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bild
 
 ## Kurulum
 
-Bu komut Avela'yı şu anki Plasma'nın üstüne kurar. Kendi başına masaüstünün [ayrı bir komutu](#session) var.
+Tek komut yeter, gerisini terminaldeki rehber sorar: Avela [kendi başına bir masaüstü](#session) mü olsun yoksa şu anki Plasma'nın üstünde mi dursun, hangi programlar, hangi giriş ekranı.
 
 Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, EndeavourOS, Manjaro ve Arch gibi Arch tabanlı sistemlerde Konsole'u aç ve yapıştır:
 
@@ -107,11 +107,13 @@ Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, Endeavou
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Kurulum sırasıyla
+Rehber
 
-1. eksik paketleri listeler ve kurmadan önce sorar,
-2. şu anki panellerini, duvar kâğıdını ve görünümünü saklar,
-3. Avela'nın barını, dock'unu ve duvar kâğıdını yerleştirmeden önce sorar.
+1. bilgisayarına bakar ve neyin eksik olduğunu söyler,
+2. birkaç soru sorar; Enter öneriyi seçer, her adım atlanabilir,
+3. olacakların tam listesini gösterir ve ancak sen evet deyince başlar.
+
+Yarıda kesilirse aynı komut kaldığı yerden devam eder. Türkçe, İngilizce ve Danca konuşur.
 
 Bir betiği çalıştırmadan önce okumayı seviyorsan:
 
@@ -138,6 +140,7 @@ cd avela-shell
 | :-- | :-- |
 | `--yes` | soru sormaz |
 | `--no-packages` | paket kurmaz |
+| `--keep=LİSTE` | kendi `colours`, `icons`, `pointers`, `windows`, `panels`, `wallpaper`, `gtk` ya da `terminal` ayarını korur; `all` ve `none` da olur |
 | `--no-layout` | panellerine ve duvar kâğıdına dokunmaz |
 | `--no-apply` | yalnızca dosyaları kopyalar |
 
@@ -282,12 +285,40 @@ Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 - **Önce sorar.** `--yes` kullanmadıkça paketler ve paneller yalnızca sen evet deyince değişir.
 - **Ev klasöründe kalır.** Parolanı yalnızca paket yöneticisi ister. [Kendi başına masaüstü](#session) ve giriş ekranı sisteme de dosya kopyalar, ama yalnızca sen kurarsan.
 - **Kendi hâlindedir.** Hesap yok, takip yok. Plasma'nın üstünde, kurulumdan sonra internete bağlanmaz. Kendi masaüstünde üç şey için bağlanır, onlar da sen istersen: bir şehir seçtiysen hava durumu, güncellemelere bakmak ve "Sorun ne?" sayfasındaki internet kontrolü.
-- **Geri alınır.** Kaldırma betiği eski panellerini, duvar kâğıdını ve görünümünü geri getirir. Kurulan paketler sen kaldırana kadar kalır.
+- **Geri alınır.** Değiştirebileceği her şey önce kopyalanır, tek komut hepsini geri getirir. Kurulan paketler sen kaldırana kadar kalır.
+
+### Zaten kendine göre bir düzenin varsa
+
+Kurulum neyin olduğuna bakar: temalar, renkler, simgeler, fare imleçleri, paneller ve widget'lar, duvar kâğıdı, terminal, GTK ayarları, giriş ekranı ve kendiliğinden başlayan çubuklar. Bulduklarını söyler ve seçimi sana bırakır:
+
+1. **Avela'nın görünümünü al.** Seninki kopyalanır, geri gelebilir.
+2. **Bir kısmını koru.** Neyin kalacağını işaretlersin, gerisini Avela yapar.
+3. **Yalnızca girişte.** Avela ikinci bir masaüstü olur, seninki olduğu gibi kalır.
+4. **Dur.** Hiçbir şey değişmez.
+
+Hiçbir şey kaldırılmaz, elle düzenlediğin hiçbir şey sorulmadan değiştirilmez. `--yes` ile kimseye sorulamaz, bu yüzden kendi panellerin, duvar kâğıdın ve elle düzenlediğin dosyalar kalır. `--keep=icons,terminal` neyin kalacağını söyler; `--keep=none` hiçbirini korumaz.
+
+**Her zaman bir kopya vardır.** Her kurulumdan, güncellemeden ve kaldırmadan önce ayarların, paketlerinin ve hizmetlerinin listesi ve kısa bir notla birlikte `~/Avela-backup` içinde tarihli bir klasöre kopyalanır. Yer yoksa kurulum hiçbir şeyi değiştirmeden durur. En yeni altı kopya ve her zaman ilki kalır.
+
+**Sistemin yapabiliyorsa anlık görüntü de alınır.** Snapper ya da Timeshift ayarlıysa kurulum, paket kurmadan ya da sistemi değiştirmeden önce "Before Avela" adlı bir sistem anlık görüntüsü alır. Yoksa bunu söyler ve kopyayla devam eder.
+
+```sh
+~/Avela-backup/2026-12-26_15-04-05/bring-back     # ayarların o kopyadaki hâline döner; Avela olmadan da çalışır
+```
+
+### Eski masaüstüne dönmek
+
+Ayarlarda bunun için iki düğme var, **Sistem** sayfasında:
+
+- **Eski masaüstüme dön.** Tema, renkler, simgeler, imleçler, paneller, duvar kâğıdı, terminal ve kilit ekranı eski hâline döner. Avela kurulu kalır. Başlat menüsündeki "Avela" ya da terminalde `avela on`, onu ayarlarınla geri getirir.
+- **Eski masaüstüme dön, Avela'yı kaldır.** Aynısı, ardından Avela bilgisayardan kaldırılır. İki kez sorar, sistemde parçaları varsa parolanı bir kez ister. Avela ile gelen programlar, sen işaretlemedikçe kalır.
+
+Oturumun açık kalır, programların kapanmaz. O ana kadarki hâlin önce kopyalanır. Tam ortasında elektrik giderse, sonraki girişte kaldığı yerden sürer.
 
 **Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # ya da kendi indirdiğin klasörde ./uninstall.sh
+~/.local/share/avela-source/uninstall.sh     # ne olduğunu gösterir, sorar ve hepsini kaldırır; ya da kendi indirdiğin klasörde ./uninstall.sh
 ```
 
 <a id="questions"></a>
@@ -367,6 +398,11 @@ Avela ücretsiz ve öyle kalacak. Gününü biraz güzelleştiriyorsa [bana bir 
 
 ## Teşekkürler
 
+Yalnız bir parçasını mı istiyorsun? Simgelerin ve fare imleçlerinin kendi sayfası var, Avela olmadan da çalışırlar:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): altı simge paketi
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): on iki fare imleci takımı
+
 Avela başkalarının emeği üzerinde duruyor. Bu projelerin arkasındaki herkese teşekkürler:
 
 | Proje | Ne için? |
@@ -385,6 +421,10 @@ Ayrıntılar ve lisanslar [CREDITS.md](CREDITS.md) dosyasında.
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE). Kullan, değiştir, paylaş ve açık tut.
+
+## Yıldız geçmişi
+
+<a href="https://github.com/kalachbeg/avela-shell/stargazers"><img src="docs/images/stars.svg" alt="Avela Shell yıldızlarının artışı" width="100%"></a>
 
 <p align="center">
   <sub>Sakin masaüstleri için 🥑 ile yapıldı. Beğendiysen bir ⭐ başkalarının da bulmasını sağlar.</sub>

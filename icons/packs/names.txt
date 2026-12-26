@@ -493,7 +493,8 @@ mimes application-x-ipynb+json
 mimes text-x-java application-x-java-applet application-x-java text-x-java-source
 mimes application-x-kde-desktop
 mimes text-x-tex application-x-lyx text-vnd.typst text-x-bibtex text-x-texinfo
-mimes empty application-x-mswrite application-x-sif application-x-troff-man application-x-zerosize text-directory text-enriched text-plain text-richtext text-troff text-vnd.abc text-wiki text-x-cobol text-x-credits text-x-generic text-x-hex text-x-katefilelist text-x-lilypond text-x-log text-x-nfo text-x-plain text-x-readme
+mimes empty application-x-zerosize
+mimes text-plain application-x-mswrite application-x-sif application-x-troff-man text-directory text-enriched text-richtext text-troff text-vnd.abc text-wiki text-x-cobol text-x-credits text-x-generic text-x-hex text-x-katefilelist text-x-lilypond text-x-log text-x-nfo text-x-plain text-x-readme
 mimes text-x-perl application-x-perl
 mimes application-x-pkg application-x-zstd-compressed-alpm-package
 mimes text-x-python application-x-python-bytecode text-x-python2 text-x-python3

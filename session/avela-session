@@ -28,15 +28,19 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
 fi
 
 unset QT_QPA_PLATFORM; export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
+if [ -e "$HOME/.local/state/avela/off" ]; then unset AVELA_DIR; exec /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland; fi      # switched off in the settings: Plasma as it was, until "Avela" in the start menu switches it on
 "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
 # from here on it is a Plasma login like any other; the units see from the note that Avela draws it
 if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --default true)" = true ] && "$AVELA_DIR/session/shell.sh" units; then
   if [ -x "$AVELA_DIR/session/lock-screen" ]; then "$AVELA_DIR/session/lock-screen" link; fi
   "$AVELA_DIR/session/motion.sh" on || true      # before KWin starts, it reads its list of effects then
   "$AVELA_DIR/session/shell.sh" login $$      # the process stays the same through the last line
+  # settings for this login only: KDE's welcome stays away, a new user already meets ours
+  mkdir -p "$run/avela/xdg/xdg-desktop-portal" && printf '[General]\nLastSeenVersion=99\n' > "$run/avela/xdg/plasma-welcomerc" && export XDG_CONFIG_DIRS=$run/avela/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}
   # notices from sandboxed programs: Plasma's shell would take them, here they go the common way
-  mkdir -p "$run/avela/xdg/xdg-desktop-portal" && sed 's/\(\.Notification=\).*/\1gtk/' /usr/share/xdg-desktop-portal/kde-portals.conf > "$run/avela/xdg/xdg-desktop-portal/kde-portals.conf" 2>/dev/null \
-    && [ -e /usr/share/xdg-desktop-portal/portals/gtk.portal ] && export XDG_CONFIG_DIRS=$run/avela/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}
+  [ ! -e /usr/share/xdg-desktop-portal/portals/gtk.portal ] || sed 's/\(\.Notification=\).*/\1gtk/' /usr/share/xdg-desktop-portal/kde-portals.conf > "$run/avela/xdg/xdg-desktop-portal/kde-portals.conf" 2>/dev/null
+  # docks and bars of your own rest in Avela, when you said so at the installation; at the next login elsewhere they are back
+  while IFS= read -r n; do case $n in */*|.*|"") ;; *.service) mkdir -p "$run/systemd/user"; [ -e "$run/systemd/user/$n" ] || ln -s /dev/null "$run/systemd/user/$n" ;; esac; done < <(cat "$HOME/.config/avela/rest" 2>/dev/null)
   systemctl --user daemon-reload || echo "The service manager did not answer, so Plasma starts with its own panels." >&2
 else echo "Avela's shell cannot be started here, so Plasma starts with its own panels." >&2; fi
 # every distribution keeps this helper of Plasma in another place

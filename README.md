@@ -99,7 +99,7 @@ There are two ways to use it, and you can have both:
 
 ## Install
 
-This puts Avela on the Plasma you have. The desktop of its own has [its own command](#session).
+One command, and a guide in the terminal asks you the rest: Avela as a [desktop of its own](#session) or on the Plasma you have, which programs, which login screen.
 
 You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as CachyOS, EndeavourOS, Manjaro and Arch itself, open Konsole and paste:
 
@@ -107,11 +107,13 @@ You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as C
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-The installer then
+The guide
 
-1. lists the packages you are missing and asks before it installs them,
-2. saves your current panels, wallpaper and look,
-3. asks before it puts the Avela bar, dock and wallpaper in their place.
+1. looks at your computer and says what is missing,
+2. asks a few questions; Enter takes the suggestion, every step can be left out,
+3. shows the whole list of what will happen, and begins only when you say yes.
+
+Broken off halfway, the same command goes on from there. It speaks English, Danish and Turkish.
 
 If you like to read a script before you run it:
 
@@ -138,6 +140,7 @@ cd avela-shell
 | :-- | :-- |
 | `--yes` | no questions |
 | `--no-packages` | install no packages |
+| `--keep=LIST` | keep your own `colours`, `icons`, `pointers`, `windows`, `panels`, `wallpaper`, `gtk` or `terminal`; also `all` or `none` |
 | `--no-layout` | keep your own panels and wallpaper |
 | `--no-apply` | only copy the files |
 
@@ -282,12 +285,40 @@ If the terminal does not find `avela`, use `~/.local/bin/avela`.
 - **It asks first.** Packages and panels change only after you say yes, unless you use `--yes`.
 - **It stays in your home folder.** Only the package manager asks for your password. The [desktop of its own](#session) and its login screen also copy files to the system, and only if you install them.
 - **It keeps to itself.** No account, no tracking. On your Plasma it does not go online after the installation. Its own desktop does so for three things, and only when you want them: the weather once you pick a town, looking for updates, and the internet check on the page "What is wrong?".
-- **It can be undone.** The uninstaller brings back your old panels, wallpaper and look. Installed packages stay until you remove them.
+- **It can be undone.** Everything it may change is copied first, and one command brings it back. Installed packages stay until you remove them.
+
+### If you already have a look of your own
+
+The installer looks at what you have: themes, colours, icons, pointers, panels and widgets, wallpaper, terminal, GTK settings, the login screen, and bars that start by themselves. It tells you what it found and lets you choose:
+
+1. **Take Avela's look.** Yours is copied and can come back.
+2. **Keep some of it.** You tick what stays, and Avela does the rest.
+3. **Only at login.** Avela becomes a second desktop, and yours is left as it is.
+4. **Stop.** Nothing is changed.
+
+Nothing is uninstalled, and nothing you edited by hand is replaced without asking. With `--yes` nobody can be asked, so your own panels, wallpaper and edited files stay. `--keep=icons,terminal` names what to keep; `--keep=none` keeps nothing.
+
+**There is always a copy.** Before every installation, update and removal your settings go to `~/Avela-backup`, in a folder with the date, with a list of your packages and services and a short note. When there is no room for it, the installer stops before it changes anything. The newest six stay, and always the first one.
+
+**A snapshot too, if your system can.** With Snapper or Timeshift set up, the installer makes a snapshot of the system called "Before Avela" before it installs packages or changes the system. Without them it says so and goes on with the copy.
+
+```sh
+~/Avela-backup/2026-12-26_15-04-05/bring-back     # puts your settings back as they were in that copy; works without Avela
+```
+
+### Back to your old desktop
+
+The settings have two buttons for it, on the page **System**:
+
+- **Back to my old desktop.** Theme, colours, icons, pointers, panels, wallpaper, terminal and lock screen become as they were. Avela stays installed. "Avela" in the start menu, or `avela on` in a terminal, brings it back with your settings.
+- **Back to my old desktop, without Avela.** The same, and then Avela is taken off the computer. It asks twice, and for your password once if it has parts in the system. Programs that came with Avela stay, unless you tick them.
+
+You stay logged in and your programs stay open. What you had until then is copied first. If the power goes in the middle, it goes on at the next login.
 
 To **update**, run the install command again. To **remove** Avela:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your own clone
+~/.local/share/avela-source/uninstall.sh     # shows what there is, asks, and takes all of it away; or ./uninstall.sh in your own clone
 ```
 
 <a id="questions"></a>
@@ -367,6 +398,11 @@ Avela is free and stays free. If it makes your day a little nicer, you can [buy 
 
 ## Credits
 
+Want only a part of it? The icons and the mouse pointers have a home of their own, and work without Avela:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): six packs of icons
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): twelve sets of mouse pointers
+
 Avela stands on the work of others. Thank you to everyone behind these projects:
 
 | Project | Used for |
@@ -385,6 +421,10 @@ More detail and licences are in [CREDITS.md](CREDITS.md).
 ## License
 
 [GPL-3.0-or-later](LICENSE). Use it, change it, share it, and keep it open.
+
+## Star history
+
+<a href="https://github.com/kalachbeg/avela-shell/stargazers"><img src="docs/images/stars.svg" alt="How the stars of Avela Shell grew" width="100%"></a>
 
 <p align="center">
   <sub>Made with 🥑 for calm desktops. If you like it, a ⭐ helps others find it.</sub>
