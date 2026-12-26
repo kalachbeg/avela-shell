@@ -16,8 +16,8 @@ if [ "$what" = off ]; then
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
   session/motion.sh off || true
   # a shell that was kept for every login
-  for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
-  for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
+  for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf avela-color.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
+  for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d avela-color.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
   rm -f "$conf/avela/keep-shell"
   if [ "$(readlink "$HOME/.local/bin/avela" || true)" = $to/bin/avela ]; then rm -f "$HOME/.local/bin/avela"; fi
   if [ -L "$data/plasma/shells/avela.lock" ] && [ ! -e "$conf/systemd/user/plasma-kwin_wayland.service.d/avela-lock.conf" ]; then rm -f "$data/plasma/shells/avela.lock"; fi      # its face for the lock screen

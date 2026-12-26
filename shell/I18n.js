@@ -37,6 +37,7 @@ const table = {
     "Break": ["Pause", "Mola"],
     "Break afterwards": ["Pause bagefter", "Sonunda mola"],
     "Brightness": ["Lysstyrke", "Parlaklık"],
+    "Bring my own colours back": ["Hent mine egne farver tilbage", "Kendi renklerimi geri getir"],
     "Browser": ["Browser", "Tarayıcı"],
     "Butter": ["Smør", "Tereyağı"],
     "Cable, Wi-Fi and VPN": ["Kabel, Wi-Fi og VPN", "Kablo, Wi-Fi ve VPN"],

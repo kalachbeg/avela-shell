@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string engine: Prefs.folder + "/color/avela-color"
-    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "matte", styles: ["matte"], mark: "", marks: [] })
+    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, own: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "matte", styles: ["matte"], mark: "", marks: [] })
     property var queue: []      // choices that wait for a free hand
     readonly property var next: queue[0] ?? null
     readonly property bool busy: next !== null || one.running || two.running
@@ -32,7 +32,8 @@ Singleton {
         patch({ parts: own, set: "" })
         add(["part", ...[].concat(...Object.entries(changes))], c => c[0] === "part" && c.every((k, i) => i % 2 === 0 || k in changes))
     }
-    function reset() { patch({ parts: {}, set: "", tones: st.tones || "natural" }); add(["reset"], c => c[0] === "part" || c[0] === "reset") }
+    function reset() { patch({ parts: {}, set: "", tones: st.tones || "natural" }); add(["reset"], c => /^(part|reset|mine)$/.test(c[0])) }
+    function mine() { patch({ parts: st.own ?? {} }); add(["mine"], c => /^(part|reset|mine)$/.test(c[0])) }      // the own colours of the parts from before
     function mark(name) { patch({ mark: name }); add(["mark", name], c => c[0] === "mark") }      // the sign of the start button
     function style(name) { patch({ style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss or drawn
 
@@ -41,12 +42,14 @@ Singleton {
     property int count: 0
     function add(c, old) { queue = [...queue.filter(q => !old(q)), c]; go() }
     function go() {
-        while (next) { const hand = !one.running ? one : !two.running ? two : null; if (!hand) return; const c = next; queue = queue.slice(1); hand.number = ++count; hand.exec([engine, "--tell", ...c]) }
+        const hand = !one.running ? one : !two.running ? two : null; if (!next || !hand || [one, two].some(h => h.running && !h.noted)) return      // in the order of the clicks
+        const c = next; queue = queue.slice(1); hand.number = ++count; hand.noted = false; hand.exec([engine, "--tell", ...c])
     }
     function take(text, number) { if (number !== count || next) return; try { patch(JSON.parse(text)) } catch (e) { console.warn("colours:", e) } }
     component Hand: Process {
         property int number
-        stdout: SplitParser { onRead: line => { if (line[0] === "{") root.take(line, number) } }
+        property bool noted
+        stdout: SplitParser { onRead: line => { if (line[0] !== "{") return; noted = true; root.take(line, number); root.go() } }
         onExited: code => { if (root.next) root.go(); else if (code !== 0) root.refresh(); else if (!root.busy) root.read() }
     }
     Hand { id: one }

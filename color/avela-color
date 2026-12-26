@@ -9,6 +9,7 @@ avela-color part NAME #hex one part in a colour of its own: folders, icons, text
                            'follow' instead of the colour gives it the main one again; more pairs may come after it
 avela-color set NAME       a ready set: main colour and parts at once
 avela-color reset          every part follows again
+avela-color mine           the parts get their own colours from before back
 avela-color style NAME     how the icons are drawn: matte, gloss or drawn
 avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
 avela-color look JSON      all of these at once, as session/look.py gives them
@@ -54,6 +55,10 @@ def in_avela():
     if os.environ.get('AVELA_WINDOW'): return True
     n=read(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')+'/avela/shell').split()
     return len(n)==3 and n[2]=='avela' and n[0].isdigit() and read(f'/proc/{n[0]}/stat').rpartition(')')[2].split()[19:20]==[n[1]]
+def hand_over():
+    """one engine for each login: the one that belongs to the running shell. Two of different age would paint against each other."""
+    e=read(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')+'/avela/dir').strip()+'/color/avela-color'
+    if in_avela() and not os.environ.get('AVELA_WINDOW') and os.access(e,os.X_OK) and not os.path.samefile(e,__file__): os.execv(e,[e,*sys.argv[1:]])
 def run(*c):
     try: return subprocess.run(c,check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     except OSError: return None         # not installed here
@@ -63,7 +68,7 @@ def conf():
     try: c=json.loads(read(CONF))
     except ValueError: c={}
     if not isinstance(c,dict): c={}
-    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'style':'matte','mark':'','tones':'','scene':{},'shell':{}}
+    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'own':{},'style':'matte','mark':'','tones':'','scene':{},'shell':{}}
     if not ('mode' in c or 'accent' in c or os.path.exists(ST+'/applied')): r.update(mode='auto',tones='natural')      # nobody has chosen anything here yet: match the wallpaper
     r.update({k:v for k,v in c.items() if k in r and type(v) is type(r[k])})
     if r['mode'] not in ('auto','palette','custom'):       # file from the first version
@@ -71,7 +76,7 @@ def conf():
     if r['tones'] not in tones.LOOKS: r['tones']=''       # one colour for everything, as before there were tones
     if r['style'] not in styles(): r['style']='matte'
     if r['mark'] not in marks(): r['mark']=marks()[0]
-    r['parts']={k:v.lower() for k,v in r['parts'].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
+    for p in ('parts','own'): r[p]={k:v.lower() for k,v in r[p].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
     return r
 def styles(): return ['matte']+[n for n in ('gloss','drawn') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
@@ -117,11 +122,16 @@ def default_wall():            # Plasma writes no image until the wallpaper is c
     laf=re.search(r'(?m)^LookAndFeelPackage=(.*)',section(read(H('~/.config/kdeglobals')),'[KDE]'))
     m=re.search(r'(?m)^Image=(.*)',section(read(f'/usr/share/plasma/look-and-feel/{laf[1] if laf else "org.kde.breeze.desktop"}/contents/defaults'),'[Wallpaper]'))
     return '/usr/share/wallpapers/'+(m[1] if m else 'Next')
+def shell():
+    """the settings of Avela's own shell"""
+    try: d=json.loads(read(H('~/.config/avela-shell.json')))
+    except ValueError: d={}
+    return d if isinstance(d,dict) else {}
 def wallpaper():
     own=in_avela()      # Avela's own shell keeps its choice itself
     if own:
-        m=re.search(r'"wallpaper": *("(?:[^"\\\\]|\\\\.)*")',read(H('~/.config/avela-shell.json'))); f=json.loads(m[1]) if m else ''
-        if os.path.isfile(f): return f
+        f=shell().get('wallpaper')
+        if isinstance(f,str) and os.path.isfile(f): return f
     t=read(H('~/.config/plasma-org.kde.plasma.desktop-appletsrc'))
     for n in re.findall(r'(?m)^\[Containments\]\[(\d+)\]$',t):
         p=re.search(r'(?m)^wallpaperplugin=(.*)',section(t,f'[Containments][{n}]'))
@@ -180,9 +190,10 @@ CRATE=('d8b07e','c4925f','946e48','e3c595','cba56f','a88150')      # cardboard i
 ALLOF=re.compile(r'(?<=#)[0-9a-f]{6}\b',re.I); NAMED=re.compile(r'folder-(red|orange|yellow|green|cyan|blue|violet|magenta|grey|black|white|brown|pink|purple)')      # someone chose that very colour for a folder
 def dress(t):
     """a whole drawing in a tone, what is not brown in it as well; labels that tell the type of a file stay what they are"""
-    L,C,h=tones.lch(t); M=blend(t); far={'mimes':(.75,28),'apps':(.45,180)}; memo={}; done={}
+    L,C,h=tones.lch(t); M=blend(t); far={'mimes':(.75,28)}; memo={}; done={}; plain=swap(M)
     def f(text,kind,name=''):
         if NAMED.match(name): return text
+        if kind in ('apps','preferences'): return plain(text)      # programs and settings are known by their own colours
         k=(kind,text)
         if k not in done:
             keep=far.get(kind,(.3,180)); m=memo.setdefault(kind,dict(M))
@@ -441,7 +452,7 @@ def refresh_wall(c):
     c['scene']={'of':key,**scene(f)}
     if c['wall'][2:]!=key or c['tones'] or not c['colors']:      # whoever has one colour from this picture keeps it
         c['wall']='3:'+key; c['colors']=[tones.of_picture(c['scene'],i)['natural']['accent'] for i in range(max(1,len(c['scene']['hues'])))]
-        if c['tones']: c['pick']=0
+        c['pick']=0
     return True
 def settle(c):
     if c['mode']=='auto' and c['colors']: c['pick']=min(c['pick'],len(c['colors'])-1); c['accent']=c['colors'][c['pick']]
@@ -455,7 +466,9 @@ def current(c): return '' if c['tones'] else next((n for n,s in SETS.items() if 
 def choose(a):
     """notes a choice; under choice.lock"""
     c=conf()
+    if c['parts'] and a[0] not in ('part','style','mark') and not current(c): c['own']=c['parts']      # kept aside, "mine" brings them back
     if a[0]=='part': c['parts']={k:v for k,v in {**c['parts'],**dict(zip(a[1::2],a[2::2]))}.items() if v!='follow'}
+    elif a[0]=='mine': c['parts']=c['own'] or c['parts']
     elif a[0]=='reset': c['parts']={}; c['tones']=c['tones'] or 'natural'
     elif a[0]=='tones': c['parts']={}; c['tones']=a[1]
     elif a[0] in ('style','mark'): c[a[0]]=a[1]
@@ -479,9 +492,7 @@ def picture():
 LOGIN=os.environ.get('AVELA_LOGIN') or '/var/lib/avela-login/look'
 def surface():
     """what surfaces are made of, as chosen in the settings"""
-    try: d=json.loads(read(H('~/.config/avela-shell.json')))
-    except ValueError: d={}
-    if not isinstance(d,dict): d={}
+    d=shell()
     num=lambda k: str(round(min(1,max(0,d[k])),3)) if type(d.get(k)) in (int,float) else ''
     return ('avelaSurface',d['surface'] if d.get('surface') in ('glass','noisy','plain') else ''),('avelaClear',num('clear')),('avelaGrain',num('grain'))
 def locker(f):
@@ -532,14 +543,15 @@ def status():
     with Lock('choice.lock'):
         c=conf()
         if refresh_wall(c): save(c)
-    return json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom','parts','style','mark','tones')},'styles':styles(),'marks':marks(),'palette':PALETTE,'follow':toned(c) or follows(c['accent']),'looks':{m:mixes(m,c) for m in ('auto','palette','custom')},
+    return json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom','parts','own','style','mark','tones')},'styles':styles(),'marks':marks(),'palette':PALETTE,'follow':toned(c) or follows(c['accent']),'looks':{m:mixes(m,c) for m in ('auto','palette','custom')},
         'set':current(c),'sets':[{'name':n,**s,'shown':{**follows(s['accent']),**s['parts']}} for n,s in SETS.items()]})
 def main():
     a=[x for x in sys.argv[1:] if x not in ('--force','--tell')]; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
+    if not force: hand_over()      # a new copy paints once itself, before its shell starts
     if a and a[0].startswith('#'): a=['custom',a[0]]
     if a==['wallpaper']: print(picture()); return
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
-    if a and a[0] not in ('status','auto','palette','custom','tones','part','set','reset','style','mark','look'): sys.exit(__doc__)
+    if a and a[0] not in ('status','auto','palette','custom','tones','part','set','reset','mine','style','mark','look'): sys.exit(__doc__)
     if a[:1]==['status']: print(status()); return
     if a:                                       # note the choice at once, even while an older one is being applied
         hexa=r'#[0-9a-f]{6}'

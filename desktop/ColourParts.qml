@@ -11,7 +11,7 @@ SetCard {
     property bool open: false
     property real sat: .3
     icon: "configure"; title: T.tr("Fine tuning"); sub: count === 1 ? T.tr("One part has a colour of its own") : count ? T.tr("%1 parts have a colour of their own").replace("%1", count) : T.tr("A colour of its own for single parts")
-    corner: [ SetPill { visible: f.count > 0; text: T.tr("Match again"); on: true; onHit: Colours.reset() }, SetPill { text: f.open ? T.tr("Hide") : T.tr("Show"); onHit: f.open = !f.open } ]
+    corner: [ SetPill { visible: f.count > 0; text: T.tr("Match again"); on: true; onHit: Colours.reset() }, SetPill { visible: f.count === 0 && Object.keys(f.st.own ?? {}).length > 0; text: T.tr("Bring my own colours back"); onHit: Colours.mine() }, SetPill { text: f.open ? T.tr("Hide") : T.tr("Show"); onHit: f.open = !f.open } ]
     onLitChanged: if (lit) open = true
     onOwnChanged: look()
     Component.onCompleted: look()
