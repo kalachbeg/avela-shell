@@ -1,13 +1,21 @@
 <p align="center">
-  <b>English</b> | <a href="README.tr.md">Türkçe</a> | <a href="README.da.md">Dansk</a>
-</p>
-
-<p align="center">
   <img src="assets/banner.png" alt="Avela Shell. Linux, made simple and beautiful." width="100%">
 </p>
 
+<div align="center">
+
+![The panel of the bar opens, then the launchpad, then the settings](docs/images/tour.gif)
+
+<sub>The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
+
+</div>
+
 <p align="center">
   <b>A finished desktop from one command, in the colour you like.</b>
+</p>
+
+<p align="center">
+  <b>English</b> | <a href="README.tr.md">Türkçe</a> | <a href="README.da.md">Dansk</a>
 </p>
 
 <p align="center">
@@ -26,11 +34,6 @@
   <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
-  <br><sub>The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
 </p>
 
 <a id="look"></a>

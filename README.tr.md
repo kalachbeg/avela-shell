@@ -1,13 +1,21 @@
 <p align="center">
-  <a href="README.md">English</a> | <b>Türkçe</b> | <a href="README.da.md">Dansk</a>
-</p>
-
-<p align="center">
   <img src="assets/banner.png" alt="Avela Shell. Basit ve güzel bir Linux." width="100%">
 </p>
 
+<div align="center">
+
+![Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor](docs/images/tour.gif)
+
+<sub>Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
+
+</div>
+
 <p align="center">
   <b>Tek komutla hazır bir masaüstü, hem de istediğin renkte.</b>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <b>Türkçe</b> | <a href="README.da.md">Dansk</a>
 </p>
 
 <p align="center">
@@ -26,11 +34,6 @@
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
-  <br><sub>Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
 </p>
 
 <a id="look"></a>
