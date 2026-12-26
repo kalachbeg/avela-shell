@@ -419,7 +419,7 @@ def paint_icons(folders,own,style):
 def paint_signs(text):
     """the thin signs of the bar; KDE programs give them their text colour themselves, others take what is in the file"""
     c=hx([x/255 for x in written(text)]) if text else '#f0eae2'
-    for d in [f'{ICON}/{k}/{n}' for k in ('status','actions') for n in (16,22)]:
+    for d in [f'{ICON}/{k}/{n}' for k in ('status','actions') for n in (16,18,20,22)]:
         for f in os.listdir(d) if os.path.isdir(d) else []:
             p=f'{d}/{f}'; t='' if os.path.islink(p) or not f.endswith('.svg') else read(p); n=re.sub(r'(\.ColorScheme-Text \{ color: |<g class="ColorScheme-Text" color=")#[0-9a-f]{6}',r'\g<1>'+c,t)
             if n!=t: put(p,n)
