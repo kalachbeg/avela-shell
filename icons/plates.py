@@ -7,10 +7,11 @@ More names go in ~/.config/avela/logos, one per line: icon-name alias alias"""
 import colorsys,glob,os,re,shutil,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-from packs import PACKS,SIZE,STEPS,TINY,svg
+from packs import GLASS,PACKS,SHARE,SIZES as SHOWN,svg
 H=os.path.expanduser; OWN=H('~/.local/share/avela/icons'); OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else OWN+'/plates'; THEME=H('~/.local/share/icons/Avela'); BRANDS=OWN+'/brands'
 DATA=list(dict.fromkeys([H(os.environ.get('XDG_DATA_HOME') or '~/.local/share')]+[d.rstrip('/') for d in (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') if d]
     +['/var/lib/flatpak/exports/share',H('~/.local/share/flatpak/exports/share'),'/var/lib/snapd/desktop']))
+PIXELS={'scalable':192,**{str(s):2*s for s in SHOWN}}      # folder -> how large its pictures are, as in packs.py
 SIZES=('scalable','512x512','256x256','192x192','128x128','96x96','72x72','64x64','48x48')
 def known():
     """every name that has a drawing in the packs"""
@@ -68,11 +69,9 @@ def drawing(n,src,tmp):
             grey=['(',pic,'-resize','168x168!' if tile else f'{k}x{k}',*mid,')','(','-clone','0','-background',f'#{c}' if tile else 'black','-alpha','remove','-colorspace','Gray',
                 *([*(['-negate'] if lum(c)<lum(edge) else []),'-auto-level','-level','25%,85%'] if tile else ['-auto-level','+level','45%,100%']),')',      # on a tile the ground goes, lighter or darker than its sign
                 '(','-clone','0','-alpha','extract',*(['(','-size','192x192','xc:black','-fill','white','-draw','roundrectangle 36,36 155,155 26,26',')','-compose','multiply','-composite'] if tile else []),')','(','-clone','1,2','-compose','multiply','-composite',')','-delete','0-2']
-            on=lambda plate,o: run(*grey,'-write','mpr:m','+delete','-size','192x192','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite',plate,'+swap','-compose','over','-composite','-strip','PNG32:'+o)
+            on=lambda plate,o,px: run(plate,'(',sign,'-filter','Lanczos','-resize',f'{px}x{px}',')','-compose','over','-composite','-strip','PNG32:'+o).returncode
             sign=f'{tmp}/{n}.sign.png'; q=run(*grey,'-write','mpr:m','+delete','-size','192x192','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+sign)
-            if not q.returncode: q=on(plate,o)
-            tiny=f'{tmp}/{n}.tiny.png'
-            if not q.returncode: q=on(f'{BRANDS}/clear/tiny/plate.png',tiny)
+            if q.returncode or on(plate,o,192): return None
         elif tile: q=run(pic,'-resize','174x174!',*mid,'(',f'{BRANDS}/normal/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+o)
         else:
             g=min(s,.6); up,down=((of(hue,.27,g*.3),of(hue,.16,g*.3)) if l>.7 else (of(hue,.96,g*.6),of(hue,.88,g*.55)))      # pale in the shape's own hue, dark under a pale shape
@@ -81,16 +80,17 @@ def drawing(n,src,tmp):
             q=run(*ground,'(',pic,'-resize',f'{k}x{k}',*mid,*tone,')','-compose','over','-composite','-strip','PNG32:'+o)
         if q.returncode: return None
         r[p]={'scalable':o}
-        for z in TINY:
+        for z,px in PIXELS.items():
+            if z=='scalable' or p!='clear' and int(z) in SHARE: continue
             r[p][z]=f'{tmp}/{n}.{p}.{z}.png'
-            if run(tiny if p=='clear' else o,'-filter','Lanczos','-resize',f'{SIZE[z]}x{SIZE[z]}','-strip','PNG32:'+r[p][z]).returncode: return None
+            if on(f'{BRANDS}/clear/{z}/plate.png',r[p][z],px) if p=='clear' else run(o,'-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+r[p][z]).returncode: return None
     r['sharp']={}; r['line']={}
-    for z,px in SIZE.items():       # in steps: every one full or empty, then made larger without mixing
-        N=STEPS[z]; o=r['sharp'][z]=f'{tmp}/{n}.sharp.{z}.png'
-        if run(sign,'-filter','Box','-resize',f'{N}x{N}','-channel','A','-threshold','57%','+channel',f'{BRANDS}/sharp/{N}/plate.png','+swap','-compose','over','-composite','-filter','Point','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
+    for z,px in PIXELS.items():       # in steps: every one full or empty, then made larger without mixing
+        N=48 if z=='scalable' else int(z); o=r['sharp'][z]=f'{tmp}/{n}.sharp.{z}.png'
+        if run('(',f'{BRANDS}/sharp/{N}/plate.png','-filter','Point','-resize',f'{px}x{px}',')','(',sign,'-filter','Box','-resize',f'{N}x{N}','-channel','A','-threshold','57%','+channel','-filter','Point','-resize',f'{px}x{px}',')','-compose','over','-composite','-strip','PNG32:'+o).returncode: return None
     wide=f'{tmp}/{n}.wide.png'      # only the drawing: a bright outline, thin inside
     if run(sign,'-alpha','extract','-trim','+repage','-resize','165x165','-background','black','-gravity','center','-extent','192x192','-threshold','57%','-write','mpr:m','(','+clone','-morphology','EdgeIn','Disk:5.5',')','(','mpr:m','-evaluate','multiply','.28',')','-delete','0','-compose','Lighten','-composite','-blur','0x.6',wide).returncode: return None
-    for z,px in SIZE.items():
+    for z,px in PIXELS.items():
         o=r['line'][z]=f'{tmp}/{n}.line.{z}.png'
         if run('-size','192x192','xc:white',wide,'-alpha','off','-compose','CopyOpacity','-composite','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
     return r
@@ -98,7 +98,9 @@ if __name__=='__main__':
     if not os.path.isdir(THEME): sys.exit('The icon theme is not built yet: run build.py first.')
     have=known(); todo={n:(own(n),a) for n,a in programs().items() if n not in have}; new=OUT+'.new'; shutil.rmtree(new,ignore_errors=True)
     for pack in PACKS:
-        for s in ('scalable',*TINY): os.makedirs(f'{new}/{pack}/{s}')
+        for s in PIXELS:
+            if pack not in GLASS and s.isdigit() and int(s) in SHARE: os.makedirs(f'{new}/{pack}',exist_ok=True); os.symlink(str(SHARE[int(s)]),f'{new}/{pack}/{s}')
+            else: os.makedirs(f'{new}/{pack}/{s}')
     with tempfile.TemporaryDirectory(dir=os.path.dirname(OUT)) as tmp, ThreadPoolExecutor(4) as pool:
         got=list(pool.map(lambda q: (q[0],drawing(q[0],q[1][0],tmp)) if q[1][0] else (q[0],None),todo.items()))
         for n,b in got:

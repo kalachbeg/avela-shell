@@ -24,7 +24,7 @@ IconImage {
     // icons by name only in the main thread: KDE's icon loader is not made for two, a change of the colours broke it and the shell with it
     readonly property bool file: path && ordinary
     readonly property real shown: Math.max(implicitSize, width)      // some fill a place instead of having a size
-    readonly property string own: path ? "" : (shown < 49 ? IconFiles.near[shown < 25 ? "small" : shown < 33 ? "dock" : "mid"][name] : undefined) ?? IconFiles.at[name] ?? ""      // one of the chosen pack
+    readonly property string own: path ? "" : IconFiles.path(name, shown)      // one of the chosen pack
     asynchronous: file
     source: again || asynchronous !== file ? "" : own ? "file://" + own : name === "" || path && !file ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
     readonly property bool thin: Theme.turned && /-symbolic$/.test(name)      // drawn in the dark colour of text, but the login screen is never light

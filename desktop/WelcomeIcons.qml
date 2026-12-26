@@ -29,7 +29,7 @@ Item {
             Grid {
                 anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 40 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
-                    model: ["org.kde.dolphin", "firefox", "steam", "preferences-avela-look"].map(n => `brands/%/${one.fit > 32 ? "mid" : "dock"}/${n}`)
+                    model: ["org.kde.dolphin", "firefox", "steam", "preferences-avela-look"].map(n => `brands/%/${one.fit > 32 ? 48 : 30}/${n}`)
                     Image {
                         id: pic
                         required property string modelData
