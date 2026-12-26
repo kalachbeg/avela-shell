@@ -104,7 +104,7 @@ ShellRoot {
             LockFace {
                 id: face; anchors.fill: parent; login: true; here: win.modelData.name === root.spot; leaving: root.leaving
                 picture: who.picture ? "file://" + root.own(who.picture) : ""; user: root.user; fullName: root.people[root.person]?.full ?? ""; avatar: root.people[root.person]?.avatar ?? ""
-                art: root.folder + "/assets"; sign: root.own(who.sign) || root.folder + "/color/templates/marks/pear.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.map(p => p.full || p.name); person: root.person
+                art: root.folder + "/assets"; sign: root.own(who.sign) || root.folder + "/color/templates/marks/avela.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.map(p => p.full || p.name); person: root.person
                 busy: root.busy; wrong: root.wrong; message: root.message
                 sessions: root.sessions.map(s => s.name); session: root.chosen
                 onSubmit: password => root.submit(password)
