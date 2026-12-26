@@ -433,7 +433,7 @@ def plasma(f):
     """gives KDE's own login screen the wallpaper, blurred and a little darker, when session/login.sh made a place for it"""
     f=forest(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
     if not f or not os.access(PLASMA,os.W_OK): return
-    subprocess.run(['magick',f+'[0]','-auto-orient','-resize','640x640>','-blur','0x5','-resize','300%','-fill','#161514','-colorize','18','-strip','-quality','92',tmp],capture_output=True)
+    subprocess.run(['magick',f+'[0]','-auto-orient','-resize','640x640>','-blur','0x5','-resize','300%','-fill','#161514','-colorize','10','-strip','-quality','92',tmp],capture_output=True)
     if os.path.exists(tmp): os.chmod(tmp,0o644); os.replace(tmp,PLASMA+'/login.jpg')
 def login(f=''):
     """gives the login screen a copy of the colours and the wallpaper; does nothing when it is not installed"""
