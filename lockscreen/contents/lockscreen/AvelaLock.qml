@@ -47,7 +47,7 @@ Item {
     Loader { id: keys; source: "KeyState.qml" }       // in parts of their own: without them the lock still works
 
     LockFace {
-        id: face; anchors.fill: parent
+        id: face; anchors.fill: parent; here: monitor.active
         art: Qt.resolvedUrl("art").toString().replace("file://", "")
         picture: config.avelaPicture ? "file://" + config.avelaPicture.split("/").map(encodeURIComponent).join("/") : ""
         user: kscreenlocker_userName; fullName: config.avelaName ?? ""
@@ -59,5 +59,5 @@ Item {
         onNextLayout: keys.item?.next()
     }
     HoverHandler { onPointChanged: lock.wake() }
-    Locker.ActiveScreenMonitor { lockscreenState: Locker.LockscreenState; window: lock.Window.window; onActiveChanged: if (active) face.focusInput(); else lock.empty() }
+    Locker.ActiveScreenMonitor { id: monitor; lockscreenState: Locker.LockscreenState; window: lock.Window.window; onActiveChanged: if (active) face.focusInput(); else lock.empty() }
 }

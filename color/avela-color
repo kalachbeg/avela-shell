@@ -429,7 +429,7 @@ def paint_icons(folders,own,style):
 def paint_signs(text):
     """the thin signs of the bar; KDE programs give them their text colour themselves, others take what is in the file"""
     c=hx([x/255 for x in written(text)]) if text else hx([x/255 for x in day([240,234,226])])
-    for d in [f'{ICON}/{k}/{n}' for k in ('status','actions') for n in (16,22)]:
+    for d in [f'{ICON}/{k}/{n}' for k in ('status','actions') for n in (16,18,20,22)]:
         for f in os.listdir(d) if os.path.isdir(d) else []:
             p=f'{d}/{f}'; t='' if os.path.islink(p) or not f.endswith('.svg') else read(p); n=re.sub(r'(\.ColorScheme-Text \{ color: |<g class="ColorScheme-Text" color=")#[0-9a-f]{6}',r'\g<1>'+c,t)
             if n!=t: put(p,n)
@@ -533,6 +533,7 @@ def picture():
         if m and os.path.isfile(m[1]): return m[1]
     return f
 LOGIN=os.environ.get('AVELA_LOGIN') or '/var/lib/avela-login/look'
+PLASMA=os.environ.get('AVELA_LOGIN_PICTURE') or '/var/lib/avela-picture'
 def surface():
     """what surfaces are made of, as chosen in the settings"""
     d=shell()
@@ -546,9 +547,18 @@ def locker(f):
     have=dict(re.findall(r'(?m)^(avela\w+)=(.*)',section(read(H('~/.config/kscreenlockerrc')),'[Greeter][LnF][General]')))
     for k,v in (('avelaPicture',f if os.path.isfile(f) else ''),('avelaSign',f'{ST}/marks/{conf()["mark"]}.svg'),('avelaName',pwd.getpwuid(os.getuid()).pw_gecos.split(',')[0]),*surface()):
         if have.get(k,'')!=v: run('kwriteconfig6','--file','kscreenlockerrc','--group','Greeter','--group','LnF','--group','General','--key',k,'--',v)
+def forest(f):
+    """the picture, or the night forest when there is none"""
+    return next((x for x in (f,D+'/../assets/wallpapers/avela-night-forest.jpg',H('~/.local/share/wallpapers/avela-night-forest.jpg')) if os.path.isfile(x)),'')
+def plasma(f):
+    """gives KDE's own login screen the wallpaper, blurred and a little darker, when session/login.sh made a place for it"""
+    f=forest(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
+    if not f or not os.access(PLASMA,os.W_OK): return
+    subprocess.run(['magick',f+'[0]','-auto-orient','-resize','640x640>','-blur','0x5','-resize','300%','-fill','#161514','-colorize','10','-strip','-quality','92',tmp],capture_output=True)
+    if os.path.exists(tmp): os.chmod(tmp,0o644); os.replace(tmp,PLASMA+'/login.jpg')
 def login(f=''):
     """gives the login screen a copy of the colours and the wallpaper; does nothing when it is not installed"""
-    f=f or picture(); locker(f)
+    f=f or picture(); locker(f); plasma(f)
     if not os.access(LOGIN,os.W_OK): return
     import pwd,shutil
     u=pwd.getpwuid(os.getuid()); pic=''; face=''
@@ -558,13 +568,13 @@ def login(f=''):
         if ok: os.chmod(tmp,0o644); os.replace(tmp,f'{LOGIN}/{name}')
         elif os.path.exists(tmp): os.remove(tmp)
         return f'{LOGIN}/{name}' if ok else ''
-    if not os.path.isfile(f): f=D+'/../assets/wallpapers/avela-night-forest.jpg'
-    if not os.path.isfile(f): f=H('~/.local/share/wallpapers/avela-night-forest.jpg')
-    if os.path.isfile(f): pic=small(f,'picture.jpg','1920x1920>')
+    f=forest(f)
+    if f: pic=small(f,'picture.jpg','1920x1920>')
     for x in (H('~/.face'),H('~/.face.icon'),'/var/lib/AccountsService/icons/'+u.pw_name):
         if os.path.isfile(x): face=small(x,'face.png','256x256^'); break
     for src,name in ((CONF,'avela-color.json'),(H('~/.config/kdeglobals'),'kdeglobals')):
         if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
+    put(LOGIN+'/avela-shell.json',json.dumps({k:v if k=='surface' else float(v) for k,v in ((k[5:].lower(),v) for k,v in surface()) if v})); os.chmod(LOGIN+'/avela-shell.json',0o644)
     c=conf(); mark=swap(mapper(c['accent'])[0])(read(OWNMARK) if c['mark']=='own' else tpl(f"marks/{c['mark']}.svg"))
     if mark: put(LOGIN+'/sign.svg',mark); os.chmod(LOGIN+'/sign.svg',0o644)
     # the keyboard, and how the screens stand: a password typed in another layout never fits

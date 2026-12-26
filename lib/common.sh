@@ -3,6 +3,14 @@
 data=$HOME/.local/share app=$HOME/.local/share/avela state=$HOME/.local/state/avela saved=$HOME/.local/state/avela/before.tsv
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }
+# root starts nothing that lies in your folder: it gets a copy that only root can change, and runs that.   by_root "PARTS TO COPY" PROGRAM ARGUMENTS...
+by_root() {
+  local d r=0 parts; read -r -a parts <<< "$1"; shift
+  d=$("${root[@]}" mktemp -d "${R:-}/usr/share/avela-copy.XXXXXX") && [ -n "$d" ] || return 1
+  tar -c "${parts[@]}" | "${root[@]}" tar -x --no-same-owner --no-same-permissions -C "$d" && "${root[@]}" "$d/$1" "${@:2}" || r=$?
+  "${root[@]}" rm -r -- "${d:?}"; return $r
+}
+everything="assets bin color desktop icons lib lockscreen session shell"
 
 # set_key FILE GROUP KEY VALUE : change a KDE setting and remember, once, what it was
 set_key() {
