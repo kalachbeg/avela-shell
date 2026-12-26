@@ -126,7 +126,7 @@ Plasma'nın üstünde Avela böyle:
 - **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
 - **Launchpad:** Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 
-**Kendine göre ayarla.** Simgelerin üç tarzı var: elle çizilmiş, parlak ve mat. Başlat düğmesi için dört işaret, duvar kâğıdı olarak da sakin bir gece ormanından neon yağmura kadar on resim seni bekliyor.
+**Kendine göre ayarla.** Simgelerin üç tarzı var: elle çizilmiş, parlak ve mat. Başlat düğmesi için beş işaret, duvar kâğıdı olarak da cam bir levhadan gün doğumundaki kumullara kadar beş resim seni bekliyor.
 
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
@@ -178,7 +178,7 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 **Senin görünümün**
 
 - **Yüzeyler:** cam, kumlu cam ya da düz; arkasının ne kadar görüneceğine sen karar verirsin.
-- **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde su, sis, yağmur ve ışık ya da senin bir videon. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
+- **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde sis ve ışık ya da senin bir videon. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
 - **Paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
 > [!NOTE]

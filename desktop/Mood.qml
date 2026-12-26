@@ -1,6 +1,5 @@
 pragma Singleton
 import QtQuick
-import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
@@ -8,18 +7,17 @@ import Quickshell.Services.UPower
 import Quickshell.Wayland
 import "I18n.js" as T
 
-// How the mascot feels. Whoever draws her counts in "eyes"; without anybody looking nothing is watched.
-// A picture of a mood only has to be put in assets/mascot: asleep.png, happy.png, rain.png, snow.png, low.png. Until then she is the calm one with something drawn around her.
+// What the day is like: Avela's sign shows it in the system panel and on the dock. Whoever draws it counts in "eyes"; without anybody looking nothing is watched.
 Singleton {
     id: root
     property int eyes: 0
     readonly property bool watched: eyes > 0
     property alias lively: store.lively      // reacts to more than work and heat
-    property alias photo: store.photo        // your own picture in her place, if there is one
-    property alias dock: store.dock          // the small avocado on the dock
+    property alias photo: store.photo        // your own picture in its place, if there is one
+    property alias dock: store.dock          // a small sign on the dock
     function set(key, value) { store[key] = value; file.writeAdapter() }
 
-    // ---- what she notices
+    // ---- what is noticed
     property int hour: Moment.date().getHours()
     SystemClock { enabled: root.watched; precision: SystemClock.Minutes; onDateChanged: root.look() }
     onWatchedChanged: look()
@@ -42,18 +40,11 @@ Singleton {
     function under(load) { return load === "hot" || load === "busy" ? load : mood }
     function words(m) { return T.tr({ hot: "It is getting hot", busy: "Working hard", low: "The battery is nearly empty", asleep: night ? "It is late, sleep well soon" : "A little nap", happy: "What a nice song", rain: "It is raining", snow: "It is snowing" }[m] ?? "All is calm") }
 
-    // ---- the pictures there are
-    FolderListModel { id: folder; folder: "file://" + Prefs.folder + "/assets/mascot"; nameFilters: ["*.png"]; showDirs: false }
-    readonly property var files: { const l = []; for (let i = 0; i < folder.count; i++) l.push(folder.get(i, "fileName")); return l }
-    function has(name) { return files.includes(name + ".png") }
-    function picture(m) { return m === "calm" || has(m) ? m : "calm" }
-    function link(name) { return "file://" + Prefs.folder + "/assets/mascot/" + name }
-
     // ---- no movement: animations are off, or a game needs the computer
     readonly property bool still: Game.on || reduced
     readonly property bool reduced: Theme.pace === 0
     FileView {
-        id: file; path: Quickshell.env("HOME") + "/.config/avela/mascot.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
+        id: file; path: Quickshell.env("HOME") + "/.config/avela/mascot.json"; watchChanges: true; printErrors: false; onFileChanged: reload()      // the name is from before: what was chosen there stays
         JsonAdapter { id: store; property bool lively: true; property bool photo: true; property bool dock: false }
     }
 }

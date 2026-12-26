@@ -126,7 +126,7 @@ This is Avela on your Plasma:
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
 - **Launchpad:** Every program, full screen, one click from the dock.
 
-**Make it yours.** Icons come in three styles: hand-drawn, glossy and matte. The start button has four signs to pick from, and there are ten wallpapers, from a quiet night forest to neon rain.
+**Make it yours.** Icons come in three styles: hand-drawn, glossy and matte. The start button has five signs to pick from, and there are five wallpapers, from a pane of glass to dunes at sunrise.
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
@@ -178,7 +178,7 @@ The first start asks for your colour, icons and wallpaper.
 **Your look**
 
 - **Surfaces:** glass, noisy glass or plain, and you decide how much shows through.
-- **Moving wallpapers:** water, mist, rain and light in Avela's own pictures, or a video of yours. They rest behind windows that fill the screen, in games and on battery.
+- **Moving wallpapers:** mist and light in Avela's own pictures, or a video of yours. They rest behind windows that fill the screen, in games and on battery.
 - **Share it:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
 
 > [!NOTE]

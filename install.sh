@@ -71,7 +71,7 @@ cp shell/ControlPanel.qml shell/ColorPicker.qml "$data/plasma/plasmoids/avela.co
 theme=$data/plasma/desktoptheme/avela
 mkdir -p "$theme"; cp theme/metadata.json theme/plasmarc "$theme/"; python3 theme/build.py "$theme"
 cp color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"       # your own versions go in ~/.config/avela/hicolor
-cp assets/wallpapers/*.{png,jpg} "$data/wallpapers/" 2>/dev/null || true
+cp assets/wallpapers/*.jpg "$data/wallpapers/" 2>/dev/null || true
 cp systemd/* "$HOME/.config/systemd/user/"
 # the colour engine writes these two later, so an update must not reset them
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp color/templates/AvelaMat.colors "$data/color-schemes/"
@@ -132,7 +132,7 @@ if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/n
       else cp "$appletsrc" "$state/panels-before"; fi
     fi
     script "$(cat lib/layout.js)" >/dev/null || note "The panels could not be created. Add the Avela widgets by right-clicking a panel."
-    if [ -e "$data/wallpapers/avela-night-forest.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-night-forest.jpg" >/dev/null || true; fi
+    if [ -e "$data/wallpapers/avela-glass-dark.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-glass-dark.jpg" >/dev/null || true; fi
   fi
 fi
 

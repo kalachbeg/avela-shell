@@ -95,7 +95,7 @@ def conf():
     return r
 def styles(): return [n for n in ('normal','light','dark','clear') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
-def marks(): return ['own']*os.path.exists(OWNMARK)+['pear','fold','block','leaf']      # the first one is used until another is chosen
+def marks(): return ['own']*os.path.exists(OWNMARK)+['avela','pear','fold','block','leaf']      # the first one is used until another is chosen
 COATS=('plain','glass','ice')      # what the sign is made of
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
@@ -166,7 +166,7 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-night-forest.jpg') if own and os.path.isfile(f)),'')
+    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-glass-dark.jpg') if own and os.path.isfile(f)),'')      # who had the night forest from before keeps it
 def scene(f):
     """the colours in the wallpaper; of a film those of a picture from its start"""
     if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
@@ -405,7 +405,8 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     def subrgb(m):
         x='%02x%02x%02x'%tuple(map(int,m.groups())); return ';'.join(map(str,fit(ints(M[x]),[ground]))) if x in M else m[0]
     one,two=[fit(new.get(n,ints(acc)),[ground]) for n in ('Color2','Color5')]
-    put(ST+'/terminal-sign',conf().get('mark')=='own' and os.path.isfile(OWNMARK) and pane(OWNMARK,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
+    flat={'own':OWNMARK,'avela':D+'/templates/marks/avela.svg'}.get(conf()['mark'],'')      # a sign of one colour is a pane of glass here, a drawn one the avocado
+    put(ST+'/terminal-sign',os.path.isfile(flat) and pane(flat,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
     ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign'); new=facts(new,one,two)
     if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
 def paint_editor(ansi,page):
@@ -639,12 +640,12 @@ def locker(f):
     have=dict(re.findall(r'(?m)^(avela\w+)=(.*)',section(read(H('~/.config/kscreenlockerrc')),'[Greeter][LnF][General]')))
     for k,v in (('avelaPicture',f if os.path.isfile(f) else ''),('avelaSign',f'{ST}/marks/{(k:=conf())["mark"]}'+('' if k['coat']=='plain' else '-'+k['coat'])+'.svg'),('avelaName',pwd.getpwuid(os.getuid()).pw_gecos.split(',')[0]),*surface()):
         if have.get(k,'')!=v: run('kwriteconfig6','--file','kscreenlockerrc','--group','Greeter','--group','LnF','--group','General','--key',k,'--',v)
-def forest(f):
-    """the picture, or the night forest when there is none"""
-    return next((x for x in (f,D+'/../assets/wallpapers/avela-night-forest.jpg',H('~/.local/share/wallpapers/avela-night-forest.jpg')) if os.path.isfile(x)),'')
+def given(f):
+    """the picture, or our dark glass when there is none"""
+    return next((x for x in (f,D+'/../assets/wallpapers/avela-glass-dark.jpg',H('~/.local/share/wallpapers/avela-glass-dark.jpg')) if os.path.isfile(x)),'')
 def plasma(f):
     """gives KDE's own login screen the wallpaper, blurred and a little darker, when session/login.sh made a place for it"""
-    f=forest(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
+    f=given(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
     if not f or not os.access(PLASMA,os.W_OK): return
     subprocess.run(['magick',f+'[0]','-auto-orient','-resize','640x640>','-blur','0x5','-resize','300%','-fill','#161514','-colorize','10','-strip','-quality','92',tmp],capture_output=True)
     if os.path.exists(tmp): os.chmod(tmp,0o644); os.replace(tmp,PLASMA+'/login.jpg')
@@ -660,7 +661,7 @@ def login(f=''):
         if ok: os.chmod(tmp,0o644); os.replace(tmp,f'{LOGIN}/{name}')
         elif os.path.exists(tmp): os.remove(tmp)
         return f'{LOGIN}/{name}' if ok else ''
-    f=forest(f)
+    f=given(f)
     if f: pic=small(f,'picture.jpg','1920x1920>')
     for x in (H('~/.face'),H('~/.face.icon'),'/var/lib/AccountsService/icons/'+u.pw_name):
         if os.path.isfile(x): face=small(x,'face.png','256x256^'); break

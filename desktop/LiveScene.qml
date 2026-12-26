@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell.Io
 
-// One of our own pictures comes alive: assets/scenes/NAME.json names its parts (water, rays, mist ...), all in fractions of the picture.
+// One of our own pictures comes alive: assets/scenes/NAME.json names its parts (mist, a lamp, rays ...), all in fractions of the picture.
 // "picture" is the wallpaper itself, cut the same way. Beat gives the pace: nothing is drawn between two beats, and nothing at all while it rests.
 Item {
     id: scene

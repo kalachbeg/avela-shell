@@ -71,7 +71,7 @@ PanelWindow {
                         CalChip { anchors { right: parent.right; rightMargin: 12 } y: 12; visible: list.count > 0; text: T.tr("Clear all"); onHit: { month.forceActiveFocus(); HistoryLog.clear() } }
                         Column {
                             anchors.centerIn: parent; visible: list.count === 0; spacing: 8
-                            SystemMascot { anchors.horizontalCenter: parent.horizontalCenter; mood: Mascot.mood; awake: win.visible && list.count === 0 }
+                            SystemFace { anchors.horizontalCenter: parent.horizontalCenter; mood: Mood.mood; awake: win.visible && list.count === 0 }
                             Text { text: T.tr("No notifications"); color: Theme.soft; font.pixelSize: 13 }
                         }
                         ListView {
