@@ -661,7 +661,7 @@ def bins(c,style):
     b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
     if all(r.values()): return r
     d=f'{b}/{style}'
-    if style=='normal': return {n:framed(smaller(p,120)) for n,p in on_glass(d,c,**{'avela-trash':('bin',),'avela-trash-full':('bin-full',)}).items()}
+    if style=='normal': return {n:framed(smaller(p,60)) for n,p in on_glass(d,conf()['accent'],**{'avela-trash':('bin',),'avela-trash-full':('bin-full',)}).items()}
     h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
     # white on a tile: bright in this colour, dark on the same dark one as the programs
     tile=[d+'/plate.png']
@@ -693,7 +693,7 @@ def paint_icons(folders,own,style):
     for p in png: p.wait()
     paint_style(folders,own,style)
     if not folders:
-        brands(style); settings_sign(LEAF if c==AVO and not mine else c); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
+        brands(style); settings_sign(conf()['accent']); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
         if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
         made=bins(LEAF if c==AVO and not mine else c,style)
