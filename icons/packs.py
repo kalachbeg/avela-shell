@@ -2,8 +2,8 @@
 usage: packs.py <output folder>
 gives <folder>/styles/<pack>/masters/<kind>/scalable    folders, devices, settings, files
       <folder>/styles/<pack>/tint                       the folders as pictures, for the colour engine to turn
-      <folder>/brands/<pack>/{small,dock,mid,scalable,large}     programs, for up to 24, 32, 48 and 96 px, and above; the first three also have the settings and the bin
-clear/small has drawings of its own for the first three: a fine rim and glints of light break up at that size
+      <folder>/brands/<pack>/{small,dock,mid,scalable}     programs and settings, for up to 24, 32 and 48 px, and above
+clear/small has drawings of its own for the first three sizes: a fine rim and glints of light break up at that size
 packs/names.txt has a line for every picture: its kind, its file and the other names it goes by.
 The pictures end up inside SVG files: that way a name keeps its place in the theme whatever it is drawn with."""
 import base64,glob,os,shutil,subprocess,sys
@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/packs'
 PACKS=('normal','light','dark','clear')
 KINDS=('places','devices','preferences','apps','mimes')
-SIZE={'small':48,'dock':60,'mid':96,'scalable':128,'large':192}      # how many pixels each holds: twice what is shown most, so that every pixel is made of whole ones
-TINY=('small','dock','mid'); BIN={'user-trash':['avela-trash'],'user-trash-full':['avela-trash-full']}
+SIZE={'small':48,'dock':60,'mid':96,'scalable':192}; STYLE=128      # how many pixels each holds: twice what is shown most, so that every pixel is made of whole ones
+TINY=('small','dock','mid'); BIN=('avela-trash','avela-trash-full')      # the bin of the dock lies on a plate like the programs; glass has it drawn, in the other packs the colour engine makes it
 COLOURS={'black':'35,0,0','grey':'95,0,0','white':'190,0,0','blue':'118,120,-41','cyan':'150,115,-75','green':'115,95,-128','yellow':'205,150,140','orange':'165,150,121','red':'112,125,92','magenta':'135,125,52','violet':'100,100,0','brown':'80,65,122'}      # folder-red and the like: light, strength and turn of the violet one
 def names():
     r={}
@@ -39,7 +39,7 @@ def pack(p,out,known):
             for x in more:
                 if not os.path.lexists(f'{d}/{x}.svg'): os.symlink(k+'.svg',f'{d}/{x}.svg')
     for k in KINDS:
-        pictures(sorted(glob.glob(src(k)+'/*.webp')),tmp,SIZE['scalable'])
+        pictures(sorted(glob.glob(src(k)+'/*.webp')),tmp,STYLE)
         d=f'{st}/masters/{k}/scalable'; write(d,known[k].items())
         if k=='places':       # a colour of its own instead of another name for the plain folder
             for c in COLOURS:
@@ -52,13 +52,13 @@ def pack(p,out,known):
         shutil.rmtree(tmp)
     for s,px in SIZE.items():
         want=dict(known['programs']); files={k:f"{src('programs')}/{k}.webp" for k in want}
-        if s in TINY:
-            for kind,more in (('preferences',known['preferences']),('places',BIN)):
-                for k,v in more.items(): want.setdefault(k,v); files.setdefault(k,f'{src(kind)}/{k}.webp')
-            files={k:f'{SRC}/{p}/small/{k}.webp' if os.path.exists(f'{SRC}/{p}/small/{k}.webp') else f for k,f in files.items()}
+        for k,v in known['preferences'].items(): want.setdefault(k,v); files.setdefault(k,f"{src('preferences')}/{k}.webp")
+        for k in BIN:
+            if os.path.exists(f'{SRC}/{p}/small/{k}.webp'): want[k]=(); files[k]=f'{SRC}/{p}/small/{k}.webp'
+        if s in TINY: files={k:f'{SRC}/{p}/small/{k}.webp' if os.path.exists(f'{SRC}/{p}/small/{k}.webp') else f for k,f in files.items()}
         pictures(sorted(files.values()),tmp,px); write(f'{br}/{s}',want.items()); shutil.rmtree(tmp)
-    pictures([f'{SRC}/{p}/plate.webp'],br,128)
-    if os.path.exists(f'{SRC}/{p}/small/plate.webp'): pictures([f'{SRC}/{p}/small/plate.webp'],br+'/tiny',128)
+    pictures([f'{SRC}/{p}/plate.webp'],br,192)
+    if os.path.exists(f'{SRC}/{p}/small/plate.webp'): pictures([f'{SRC}/{p}/small/plate.webp'],br+'/tiny',192)
     for d in (st,br):
         to=d[:-4]; shutil.rmtree(to+'.old',ignore_errors=True)
         if os.path.exists(to): os.rename(to,to+'.old')
