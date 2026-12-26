@@ -2,10 +2,11 @@
 a black and a white one are plain, with a soft shadow, and one is of clear glass. The others are for fun: a bee, a butterfly,
 a ladybird, the print of a paw, an avocado or a snowflake sits at the tail of the arrow, and a rocket and a paper plane point with their nose.
 usage: drawn_pointers.py <theme folder> [#accent] [set] [few]      needs rsvg-convert and magick
-Everything is drawn anew for each size, with straight edges on whole pixels: at 24 one unit of the drawing is one pixel.
+The arrow, the hands and their friends are pictures in pointers/, which take the colours of the set; the rest is drawn here.
+Everything is made anew for each size, with straight edges on whole pixels: at 24 one unit of the drawing is one pixel.
 A drawing has a third more room than its size, as in other themes, so the signs beside the arrow find room; the file keeps only what is drawn.
 With 'few' only what the settings show of a set is drawn: arrow, hand and the one that waits, in two sizes."""
-import math, os, shutil, struct, subprocess, sys
+import base64, functools, math, os, shutil, struct, subprocess, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from drawn import INK as DARK, CREAM, BRICK, STONE
 SIZES = (24, 32, 36, 48, 64, 72, 96); FEW = (32, 64); SHOWN = ('default', 'pointer', 'wait')
@@ -51,7 +52,7 @@ def layer(*forms):
     for d, _ in forms:
         if 'a' in d: o += f'<path d="{d}" stroke="{INK}" stroke-width="{n(2.2 * LINE)}"/>'      # round ones evenly
         else: o += f'<path d="{d}" stroke="{INK}" stroke-width="{2 * LINE}"/>' + ''.join(f'<path d="{d}" transform="translate({n(x * LINE)} {n(y * LINE)})" stroke="{INK}" fill="{INK}" stroke-width="{n(.6 * LINE)}"/>' for x in (-.7, .7) for y in (-.7, .7))
-    return pane(o, forms) if CLEAR else o + ''.join(f'<path d="{d}" fill="{c}"/>' for d, c in forms)
+    return pane(o, forms) if CLEAR else o + ''.join(f'<path d="{d}" fill="{TINT.get(c, c)}"/>' for d, c in forms)
 def pane(edge, forms):
     """glass lets through what lies under it: its bright edge stays outside the forms, with a darker line around it for light grounds, and forms of one colour are one pane"""
     global PANES
@@ -63,16 +64,47 @@ def stroke(d, w, c=None): return f'<path d="{d}" fill="none" stroke="{c or INK}"
 def snug(v): return q(v) / K      # a place in units that lies on a whole pixel
 def turn(pts, a, c=16): s, t = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}[a]; return [(c + (p[0] - c) * t - (p[1] - c) * s, c + (p[0] - c) * s + (p[1] - c) * t, *p[2:]) for p in pts]
 
-# ---------- the arrow; its stem is the leaf
-def leafed():
-    vein = stroke(free('M 9.8 16.2 L 12 20.6'), .5) if K >= 2 else ''
-    leaf = free('M 8.2 13.4 C 6.8 17.2 9.2 20.6 13.2 22.4 C 14.6 18.4 13.4 15 10.8 12.6 Z')
-    return layer((leaf, LEAF)) + vein + layer((poly((4, 4), (4, 18, .6), (8, 14), (14, 14, .6)), BODY))
+# ---------- the pictures
+TINT = {}      # the forms drawn here are lit from above like the pictures: colour -> its shading
+FORM = {'arrow': (189, 290), 'hand': (212, 280), 'open': (237, 280), 'fist': (249, 280), 'lens': (280, 280), 'pencil': (279, 280), 'dropper': (278, 280), 'no': (279, 280), 'skull': (264, 280), 'x': (280, 280),
+        'leaf': (259, 280), 'bee': (273, 280), 'bee2': (280, 256), 'butterfly': (280, 216), 'ladybird': (280, 277), 'paw': (280, 256), 'avocado': (205, 280), 'flake': (242, 280), 'rocket': (198, 280), 'flame': (180, 280), 'plane': (280, 247)}
+@functools.cache
+def picture(name):
+    f = f'{os.path.dirname(os.path.abspath(__file__))}/pointers/{name}.webp'; r = subprocess.run(['magick', f, '-strip', 'PNG32:-'], capture_output=True)
+    if r.returncode: sys.exit('the pointers could not be drawn')
+    return 'data:image/png;base64,' + base64.b64encode(r.stdout).decode()
+USED = set()
+def art(name, x, y, high, a=0, wide=1, tall=1, by=(.5, .5), how='edge'):
+    """a picture so many units high; the place 'by' of it (a share of its width and height) lies at x y, and it turns and stretches around that"""
+    w, h = FORM[name]; k = high * K / h; USED.add(name)
+    t = f'translate({n(x * K)} {n(y * K)})' + (f' rotate({n(a)})' if a else '') + f' scale({k * wide:.4f} {k * tall:.4f}) translate({n(-w * by[0])} {n(-h * by[1])})'
+    return f'<g filter="url(#{how})"><use href="#i-{name}" transform="{t}"/></g>'
+def body(name, *p, **o): return art(name, *p, how='body', **o)      # in the colours of the set
+def mix(a, b, t): return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}' for i in (1, 3, 5))
+def table(*c): return ''.join(f'<feFunc{ch} type="table" tableValues="{" ".join(n(int(v[i:i + 2], 16) / 255) for v in c)}"/>' for ch, i in (('R', 1), ('G', 3), ('B', 5)))
+def kit():
+    """what the pictures and forms of one size share: the pictures themselves, their outline and the colours"""
+    o = ''.join(f'<image id="i-{x}" width="{FORM[x][0]}" height="{FORM[x][1]}" href="{picture(x)}"/>' for x in sorted(USED)); box = 'x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"'
+    grey = '<feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>'; rim = lambda c, w, a=1: f'<feGaussianBlur in="SourceAlpha" stdDeviation="{n(w * .97)}"/><feComponentTransfer result="r"><feFuncA type="linear" slope="{n(max(3.4, 4.3 * w))}" intercept="{n(.5 - .15 * max(3.4, 4.3 * w))}"/></feComponentTransfer><feFlood flood-color="{c}" flood-opacity="{a}"/><feComposite in2="r" operator="in"'      # an even line around, smooth at the edge
+    o += f'<filter id="edge" {box}>{rim(INK, LINE)} result="e"/><feMerge><feMergeNode in="e"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    if CLEAR:      # glass: dark lines become a bright rim, the inside stays clear, and a darker line around it holds it on a light ground
+        o += (f'<filter id="body" {box}>{rim("#10131a", LINE * 1.9, .55)} result="d"/>{rim("#ffffff", LINE)} result="e"/><feMerge result="m"><feMergeNode in="d"/><feMergeNode in="e"/></feMerge><feComposite in="m" in2="SourceAlpha" operator="out" result="e"/>'
+              '<feColorMatrix in="SourceGraphic" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .3 .59 .11 0 0"/><feComponentTransfer><feFuncA type="table" tableValues=".95 .95 .95 .9 .75 .5 .3 .24 .22 .26 .44"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in" result="g"/><feMerge><feMergeNode in="e"/><feMergeNode in="g"/></feMerge></filter>')
+    else:
+        dark = light(BODY) < 90; low, high = (mix(BODY, '#ffffff', .02), mix(BODY, '#ffffff', .07)) if dark else (mix(BODY, INK, .34), BODY)
+        o += f'<filter id="body" {box}>{grey}<feComponentTransfer>{table(INK, INK, INK, INK, mix(INK, low, .5), low, mix(low, high, .3), mix(low, high, .62), mix(low, high, .88), high, high)}</feComponentTransfer><feComposite in2="SourceAlpha" operator="in" result="b"/>{rim(INK, LINE)} result="e"/><feMerge><feMergeNode in="e"/><feMergeNode in="b"/></feMerge></filter>'
+    o += f'<filter id="leaf" {box}>{grey}<feComponentTransfer>{table(mix(LEAF, "#000000", .7), mix(LEAF, "#000000", .55), mix(LEAF, "#000000", .3), mix(LEAF, "#000000", .1), LEAF, mix(LEAF, "#ffffff", .2), mix(LEAF, "#ffffff", .4), mix(LEAF, "#ffffff", .6), "#ffffff")}</feComponentTransfer><feComposite in2="SourceAlpha" operator="in" result="b"/>{rim(INK, LINE)} result="e"/><feMerge><feMergeNode in="e"/><feMergeNode in="b"/></feMerge></filter>'
+    for c, v in TINT.items(): o += f'<linearGradient id="{v[5:-1]}" x2=".3" y2="1"><stop offset="0" stop-color="{mix(c, "#ffffff", .34 if light(c) < 200 else 0)}"/><stop offset=".45" stop-color="{c}"/><stop offset="1" stop-color="{mix(c, "#000000" if light(c) < 200 else INK, .16)}"/></linearGradient>'
+    return '<defs>' + o + '</defs>'
+
+# ---------- the arrow; Avela's own has a leaf at its stem
 def plain():
-    """a calm arrow with a stem: the long edges stand on whole pixels, the stem leans freely"""
+    """at small sizes the picture's edges fall between the pixels, so there the same arrow is drawn: its long edges stand on whole pixels"""
+    if K >= 2: return body('arrow', 4, 4, 18.5, by=(0, .012))
     a, b, c = snug(4), snug(15), snug(19.5)
     return layer((poly((a, a), (a, c, .9), (7.5, 16.2, .3), (10.3, 22, 1.2), (13, 20.8, 1.2), (10.6, b, .3), (b, b, 1), snap=False), BODY))
-def arrow(sign=False): f = SETS[NOW][2]; return head() if sign and f in (beed, flown, crawled, pawed, halved, frosted) else f()      # where a sign stands beside it, a friend at the tail makes room
+def leafed(): return art('leaf', 13.4, 14.8, 11, 180 - 8, by=(.95, .97), how='leaf') + plain()
+def arrow(sign=False): return plain() if sign else SETS[NOW][2]()      # where a sign stands beside it, a friend makes room
 def mirrored(): return f'<g transform="translate({q(32)} 0) scale(-1 1)">{arrow()}</g>'
 
 # ---------- signs beside the arrow
@@ -83,36 +115,22 @@ def ask(): return arrow(True) + badge() + stroke(free('M 21.7 22.1 C 21.7 19.6 2
 def nodrop(): return arrow(True) + badge(RED) + fill(rect(20, 23, 7, 1.4), PALE)
 def menu(): return arrow(True) + layer((rect(18, 17, 10, 12, 1.2), BODY)) + fill(rect(20, 19, 6, 2), LEAF) + fill(rect(20, 23, 6, 1) + rect(20, 26, 6, 1))
 
-# ---------- waiting: two leaves turn around the stone
-def blade(x, y, r, thick, start, long=138):
-    """a leaf bent along a circle: pointed at both ends, thickest a little before the middle"""
+# ---------- waiting
+def blade(x, y, r, thick, start, long=290):
+    """a form bent along a circle, pointed at its tail and round at its head"""
     out, back = [], []
-    for j in range(25):
-        u = j / 24; a = math.radians(start + long * u); h = thick / 2 * math.sin(math.pi * u ** .8)
+    for j in range(49):
+        u = 1 - (1 - j / 48) ** 2; a = math.radians(start + long * u); h = thick / 2 * (u ** .8 * min(1, math.sqrt(max(0, 1 - ((u - .93) / .07) ** 2)) if u > .93 else 1))
         for l, v in ((out, r + h), (back, r - h)): l.append(f'{n((x + v * math.cos(a)) * K)} {n((y + v * math.sin(a)) * K)}')
     return 'M' + 'L'.join(out + back[::-1]) + 'Z'
-def leaves(x, y, r, thick, stone, i, of):
-    a = 360 * i / of - 90; s = stone
-    return layer((blade(x, y, r, thick, a), LEAF), (blade(x, y, r, thick, a + 180), BODY)) + (layer((dot(x, y, s), SEED)) + fill(dot(x - s * .3, y - s * .34, s * .3), STONE[0]) if s else '')
-def turning(i, of): return leaves(16, 16, 8, 4.6, 2.8, i, of)
-def beside(i, of): return arrow() + leaves(24, 24, 5, 3.4, 0, i, of)      # no room for the stone
-def pair(i, of): return layer(*[(blade(16, 16, 8, 4.6, 180 * i / of - 90 + k), BODY) for k in (0, 180)])      # both alike: half a turn brings them back
-def paired(i, of): return arrow() + layer(*[(blade(24, 24, 5, 3.4, 180 * i / of - 90 + k), BODY) for k in (0, 180)])
 def wait(i=0): f, of, _ = SETS[NOW][3]; return f(i, of)
 def progress(i=0): f, of, _ = SETS[NOW][4]; return f(i, of)
+def first(i=0): m = SETS[NOW][5:]; return SETS[NOW][2](i, m[0][0]) if m else SETS[NOW][2]()      # in some sets the arrow's friend is never quite still
 
 # ---------- hands
-CUFF = lambda: layer((rect(13, 23, 10, 3, .6), LEAF))
-def lines(top, *xs): return fill(''.join(rect(x, y, LINE / K, top - y) for x, y in xs))
-def hand():
-    p = poly((12, 5, 1.5), (15, 5, 1.5), (15, 10), (18, 10, 1), (18, 11), (21, 11, 1), (21, 12), (24, 12, 1.4), (24, 19, 2), (22, 23, 1), (13, 23, 1), (8, 17, 1), (8, 14, 1.4), (10, 14, .8), (12, 16.4))
-    return CUFF() + layer((p, BODY)) + lines(15, (15, 10), (18, 11), (21, 12))
-def openhand():
-    p = poly((11, 8, 1.4), (14, 8, 1.2), (14, 7), (14, 6, 1.4), (17, 6, 1.4), (17, 7, 0), (20, 7, 1.4), (20, 9), (23, 9, 1.4), (23, 18, 3), (21, 23, 1), (13, 23, 1), (7, 16, 1), (7, 13.6, 1.3), (9, 13.6, .8), (11, 15.6))
-    return CUFF() + layer((p, BODY)) + lines(14, (14, 8), (17, 7), (20, 9))
-def fist():
-    p = poly((11, 11, 1.4), (14, 11, .8), (14, 10, 1), (17, 10, 1), (20, 10, 1), (20, 11, .8), (23, 11, 1.4), (23, 18, 3), (21, 23, 1), (13, 23, 1), (9, 18.4, 1), (9, 15, 1.2), (11, 14.4))
-    return CUFF() + layer((p, BODY)) + lines(15, (14, 10.4), (17, 10.4), (20, 11))
+def hand(): return body('hand', 13.5, 5, 21, by=(.408, .01))
+def openhand(): return body('open', 16, 16, 21)
+def fist(): return body('fist', 16, 16.4, 17)
 def fist_no(): return fist() + badge(RED) + fill(rect(20, 23, 7, 1.4), PALE)
 
 # ---------- exact ones: the pixel right and below of 16 is the middle
@@ -149,23 +167,17 @@ def upright():
     return layer((free('M 16 17 C 13 20 13.6 23.4 16 26 C 18.4 23.4 19 20 16 17 Z'), LEAF)) + layer((poly((16, 5), (23, 19, .6), (16, 16.5), (9, 19, .6)), BODY))
 
 # ---------- the rest
-def forbidden(): return layer((dot(16, 16, 9.5), RED)) + fill(rect(10, 14, 12, 4, .6), PALE)
-def lens(more):
-    s = layer((poly((20, 18), (26, 24, 1), (24, 26, 1), (18, 20)), LEAF)) + layer((dot(14, 14, 7), BODY)) + fill(rect(11, 13, 6, 2))
-    return s + (fill(rect(13, 11, 2, 6)) if more else '')
-def pen_():
-    return (layer((poly((5, 27), (7, 21), (20, 8), (24, 12), (11, 25)), BODY), (poly((20, 8), (22, 6, 1), (26, 10, 1), (24, 12)), LEAF)) + fill(poly((5, 27), (6, 24), (8, 26))) + stroke(free('M 20 8 L 24 12'), max(.8, LINE / K * .8)))
-def dropper():
-    return (layer((poly((5, 27), (6, 23), (15, 14), (18, 17), (9, 26)), BODY)) + layer((poly((18, 11), (22, 7, 2.4), (25, 10, 2.4), (21, 14)), LEAF)) + layer((poly((14, 11), (16, 9, .8), (23, 16, .8), (21, 18)), BODY)))
-def skull():
-    s = layer((dot(16, 14, 8), BODY), (rect(12, 19, 8, 6, 1), BODY)) + fill(dot(12.8, 14.5, 2.1) + dot(19.2, 14.5, 2.1)) + fill(poly((16, 17), (17, 19), (15, 19), snap=False))
-    return s + fill(rect(14, 22, 1, 3) + rect(17, 22, 1, 3))
-def ex(): return layer((poly((8, 11), (11, 8), (16, 13), (21, 8), (24, 11), (19, 16), (24, 21), (21, 24), (16, 19), (11, 24), (8, 21), (13, 16)), RED))
+def forbidden(): return art('no', 16, 16, 18.6) if not CLEAR else layer((dot(16, 16, 9.5), RED)) + fill(rect(10, 14, 12, 4, .6), PALE)
+def lens(more): return body('lens', 13.6, 13.6, 21, by=(.374, .374)) + fill(rect(10.6, 12.6, 6, 2) + (rect(12.6, 10.6, 2, 6) if more else ''), None if CLEAR or light(BODY) > 90 else INK)
+def pen_(): return (body if CLEAR or light(BODY) < 90 else art)('pencil', 5, 27, 21, by=(.004, .99))
+def dropper(): return (body if CLEAR or light(BODY) < 90 else art)('dropper', 5, 27, 21, by=(.014, .975))
+def skull(): return body('skull', 16, 16, 20)
+def ex(): return body('x', 16, 16, 18)
 
 # name: drawing, the pixel that points, other names
 MID = (16, 16)
 SET = {
- 'default': (arrow, (4, 4), 'left_ptr arrow top_left_arrow wayland-cursor dnd-ask'),
+ 'default': (first, (4, 4), 'left_ptr arrow top_left_arrow wayland-cursor dnd-ask'),
  'right_ptr': (mirrored, (27.99, 4), 'draft_large draft_small'),
  'center_ptr': (upright, (16, 5), ''),
  'pointer': (hand, (13.5, 5), 'hand1 hand2 pointing_hand 9d800788f1b08800ae810202380a0822 e29285e634086352946a0e7090d73106'),
@@ -201,124 +213,69 @@ SET = {
  'pencil': (pen_, (5, 26.99), 'draft'), 'color-picker': (dropper, (5, 26.99), ''),
  'pirate': (skull, MID, ''), 'x-cursor': (ex, MID, 'X_cursor'),
 }
-# ---------- those that bring something along. Each is drawn around a middle, in any size; what stands straight keeps to whole pixels
-def head(): return layer((poly((4, 4), (4, 18, .6), (8, 14), (14, 14, .6)), BODY))      # the arrow without a stem: its friend sits there
+# ---------- those that bring something along; it moves a little beside the arrow, and more while one waits
 def ring(x, y, r, i, of, back=0): a = math.radians(360 * i / of - 90 - back); return x + r * math.cos(a), y + r * math.sin(a), 360 * i / of - back      # a place on a circle, and which way one faces who walks it
+def sway(i, of, v=1): return v * math.sin(2 * math.pi * i / of)
+FX, FY = 21.4, 21.6      # where a friend sits
+def friend(f): return lambda i=0, of=1: f(FX, FY, 13, i, of) + plain()
+def alone(f, high=24): return lambda i, of: f(16, 16, high, i, of)
 
-HONEY, WING = '#ffc734', '#ffffff'
-def bee(x, y, s=1, up=True):
-    """from the side, flying to the right: two wings, a sting, a dark head with an eye, and stripes"""
-    wings = layer(*[(oval(x + a * s, y + b * s, 1.7 * s, (2.2 if up else 1.3) * s), WING) for a, b in (((-1.9, -3.5), (1, -3.7)) if up else ((-2.6, -2.9), (.4, -3.1)))])
-    ends = layer((poly((x - 3.4 * s, y - .9 * s), (x - 5 * s, y + .1 * s), (x - 3.4 * s, y + 1 * s), snap=False), INK), (dot(x + 2.5 * s, y, 2 * s), INK))
-    body = layer((rect(x - 3.8 * s, y - 2.5 * s, 6 * s, 5 * s, 2.3 * s), HONEY))
-    return wings + ends + body + fill(rect(x - 2.2 * s, y - 2.5 * s, 1.1 * s, 5 * s) + rect(x - .1 * s, y - 2.5 * s, 1.1 * s, 5 * s)) + fill(rect(x + 2.9 * s, y - 1 * s, s, s), PALE)
-def beed(): return head() + bee(12.4, 21.6, 1.1)
-def buzzing(i, of): x, y, _ = ring(15.6, 17.4, 2.8, i, of); return bee(x, y, 1.8, i % 2 == 0)
-def buzzed(i, of): x, y, _ = ring(21.6, 23.2, 2.2, i, of); return head() + bee(x, y, 1.1, i % 2 == 0)
+VIOLET, PAD, PORT = '#a488f2', '#f7a1b6', '#58a9ec'
+LADY, FIN = '#e5463c', '#ea5543'
+def bee(x, y, h, i, of): return art(('bee', 'bee2')[i % 2], x, y + sway(i, of, h * .045) + (0, h * .035)[i % 2], h * (1, .915)[i % 2], sway(i, of, 4))
+def butterfly(x, y, h, i, of): return art('butterfly', x, y - sway(i, of, h * .05), h * .86, wide=.66 + .34 * math.cos(2 * math.pi * i / of))      # its wings fold towards the body
+def ladybird(x, y, h, i, of): return art('ladybird', x, y, h, -38 + sway(i, of, 9))
+def walking(i, of): x, y, a = ring(16, 16, 5, i, of); return art('ladybird', x, y, 18, a + 90 + (5, -5)[i % 2])
+def paw(x, y, h, i, of): k = 1 - .14 * max(0, math.sin(2 * math.pi * i / of)); return art('paw', x, y, h * .92 * k, -14)      # it kneads
+def avocado(x, y, h, i, of): return art('avocado', x, y + h * .42, h * 1.06, -14 + sway(i, of, 11), by=(.5, .9))      # it rocks on its round end
+def rolling(i, of): return art('avocado', 16, 16.6, 23, 360 * i / of, by=(.5, .58))
+def flake(x, y, h, i, of): return art('flake', x, y, h, 60 * i / of)      # six arms: a sixth of a turn brings it back
+def flown(x, y, high, a, i, of):
+    """the rocket with its nose at x y; its flame flickers"""
+    f = (1, 1.22, .82, 1.12, .9, 1.28)[i % 6]; return f'<g transform="rotate({n(a)} {n(x * K)} {n(y * K)})">' + art('flame', x, y + high * .93, high * .44, wide=.86, tall=f, by=(.5, .04)) + art('rocket', x, y, high, by=(.497, 0)) + '</g>'
+def launched(i=0, of=1): return flown(4, 4, 18.5, -38, i, of)      # its nose is the tip
+def orbiting(i, of): x, y, a = ring(16, 16, 4.6, i, of); return flown(x + 7.4 * math.cos(math.radians(a)), y + 7.4 * math.sin(math.radians(a)), 14.8, a + 90, i, of)
+def folded(i=0, of=1): return art('plane', 4, 4, 18.5, sway(i, of, 3.5), by=(.012, .004))      # so is the plane's
+def looping(i, of): x, y, a = ring(16, 16, 5, i, of); return art('plane', x, y, 16, a + 43)
+def turning(i, of):
+    """two leaves around the stone"""
+    a = 360 * i / of; return ''.join(art('leaf', 16 + 6.3 * math.cos(math.radians(a + t)), 16 + 6.3 * math.sin(math.radians(a + t)), 12.4, a + t + 45, how='leaf') for t in (0, 180)) + layer((dot(16, 16, 3), SEED)) + fill(dot(15, 15, .9), STONE[0])
+def beside(i, of): a = 360 * i / of; return ''.join(art('leaf', 23.4 + 3.4 * math.cos(math.radians(a + t)), 23.4 + 3.4 * math.sin(math.radians(a + t)), 7, a + t + 45, how='leaf') for t in (0, 180)) + plain()
+def comet(x, y, r, thick, i, of):
+    """a ring that thins out behind its head"""
+    return layer((blade(x, y, r, thick, 360 * i / of), BODY))
+def pair(i, of): return comet(16, 16, 8.4, 5, i, of)
+def paired(i, of): return comet(24, 24, 4.6, 3.2, i, of) + plain()
 
-VIOLET, ROSE = '#a488f2', '#f79cc4'
-def butterfly(x, y, s=1, open_=1):
-    """from above: two large wings and two small ones, which fold towards the body"""
-    W = lambda k, *pts: poly(*[(x + k * a * s * open_, y + b * s, r * s * min(1, open_ + .25)) for a, b, r in pts], snap=False)
-    wings = layer(*[(W(k, (.2, .4, 0), (4.3, 1.3, 1.5), (3.3, 4.7, 1.5), (.2, 3, 0)), ROSE) for k in (-1, 1)]) + layer(*[(W(k, (.2, -2.7, 0), (4.5, -4.8, 2), (5.7, -.9, 1.9), (.2, 1, 0)), VIOLET) for k in (-1, 1)])
-    feelers = stroke(''.join(f'M{n(x * K)} {n((y - 3 * s) * K)}L{n((x + k * 1.8 * s) * K)} {n((y - 5.6 * s) * K)}' for k in (-1, 1)), .75 * s)
-    return feelers + wings + fill(rect(x - .5 * s, y - 3.6 * s, s, 7.8 * s, .5 * s))
-def flown(): return head() + butterfly(12.6, 21.4, .96)
-FOLD = (1, .82, .55, .3, .55, .82)
-def fluttering(i, of): return butterfly(16, 17 - (.8, .4, 0, -.4, 0, .4)[i % 6], 1.9, FOLD[i % 6])
-def fluttered(i, of): return head() + butterfly(21.4, 23 - (.6, .3, 0, -.3, 0, .3)[i % 6], .96, FOLD[i % 6])
-
-LADY = '#e5463c'
-def ladybird(x, y, s=1):
-    """from above, walking upwards: a dark head with two pale cheeks, a red back with a line down the middle and four spots"""
-    back = layer((dot(x, y - 2.9 * s, 2.1 * s), INK)) + layer((dot(x, y + .5 * s, 3.6 * s), LADY)) + fill(rect(x - .5 * s, y - 3.1 * s, s, 7.2 * s))
-    spots = ''.join(rect(x + a * s, y + b * s, 1.3 * s, 1.3 * s, .65 * s) for a, b in ((-2.6, -1.3), (1.3, -1.3), (-2.2, 1.6), (.9, 1.6)))
-    return back + fill(spots) + fill(''.join(dot(x + k * 1.25 * s, y - 3.7 * s, .7 * s) for k in (-1, 1)), PALE)
-def crawled(): return head() + ladybird(12.5, 21.4, 1.15)
-def walking(i, of): x, y, a = ring(16, 16, 3.6, i, of); return turned(ladybird(x, y, 1.9), a + 90, x, y)
-def walked(i, of): x, y, a = ring(22.4, 22.6, 2.4, i, of); return head() + turned(ladybird(x, y, 1.1), a + 90, x, y)
-
-PAD = '#f7a1b6'
-def paw(x, y, s=1, toes=4):
-    """the print of a cat's paw, toes up"""
-    return layer((oval(x, y + 1.5 * s, 2.7 * s, 2.2 * s), PAD), *[(dot(x + a * s, y + b * s, 1.05 * s), PAD) for a, b in ((-3.4, -.5), (-1.2, -2.5), (1.2, -2.5), (3.4, -.5))[:toes]])
-def pawed(): return head() + turned(paw(12.6, 21, 1.12), -20, 12.6, 21)
-def stepping(i, of): return paw(16, 16.6, 1.9, (4, 0, 1, 2, 3, 4)[i % 6])      # the whole print, then it comes again toe by toe
-def stepped(i, of): return head() + (turned(paw(20.6, 24.4, 1), -22, 20.6, 24.4) if i % 2 == 0 else turned(paw(24.6, 20.6, 1), 14, 24.6, 20.6))
-
-RIM, FLESH, PIT = '#b9cf5f', '#f3ea98', '#9a643c'
-PEAR = 'M 0 -4.7 C 1.5 -4.7 1.9 -2.7 2.7 -1.2 C 4 .9 3.6 4.5 0 4.5 C -3.6 4.5 -4 .9 -2.7 -1.2 C -1.9 -2.7 -1.5 -4.7 0 -4.7 Z'
-def avocado(x, y, s=1):
-    """half an avocado, the narrow end up: the green under the skin, the flesh, the stone"""
-    return layer((at(PEAR, x, y, s), RIM)) + fill(at(PEAR, x, y + .15 * s, s * .72), FLESH) + fill(dot(x, y + 1.3 * s, 1.6 * s), PIT) + fill(dot(x - .5 * s, y + .8 * s, .5 * s), '#c89468')
-def halved(): return head() + turned(avocado(12.6, 20.8, 1.12), -28, 12.6, 20.8)
-def rolling(i, of): return turned(avocado(16, 16, 1.9), 360 * i / of, 16, 16.6)
-def rolled(i, of): return head() + turned(avocado(22.6, 22.6, 1.12), 360 * i / of, 22.6, 23)
-
-ICE = '#e8f6ff'
-def flake(x, y, r, a=0):
-    """six arms, the long ones with two twigs each; the upright arm stands on whole pixels. A small one lies on a dark disc, or its line would swallow it on a bright ground"""
-    w = max(1, q(r / 5.5)) / K / 2; x = snug(x - w) + w; d = ''
-    def bar(x0, y0, x1, y1):
-        l = math.hypot(x1 - x0, y1 - y0); u, v = (y0 - y1) / l * w, (x1 - x0) / l * w; return 'M' + 'L'.join(f'{n((p + e) * K)} {n((t + f) * K)}' for p, t, e, f in ((x0, y0, u, v), (x1, y1, u, v), (x1, y1, -u, -v), (x0, y0, -u, -v))) + 'Z'
-    for k in range(6):
-        t = math.radians(a + 60 * k - 90); c, s_ = math.cos(t), math.sin(t); d += bar(x, y, x + r * c, y + r * s_)
-        if r > 6:
-            for e in (-1, 1): g = t + e * math.radians(55); d += bar(x + .58 * r * c, y + .58 * r * s_, x + .58 * r * c + .3 * r * math.cos(g), y + .58 * r * s_ + .3 * r * math.sin(g))
-    return layer((d, ICE)) if r > 6 else fill(dot(x, y, r + 1.5)) + fill(d, ICE)
-def frosted(): return head() + flake(12.6, 21.2, 4.2)
-def drifting(i, of): return flake(16, 16, 9.4, 60 * i / of)
-def drifted(i, of): return head() + flake(23, 23, 4.6, 60 * i / of)
-
-FIN, FIRE, GLOW, PORT = '#ea5543', '#ff9a2b', '#ffe483', '#58a9ec'
-HULL = 'M 0 0 C 1.7 1.7 3.1 4.1 3.1 7.2 L 3.1 12 C 3.1 13.2 2.7 14.1 2.2 14.8 L -2.2 14.8 C -2.7 14.1 -3.1 13.2 -3.1 12 L -3.1 7.2 C -3.1 4.1 -1.7 1.7 0 0 Z'
-CONE = 'M 0 0 C 1.4 1.4 2.4 3 2.85 4.7 L -2.85 4.7 C -2.4 3 -1.4 1.4 0 0 Z'
-def rocket(x, y, s=1, burn=1):
-    """its nose at x y, flying upwards: fins, a flame, the hull with a red nose and a window"""
-    fins = layer(*[(at(f'M {k * 2.6} 9.6 L {k * 5.6} 13.8 L {k * 5.3} 16 L {k * 2.4} 14 Z', x, y, s), FIN) for k in (-1, 1)])
-    fire = layer((at(f'M -1.9 14.4 L 0 {14.6 + 4.4 * burn} L 1.9 14.4 Z', x, y, s), FIRE)) + fill(at(f'M -.9 14.6 L 0 {14.8 + 2.2 * burn} L .9 14.6 Z', x, y, s), GLOW)
-    return fins + fire + layer((at(HULL, x, y, s), BODY)) + fill(at(CONE, x, y, s), FIN) + fill(dot(x, y + 8.2 * s, 1.55 * s), PORT)
-def launched(burn=1): return turned(rocket(4, 4, .88, burn), -45, 4, 4)      # its nose is the tip
-def orbiting(i, of): x, y, a = ring(16, 16, 3.4, i, of); return turned(rocket(x, y - 7, .8, (1, .6)[i % 2]), a + 90, x, y)
-def burning(i, of): return launched((1, 1.3, .75, 1.15)[i % 4])
-
-SHEET, SHADOW, CREASE = '#ffffff', '#e2eaf3', '#b3c2d4'
-def plane(x, y, s=1):
-    """a paper plane, its nose at x y, flying up and to the left: two wings and the fold between them"""
-    P = lambda *pts: poly(*[(x + a * s, y + b * s, .5 * s) for a, b in pts], snap=False)
-    return layer((P((0, 0), (17.4, 5.2), (10, 8.4)), SHEET), (P((0, 0), (8.4, 10), (5.2, 17.4)), SHADOW), (P((0, 0), (10, 8.4), (11.8, 11.8), (8.4, 10)), CREASE))
-def folded(): return plane(4, 4, .86)      # its nose is the tip
-def looping(i, of): x, y, a = ring(16, 16, 4.6, i, of); return turned(plane(x - 4.9, y - 4.9, .8), a - 135, x, y)
-def gliding(i, of): return ''.join(layer((dot(15.2 + 3.1 * (k + i / of), 15.2 + 3.1 * (k + i / of), 1.05 - .12 * k), BODY)) for k in (3, 2, 1, 0)) + folded()
-
-# ---------- the sets. name: what it is called, a few words (also in Danish and Turkish), its arrow, the one that waits and the one beside the arrow (how many pictures, how long each stays)
+# ---------- the sets. name: what it is called, a few words (also in Danish and Turkish), its arrow, the one that waits and the one beside the arrow (how many pictures, how long each stays), and the same for an arrow that moves
 SETS = {
  'avela': ('Avela', ('Cream pointers with a leaf in your colour', 'Cremefarvede markører med et blad i din farve', 'Senin renginde yapraklı, krem imleçler'), leafed, (turning, 24, 40), (beside, 24, 40)),
- 'black': ('Black', ('Black pointers with a fine white edge', 'Sorte markører med en fin hvid kant', 'İnce beyaz kenarlı siyah imleçler'), plain, (pair, 12, 40), (paired, 12, 40)),
- 'white': ('White', ('White pointers with a fine black edge', 'Hvide markører med en fin sort kant', 'İnce siyah kenarlı beyaz imleçler'), plain, (pair, 12, 40), (paired, 12, 40)),
- 'glass': ('Glass', ('Pointers of clear glass with a bright edge', 'Markører af klart glas med en lys kant', 'Parlak kenarlı, saydam cam imleçler'), plain, (pair, 12, 40), (paired, 12, 40)),
- 'bee': ('Bee', ('An arrow with a bee at its tail', 'En pil med en bi ved halen', 'Kuyruğunda arı olan bir ok'), beed, (buzzing, 12, 70), (buzzed, 12, 70)),
- 'butterfly': ('Butterfly', ('An arrow with a butterfly at its tail', 'En pil med en sommerfugl ved halen', 'Kuyruğunda kelebek olan bir ok'), flown, (fluttering, 6, 85), (fluttered, 6, 85)),
- 'ladybird': ('Ladybird', ('An arrow with a ladybird at its tail', 'En pil med en mariehøne ved halen', 'Kuyruğunda uğur böceği olan bir ok'), crawled, (walking, 12, 80), (walked, 12, 80)),
- 'paw': ('Paw', ('An arrow that leaves the prints of a cat', 'En pil, der sætter kattepoter', 'Kedi patisi izi bırakan bir ok'), pawed, (stepping, 6, 140), (stepped, 2, 320)),
- 'avocado': ('Avocado', ('An arrow with half an avocado', 'En pil med en halv avocado', 'Yarım avokadolu bir ok'), halved, (rolling, 12, 70), (rolled, 12, 70)),
- 'rocket': ('Rocket', ('A rocket that points with its nose', 'En raket, der peger med næsen', 'Burnuyla gösteren bir roket'), launched, (orbiting, 12, 70), (burning, 4, 90)),
- 'snow': ('Snowflake', ('An arrow with a snowflake at its tail', 'En pil med et snefnug ved halen', 'Kuyruğunda kar tanesi olan bir ok'), frosted, (drifting, 12, 60), (drifted, 12, 60)),
- 'plane': ('Paper plane', ('A paper plane that points with its nose', 'Et papirfly, der peger med næsen', 'Burnuyla gösteren kâğıt bir uçak'), folded, (looping, 12, 70), (gliding, 4, 90)),
+ 'black': ('Black', ('Black pointers with a fine white edge', 'Sorte markører med en fin hvid kant', 'İnce beyaz kenarlı siyah imleçler'), plain, (pair, 24, 36), (paired, 24, 36)),
+ 'white': ('White', ('White pointers with a fine black edge', 'Hvide markører med en fin sort kant', 'İnce siyah kenarlı beyaz imleçler'), plain, (pair, 24, 36), (paired, 24, 36)),
+ 'glass': ('Glass', ('Pointers of clear glass with a bright edge', 'Markører af klart glas med en lys kant', 'Parlak kenarlı, saydam cam imleçler'), plain, (pair, 24, 36), (paired, 24, 36)),
+ 'bee': ('Bee', ('An arrow with a bee at its tail', 'En pil med en bi ved halen', 'Kuyruğunda arı olan bir ok'), friend(bee), (alone(bee), 8, 60), (friend(bee), 8, 60), (8, 100)),
+ 'butterfly': ('Butterfly', ('An arrow with a butterfly at its tail', 'En pil med en sommerfugl ved halen', 'Kuyruğunda kelebek olan bir ok'), friend(butterfly), (alone(butterfly), 12, 55), (friend(butterfly), 12, 55), (12, 110)),
+ 'ladybird': ('Ladybird', ('An arrow with a ladybird at its tail', 'En pil med en mariehøne ved halen', 'Kuyruğunda uğur böceği olan bir ok'), friend(ladybird), (walking, 24, 55), (friend(ladybird), 8, 60), (8, 130)),
+ 'paw': ('Paw', ('An arrow that leaves the prints of a cat', 'En pil, der sætter kattepoter', 'Kedi patisi izi bırakan bir ok'), friend(paw), (alone(paw), 10, 70), (friend(paw), 10, 60), (10, 130)),
+ 'avocado': ('Avocado', ('An arrow with half an avocado', 'En pil med en halv avocado', 'Yarım avokadolu bir ok'), friend(avocado), (rolling, 20, 50), (friend(avocado), 12, 55), (12, 110)),
+ 'rocket': ('Rocket', ('A rocket that points with its nose', 'En raket, der peger med næsen', 'Burnuyla gösteren bir roket'), launched, (orbiting, 24, 45), (launched, 6, 60), (6, 100)),
+ 'snow': ('Snowflake', ('An arrow with a snowflake at its tail', 'En pil med et snefnug ved halen', 'Kuyruğunda kar tanesi olan bir ok'), friend(flake), (alone(flake), 12, 60), (friend(flake), 12, 60), (12, 120)),
+ 'plane': ('Paper plane', ('A paper plane that points with its nose', 'Et papirfly, der peger med næsen', 'Burnuyla gösteren kâğıt bir uçak'), folded, (looping, 24, 45), (folded, 12, 50), (12, 110)),
 }
 # what each is made of: body, outline, its colour, the one for no, how dark its shadow is
 LOOKS = {'avela': (CREAM[0], DARK, '#9cb44a', BRICK[1], 0), 'black': ('#141416', '#ffffff', '#77777c', BRICK[1], .3), 'white': ('#ffffff', '#141416', '#a2a2a8', BRICK[1], .3), 'glass': ('#ffffff', '#fdfeff', '#eef2f7', '#ff7566', .26),
  'bee': ('#fff6dc', '#2a2016', '#f5b82e', BRICK[1], 0), 'butterfly': ('#faf6ff', '#2a2140', VIOLET, BRICK[1], 0), 'ladybird': ('#fffaf3', '#241c1b', LADY, LADY, 0), 'paw': ('#fff5ea', '#3a2a24', PAD, BRICK[1], 0),
- 'avocado': ('#f7f3cf', '#262f18', '#8fb347', BRICK[1], 0), 'rocket': ('#fafbff', '#1b2136', PORT, FIN, 0), 'snow': ('#f2faff', '#1b2d4b', '#8ccbf2', BRICK[1], 0), 'plane': (SHEET, '#27303c', '#7db9ea', BRICK[1], 0)}
+ 'avocado': ('#f7f3cf', '#262f18', '#8fb347', BRICK[1], 0), 'rocket': ('#fafbff', '#1b2136', PORT, FIN, 0), 'snow': ('#f2faff', '#1b2d4b', '#8ccbf2', BRICK[1], 0), 'plane': ('#ffffff', '#27303c', '#7db9ea', BRICK[1], 0)}
 def light(c): return .3 * int(c[1:3], 16) + .59 * int(c[3:5], 16) + .11 * int(c[5:7], 16)
 def wear(name, accent=None):
     """the colours of a set; only the first one takes yours"""
-    global NOW, BODY, INK, LEAF, RED, SHADE, SIGN, PALE, CLEAR
+    global NOW, BODY, INK, LEAF, RED, SHADE, SIGN, PALE, CLEAR, TINT
     NOW = name; BODY, INK, LEAF, RED, SHADE = LOOKS[name]; CLEAR = {BODY: .22, LEAF: .6, RED: .9} if name == 'glass' else {}
     if accent and name == 'avela': LEAF = accent
     dark, PALE = sorted((BODY, INK), key=light); SIGN = dark if light(LEAF) > 105 else PALE
     if CLEAR: SIGN = '#1c1e23'
-def moving(name): return SETS[NOW][3 if name == 'wait' else 4][1:] if name in ('wait', 'progress') else (1, 0)      # how many pictures, how long each stays
+    TINT = {} if CLEAR else {c: f'url(#t{i})' for i, c in enumerate(dict.fromkeys((BODY, LEAF, RED, SEED)))}
+def moving(name): return SETS[NOW][3 if name == 'wait' else 4][1:] if name in ('wait', 'progress') else SETS[NOW][5] if name == 'default' and SETS[NOW][5:] else (1, 0)      # how many pictures, how long each stays
 def folder(name): return 'Avela-cursors' + ('' if name == 'avela' else '-' + name)
 def about(name):
     title, (en, da, tr) = SETS[name][:2]
@@ -326,12 +283,12 @@ def about(name):
 def mark():
     """changes when the drawings do"""
     import hashlib
-    d = os.path.dirname(os.path.abspath(__file__)); return hashlib.sha256(b''.join(open(f'{d}/{f}', 'rb').read() for f in ('drawn_pointers.py', 'drawn.py'))).hexdigest()[:16]
+    d = os.path.dirname(os.path.abspath(__file__)); return hashlib.sha256(b''.join(open(f'{d}/{f}', 'rb').read() for f in ('drawn_pointers.py', 'drawn.py', *sorted('pointers/' + x for x in os.listdir(d + '/pointers'))))).hexdigest()[:16]
 
 def sheet(size, names):
     """every picture of one size, drawn at once. Shadows and glass cost the more the larger the sheet is, so those are drawn a row at a time"""
     global K, LINE, PANES
-    K = size / 24; LINE = max(1, math.floor(K + .4)); w = math.ceil((36 if SHADE else 32) * K); cells = []; PANES = 0
+    USED.clear(); K = size / 24; LINE = max(1, math.floor(K + .4)); w = math.ceil((36 if SHADE else 32) * K); cells = []; PANES = 0
     for name in names:
         fn, hot, _ = SET[name]; of = moving(name)[0]
         for i in range(of): cells.append((name, fn(i) if of > 1 else fn(), [min(w - 1, int(v * K + 1e-6)) for v in hot]))
@@ -341,9 +298,10 @@ def sheet(size, names):
         if SHADE: s = f'<use href="#c{i}" filter="url(#soft)"/><g id="c{i}">{s}</g>'
         return f'<svg x="{i % cols * w}" y="{i // cols * w}" width="{w}" height="{w}">{s}</svg>'
     soft = f'<filter id="soft" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 {SHADE} 0"/><feGaussianBlur stdDeviation="{n(.75 * K)}"/><feOffset dx="{n(.3 * K)}" dy="{n(1.1 * K)}"/></filter>' if SHADE else ''
+    shared = kit()
     for at in range(0, len(cells), per):
         some = cells[at:at + per]; W, H = cols * w, -(-len(some) // cols) * w
-        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" stroke-linejoin="round">{soft}' + ''.join(cell(i, s) for i, (_, s, _) in enumerate(some)) + '</svg>'
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" stroke-linejoin="round">{soft}{shared}' + ''.join(cell(i, s) for i, (_, s, _) in enumerate(some)) + '</svg>'
         a = subprocess.Popen(['rsvg-convert', '--unlimited'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         b = subprocess.Popen(['magick', 'png:-', '(', '+clone', '-background', 'black', '-alpha', 'remove', ')', '+swap', '-compose', 'CopyAlpha', '-composite', '-depth', '8', 'BGRA:-'], stdin=a.stdout, stdout=subprocess.PIPE); a.stdout.close()
         a.stdin.write(svg.encode()); a.stdin.close(); parts.append((W, H, a, b))

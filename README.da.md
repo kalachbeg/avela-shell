@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=flat-square&amp;labelColor=1b1a26">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-1f9d55?style=flat-square&amp;labelColor=1b1a26"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=flat-square&amp;labelColor=1b1a26"></a>
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-2f6be6?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
 </p>
 
 <p align="center">
@@ -69,9 +69,9 @@ Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 Farverig, lys, mørk, glas, papir og fin streg, hvor næsten 300 programmer og spil er tegnet til dem.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.png" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%"><br>
 <b>Tolv musemarkører</b><br>
-Fra enkel sort og hvid til en bi, en mariehøne og en raket.
+Fra enkel sort og hvid til en bi, en mariehøne og en raket. De bevæger sig, mens du venter, og de sjove også lidt ved siden af pilen.
 </td>
 </tr>
 </table>
