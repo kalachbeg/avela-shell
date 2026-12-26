@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import "I18n.js" as T
 
-// What the desktop shows above the windows: its menus, the field for a new name, the question before an unknown program, and "Open with".
+// What the desktop shows above the windows: its menus, the field for a new name, the question before an unknown program, "Open with", and what the widgets ask for.
 PanelWindow {
     id: win
     Pop { id: pop; win: win; name: "desk"; onOpened: body.item?.forceActiveFocus() }
@@ -18,8 +18,11 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onPressed: { if (body.item?.leave) body.item.leave(); else Ui.close() } }
-    Loader { id: body; anchors.fill: parent; active: pop.there; opacity: pop.fade; scale: Desk.mode === "menu" ? 1 : .97 + .03 * pop.shown; sourceComponent: ({ menu: menu, rename: rename, ask: ask, "with": choose })[Desk.mode] ?? null; onLoaded: item.forceActiveFocus() }
+    Loader { id: body; anchors.fill: parent; active: pop.there; opacity: pop.fade; scale: Desk.mode === "menu" ? 1 : .97 + .03 * pop.shown; sourceComponent: ({ menu: menu, rename: rename, ask: ask, "with": choose, pick: some, day: day, line: line })[Desk.mode] ?? null; onLoaded: item.forceActiveFocus() }
 
+    Component { id: some; DeskPick { blurred: pop.still } }
+    Component { id: day; DeskDay { blurred: pop.still } }
+    Component { id: line; DeskLine { blurred: pop.still } }
     Component { id: menu; FocusScope {
         readonly property Item face: list.face
         PadMenu { id: list; blurred: pop.still; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open && Ui.popup === "desk") Ui.close() }) }
