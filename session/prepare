@@ -6,6 +6,7 @@ set -u
 [ ! -e "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" ] || export AVELA_KEEP_LOOK=1
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
 python3 -I "$src/session/pins.py"      # the programs pinned in Plasma's panel come along, once
+mkdir -p "$data/flatpak/exports/share/applications"      # programs fetched for this user are only noticed at once in a folder that is there when the shell starts
 now=$(cat "$src"/icons/*.{py,sh} "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 mkdir -p "$state"
@@ -14,6 +15,7 @@ if [ ! -e "$state/new-files" ]; then for f in gtk-3.0/noctalia.css gtk-4.0/nocta
 mkdir -p "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
 cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
 if [ -d "$HOME/.config/avela/hicolor" ]; then cp "$HOME"/.config/avela/hicolor/*.svg "$data/icons/hicolor/scalable/apps/" 2>/dev/null; fi
+[ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "drawn"}' > "$HOME/.config/avela-color.json"      # a new user starts with the hand-drawn icons
 for f in "$src"/assets/wallpapers/*.{png,jpg}; do [ -e "$data/wallpapers/${f##*/}" ] || cp "$f" "$data/wallpapers/"; done
 # the colour engine writes these later, so what is there stays
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp "$src/color/templates/AvelaMat.colors" "$data/color-schemes/"

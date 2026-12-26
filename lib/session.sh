@@ -33,7 +33,7 @@ if [ "$what" = off ]; then
   if [ ! -e "$state/installed" ]; then drop_look; fi      # else they belong to Avela on Plasma too
   systemctl --user daemon-reload 2>/dev/null || true; kbuildsycoca6 >/dev/null 2>&1 || true
   if [ -z "$stays" ]; then say "The Avela session is removed. Plasma was not changed."
-  else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away, as administrator: sudo $PWD/session/system.sh remove"; fi
+  else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away: $PWD/uninstall.sh --session once more, by somebody whose password sudo accepts."; fi
   note "Installed packages stay, and so do your own notes, folders and settings of Avela in ~/.config (avela-*)."
   exit 0
 fi

@@ -94,10 +94,13 @@ PanelWindow {
                     MouseArea {
                         id: item
                         required property var modelData
-                        width: 18; height: 26; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        readonly property var own: Unread.of(modelData)
+                        width: 18 + (waits.visible ? 5 + waits.implicitWidth : 0); height: 26; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                         function menu() { if (modelData.hasMenu) { Ui.menu(modelData, mapToItem(null, width / 2, 0).x, bar.screen) } }
                         onClicked: e => { if (e.button === Qt.RightButton || modelData.onlyMenu) menu(); else if (e.button === Qt.MiddleButton) modelData.secondaryActivate(); else modelData.activate() }
-                        Icon { anchors.centerIn: parent; implicitSize: 18; name: item.modelData.icon }
+                        Accessible.role: Accessible.Button; Accessible.name: (modelData.tooltipTitle || modelData.title || modelData.id) + (waits.visible && !/\d/.test(modelData.tooltipTitle) ? " (" + waits.text + ")" : ""); Accessible.onPressAction: modelData.onlyMenu ? menu() : modelData.activate()
+                        Icon { anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: item.own?.sign ?? item.modelData.icon }
+                        Text { id: waits; visible: text !== ""; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: item.own?.count || ""; color: Theme.ink; font { pixelSize: 12; weight: Font.DemiBold; features: ({ "tnum": 1 }) } }
                     }
                 }
             }
