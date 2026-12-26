@@ -7,23 +7,19 @@
 </p>
 
 <p align="center">
-  <b>🥑 Tek komutla hazır bir KDE Plasma masaüstü, hem de istediğin renkte.</b>
+  <b>Tek komutla hazır bir masaüstü, hem de istediğin renkte.</b>
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=for-the-badge&amp;labelColor=1b1a26">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=for-the-badge&amp;labelColor=1b1a26">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=for-the-badge&amp;labelColor=1b1a26">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-1f9d55?style=for-the-badge&amp;labelColor=1b1a26"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=for-the-badge&amp;labelColor=1b1a26"></a>
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=flat-square&amp;labelColor=1b1a26">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-1f9d55?style=flat-square&amp;labelColor=1b1a26"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=flat-square&amp;labelColor=1b1a26"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, duvar kâğıdının önünde terminal ve kar" width="100%">
-  <br><sub>Avela'nın sonraki sürümünü kullanan gerçek bir masaüstü. <a href="#session">Neler geliyor, bir bak.</a></sub>
-</p>
-
-<p align="center">
+  <a href="#look"><kbd>&nbsp;Görseller&nbsp;</kbd></a>&nbsp;
   <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
@@ -32,7 +28,55 @@
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
 </p>
 
-<br>
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
+  <br><sub>Görseller Avela'nın sonraki sürümünden: kendi başına bir masaüstü ve hâlâ <b>deneme aşamasında</b>.<br>Aşağıdaki kurulum komutu KDE Plasma'nın üstündeki Avela'yı kurar; görünüşü benzer ama aynısı değildir. <a href="#session">Sonraki sürüm hakkında</a></sub>
+</p>
+
+<a id="look"></a>
+
+## Bir göz at
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Grafikler, sıcaklıklar ve programlarla çubuktaki menü" width="100%"><br>
+<b>Logonun altındaki menü</b><br>
+Çubuktaki logoya tıkla: bilgisayarın durumu, grafikler, sıcaklıklar ve programlar.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
+<b>Takvim</b><br>
+Saate tıkla: hava durumu, planların, notların ve bildirimler.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
+<b>Launchpad</b><br>
+Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
+<b>Ayarlar</b><br>
+Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%"><br>
+<b>Altı simge paketi</b><br>
+Renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi; 300'e yakın program ve oyun bunlar için ayrı çizildi.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/pointers.png" alt="On iki fare imleci: ok, el ve bekleme imleci" width="100%"><br>
+<b>On iki fare imleci</b><br>
+Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar.
+</td>
+</tr>
+</table>
+
+## Avela nedir?
 
 Linux'ta güzel bir masaüstü kurmak çoğu zaman birbirine uymayan temalar, simge paketleri ve
 ayar dosyalarıyla geçen bir hafta demek. Avela Shell bunu tek seferde yapar: üst bar, dock,
@@ -41,19 +85,6 @@ gereken programlar, hepsi aynı sakin tarzda.
 
 Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bildiğin her şey
 çalışmaya devam eder ve tek komutla kaldırılır. Linux'a yeni başladıysan tam sana göre.
-
-## Avela nereye gidiyor?
-
-Avela, kendi adıyla bilinen bağımsız bir masaüstü olma yolunda ilerliyor. En çok önem verdiğimiz iki şey var:
-
-- **Linux'u basitleştirmek.** Her şey ayarlardan, bir düğmeyle ve anlaşılır sözlerle yapılabilsin. Aynı işi yapan bir komut varsa, öğrenmek isteyenler için hemen yanında dursun.
-- **Windows'tan ya da başka bir sistemden zahmetsiz geçiş.** Kurulum birkaç açık sorudan ibaret olsun, ilk gün hiçbir şeyi araştırmadan yolunu bulabilesin.
-
-Bugün KDE Plasma'nın üzerinde duruyor. KDE'nin pencere yöneticisi KWin kalıyor: olgun, oyunlarla ve ekranlarla iyi anlaşıyor, baştan yazmak için bir neden yok. Onun çevresinde gördüğün ve dokunduğun her şey ise adım adım Avela'nın kendisinin oluyor. İlk bölümünü şimdiden deneyebilirsin, aşağıda "Sırada: kendi başına bir masaüstü" başlığına bak.
-
-**Gel, birlikte yapalım.** [En çok nerede yardıma ihtiyacımız var?](#contributing)
-
----
 
 <a id="install"></a>
 
@@ -158,48 +189,7 @@ Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi
 > [!WARNING]
 > Bu bölüm **deneme aşamasında**. Yukarıdaki kurulum komutu bunu kurmaz ve gerçek ekranlarda henüz çok az kullanıldı. Günlük masaüstün Plasma olarak kalsın.
 
-<p align="center">
-  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
-</p>
-
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-system.png" alt="Grafikler, sıcaklıklar ve programlarla çubuktaki menü" width="100%"><br>
-<b>Logonun altındaki menü</b><br>
-Çubuktaki logoya tıkla: bilgisayarın durumu, grafikler, sıcaklıklar ve programlar.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
-<b>Takvim</b><br>
-Saate tıkla: hava durumu, planların, notların ve bildirimler.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
-<b>Launchpad</b><br>
-Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
-<b>Ayarlar</b><br>
-Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.
-</td>
-</tr>
-</table>
-
-Sonraki sürümle altı simge paketi geliyor; 300'e yakın program ve oyun bunlar için ayrı çizildi:
-
-<p align="center">
-  <img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%">
-</p>
-
-Bir de on iki fare imleci takımı: sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar:
-
-<p align="center">
-  <img src="docs/images/pointers.png" alt="On iki fare imleci: ok, el ve bekleme imleci" width="100%">
-</p>
+Görseller [sayfanın üst kısmında](#look).
 
 [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) dalında geliştiriliyor ve herkes için hazır olunca buraya geliyor. Nasıl deneneceği oradaki README'de yazıyor.
 
@@ -237,6 +227,17 @@ Better Blur DX her yeni Plasma sürümü için yeniden derlenmeli. <code>paru -S
 Türkçe, İngilizce ve Danca. Yeni bir dil, <code>shell/I18n.js</code> içinde bir sütun daha demek.
 </details>
 
+## Avela nereye gidiyor?
+
+Avela, kendi adıyla bilinen bağımsız bir masaüstü olma yolunda ilerliyor. En çok önem verdiğimiz iki şey var:
+
+- **Linux'u basitleştirmek.** Her şey ayarlardan, bir düğmeyle ve anlaşılır sözlerle yapılabilsin. Aynı işi yapan bir komut varsa, öğrenmek isteyenler için hemen yanında dursun.
+- **Windows'tan ya da başka bir sistemden zahmetsiz geçiş.** Kurulum birkaç açık sorudan ibaret olsun, ilk gün hiçbir şeyi araştırmadan yolunu bulabilesin.
+
+Bugün KDE Plasma'nın üzerinde duruyor. KDE'nin pencere yöneticisi KWin kalıyor: olgun, oyunlarla ve ekranlarla iyi anlaşıyor, baştan yazmak için bir neden yok. Onun çevresinde gördüğün ve dokunduğun her şey ise adım adım Avela'nın kendisinin oluyor. İlk bölümünü şimdiden deneyebilirsin: [Sırada: kendi başına bir masaüstü](#session).
+
+**Gel, birlikte yapalım.** [En çok nerede yardıma ihtiyacımız var?](#contributing)
+
 <a id="contributing"></a>
 
 ## Katkıda bulun
@@ -250,6 +251,8 @@ Avela daha genç, yani tek bir kişi bile çok şey değiştirebilir. En çok bu
 - **Başka bir dil biliyorsan:** çeviri, bir sütun kelimeden ibaret.
 - **Çiziyor ya da tasarlıyorsan:** simgeler, duvar kâğıtları ve bir şeyi kolaylaştıracak fikirler.
 - **QML, Python ya da kabuk betiği yazıyorsan:** açık bir konuyu seç ya da kendi fikrinle gel.
+
+**Nereden başlamalı?**
 
 - [Sorun bildir](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
