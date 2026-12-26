@@ -11,10 +11,10 @@ GridView {
     function title(f) { return Picture.named(f.replace(/^.*\/|\.\w+$/g, "")) }
     function pick(f) { if (f === current) return; Prefs.set("wallpaper", f) }      // the colours follow by themselves
     Process {
-        running: true; command: ["find", grid.folder, "-maxdepth", "1", "-type", "f", "(", "-name", "avela-*.jpg", "-o", "-name", "avela-*.png", ")", "-printf", "%f\\n"]
+        running: true; command: ["find", grid.folder, "-maxdepth", "1", "-type", "f", "-name", "avela-*.jpg", "-printf", "%f\\n"]
         stdout: StdioCollector { onStreamFinished: {
-            const rank = f => f.includes("night-forest") ? 0 : /avela-(dark|light)\./.test(f) ? 2 : 1
-            grid.model = text.split("\n").filter(f => f).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(f => grid.folder + "/" + f)
+            const rank = f => Picture.set.indexOf(f.replace(/^avela-|\.jpg$/g, ""))
+            grid.model = text.split("\n").filter(f => rank(f) >= 0).sort((a, b) => rank(a) - rank(b)).map(f => grid.folder + "/" + f)
             grid.currentIndex = Math.max(0, grid.model.indexOf(grid.current))
         } }
     }

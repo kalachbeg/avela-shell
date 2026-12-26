@@ -127,7 +127,7 @@ Sådan er Avela på dit Plasma:
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fire tegn at vælge imellem, og der er ti baggrunde, fra en stille natteskov til neonregn.
+**Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fem tegn at vælge imellem, og der er fem baggrunde, fra en rude af glas til klitter ved solopgang.
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
@@ -179,7 +179,7 @@ Første start spørger om din farve, dine ikoner og din baggrund.
 **Dit udseende**
 
 - **Flader:** glas, kornet glas eller ensfarvet, og du bestemmer, hvor meget der skinner igennem.
-- **Levende baggrunde:** vand, tåge, regn og lys i Avelas egne billeder eller din egen video. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
+- **Levende baggrunde:** tåge og lys i Avelas egne billeder eller din egen video. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
 - **Del det:** farver, ikoner og baggrund i én fil. Du ser en andens udseende, før du tager det i brug, og du kan gå tilbage til dit eget.
 
 > [!NOTE]

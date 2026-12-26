@@ -12,7 +12,7 @@ Item {
     property var list: []
     readonly property real wide: view.width - 2 * view.side
     readonly property int across: wide < 480 ? 2 : wide < 720 ? 3 : wide < 900 ? 4 : 5
-    readonly property var groups: [[T.tr("From Avela"), list.filter(p => /\/avela-[^\/]*$/.test(p[0]))], [T.tr("Your pictures"), list.filter(p => p[0].startsWith(Theme.home + "/") && !/\/avela-[^\/]*$/.test(p[0]))], [T.tr("From the system"), list.filter(p => !p[0].startsWith(Theme.home + "/") && !/\/avela-[^\/]*$/.test(p[0]))]].filter(g => g[1].length)
+    readonly property var groups: [[T.tr("From Avela"), list.filter(p => Picture.ours(p[0])).sort((a, b) => Picture.set.indexOf(a[0].replace(/^.*\/avela-|\.jpg$/g, "")) - Picture.set.indexOf(b[0].replace(/^.*\/avela-|\.jpg$/g, "")))], [T.tr("Your pictures"), list.filter(p => p[0].startsWith(Theme.home + "/") && !Picture.ours(p[0]))], [T.tr("From the system"), list.filter(p => !p[0].startsWith(Theme.home + "/") && !Picture.ours(p[0]))]].filter(g => g[1].length)
     // [title, count] or a row of pictures; only the rows in sight are made
     readonly property var rows: { const r = []; for (const [name, all] of groups) { r.push({ title: name, count: all.length }); for (let i = 0; i < all.length; i += across) r.push({ items: all.slice(i, i + across) }) } return r }
     property int row: -1      // where the keyboard is

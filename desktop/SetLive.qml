@@ -10,7 +10,7 @@ SetCard {
     signal chosen(string file)
     property string trouble: ""
     icon: "video-x-generic"; title: T.tr("Moving wallpaper"); sub: T.tr("Rests behind full windows, in games and on battery")
-    SetLine { text: T.tr("Living pictures"); sub: T.tr("Water, light and rain move in Avela's own pictures"); SetSwitch { name: T.tr("Living pictures"); on: Live.moving; onHit: Live.set("moving", !on) } }
+    SetLine { text: T.tr("Living pictures"); sub: T.tr("Mist and light move in Avela's own pictures"); SetSwitch { name: T.tr("Living pictures"); on: Live.moving; onHit: Live.set("moving", !on) } }
     SetLine {
         text: T.tr("Your own video"); sub: Live.film ? Live.video.replace(/^.*\//, "") : T.tr("Plays without sound, over and over. GIF and animated WebP work too.")
         SetPill { visible: Live.film; text: T.tr("Stop"); onHit: Live.set("video", "") }

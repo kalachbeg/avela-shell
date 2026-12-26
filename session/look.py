@@ -13,7 +13,7 @@ are read, and the picture is written anew by this computer before anything shows
 import base64, binascii, fcntl, hashlib, json, os, re, resource, stat, subprocess, sys, tempfile, unicodedata
 HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); ENGINE = HERE + '/color/avela-color'
 PREFS = HOME + '/.config/avela-shell.json'; WIDGETS = HOME + '/.config/avela/widgets.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
-OWN = HERE + '/assets/wallpapers/avela-night-forest.jpg'
+OWN = HERE + '/assets/wallpapers/avela-glass-dark.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
 SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'clear', 'noisy', 'plain')}
 SHARES = {'clear': 1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen

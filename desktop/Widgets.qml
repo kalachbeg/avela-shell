@@ -41,7 +41,7 @@ Singleton {
     function back() { if (!gone) return; list = [...list, gone]; gone = null; save() }
     function turn() { on = !on; save() }
     // for samples: one of Avela's own pictures that is not the wallpaper
-    readonly property url picture: Picture.link(Prefs.folder + "/assets/wallpapers/avela-" + (/avela-club\./.test(Picture.file) ? "morning-path" : "club") + ".jpg")
+    readonly property url picture: Picture.link(Prefs.folder + "/assets/wallpapers/avela-" + (/avela-ridges\./.test(Picture.file) ? "dunes" : "ridges") + ".jpg")
     function fresh() { let n = 1; while (list.some(e => e.id === "w" + n)) n++; return "w" + n }
     // place: [x, y] as they are written; without one it looks for room by itself
     function add(kind, look, size, screen, place) {
