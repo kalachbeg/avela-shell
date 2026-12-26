@@ -15,8 +15,10 @@ files() {
   # every version gets a folder of its own and the link moves at once: a running session keeps the one it started from
   local all=$R$to-versions new d; new=$all/$(date +%Y%m%d-%H%M%S)-$$; mkdir -p "$new"
   for d in assets bin color desktop icons lib lockscreen session shell; do [ ! -d "$src/$d" ] || cp -rP --no-preserve=ownership "$src/$d" "$new/"; done
+  # root, and the login screen, must not be led out of this folder to files that somebody else can write
+  find "$new" -type l -print0 | while IFS= read -r -d '' d; do case $(readlink -m "$d") in "$(readlink -m "$new")"/*) ;; *) echo "This copy of Avela has a link that leads out of it: $d" >&2; exit 1 ;; esac; done || { rm -r -- "$new"; exit 1; }
   # the login screen runs before anyone is logged in, so it needs icons of its own
-  HOME="$new/look" AVELA_NO_APPLY=1 python3 "$new/icons/build.py" >/dev/null; find "$new" -name __pycache__ -prune -exec rm -r {} +
+  HOME="$new/look" AVELA_NO_APPLY=1 python3 -Es "$new/icons/build.py" >/dev/null; find "$new" -name __pycache__ -prune -exec rm -r {} +
   chmod -R u=rwX,go=rX "$new"
   if [ -d "$R$to" ] && [ ! -L "$R$to" ]; then mv "$R$to" "$all/before"; fi      # from the time before the versions
   ln -s "avela-versions/${new##*/}" "$R$to.new.$$"; mv -T "$R$to.new.$$" "$R$to"

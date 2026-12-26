@@ -9,8 +9,7 @@ GridView {
     readonly property string current: Prefs.wallpaper || Picture.source.toString().replace("file://", "")
     readonly property string folder: Theme.home + "/.local/share/wallpapers"
     function title(f) { return Picture.named(f.replace(/^.*\/|\.\w+$/g, "")) }
-    function pick(f) { if (f === current) return; Prefs.set("wallpaper", f); if (Colours.st.mode === "auto") follow.restart() }
-    Timer { id: follow; interval: 300; onTriggered: Colours.choose("auto", "", {}) }      // the colours come from the new picture
+    function pick(f) { if (f === current) return; Prefs.set("wallpaper", f) }      // the colours follow by themselves
     Process {
         running: true; command: ["find", grid.folder, "-maxdepth", "1", "-type", "f", "(", "-name", "avela-*.jpg", "-o", "-name", "avela-*.png", ")", "-printf", "%f\\n"]
         stdout: StdioCollector { onStreamFinished: {

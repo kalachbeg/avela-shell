@@ -34,4 +34,5 @@ ShellRoot {
     DeskPopup {}
     BackupWatch {}
     Moods {}
+    Binding { target: Colours; property: "keeper"; value: true }
 }

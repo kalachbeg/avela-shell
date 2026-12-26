@@ -45,7 +45,7 @@ PanelWindow {
         Column {
             anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             Text { width: parent.width; text: tile.title; color: tile.on ? Theme.dark : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
-            Text { width: parent.width; text: tile.sub; color: tile.on ? "#3b3027" : Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { width: parent.width; text: tile.sub; color: tile.on ? Qt.alpha(Theme.dark, .8) : Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
         }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => { if (e.button === Qt.RightButton) tile.more(); else if (tile.usable) tile.toggled(); else tile.more() } }
     }

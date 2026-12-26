@@ -26,5 +26,5 @@ IconImage {
     asynchronous: file
     source: again || asynchronous !== file ? "" : name === "" || path && !file ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
     layer.enabled: dark
-    layer.effect: MultiEffect { brightness: -1; colorization: 1; colorizationColor: Theme.dark }
+    layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: Theme.dark }
 }

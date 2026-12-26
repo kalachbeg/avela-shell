@@ -13,7 +13,7 @@ to=/usr/share/avela conf=$HOME/.config
 
 if [ "$what" = off ]; then
   stays=
-  if "${root[@]}" true; then "${root[@]}" "$PWD/session/system.sh" remove
+  if "${root[@]}" true; then by_root session session/system.sh remove
   else      # nobody who may do that
     session/system.sh idle || exit 1
     stays=$(session/system.sh left)
@@ -25,8 +25,8 @@ if [ "$what" = off ]; then
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
   session/motion.sh off || true
   # a shell that was kept for every login
-  for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
-  for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
+  for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf avela-color.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
+  for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d avela-color.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
   rm -f "$conf/avela/keep-shell"
   if [ "$(readlink "$HOME/.local/bin/avela" || true)" = $to/bin/avela ]; then rm -f "$HOME/.local/bin/avela"; fi
   if [ -L "$data/plasma/shells/avela.lock" ] && [ ! -e "$conf/systemd/user/plasma-kwin_wayland.service.d/avela-lock.conf" ]; then rm -f "$data/plasma/shells/avela.lock"; fi      # its face for the lock screen
@@ -61,7 +61,7 @@ lack=(); for c in python3 magick rsvg-convert quickshell kwin_wayland startplasm
 v=$(quickshell --version | grep -oE '[0-9]+\.[0-9]+' | head -1); [ "$(printf '%s\n' 0.3 "$v" | sort -V | head -1)" = 0.3 ] || { echo "Avela needs Quickshell 0.3 or newer, this is $v." >&2; exit 1; }
 
 say "Copying Avela to $to"
-"${root[@]}" "$PWD/session/system.sh" session $replace
+by_root "$everything" session/system.sh session $replace
 say "Drawing the icons"
 "$R$to/session/prepare" || note "Not everything could be drawn, see $state/prepare.log. Avela tries again at the login."
 mkdir -p "$HOME/.local/bin"; [ -e "$HOME/.local/bin/avela" ] || ln -sfn $to/bin/avela "$HOME/.local/bin/avela"

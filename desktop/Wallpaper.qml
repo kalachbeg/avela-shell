@@ -8,7 +8,7 @@ PanelWindow {
     WlrLayershell.namespace: "desktop"
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
-    color: "#1b1a19"
+    color: Theme.base
     id: win      // KWin takes it for the desktop by its namespace, so "show desktop" keeps it
     // the desktop takes the keyboard only when it is clicked, not by appearing
     property bool there: false

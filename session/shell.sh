@@ -26,7 +26,7 @@ mine() { case $(who) in avela) return 0 ;; plasma) return 1 ;; *) [ -e "$keep" ]
 units() {
   case $dir in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir" ;; esac
   local d=$1 qs; qs=$(command -v quickshell) || die "quickshell is missing."
-  mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/plasma-kwin_wayland.service.d" || return 1
+  mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/avela-color.service.d" "$d/plasma-kwin_wayland.service.d" || return 1
   cat > "$d/avela-shell.service" <<U
 # written by Avela
 [Unit]
@@ -65,7 +65,7 @@ Type=oneshot
 ExecStart="$self" back
 U
   local ask="ExecCondition=/bin/sh -c '[ ! -x \"\$\$0\" ] || ! \"\$\$0\" mine' \"$self\""
-  printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself
+  printf '# written by Avela\n[Service]\n%s\n' "$ask" | tee "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-color.service.d/avela.conf" > "$d/avela-weather.service.d/avela.conf"      # our shell draws the weather itself and keeps the colours in step
   printf '[Unit]\n# asked without a program: at the login this one is stopped again so soon that the question above counts as failed\nConditionPathExists=!%s\n' "${keep//%/%%}" >> "$d/avela-weather.service.d/avela.conf"
   # KDE's lock screen with Avela's face; the name of the package is written anew at every start of the window manager, or not
   cat > "$d/plasma-kwin_wayland.service.d/avela.conf" <<U
@@ -78,8 +78,8 @@ U
 }
 no_units() {
   local d=$1; grep -qs '^# written by Avela' "$d/avela-shell.service" || return 0
-  rm -f "$d/avela-shell.service" "$d/avela-shell-back.service" "$d/plasma-core.target.wants/avela-shell.service" "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-weather.service.d/avela.conf" "$d/plasma-kwin_wayland.service.d/avela.conf"
-  rmdir "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/plasma-kwin_wayland.service.d" 2>/dev/null; return 0
+  rm -f "$d/avela-shell.service" "$d/avela-shell-back.service" "$d/plasma-core.target.wants/avela-shell.service" "$d/plasma-plasmashell.service.d/avela.conf" "$d/avela-weather.service.d/avela.conf" "$d/avela-color.service.d/avela.conf" "$d/plasma-kwin_wayland.service.d/avela.conf"
+  rmdir "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/avela-color.service.d" "$d/plasma-kwin_wayland.service.d" 2>/dev/null; return 0
 }
 stop_timer() { ctl stop avela-shell-try.timer 2>/dev/null; return 0; }
 
@@ -124,6 +124,7 @@ to_plasma() {
   ctl reset-failed avela-shell.service plasma-plasmashell.service 2>/dev/null
   ctl start plasma-plasmashell.service; local r=$?
   if ctl is-enabled -q avela-weather.service 2>/dev/null; then ctl start --no-block avela-weather.service; fi
+  if ctl is-active -q avela-color.path; then ctl start --no-block avela-color.service; fi      # the wallpaper is Plasma's again
   return $r
 }
 back() {
@@ -175,7 +176,7 @@ case ${1:-} in
   off) off ;;
   status) if ctl is-active -q avela-shell.service; then say "on$([ ! -e "$keep" ] || echo ", also after the next login")"; elif mine; then say "starting or stopped"; else say off; fi ;;
   mine) mine; exit $(($? ? 1 : 0)) ;;
-  clear) clear_way ;; wait) mkdir -p "$run/avela"; echo "${MAINPID:-}" > "$run/avela/pid"; wait_bar ;; back) back ;; sweep) sweep ;;
+  clear) if [ -z "$(who)" ]; then id=$(login); [ -z "$id" ] || write_mark "$id" avela; fi; clear_way ;; wait) mkdir -p "$run/avela"; echo "${MAINPID:-}" > "$run/avela/pid"; wait_bar ;; back) back ;; sweep) sweep ;;
   units) units "$run/systemd/user" ;; login) write_mark "$2" avela ;;
   *) sed -n '2,5p' "$0" | cut -c3-; exit 1 ;;
 esac
