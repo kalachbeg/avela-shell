@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom and a file window in between" width="100%">
-  <br><sub>The name, files and devices in these pictures are made up.</sub>
+  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom, a terminal and snow in front of the wallpaper" width="100%">
+  <br><sub>A real desktop with the next version of Avela. <a href="#session">Have a look at what is coming.</a></sub>
 </p>
 
 <p align="center">
@@ -178,6 +178,10 @@ Avela is also growing into a shell that does not need Plasma, with its own bar, 
 > [!WARNING]
 > This part is **experimental**. The install command above does not set it up, and it has had little use on real screens so far. Keep Plasma as your daily desktop.
 
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The launchpad opens over the desktop and closes again" width="100%">
+</p>
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -192,18 +196,19 @@ Press Super for every program and one search field.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Settings of the Avela session with a live preview" width="100%"><br>
+<td colspan="2" valign="top">
+<img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
 <b>Settings</b><br>
-Every change shows in a live preview.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Welcome window" width="100%"><br>
-<b>Welcome</b><br>
-The first start asks for your colour, icons and wallpaper.
+Colours, icons, devices and the rest of the computer in one window, with a search field.
 </td>
 </tr>
 </table>
+
+The next version brings six icon packs with nearly 300 programs and games drawn for them:
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
+</p>
 
 It is being built on the branch [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) and comes here once it is ready for everyone. How to try it stands in the README there.
 

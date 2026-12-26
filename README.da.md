@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst og et filvindue imellem" width="100%">
-  <br><sub>Navnet, filerne og enhederne på billederne er opdigtede.</sub>
+  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst, en terminal og sne foran baggrunden" width="100%">
+  <br><sub>Et rigtigt skrivebord med den næste version af Avela. <a href="#session">Se, hvad der er på vej.</a></sub>
 </p>
 
 <p align="center">
@@ -178,6 +178,10 @@ Avela er også ved at blive en skal, der ikke behøver Plasma, med egen toplinje
 > [!WARNING]
 > Denne del er **på forsøgsstadiet**. Installationskommandoen ovenfor sætter den ikke op, og den er kun brugt lidt på rigtige skærme. Behold Plasma som dit daglige skrivebord.
 
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Launchpad åbner over skrivebordet og lukker igen" width="100%">
+</p>
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -192,18 +196,19 @@ Tryk på Super, og få alle programmer og ét søgefelt.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Indstillinger med direkte forhåndsvisning" width="100%"><br>
+<td colspan="2" valign="top">
+<img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
 <b>Indstillinger</b><br>
-Alle ændringer vises med det samme i en forhåndsvisning.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Velkomstvindue" width="100%"><br>
-<b>Velkomst</b><br>
-Første start spørger om din farve, dine ikoner og din baggrund.
+Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 </td>
 </tr>
 </table>
+
+Den næste version har seks ikonpakker, hvor næsten 300 programmer og spil er tegnet til dem:
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
+</p>
 
 Den bliver bygget på grenen [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) og kommer hertil, når den er klar til alle. I README'en dér står, hvordan du prøver den.
 

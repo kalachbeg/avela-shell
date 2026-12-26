@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, ortada dosya penceresi" width="100%">
-  <br><sub>Bu resimlerdeki isim, dosyalar ve aygıtlar uydurmadır.</sub>
+  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, duvar kâğıdının önünde terminal ve kar" width="100%">
+  <br><sub>Avela'nın sonraki sürümünü kullanan gerçek bir masaüstü. <a href="#session">Neler geliyor, bir bak.</a></sub>
 </p>
 
 <p align="center">
@@ -178,6 +178,10 @@ Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi
 > [!WARNING]
 > Bu bölüm **deneme aşamasında**. Yukarıdaki kurulum komutu bunu kurmaz ve gerçek ekranlarda henüz çok az kullanıldı. Günlük masaüstün Plasma olarak kalsın.
 
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Başlat ekranı masaüstünün üstünde açılıp kapanıyor" width="100%">
+</p>
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -192,18 +196,19 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Canlı önizlemeli ayarlar" width="100%"><br>
+<td colspan="2" valign="top">
+<img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
 <b>Ayarlar</b><br>
-Her değişikliği canlı önizlemede görürsün.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Karşılama penceresi" width="100%"><br>
-<b>Karşılama</b><br>
-İlk açılışta rengini, simgelerini ve duvar kâğıdını sorar.
+Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.
 </td>
 </tr>
 </table>
+
+Sonraki sürümle altı simge paketi geliyor; 300'e yakın program ve oyun bunlar için ayrı çizildi:
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%">
+</p>
 
 [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) dalında geliştiriliyor ve herkes için hazır olunca buraya geliyor. Nasıl deneneceği oradaki README'de yazıyor.
 
