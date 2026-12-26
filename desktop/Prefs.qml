@@ -28,6 +28,7 @@ Singleton {
     property alias updates: store.updates
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { if (key === "night" || key === "warmth") Night.set(key, value); else { store[key] = value; file.writeAdapter() } }
+    function setAll(values) { for (const k in values) store[k] = values[k]; file.writeAdapter() }      // several at once are one write: between two of them the file is read again
     FileView {
         id: file
         path: Quickshell.env("HOME") + "/.config/avela-shell.json"

@@ -47,7 +47,8 @@ def fetch(i):
             a, n, c = (int(x or 1) for x in now[-1]); part = round(min(1, (a - 1 + c / 100) / max(n, 1)), 2); last = time.time(); note(lambda s: s.update(part=part))
     os.close(m); code = p.wait()
     with open(STATE + '/get.log', 'w', encoding='utf-8') as f: f.write(re.sub(r'\x1b\[[\d;?]*[A-Za-z]|\r', '\n', said))
-    return '' if code == 0 else 'offline' if re.search(r'resolve host|connect to|network|timed out|Timeout', said, re.I) else 'space' if re.search(r'space left|free space|min-free', said, re.I) else 'failed'
+    said = said[said.rfind('error:'):]      # before it stands what the program may use, the network too
+    return '' if code == 0 else 'offline' if re.search(r'resolve host|connect to server|connection (timed|refused|reset)|network is unreachable|timeout was reached', said, re.I) else 'space' if re.search(r'space left|free space|min-free', said, re.I) else 'failed'
 def work():
     """does what is noted, in the order it was chosen; a second one waits here and then finds nothing to do"""
     with open(STATE + '/get.work', 'w') as l:

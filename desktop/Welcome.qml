@@ -45,7 +45,7 @@ PanelWindow {
     property bool again: false      // not the first time
     function go(d) { const to = step + d; if (to > last) finish(); else if (to >= 0) step = to }
     function finish() {
-        if (step < last) note.exec(["notify-send", "-a", T.tr("Welcome"), "-i", "avela-start", "--", T.tr("What you chose is kept"), T.tr("To go on later: Settings, Desktop, Welcome.")])
+        if (step < last && (!again || changed)) note.exec(["notify-send", "-a", T.tr("Welcome"), "-i", "avela-start", "--", T.tr("What you chose is kept"), T.tr("To go on later: Settings, Desktop, Welcome.")])
         Prefs.set("welcomed", true); Ui.close()
     }
     function leave(...command) { finish(); if (command.length) Quickshell.execDetached(command) }
@@ -53,7 +53,7 @@ PanelWindow {
     Connections {      // the programs chosen here, long after the assistant was closed
         target: Get
         function onEnded() {
-            const s = Get.s, names = l => l.map(Get.name).join(", "); if (win.open) return
+            const s = Get.s, names = l => l.map(Get.name).join(", "); if (win.open || s.why === "offline") return
             if (s.why === "space") note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "dialog-warning", "--", T.tr("There is not enough room on the disk"), T.tr("Not fetched:") + " " + names(s.todo)])
             else if (s.failed.length) note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "dialog-warning", "--", T.tr("Not all programs could be fetched"), T.tr("Try these in the store:") + " " + names(s.failed)])
             else if (s.done.length) note.exec(["notify-send", "-a", T.tr("Programs"), "-i", "emblem-success", "--", T.tr("Your programs are ready"), T.tr(Get.later ? "You find them in the start menu after the next login:" : "You find them in the start menu:") + " " + names(s.done)])
@@ -69,11 +69,11 @@ PanelWindow {
     Connections { target: Colours; function onRead() { win.remember() } }
     readonly property bool changed: before !== null && JSON.stringify(now()) !== JSON.stringify(before)
     function undo() {
-        for (const k of kept) if (Prefs[k] !== before.prefs[k]) Prefs.set(k, before.prefs[k])
+        Prefs.setAll(before.prefs)
         Colours.add(["look", JSON.stringify(before.colour)], () => true)
     }
     function recommend() {
-        for (const [k, v] of [["bar", "full"], ["dock", "away"], ["weather", "off"], ["surface", "glass"]]) if (Prefs[k] !== v) Prefs.set(k, v)
+        Prefs.setAll({ bar: "full", dock: "away", weather: "off", surface: "glass" })
         const s = Colours.st
         if (s.mode !== "auto" || Object.keys(s.parts).length) Colours.choose("auto")
         if (s.tones !== "natural") Colours.mix("natural")
