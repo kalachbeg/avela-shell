@@ -78,18 +78,19 @@ def gloss(b,small=False):
             if not small and 'w' not in l: m+=s(l['d'],lg('fff@.6 .55:fff@0',**VEIL),1)
     m=put(m,24,22.5,k); return fin(o+(cut(G.TILE,m) if b['bleed'] else m))
 # ---------- glass
+RIM='fff@.95 .3:fff@.1 .7:fff@.05 fff@.45'      # the bright edge of a pane: strongest upper left, a little again lower right
 GP=squircle(3.5,3.5,41,41,11.5); GP_IN=squircle(4,4,40,40,11); GS=squircle(3,3,42,42,11.5); GS_IN=squircle(3.5,3.5,41,41,11)
 def glass(b,small=False):
-    pc=b['plate']; a,z=first(pc),last(pc); k=.4*b['k']*(SMALL if small else 1); tint=deep(z,.62); P,IN=(GS,GS_IN) if small else (GP,GP_IN)
-    top,bot=(lite(a,.16),z) if a==z else (a,z); q=.58+.34*lum(z)       # a light pane has to hold more, or a dark ground turns it grey
-    o=p(P,tint,.16,'translate(0 1.1)')+p(P,tint,.1,'translate(0 2.1)') if not small else ''
-    o+=p(P,lg(f'{top}@{f(q+.08)} .55:{mix(top,bot,.6)}@{f(q)} 1:{bot}@{f(q+.12)}'))
+    """only the colours it is given, white and black: so a pane in the accent family can be turned by the colour engine"""
+    pc=b['plate']; a,z=first(pc),last(pc); k=.4*b['k']*(SMALL if small else 1); P,IN=(GS,GS_IN) if small else (GP,GP_IN)
+    q=.64+.28*lum(z)       # a light pane has to hold more, or a dark ground turns it grey
+    o='' if small else p(P,'000',.1,'translate(0 1.1)')+p(P,'000',.07,'translate(0 2.1)')
+    o+=p(P,lg(f'{a}@{f(q+.06)} {z}@{f(q+.12)}'))+(p(P,lg('fff@.16 .6:fff@0')) if a==z else '')
     if b['face']: o+=cut(P,put(''.join(shape(l,col(l),l['o']*.8) for l in b['face']),24,24,.43))
-    o+=p(P,rg(f'{lite(bot,.5)}@.3 {lite(bot,.5)}@0',.5,1.05,.55))+p(P,lg('fff@.26 .4:fff@0'))
-    o+=s(P,deep(z,.4),.5,.4)+s(IN,lg('fff@.95 .3:fff@.1 .7:fff@.05 fff@.45',0,0,1,1),.9)
+    o+=p(P,rg('fff@.16 fff@0',.5,1.05,.55))+p(P,lg('fff@.26 .4:fff@0'))+s(P,'000',.5,.3)+s(IN,lg(RIM,0,0,1,1),.9)
     m=''
     for l in layers(b,small):
-        if l['h']: m+=''.join(shape(l,tint,.11,f'translate(0 {f(1.1*(i+1))})') for i in range(1 if small else 3))
+        if l['h']: m+=''.join(shape(l,'000',.08,f'translate(0 {f(1.1*(i+1))})') for i in range(1 if small else 3))
         m+=shape(l,col(l),l['o']*(.94 if l['h'] else .88))
         if l['h']:
             m+=shape(l,lg(f'fff@.28 .4:fff@0 .6:{z}@0 1:{z}@.2',**VEIL))

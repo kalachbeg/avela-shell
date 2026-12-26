@@ -1,5 +1,5 @@
 """Build the Avela icon theme. Optional: run logos.sh first to add the logos of installed programs."""
-import os,shutil,subprocess,sys
+import json,os,shutil,subprocess,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import apps,sys_,pref,panel,actions,colour as c2
 from fit16 import fit
@@ -27,10 +27,11 @@ for f in sorted(os.listdir(OWN+'/logos')) if os.path.isdir(OWN+'/logos') else []
     links=[(s,x,f) for s in SZ for x in names[1:]]
     for s,x,_ in links: os.symlink(f,f'{N}/logo/{s}/{x}.png')
 [j.wait() for j in jobs]
-for n in ('drawn','gloss'):       # the other styles, each with its own masters
-    if os.path.exists(n+'_build.py'): subprocess.run([sys.executable,n+'_build.py',f'{OWN}/styles/{n}'],check=True)
+for n,b in (('drawn','drawn_build.py'),('gloss','gloss_build.py'),('glass','gloss_build.py')):       # the other styles, each with its own masters
+    if os.path.exists(b): subprocess.run([sys.executable,b,f'{OWN}/styles/{n}',n],check=True)
+subprocess.run([sys.executable,'brand_build.py',OWN+'/brands'],check=True)      # the marks of programs, ready in every style
 # a logo with the name of something a style draws goes aside: a finished size would be found before the style
-drawn={f[:-4] for n in ('drawn','gloss') for r,_,fs in os.walk(f'{OWN}/styles/{n}/masters') for f in fs}-{'steam','vlc'}
+drawn={f[:-4] for n in ('drawn','gloss','glass') for r,_,fs in os.walk(f'{OWN}/styles/{n}/masters') for f in fs}-{'steam','vlc'}
 os.makedirs(N+'/toned/64')
 for s in SZ:
     d=f'{N}/logo/{s}'; ours=[f for f in os.listdir(d) if f[:-4] in drawn]
@@ -60,11 +61,15 @@ for d,s in(('status',panel.N),('actions',actions.A)):
         put(f'{d}/16',k,line(small[v],16)); put(f'{d}/22',k,line(v,22)); tot-=1
 STYLE=[('places','Places'),('mimes','MimeTypes'),('devices','Devices'),('apps','Applications'),('preferences','Categories')]      # the colour engine fills these with the chosen style; Qt sorts the folders by name, so it has to be a capital
 for d,_ in STYLE: os.makedirs(f'{N}/Style/{d}/scalable')
-dirs=[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
+try: now=json.load(open(os.path.expanduser('~/.config/avela-color.json'))).get('style')
+except (OSError,ValueError): now=None
+os.symlink(f'{OWN}/brands/{now if os.path.isdir(f"{OWN}/brands/{now}") else "matte"}',N+'/Brand')      # the colour engine turns this to the chosen style
+dirs=[('Brand/small','Applications'),('Brand/scalable','Applications')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
 o='[Icon Theme]\nName=Avela\nComment=Matte icons\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
     if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
+    if d.startswith('Brand'): o+=f'\n[{d}]\nContext={c}\n'+('Size=16\nMinSize=8\nMaxSize=24' if d.endswith('small') else 'Size=64\nMinSize=25\nMaxSize=1024')+'\nType=Scalable\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
