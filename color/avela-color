@@ -13,7 +13,7 @@ avela-color reset          every part follows again
 avela-color mine           the parts get their own colours from before back
 avela-color style NAME     which pack of icons: normal, light, dark or clear
 avela-color mark NAME      the sign of the start button: system (the one this computer runs), avela, pear, fold, block, leaf, own (~/.config/avela/hicolor/avela-start.svg), or another system such as debian
-avela-color coat NAME      what it is made of: plain, glass or ice
+avela-color coat NAME      what it is made of: plain, glass, ice or clear (glass without colour)
 avela-color look JSON      all of these at once, as session/look.py gives them
 avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
@@ -93,7 +93,7 @@ def conf():
     if r['coat'] not in COATS: r['coat']='plain'
     for p in ('parts','own'): r[p]={k:v.lower() for k,v in r[p].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
     return r
-def styles(): return [n for n in ('normal','light','dark','clear') if os.path.isdir(f'{STYLES}/{n}/masters')]
+def styles(): return [n for n in ('normal','light','dark','clear','sharp','line') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
 # signs of other systems: the name, how a small one is drawn, how many pixels bolder, and what /etc/os-release calls the system.
 # grid: only straight edges, always in whole pixels; steps: in whole pixels when it is of glass; pane: thin inside, with a bright edge;
@@ -111,7 +111,7 @@ def system():
     if d.get('ID')=='debian' and os.path.exists('/etc/mx-version'): return 'mxlinux'      # it leaves Debian's name in the file
     return next((k for n in [d.get('ID',''),*d.get('ID_LIKE','').split()] for k,s in SYSTEMS.items() if n.lower() in s[3].split()),'')
 def marks(): return ['own']*os.path.exists(OWNMARK)+['system']*bool(system())+['avela','pear','fold','block','leaf',*SYSTEMS]      # the first one is used until another is chosen
-COATS=('plain','glass','ice')      # what the sign is made of
+COATS=('plain','glass','ice','clear')      # what the sign is made of
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
     def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
@@ -306,6 +306,7 @@ def shine(one,two,light):
     """the colours of the edge from one corner to the other, and where the light falls on it; darker on a light ground"""
     if LIGHT: one,two=(mix([40,30,60],v,.38) for v in (one,two)); return (one,two),(one,two)
     return (one,two),(mix([255]*3,one,light),mix([255]*3,two,light))
+def thin(one,two): return (.2,.1) if one==two else (.46,.34)      # how much of its colour the inside keeps
 def stepped(svg,one,two,light,N=20,colour=''):
     """a sign of one colour in small steps, like the big one in the terminal: a bright edge, and inside it you look through; or all of it in the one colour"""
     full=steps(svg,N); has=lambda x,y:(x,y) in full
@@ -321,7 +322,7 @@ def stepped(svg,one,two,light,N=20,colour=''):
         return out
     if colour: return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><path d="{way(sorted(full,key=lambda c:(c[1],c[0])))}" fill="{colour}"/></svg>'
     edge,lit=shine(one,two,light); at=(1,1,N-1,N-1)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',at,one,two,.46,.34)+fade('edge',at,*edge)+fade('lit',at,*lit)+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',at,one,two,*thin(one,two))+fade('edge',at,*edge)+fade('lit',at,*lit)+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
 def fade(n,at,a,b,o=1,q=1):
     c=lambda v:hx([x/255 for x in v]); x,y,x2,y2=at
     return f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="{x:g}" y1="{y:g}" x2="{x2:g}" y2="{y2:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
@@ -332,11 +333,12 @@ def fitted(svg,how,bold,one,two,light,N,colour=''):
     way=lambda d,fill,edge='':f'<path d="{d}" fill="{fill}"'+(f' stroke="{edge}" stroke-width="{2*line/(sx+sy):.3f}" stroke-linejoin="round"' if edge and line else '')+'/>'
     if colour: defs,body='',way(d,colour,colour)
     else:
-        edge,lit=shine(one,two,light); at=(x,y,x+w,y+h); defs='<defs>'+fade('pane',at,one,two,.46,.34)+fade('edge',at,lit[0],edge[1])+'</defs>'; first,_,rest=d.partition('z')
+        edge,lit=shine(one,two,light); at=(x,y,x+w,y+h); defs='<defs>'+fade('pane',at,one,two,*thin(one,two))+fade('edge',at,lit[0],edge[1])+'</defs>'; first,_,rest=d.partition('z')
         body=way(d,'url(#avela-edge)','url(#avela-edge)') if how=='lit' else way(first+'z','url(#avela-pane)','url(#avela-edge)')+way(rest,'url(#avela-edge)') if how=='badge' else way(d,'url(#avela-pane)','url(#avela-edge)')
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}">{defs}<g transform="translate({(N-W+line)/2-x*sx:.4f} {(N-Hh+line)/2-y*sy:.4f}) scale({sx:.5f} {sy:.5f})">{body}</g></svg>'
 def glassed(acc,coat):
     """the two colours a sign of glass or ice goes over between"""
+    if coat=='clear': return [255]*3,[255]*3      # no colour at all, like the glass icons
     h,l,s=colorsys.rgb_to_hls(*rgb(acc)); near=.17 if .4<h<.95 else .06; two=colorsys.hls_to_rgb((h+max(-near,min(near,.58-h)))%1,max(.55,l),min(1,s*1.15)); two=[x*255 for x in two]; one=mix([255]*3,ints(acc),.12)
     return (mix([236,248,255],one,.62),mix([150,205,250],two,.6)) if coat=='ice' else (one,two)
 def start_sign(mark,acc,coat='plain',N=20):
@@ -360,7 +362,7 @@ def coated(svg,acc,coat,px=20):
     else:      # a drawing: its dark outline is the edge, and what is inside lets light through
         dark=min(colours,key=lambda v:sum(ints(v))) if colours else ''
         svg=re.sub(f'stroke="{dark}"','stroke="url(#avela-edge)"',svg,flags=re.I); svg=re.sub(f'fill="{dark}"','fill="url(#avela-pane)"',svg,flags=re.I)
-        svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{c(mix([225,243,255],ints(m[1]),.45) if coat=="ice" else mix(ints(acc),ints(m[1]),.12))}" fill-opacity=".58"',svg)
+        svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{c(mix([225,243,255],ints(m[1]),.45) if coat=="ice" else mix([255]*3,ints(m[1]),.1) if coat=="clear" else mix(ints(acc),ints(m[1]),.12))}" fill-opacity="{.3 if coat=="clear" else .58}"',svg)
     return re.sub(r'(<svg[^>]*>)',lambda m:m[1]+defs,svg,count=1)
 def paint_start(acc,mark,coat='plain',*_):
     for m in marks():      # the settings show them all
@@ -547,11 +549,13 @@ def bins(c,style):
     """the bin of the dock, on a plate like the programs beside it and in the colour of the folders"""
     b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
     if all(r.values()): return r
-    plate=f"{b}/{'dark' if style=='dark' else 'light'}/plate.png"
-    for n,t in turn_folders(c,'normal','user-trash*').items():
-        pic=base64.b64decode(t.split('base64,')[1].split('"')[0])
-        q=subprocess.run(['magick',plate,'(','png:-','-trim','+repage','-resize','108x108',')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','png:-'],input=pic,capture_output=True)
-        if not q.returncode: r['avela'+n[4:]]=framed(q.stdout)
+    d=f'{b}/{style}'; h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
+    # colourful: white on a tile of this colour; bright and dark: in this colour on their own tile
+    tile=['-size','192x192',f'gradient:{at(l+.06)}-{at(l-.14)}','(',d+'/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite'] if style=='normal' else [d+'/plate.png']
+    paint=[] if style=='normal' else ['-fill',at(l-.06 if style=='light' else l+.08),'-colorize','100']
+    for n in ('','-full'):
+        q=subprocess.run(['magick',*tile,'(',f'{d}/bin{n}.png',*paint,')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','PNG32:-'],capture_output=True)
+        if not q.returncode: r['avela-trash'+n]=framed(q.stdout)
     return r
 def paint_icons(folders,own,style):
     """the folders, or everything else that is drawn"""

@@ -35,7 +35,7 @@ PanelWindow {
         ["WelcomeKeys.qml", T.tr("Does your keyboard fit?"), T.tr("Write a few words, with the letters that are special in your language.")],
         ["WelcomeWallpapers.qml", T.tr("Choose a wallpaper"), T.tr("Your own pictures are in the settings.")],
         ["WelcomeColours.qml", T.tr("Choose your colour"), T.tr("Bar, menus, folders and icons follow it at once.")],
-        ["WelcomeLook.qml", T.tr("How should things look?"), T.tr("Every style takes on your colour.")],
+        ["WelcomeLook.qml", T.tr("How should things look?"), T.tr("Folders take on your colour, programs keep their own.")],
         ["WelcomeDesk.qml", T.tr("Your desktop"), T.tr("Look beside this window: it changes at once.")],
         ["WelcomePrograms.qml", T.tr("Which programs would you like?"), T.tr("Tick as many as you want. They come in the background while you go on.")],
         ["WelcomeReady.qml", T.tr("Ready"), T.tr("Five things worth knowing:")]]

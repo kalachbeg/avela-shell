@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Programs nobody drew for: their own icon on the plate of each of the four packs.
+"""Programs nobody drew for: their own icon on the plate of each pack.
 usage: plates.py [output folder]      default ~/.local/share/avela/icons/plates; run build.py first
 Looks at the programs installed on this computer. An icon that is a tile already is cut to our plate, a free shape lies on it;
 in clear glass what stands out becomes white and the ground is let through. The pictures stay on this computer: logos belong to their owners.
@@ -7,7 +7,7 @@ More names go in ~/.config/avela/logos, one per line: icon-name alias alias"""
 import colorsys,glob,os,re,shutil,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-from packs import PACKS,SIZE,TINY,svg
+from packs import PACKS,SIZE,STEPS,TINY,svg
 H=os.path.expanduser; OWN=H('~/.local/share/avela/icons'); OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else OWN+'/plates'; THEME=H('~/.local/share/icons/Avela'); BRANDS=OWN+'/brands'
 DATA=list(dict.fromkeys([H(os.environ.get('XDG_DATA_HOME') or '~/.local/share')]+[d.rstrip('/') for d in (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') if d]
     +['/var/lib/flatpak/exports/share',H('~/.local/share/flatpak/exports/share'),'/var/lib/snapd/desktop']))
@@ -62,14 +62,16 @@ def drawing(n,src,tmp):
     if not v: return None
     fill,c,edge,w,h=v; tile=fill>=.86 and abs(w-h)<=.08*max(w,h); pic=f'{tmp}/{n}.png'; r={}; hue,l,s=hls(c)
     k=120 if fill>=.7 and abs(w-h)<=.08*max(w,h) else 111      # a round sign may be a little larger than a ragged one
-    for p in PACKS:
+    for p in PACKS[:4]:
         plate=f'{BRANDS}/{p}/plate.png'; o=f'{tmp}/{n}.{p}.png'; mid=['-gravity','center','-background','none','-compose','over','-extent','192x192']
         if p=='clear':
             grey=['(',pic,'-resize','168x168!' if tile else f'{k}x{k}',*mid,')','(','-clone','0','-background',f'#{c}' if tile else 'black','-alpha','remove','-colorspace','Gray',
                 *([*(['-negate'] if lum(c)<lum(edge) else []),'-auto-level','-level','25%,85%'] if tile else ['-auto-level','+level','45%,100%']),')',      # on a tile the ground goes, lighter or darker than its sign
                 '(','-clone','0','-alpha','extract',*(['(','-size','192x192','xc:black','-fill','white','-draw','roundrectangle 36,36 155,155 26,26',')','-compose','multiply','-composite'] if tile else []),')','(','-clone','1,2','-compose','multiply','-composite',')','-delete','0-2']
             on=lambda plate,o: run(*grey,'-write','mpr:m','+delete','-size','192x192','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite',plate,'+swap','-compose','over','-composite','-strip','PNG32:'+o)
-            q=on(plate,o); tiny=f'{tmp}/{n}.tiny.png'
+            sign=f'{tmp}/{n}.sign.png'; q=run(*grey,'-write','mpr:m','+delete','-size','192x192','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+sign)
+            if not q.returncode: q=on(plate,o)
+            tiny=f'{tmp}/{n}.tiny.png'
             if not q.returncode: q=on(f'{BRANDS}/clear/tiny/plate.png',tiny)
         elif tile: q=run(pic,'-resize','174x174!',*mid,'(',f'{BRANDS}/normal/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+o)
         else:
@@ -82,6 +84,15 @@ def drawing(n,src,tmp):
         for z in TINY:
             r[p][z]=f'{tmp}/{n}.{p}.{z}.png'
             if run(tiny if p=='clear' else o,'-filter','Lanczos','-resize',f'{SIZE[z]}x{SIZE[z]}','-strip','PNG32:'+r[p][z]).returncode: return None
+    r['sharp']={}; r['line']={}
+    for z,px in SIZE.items():       # in steps: every one full or empty, then made larger without mixing
+        N=STEPS[z]; o=r['sharp'][z]=f'{tmp}/{n}.sharp.{z}.png'
+        if run(sign,'-filter','Box','-resize',f'{N}x{N}','-channel','A','-threshold','57%','+channel',f'{BRANDS}/sharp/{N}/plate.png','+swap','-compose','over','-composite','-filter','Point','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
+    wide=f'{tmp}/{n}.wide.png'      # only the drawing: a bright outline, thin inside
+    if run(sign,'-alpha','extract','-trim','+repage','-resize','165x165','-background','black','-gravity','center','-extent','192x192','-threshold','57%','-write','mpr:m','(','+clone','-morphology','EdgeIn','Disk:5.5',')','(','mpr:m','-evaluate','multiply','.28',')','-delete','0','-compose','Lighten','-composite','-blur','0x.6',wide).returncode: return None
+    for z,px in SIZE.items():
+        o=r['line'][z]=f'{tmp}/{n}.line.{z}.png'
+        if run('-size','192x192','xc:white',wide,'-alpha','off','-compose','CopyOpacity','-composite','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
     return r
 if __name__=='__main__':
     if not os.path.isdir(THEME): sys.exit('The icon theme is not built yet: run build.py first.')

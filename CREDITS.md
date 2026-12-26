@@ -18,3 +18,5 @@ These programs are installed from your distribution or the AUR; their code is no
 Product names and logos belong to their owners. The signs of Linux systems on the start button are trademarks of their projects; they only show which system you run or like, and Avela is not made or endorsed by any of them. The marks of well-known programs in the icon styles are drawn anew for Avela, so that they suit its look. Programs without one keep their own icon on a plate: that is made from the icons already on your computer, and the result stays there.
 
 Something missing or wrong here? Please [open an issue](https://github.com/kalachbeg/avela-shell/issues).
+
+The small glass icons of about ninety programs are drawn from the one-colour logos of [Simple Icons](https://simpleicons.org) (CC0). The logos and names belong to their projects and companies.

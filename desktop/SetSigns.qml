@@ -23,13 +23,13 @@ SetCard {
         Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
         function pick() { if (!on) Colours.mark(modelData) }
         // drawn for 20 pixels: only two or three times as large it stays sharp
-        Icon { x: (parent.width - width) / 2; y: mk.named ? 14 : (parent.height - height) / 2; implicitSize: mk.named ? 40 : 60; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + (["glass", "ice"].includes(card.st.coat) ? "-" + card.st.coat : "") + ".svg" }
+        Icon { x: (parent.width - width) / 2; y: mk.named ? 14 : (parent.height - height) / 2; implicitSize: mk.named ? 40 : 60; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + (card.st.coat && card.st.coat !== "plain" ? "-" + card.st.coat : "") + ".svg" }
         Text { visible: mk.named; x: 6; y: 64; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; text: card.called(mk.modelData); textFormat: Text.PlainText; elide: Text.ElideRight; color: Theme.ink; font.pixelSize: 12; font.weight: mk.on ? Font.DemiBold : Font.Normal }
         MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mk.pick() }
     }
 
     SetLine { text: T.tr("Made of"); sub: T.tr("Glass and ice let what lies behind shine through")
-        Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: card.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
+        Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"], ["clear", "See-through"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: card.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
     Flow {
         Layout.fillWidth: true; spacing: 10
         Repeater { model: card.st.marks.filter(m => !(m in card.st.systems) || !card.all && m === card.st.mark); Sign {} }
