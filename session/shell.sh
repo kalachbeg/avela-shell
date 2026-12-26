@@ -38,7 +38,7 @@ StartLimitBurst=3
 OnFailure=avela-shell-back.service
 [Service]
 Type=exec
-Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20}
+Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20} AVELA_UNITS=1
 ExecCondition="$self" mine
 ExecStartPre="$self" clear
 ExecStart=$qs -p "$dir/desktop/shell.qml"
@@ -52,6 +52,8 @@ TimeoutStartSec=60
 TimeoutStopSec=5
 # programs started from the dock live on when the shell stops; sweep ends its helpers
 KillMode=process
+# out of memory: only the program that took it is closed
+OOMPolicy=continue
 Slice=session.slice
 U
   cat > "$d/avela-shell-back.service" <<U

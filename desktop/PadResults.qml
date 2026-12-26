@@ -17,7 +17,7 @@ Item {
     function go(i) {
         if (i < 0 || i >= count) return
         const f = find; let run
-        if (i < nA) { const a = f.programs[i]; run = () => a.execute() }
+        if (i < nA) { const a = f.programs[i]; run = () => Start.app(a) }
         else if (i < nA + nS) { const p = f.pages[i - nA]; run = () => Quickshell.execDetached(p[4] ?? [Prefs.folder + "/bin/avela", "settings", p[1]]) }
         else { const p = f.files[i - nA - nS][0]; run = () => Quickshell.execDetached(["xdg-open", p]) }
         Ui.close(); run()

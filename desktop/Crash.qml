@@ -16,7 +16,7 @@ Singleton {
     // KDE says the same with a message of its own. Its sign in the tray, for telling the makers of a KDE program, stays.
     function same(n) { return sees && ear.running && /^drkonqi/.test(n.hints?.["x-kde-appname"] ?? "") && /^applicationcrash$/i.test(n.hints?.["x-kde-eventId"] ?? "") }
     function close(id) { list = list.filter(c => c.id !== id) }
-    function open(id) { close(id); DesktopEntries.byId(id)?.execute() }
+    function open(id) { close(id); Start.app(DesktopEntries.byId(id)) }
     function take(c) {
         if (!c.app || !c.gone) return
         const now = Date.now(), was = past[c.id], n = was && now - was[1] < 600000 ? was[0] + 1 : 1

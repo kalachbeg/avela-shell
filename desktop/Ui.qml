@@ -26,6 +26,9 @@ Singleton {
     property var tray: null      // the tray item whose menu is open, and the middle of its icon on the screen
     property real trayX: 0
     function menu(item, x, on) { popup = ""; tray = item; trayX = x; screen = on; bare = false; from = [x - 16, x + 16]; popup = "tray" }
+    property var dockMenu: []    // what a right click in the dock offers, and the middle of the icon
+    property real dockX: 0
+    function dock(entries, x, on) { popup = ""; dockMenu = entries; dockX = x; screen = on; popup = "dock" }
     function close() { popup = "" }
     // for shortcuts: quickshell ipc -p <folder> call ui toggle launchpad
     IpcHandler { target: "ui"; function toggle(name: string): void { root.toggle(name, null) } function current(): string { return root.locked ? "locked" : root.popup } function shown(): bool { return root.drawn || !Quickshell.screens.length } function lock(): void { root.lock() } function raise(app: string): void { const w = Windows.list.find(w => w.appId === app); if (w && !w.active) Windows.show(w) } function wallpaper(file: string): void { Prefs.set("wallpaper", file) } }
