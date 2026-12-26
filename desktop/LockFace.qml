@@ -145,19 +145,23 @@ Item {
         readonly property real a: face.veil
         gradient: Gradient { GradientStop { position: 0; color: Qt.alpha("#161514", shade.a + .03) } GradientStop { position: .5; color: Qt.alpha("#161514", shade.a) } GradientStop { position: 1; color: Qt.alpha("#161514", shade.a + .08) } }
     }
-    Canvas {        // the brightest spot decides how dark it has to be: there too the text needs 4.5 to 1
-        id: probe; width: 16; height: 9; opacity: 0
+    Canvas {        // the brightest part decides how dark it has to be: there too the text needs 4.5 to 1. Parts, not points: a small light is gone in the blur
+        id: probe; width: 96; height: 54; opacity: 0
         property int tries: 0
         Timer { id: again; interval: 150; onTriggered: probe.requestPaint() }
-        function light(r, g, b) { const f = v => v <= .04 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
+        function light(c) { const f = v => v <= .04 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]) }
         onPaint: {
             if (pic.status !== Image.Ready) return
-            const c = getContext("2d"); c.clearRect(0, 0, 16, 9); c.drawImage(pic, 0, 0, 16, 9)
-            const d = c.getImageData(0, 0, 16, 9).data, spots = []; let most = 0
-            for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250) { const one = [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; if (light(...one) >= most) { most = light(...one); spots[0] = one } }
-            if (!spots.length) { if (tries++ < 12) again.start(); return }      // not drawn yet; until then the middle value stays
-            const ink = light(Theme.ink.r, Theme.ink.g, Theme.ink.b); let a = .16
-            while (a < .8 && (ink + .05) / (light(...spots[0].map((v, i) => v * (1 - a) + [.086, .082, .078][i] * a)) + .05) < 5) a += .02
+            const c = getContext("2d"); c.clearRect(0, 0, 96, 54); c.drawImage(pic, 0, 0, 96, 54)
+            const d = c.getImageData(0, 0, 96, 54).data; let top = null
+            if (d[3] < 250) { if (tries++ < 12) again.start(); return }      // not drawn yet; until then the middle value stays
+            for (let y = 0; y < 54; y += 9) for (let x = 0; x < 96; x += 8) {
+                const sum = [0, 0, 0]
+                for (let n = 0; n < 72; n++) for (let i = 0; i < 3; i++) sum[i] += d[((y + Math.floor(n / 8)) * 96 + x + n % 8) * 4 + i] / 255 / 72
+                if (!top || light(sum) > light(top)) top = sum
+            }
+            const ink = light([Theme.ink.r, Theme.ink.g, Theme.ink.b]); let a = .16
+            while (a < .8 && (ink + .05) / (light(top.map((v, i) => v * (1 - a) + [.086, .082, .078][i] * a)) + .05) < 5.4) a += .02
             face.veil = a
         }
     }
