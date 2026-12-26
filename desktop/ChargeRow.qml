@@ -19,7 +19,7 @@ GridLayout {
                 Row {
                     spacing: 3
                     Text { text: one.modelData.charge + "%"; color: one.empty ? Theme.bad : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
-                    Icon { visible: one.modelData.charging; anchors.verticalCenter: parent.verticalCenter; implicitSize: 14; name: "battery-full-charging-symbolic" }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: one.modelData.level }
                 }
                 Text { width: parent.width; text: one.modelData.title; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
             }

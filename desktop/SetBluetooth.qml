@@ -19,7 +19,7 @@ SetPage {
     Component.onDestruction: if (bt?.discovering) bt.discovering = false
     function kind(d) { const i = d.icon || ""; return /headset|headphone/.test(i) ? "audio-headphones" : /^audio|speaker/.test(i) ? "audio-speakers" : /mouse|keyboard|gam|tablet|phone|printer|camera|computer/.test(i) ? i : "preferences-system-bluetooth" }
     component Face: Rectangle { property var device; property bool lively: false; implicitWidth: 44; implicitHeight: 44; radius: 13; color: lively ? Qt.alpha(Theme.accent, .22) : Qt.alpha(Theme.ink, .07); Icon { anchors.centerIn: parent; implicitSize: 28; name: pg.kind(parent.device); fallback: "preferences-system-bluetooth" } }
-    SetCard { visible: !pg.bt; SetEmpty { icon: "preferences-system-bluetooth"; title: T.tr("No adapter found"); text: T.tr("This computer has no Bluetooth, or its service is not running. A small USB adapter also works.") } }
+    SetCard { visible: !pg.bt; SetEmpty { icon: "preferences-system-bluetooth"; title: T.tr("No adapter found"); text: T.tr("This computer has no Bluetooth, or its service is not running. A small USB adapter also works.") } SetGet { service: "bluetooth"; unit: "bluetooth" } }
     SetCard { visible: !!pg.bt; SetLine { icon: "preferences-system-bluetooth"; text: "Bluetooth"; sub: pg.on ? T.tr("On") : T.tr("Off"); SetSwitch { name: "Bluetooth"; usable: !!pg.bt; on: pg.on; onHit: pg.toggle() } } }
     SetCard {
         icon: "audio-headphones"; title: T.tr("Devices"); visible: pg.on

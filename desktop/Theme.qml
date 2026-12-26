@@ -27,9 +27,10 @@ Singleton {
     readonly property color soft: material.hushed
     // the engine notes what the shell shows at once; the programs get it a moment later through the scheme
     readonly property color ground: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && (store.ground === "light" || Math.max(m[1], m[2], m[3]) < 90) ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : store.ground === "light" ? "#f0efea" : "#1a1915" }      // a light scheme only when it was chosen here
-    readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: theme.base; ink: theme.ink; soft: Qt.tint(theme.base, Qt.alpha(theme.ink, .69)) }
-    readonly property color surface: material.surface
-    readonly property color edge: material.edge      // the line around a surface
+    readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; blurred: !(Game.on && Game.effects); base: theme.base; ink: theme.ink; soft: Qt.tint(theme.base, Qt.alpha(theme.ink, .69)) }
+    readonly property color surface: material.surface      // in front of anything
+    function glass(behind) { return material.fill(behind) }      // in front of what is known, see Behind.qml
+    readonly property color edge: material.edge      // the line around a surface; the light on it is drawn by Rim.qml
     readonly property real grain: material.grain     // of Grain.qml, 0 for none
     readonly property bool sheer: material.sheer     // whether to ask for blur
     function over(a) { return material.over(a) }     // how solid something is that was drawn with "a"

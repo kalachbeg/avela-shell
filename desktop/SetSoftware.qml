@@ -107,7 +107,7 @@ SetPage {
     Component { id: explain; ColumnLayout {
         id: ex
         property var p: ({ id: "", name: "", from: "" })
-        readonly property var d: pg.plan ?? { names: [], programs: [], files: [], needed: [], left: [], why: "", command: "", ready: true }
+        readonly property var d: pg.plan ?? { names: [], programs: [], files: [], needed: [], left: [], why: "", command: "", about: "", ready: true, root: false }
         readonly property bool may: pg.plan !== null && !d.why
         spacing: 10
         SetNote { text: T.tr(pg.error) }
@@ -117,8 +117,7 @@ SetPage {
         Say { text: ex.may && ex.d.names.length > 1 ? T.tr("These parts go along, nothing else needs them:") + " " + ex.d.names.slice(1).join(", ") : "" }
         Say { text: !ex.may ? "" : ex.p.from === "steam" ? T.tr("Only the entry in the menu goes. Remove the game itself in Steam.") : ex.p.from === "entry" ? T.tr("Only the entry in the menu goes, to the trash. What it starts stays where it is.") : ex.p.from === "appimage" ? T.tr("The program and its entry go to the trash:") + " " + pg.short(ex.d.files[0] ?? "") : T.tr("Your own files stay.") }
         Say { text: ex.may && ex.d.left.length ? T.tr("Its settings stay too. Afterwards you can move them to the trash:") + "\n" + ex.d.left.map(l => pg.short(l.path) + " · " + pg.size(l.size)).join("\n") : "" }
-        SetCommand { hint: T.tr("The part of Avela that removes programs is not installed. Type this in a terminal, it asks for your password:"); text: ex.may && !ex.d.ready ? ex.d.command : "" }
-        Say { visible: pg.busy; color: Theme.ink; text: T.tr("Removing. This can take a moment.") }
-        SetSure { visible: ex.may && ex.d.ready && !pg.busy; word: T.tr("Remove now"); onDone: pg.act("remove", ex.p.id, ...ex.d.names) }
+        SetWait { visible: pg.busy; step: pg.help.step; word: T.tr("Removing. This can take a moment.") }
+        SetWays { visible: ex.may && !pg.busy; can: ex.d.ready; sure: true; root: ex.d.root; word: T.tr("Remove now"); command: ex.d.command; about: T.tr(ex.d.about); onDone: pg.act("remove", ex.p.id, ...ex.d.names) }
     } }
 }

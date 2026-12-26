@@ -13,7 +13,7 @@ case ${1:-} in
       install $own -m 755 "$from/avela-charge" "$lib/avela-charge"
       install $own -m 644 "$from/avela-charge.service" "$unit/avela-charge.service"
       install $own -m 644 "$from/90-avela-charge.rules" "$rule/90-avela-charge.rules"
-      [ -n "$to" ] || { systemctl daemon-reload; udevadm control --reload; udevadm trigger --subsystem-match=hidraw --action=change; } ;;
+      [ -n "$to" ] || { systemctl daemon-reload; udevadm control --reload; udevadm trigger --subsystem-match=hidraw --action=change; systemctl restart avela-charge.service; } ;;      # the running one may be older
   --remove) [ -n "$to" ] || systemctl stop avela-charge.service 2>/dev/null || true
       rm -f "$lib/avela-charge" "$unit/avela-charge.service" "$rule/90-avela-charge.rules"; rmdir "$lib" 2>/dev/null || true
       [ -n "$to" ] || { systemctl daemon-reload; udevadm control --reload; } ;;

@@ -30,8 +30,10 @@ ShellRoot {
     History {}
     Clipboard {}
     TrayMenu {}
+    DockMenu {}
     DeskPopup {}
     BackupWatch {}
+    SystemGlass {}
     Moods {}
     Binding { target: Colours; property: "keeper"; value: true }
 }

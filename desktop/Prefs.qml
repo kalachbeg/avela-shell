@@ -12,6 +12,7 @@ Singleton {
     property alias previews: store.previews
     property alias magnify: store.magnify
     property alias weather: store.weather
+    property alias charge: store.charge
     property alias fall: store.fall
     readonly property bool night: Night.on
     readonly property string warmth: Night.warmth
@@ -22,6 +23,7 @@ Singleton {
     property alias welcomed: store.welcomed
     property alias mixer: store.mixer
     property alias surface: store.surface
+    property alias pane: store.pane
     property alias clear: store.clear
     property alias grain: store.grain
     property alias updates: store.updates
@@ -41,6 +43,7 @@ Singleton {
             property bool previews: true         // pictures of the windows above the dock
             property bool magnify: false         // icons in the dock grow under the pointer
             property string weather: "off"       // off, snow, rain
+            property bool charge: true           // battery of mouse, keyboard ... in the bar
             property string fall: "normal"       // light, normal, heavy: how much of it
             property bool quiet: false           // do not disturb
             property bool icons: true            // files on the desktop
@@ -48,8 +51,9 @@ Singleton {
             property string updates: ""          // on: look for them by itself, off; empty: not asked yet
             property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
-            property string surface: "glass"     // glass, noisy, plain
-            property real clear: .1              // how much shows through, 0 to 1
+            property string surface: "glass"     // glass, clear, noisy, plain
+            property string pane: "glass"        // the kind of glass there was before it was switched off
+            property real clear: 1               // how much shows through, 0 to 1: a share of what text allows
             property real grain: .5              // of noisy glass, 0 to 1
             property bool mixer: false           // the sound of each program is unfolded in the control panel
         }

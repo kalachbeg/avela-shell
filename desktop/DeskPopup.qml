@@ -10,6 +10,7 @@ PanelWindow {
     Pop { id: pop; win: win; name: "desk"; onOpened: body.item?.forceActiveFocus() }
     visible: pop.there
     WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer && pop.still ? body.item?.face ?? null : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: pop.mask
@@ -20,7 +21,8 @@ PanelWindow {
     Loader { id: body; anchors.fill: parent; active: pop.there; opacity: pop.fade; scale: Desk.mode === "menu" ? 1 : .97 + .03 * pop.shown; sourceComponent: ({ menu: menu, rename: rename, ask: ask, "with": choose })[Desk.mode] ?? null; onLoaded: item.forceActiveFocus() }
 
     Component { id: menu; FocusScope {
-        PadMenu { id: list; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open) Ui.close() }) }
+        readonly property Item face: list.face
+        PadMenu { id: list; blurred: pop.still; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open) Ui.close() }) }
         Item { focus: true; Keys.onPressed: e => { list.key(e); e.accepted = true } }
         Component.onCompleted: list.show(Desk.data.point, Desk.data.entries, !!Desk.data.byKey)
     } }
@@ -33,8 +35,9 @@ PanelWindow {
         readonly property int n: Desk.cells[id] ?? 0
         function leave() { const t = name.text; if (it && t !== old && t.trim() && !t.includes("/")) Desk.named(id, t); Ui.close() }
         onItChanged: if (!it) Ui.close()
+        readonly property Item face: field
         Surface {
-            width: 260; height: 52; color: Qt.alpha(Theme.base, Theme.over(.97))
+            id: field; width: 260; height: 52; blurred: pop.still
             x: Math.max(8, Math.min(win.width - width - 8, Desk.px(box.n) + Desk.cw / 2 - width / 2)); y: Desk.py(box.n) + 62
             MouseArea { anchors.fill: parent }
             SetField { id: name; anchors { fill: parent; margins: 8 } hint: T.tr("New name"); wrong: text.includes("/"); input.focus: true; onAccepted: if (!wrong) box.leave(); input.Keys.onEscapePressed: Ui.close() }
@@ -48,8 +51,9 @@ PanelWindow {
         readonly property var it: Desk.data.list[at]
         function next() { if (at + 1 < Desk.data.list.length) { at++; no.forceActiveFocus() } else Ui.close() }
         Keys.onEscapePressed: Ui.close()
+        readonly property Item face: card
         Surface {
-            anchors.centerIn: parent; width: 440; height: col.implicitHeight + 44; color: Qt.alpha(Theme.base, Theme.over(.97))
+            id: card; anchors.centerIn: parent; width: 440; height: col.implicitHeight + 44; blurred: pop.still
             Accessible.role: Accessible.Dialog; Accessible.name: title.text
             MouseArea { anchors.fill: parent }
             ColumnLayout {
@@ -76,9 +80,10 @@ PanelWindow {
         property int at: 0
         onFoundChanged: at = 0
         function go(a) { if (!a) return; Desk.work(["with", a.id, ...Desk.data.uris]); Ui.close() }
+        readonly property Item face: board
         Surface {
-            readonly property point p: Desk.data.point ?? Qt.point((win.width - width) / 2, (win.height - height) / 2)
-            width: 340; height: 420; color: Qt.alpha(Theme.base, Theme.over(.97)); x: Math.max(8, Math.min(win.width - width - 8, p.x)); y: Math.max(8, Math.min(win.height - height - 8, p.y))
+            id: board; readonly property point p: Desk.data.point ?? Qt.point((win.width - width) / 2, (win.height - height) / 2)
+            width: 340; height: 420; blurred: pop.still; x: Math.max(8, Math.min(win.width - width - 8, p.x)); y: Math.max(8, Math.min(win.height - height - 8, p.y))
             Accessible.role: Accessible.Dialog; Accessible.name: T.tr("Open with…")
             MouseArea { anchors.fill: parent }
             Text { x: 18; y: 16; text: T.tr("Open with…"); color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold }

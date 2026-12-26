@@ -32,6 +32,7 @@ SetPage {
     function again() { if (next.length && !ask.running) { const l = next; next = []; put(l, undefined); ask.exec(cmd("check", ...l)) } }
     function fix(topic, what) { error = ""; SetHelp.doctor.run(["fix", ...what]); mending = topic }
     property string mending: ""
+    Connections { target: SetHelp.admin; function onSaid(args, d) { if (d.error) pg.error = d.error; if (pg.mending) { pg.next = [...pg.next, pg.mending]; pg.mending = ""; pg.again() } } }
     Connections { target: SetHelp.doctor; function onSaid(args, d) { if (d.error) pg.error = d.error; if (args[1] === "trash") look2.running = true; if (pg.mending && pg.asked.includes(pg.mending)) { pg.next = [...pg.next, pg.mending]; pg.again() } pg.mending = "" } }
 
     property var room: null        // what takes room on the disk
@@ -78,10 +79,8 @@ SetPage {
     component Copy: SetPill { id: copy; property string what; property string word: T.tr("Copy"); property bool did: false; text: did ? T.tr("Copied") : word; on: did; onHit: { Quickshell.clipboardText = what; did = true; back.restart() } Timer { id: back; interval: 1800; onTriggered: copy.did = false } }
     component Paper: Rectangle {
         property alias text: words.text
-        property bool code: false      // one line to type, with its own button
-        Layout.fillWidth: true; implicitHeight: Math.max(code ? 48 : 0, words.implicitHeight + 24); radius: 14; color: Qt.alpha(Theme.ink, .06)
-        TextEdit { id: words; anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: parent.code ? take.width + 20 : 16; verticalCenter: parent.verticalCenter } readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Theme.ink; selectionColor: Theme.fill; font { family: "monospace"; pixelSize: parent.code ? 13 : 12 } Accessible.name: text }
-        Copy { id: take; visible: parent.code; what: words.text; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } }
+        Layout.fillWidth: true; implicitHeight: words.implicitHeight + 24; radius: 14; color: Qt.alpha(Theme.ink, .06)
+        TextEdit { id: words; anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Theme.ink; selectionColor: Theme.fill; font { family: "monospace"; pixelSize: 12 } Accessible.name: text }
     }
     component Found: ColumnLayout {
         id: found; required property var modelData; property string topic
@@ -99,7 +98,12 @@ SetPage {
             SetPill { visible: !!found.fix; Layout.maximumWidth: pg.wide * .45; clip: true; text: found.fix ? pg.words(found.fix.text, found.r.args) : ""; on: true; usable: !pg.mending && !ask.running; onHit: pg.fix(found.topic, found.fix.do) }
             SetPill { visible: !!found.r.page; readonly property string name: pg.names[found.r.page] ?? ""; text: T.tr("Show"); Accessible.name: T.tr("Show") + ": " + name; onHit: Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", found.r.page]) }
         }
-        Paper { visible: !!found.r.command; code: true; text: found.r.command ?? "" }
+        SetWait { visible: SetHelp.admin.working && pg.mending === found.topic && !!found.r.admin?.length; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
+        SetWays {
+            visible: !!found.r.command && !SetHelp.admin.working; can: !!found.r.admin?.length; command: found.r.command ?? ""; about: !can ? "" : command.includes("timedatectl") ? T.tr("sudo means: with the rights of the administrator. timedatectl looks after the clock. set-ntp true lets it ask a clock on the internet.")
+                : command.includes("pacman") ? T.tr("sudo means: with the rights of the administrator. pacman -Syu brings the system up to date and installs the package, && goes on when that went well, and systemctl starts the service.") : T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.")
+            word: ({ install: T.tr("Install it now"), clock: T.tr("Set the clock") })[found.r.admin?.[0]] ?? T.tr("Start it now"); usable: !pg.mending && !ask.running; onDone: { pg.error = ""; pg.mending = found.topic; SetHelp.admin.run(found.r.admin) }
+        }
     }
     readonly property var names: ({ sound: T.tr("Sound"), network: T.tr("Network"), bluetooth: "Bluetooth", screen: T.tr("Display"), printers: T.tr("Printers"), power: T.tr("Power and sleep") })
     Repeater {

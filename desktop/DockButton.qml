@@ -5,6 +5,8 @@ import QtQuick
 MouseArea {
     id: b
     property string icon
+    property string name
+    property string tip: name          // stands above it when the pointer rests on it
     property bool open: false
     property bool active: false
     property int count: 1      // open windows
@@ -15,8 +17,19 @@ MouseArea {
     property real near: 0              // 0 to 1: how much it grows now
     signal hit()
     signal middle()
-    width: 60; height: 52; enabled: !gone; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-    onClicked: e => { if (e.button === Qt.MiddleButton) middle(); else hit() }
+    signal menu()
+    width: 60; height: 52; enabled: !gone; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+    onClicked: e => { tell.stop(); told = false; if (e.button === Qt.MiddleButton) middle(); else if (e.button === Qt.RightButton) menu(); else hit() }
+    onDoubleClicked: e => e.accepted = true      // the habit from the desktop: the second one must not take back what the first one did
+    Accessible.role: Accessible.Button; Accessible.name: name; Accessible.onPressAction: hit()
+    property bool told: false
+    onContainsMouseChanged: { told = false; if (containsMouse) tell.restart(); else tell.stop() }
+    Timer { id: tell; interval: 450; onTriggered: b.told = true }
+    Rectangle {
+        visible: opacity > 0; opacity: b.told && b.tip !== "" && Ui.popup === "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.ms(120) } }
+        anchors.horizontalCenter: parent.horizontalCenter; y: -38; width: Math.ceil(said.implicitWidth) + 22; height: 28; radius: 10; color: Qt.alpha(Theme.base, .96); border { width: 1; color: Theme.line }
+        Text { id: said; anchors.centerIn: parent; text: b.tip; textFormat: Text.PlainText; color: Theme.ink; font.pixelSize: 12 }
+    }
     property real there: 1
     Behavior on there { id: soft; NumberAnimation { duration: Theme.ms(220); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     Component.onCompleted: if (fresh && Theme.pace) { soft.enabled = false; there = 0; soft.enabled = true; there = 1 }

@@ -3,6 +3,7 @@
 In, one JSON line each:  {"component", "action", "keys": ["Meta+V"], "title", "group"}     a global shortcut; what the user set in KDE's settings wins over "keys"
 Out: {"key": action, "component", "down": true, "screen"}   and   {"osd": method, "args": [...]}   {"call": method, "args": [...]}
 Actions of the component "plasmashell" are Plasma's own (the start menu on Meta, the clipboard on Meta+V): they are answered here only while Plasma's shell does not run.
+"from": a program of KDE that has the key by itself (systemsettings.desktop on Meta+I), with /action when it is not the one that starts it. It is borrowed while the shell runs and given back afterwards; who has chosen other keys keeps them.
 The keys are let go when the shell closes the pipe."""
 import json, os, sys
 from gi.repository import Gio, GLib
@@ -47,11 +48,38 @@ def register(d):
         call(*ACCEL, 'doRegister', '(as)', names)
         call(*ACCEL, 'setShortcutKeys', '(asa(ai)u)', names, keys, 8)      # the default
         call(*ACCEL, 'setShortcutKeys', '(asa(ai)u)', names, keys, 2)      # it is here; keys from kglobalshortcutsrc come first
+        if d.get('from'): borrow(d, names)
         if d['component'] not in listening:
             path = call(*ACCEL, 'getComponent', '(s)', d['component']).unpack()[0]; listening.add(d['component'])
             for s, down in ('globalShortcutPressed', True), ('globalShortcutReleased', False):
                 bus.signal_subscribe('org.kde.kglobalaccel', 'org.kde.kglobalaccel.Component', s, path, None, 0, pressed, down)
     except GLib.Error as e: print('shortcut:', e.message, file=sys.stderr)
+LENT = (os.environ.get('XDG_STATE_HOME') or os.path.expanduser('~/.local/state')) + '/avela/keys.json'      # what was borrowed, in case this program is ended harshly
+def lent():
+    try:
+        with open(LENT) as f: return json.load(f)
+    except (OSError, ValueError): return {}
+def held(names): return [k[0][0] for k in call(*ACCEL, 'shortcutKeys', '(as)', names).unpack()[0]]
+def give(names, keys): call(*ACCEL, 'setShortcutKeys', '(asa(ai)u)', names, [((k, 0, 0, 0),) for k in keys], 4)      # 4: these, not those from the file
+def holder(name): return [*(name.split('/') + ['_launch'])[:2], '', '']
+def borrow(d, names):
+    owner = holder(d['from']); key = code(d['keys'][0]); theirs, mine, note = held(owner), held(names), lent()
+    if [k for k in mine if k and k != key]: return      # another key was chosen for ours
+    if key in theirs:
+        note[d['from']] = [d['action'], key, theirs]; os.makedirs(os.path.dirname(LENT), exist_ok=True)
+        with open(LENT, 'w') as f: json.dump(note, f)
+        give(owner, [k for k in theirs if k != key])
+    if key in theirs or d['from'] in note: give(names, [key]); call(*ACCEL, 'setShortcutKeys', '(asa(ai)u)', names, [((key, 0, 0, 0),)], 2)
+def give_back():
+    for owner, (action, key, theirs) in lent().items():
+        names = ['avela', action, 'Avela', action]
+        try:
+            if held(names) == [key]: give(names, [])
+            now = held(holder(owner))
+            if now == [k for k in theirs if k != key]: give(holder(owner), theirs)      # nobody changed it meanwhile
+        except GLib.Error as e: print('shortcut:', e.message, file=sys.stderr)
+    try: os.unlink(LENT)
+    except OSError: pass
 def pressed(b, sender, path, iface, name, args, down):
     component, action = args.unpack()[:2]
     if (component, action) not in wanted: return
@@ -93,4 +121,4 @@ def line(fd, cond):
 GLib.io_add_watch(0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, line)
 try: loop.run()
 except KeyboardInterrupt: pass
-let_go()
+give_back(); let_go()

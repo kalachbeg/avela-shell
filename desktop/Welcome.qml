@@ -49,7 +49,7 @@ PanelWindow {
             id: card; anchors.centerIn: parent; width: Math.min(root.width - 40, 960); height: Math.min(root.height - 80, 580); opacity: win.shown; scale: .94 + .06 * win.shown
             Accessible.role: Accessible.Dialog; Accessible.name: T.tr("Welcome")
             readonly property int side: width > 760 ? 340 : 0
-            Surface { anchors.fill: parent; radius: 28; color: Qt.alpha(Theme.base, Theme.over(.93)) }
+            Surface { anchors.fill: parent; radius: 28; behind: Theme.material.mix(Behind.at(win.screen, card.x, card.y, card.width, card.height), Theme.base, .3) }
             ClippingRectangle {
                 id: pane; width: card.side; height: parent.height; visible: width > 0; topLeftRadius: 28; bottomLeftRadius: 28; color: "transparent"
                 Rectangle {     // a soft light in the chosen colour behind her

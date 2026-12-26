@@ -1,11 +1,13 @@
 #!/usr/bin/python3 -I
 """How full are the mouse, keyboard and headset that talk to their own USB receiver? Linux does not tell, so this asks the receivers it knows, and only for that.
 Runs as a service (root, because of /dev/hidraw*), started when such a receiver is there, ends when it is gone. Everyone may read the answer:
-/run/avela-charge/state.json   [{"kind": "mouse" | "keyboard" | "headset", "name", "charge": 0-100, "charging": bool}]
+/run/avela-charge/state.json   [{"kind": "mouse" | "keyboard" | "headset", "name", "charge": 0-100, "charging": bool, "off": bool}]
+                               off: the receiver is there, but the device is switched off
 The questions are fixed below and none of them changes a setting. How they look was learnt from G-Helper and OpenLinkHub."""
 import glob, json, os, select, sys, time
 
-EVERY, KEEP = 300, 3600        # seconds between two questions; a device that sleeps keeps its last answer this long
+EVERY, SOON, KEEP = 300, 20, 3600        # seconds between two questions; until the next look at what was plugged in, switched off or silent; a device that sleeps keeps its last answer this long
+def clock(): return time.clock_gettime(time.CLOCK_BOOTTIME)      # goes on while the computer sleeps, so everything is asked anew after that
 def packet(*b, n=64): return bytes(b) + bytes(n - len(b))
 def percent(n): return n if 0 < n <= 100 else None
 
@@ -23,6 +25,7 @@ def ask(fd, question, fits, wait=1.0):
 def asus(fd, report, what): return ask(fd, packet(report, 0x12, what), lambda r: r[0] == report and r[1] == 0x12 and r[2] == what)
 def asus_headset(fd):
     a = asus(fd, 0xcc, 7)
+    if a and a[6] == 0: return 0, False      # switched off, the receiver answers alone
     if not a or not percent(a[6]): return None
     b = asus(fd, 0xcc, 8)
     return percent(a[6]), bool(b) and b[5] == 2
@@ -51,20 +54,26 @@ def receivers():
         for d in KNOWN.get(key, []): yield '/dev/' + os.path.basename(h), d
 
 def main():
-    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, none = {}, 0
-    while none < 3:
-        there = list(receivers()); none = 0 if there else none + 1; now = time.monotonic()
-        for node, (kind, name, how) in there:
-            try: fd = os.open(node, os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
+    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, none, text = {}, {}, {}, 0, None
+    while none < 6:
+        there = {(node, d[0]): d for node, d in receivers()}; none = 0 if there else none + 1
+        for d in (last, due, tries):
+            for k in set(d) - set(there): del d[k]
+        for k, (kind, name, how) in there.items():
+            if clock() < due.get(k, 0): continue
+            try: fd = os.open(k[0], os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
             except OSError: continue
             try: r = how(fd)
             finally: os.close(fd)
-            if r: last[node, kind] = now, dict(kind=kind, name=name, charge=r[0], charging=r[1])
-        here = {(node, d[0]) for node, d in there}
-        last = {k: v for k, v in last.items() if k in here and now - v[0] < KEEP}
-        new = os.path.join(folder, '.new')
-        with open(new, 'w') as f: json.dump([v[1] for v in last.values()], f)
-        os.chmod(new, 0o644); os.replace(new, os.path.join(folder, 'state.json'))
+            tries[k] = 0 if r else tries.get(k, 0) + 1
+            if r: last[k] = clock(), dict(kind=kind, name=name, charge=r[0], charging=r[1], off=r[0] == 0)
+            due[k] = clock() + (SOON if r and not r[0] or 0 < tries[k] < 4 else EVERY)      # one that stays silent is left in peace
+        last = {k: v for k, v in last.items() if clock() - v[0] < KEEP}
+        new = json.dumps([v[1] for v in last.values()])
+        if new != text:
+            text = new; at = os.path.join(folder, '.new')
+            with open(at, 'w') as f: f.write(new)
+            os.chmod(at, 0o644); os.replace(at, os.path.join(folder, 'state.json'))
         if '--once' in sys.argv: return
-        time.sleep(EVERY if there else 10)
+        time.sleep(SOON if there else 5)
 if __name__ == '__main__': main()
