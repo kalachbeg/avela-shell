@@ -264,6 +264,11 @@ Avela ücretsiz ve öyle kalacak. Gününü biraz güzelleştiriyorsa [bana bir 
 
 ## Teşekkürler
 
+Yalnız bir parçasını mı istiyorsun? Simgelerin ve fare imleçlerinin kendi sayfası var, Avela olmadan da çalışırlar:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): altı simge paketi
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): on iki fare imleci takımı
+
 Avela başkalarının emeği üzerinde duruyor. Bu projelerin arkasındaki herkese teşekkürler:
 
 | Proje | Ne için? |
@@ -281,6 +286,10 @@ Ayrıntılar ve lisanslar [CREDITS.md](CREDITS.md) dosyasında.
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE). Kullan, değiştir, paylaş ve açık tut.
+
+## Yıldız geçmişi
+
+<a href="https://github.com/kalachbeg/avela-shell/stargazers"><img src="docs/images/stars.svg" alt="Avela Shell yıldızlarının artışı" width="100%"></a>
 
 <p align="center">
   <sub>Sakin masaüstleri için 🥑 ile yapıldı. Beğendiysen bir ⭐ başkalarının da bulmasını sağlar.</sub>

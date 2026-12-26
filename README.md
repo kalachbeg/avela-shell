@@ -264,6 +264,11 @@ Avela is free and stays free. If it makes your day a little nicer, you can [buy 
 
 ## Credits
 
+Want only a part of it? The icons and the mouse pointers have a home of their own, and work without Avela:
+
+- [Avela Icons](https://github.com/kalachbeg/avela-icons): six packs of icons
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): twelve sets of mouse pointers
+
 Avela stands on the work of others. Thank you to everyone behind these projects:
 
 | Project | Used for |
@@ -281,6 +286,10 @@ More detail and licences are in [CREDITS.md](CREDITS.md).
 ## License
 
 [GPL-3.0-or-later](LICENSE). Use it, change it, share it, and keep it open.
+
+## Star history
+
+<a href="https://github.com/kalachbeg/avela-shell/stargazers"><img src="docs/images/stars.svg" alt="How the stars of Avela Shell grew" width="100%"></a>
 
 <p align="center">
   <sub>Made with 🥑 for calm desktops. If you like it, a ⭐ helps others find it.</sub>
