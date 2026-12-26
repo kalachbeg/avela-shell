@@ -69,9 +69,9 @@ Colours, icons, devices and the rest of the computer in one window, with a searc
 Colourful, bright, dark, glass, paper and fine line, with nearly 300 programs and games drawn for them.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.png" alt="The twelve mouse pointers: arrow, hand and the one that waits" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="The twelve mouse pointers: arrow, hand and the one that waits" width="100%"><br>
 <b>Twelve mouse pointers</b><br>
-From plain black and white to a bee, a ladybird and a rocket.
+From plain black and white to a bee, a ladybird and a rocket. They move while you wait, and the fun ones a little beside the arrow too.
 </td>
 </tr>
 </table>

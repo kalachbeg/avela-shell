@@ -69,9 +69,9 @@ Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama 
 Renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi; 300'e yakın program ve oyun bunlar için ayrı çizildi.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.png" alt="On iki fare imleci: ok, el ve bekleme imleci" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="On iki fare imleci: ok, el ve bekleme imleci" width="100%"><br>
 <b>On iki fare imleci</b><br>
-Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar.
+Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar. Beklerken hareket ederler; eğlenceli olanlar okun yanında da biraz kıpırdar.
 </td>
 </tr>
 </table>

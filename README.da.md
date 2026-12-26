@@ -69,9 +69,9 @@ Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 Farverig, lys, mørk, glas, papir og fin streg, hvor næsten 300 programmer og spil er tegnet til dem.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.png" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%"><br>
 <b>Tolv musemarkører</b><br>
-Fra enkel sort og hvid til en bi, en mariehøne og en raket.
+Fra enkel sort og hvid til en bi, en mariehøne og en raket. De bevæger sig, mens du venter, og de sjove også lidt ved siden af pilen.
 </td>
 </tr>
 </table>
