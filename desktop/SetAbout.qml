@@ -7,6 +7,7 @@ import "I18n.js" as T
 // How the computer is doing, and what is in it.
 SetPage {
     id: pg
+    readonly property string repo: "https://github.com/kalachbeg/avela-shell"
     property var list: []
     property var info: ({})
     property string mood: "calm"
@@ -66,5 +67,12 @@ SetPage {
                 }
             }
         }
+    }
+    SetCard { icon: "help-about"; title: "Avela"; sub: T.tr("Free software, open to everyone")
+        SetLine { text: T.tr("Made by"); sub: "Kalach (aka Manjaro)" }
+        SetLine { text: T.tr("Source code"); sub: pg.repo.replace("https://", "")
+            SetPill { text: T.tr("Open on GitHub"); onHit: Quickshell.execDetached(["xdg-open", pg.repo]) } }
+        SetLine { text: T.tr("Something does not work?"); sub: T.tr("Write what happened, an idea is welcome too")
+            SetPill { text: T.tr("Report a problem"); onHit: Quickshell.execDetached(["xdg-open", pg.repo + "/issues"]) } }
     }
 }
