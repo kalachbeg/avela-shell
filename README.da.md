@@ -275,7 +275,7 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | tegnet på startknappen; `system` er tegnet for din distribution |
+| <code>avela color mark system&#124;avela&#124;own</code> | tegnet på startknappen; `system` er tegnet for din distribution |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 

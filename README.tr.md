@@ -275,7 +275,7 @@ Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsa
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | simge paketi |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
+| <code>avela color mark system&#124;avela&#124;own</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
 | <code>avela color auto</code> | rengi duvar kâğıdından alır |
 | <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 

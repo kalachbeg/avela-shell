@@ -22,6 +22,8 @@ for f in "$src"/assets/wallpapers/*.jpg; do [ -e "$data/wallpapers/${f##*/}" ] |
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
 [ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" "$src/color/templates/Avela.profile" > "$data/konsole/Avela.profile"
 cp "$src/color/templates/avela-terminal" "$data/konsole/"
+# a profile from before the terminal greeting: without this line a new tab in an old window keeps the old colours
+grep -q '^Command=.' "$data/konsole/Avela.profile" || sed -i "s#^\[General\]\$#&\nCommand=$data/konsole/avela-terminal#" "$data/konsole/Avela.profile"
 # offers to explain a program for Windows when one is opened; a program you chose yourself for these files comes first
 mkdir -p "$data/applications"
 for n in exe look; do sed "s#AVELA_BIN#$src/bin/avela#" "$src/session/avela-$n.desktop" > "$data/applications/avela-$n.desktop.new" && mv "$data/applications/avela-$n.desktop.new" "$data/applications/avela-$n.desktop"; done

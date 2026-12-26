@@ -129,7 +129,7 @@ def check(d):
     return r
 def info(path):
     d, i = load(path); st = status(); p = d.pop('picture', None); r = dict(d, id=i, picture='')
-    for k, known in (('style', st['styles']), ('mark', st['marks']), ('coat', ['plain', 'icons', 'glass', 'ice', 'clear'])):
+    for k, known in (('style', st['styles']), ('mark', st['marks']), ('coat', ['icons', 'colour', 'light', 'dark', 'plain', 'glass', 'ice', 'clear'])):
         if r.get(k) not in known or r.get(k) == 'own': r.pop(k, None)
     if p:
         small = draw('jpeg:', p, '1280x1280')
