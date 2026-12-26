@@ -25,6 +25,7 @@ Singleton {
     function on(r) { return r ? Quickshell.screens.find(s => s.x === r.x && s.y === r.y) : undefined }
     // a window fills this screen, on the desktop you see; the frame for taking a picture of the screen is not one
     function filled(screen) { return list.some(w => w.filled && !/spectacle$/i.test(w.appId) && !w.minimized && w.here && on(w.area) === screen) }
+    function covered(screen) { return list.some(w => w.full && !/spectacle$/i.test(w.appId) && !w.minimized && w.here && on(w.area) === screen) }
 
     // the windows you can see in this part of a screen
     function below(screen, x, y, w, h) { const l = screen.x + x, t = screen.y + y; return cells.filter(c => c.place.width > 0 && c.place.x < l + w && c.place.x + c.place.width > l && c.place.y < t + h && c.place.y + c.place.height > t) }

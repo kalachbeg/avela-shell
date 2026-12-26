@@ -69,7 +69,8 @@ P
 }
 # the entries that open our own kinds of files, and what the two lists of them are made into
 forget_files() {
-  local m=$data/mime n
+  local m=$data/mime n c=${XDG_CACHE_HOME:-$HOME/.cache}/avela/live
+  rm -f "$c"/*.{mp4,no} "$c/lock"; rmdir "$c" "${c%/live}" 2>/dev/null || true      # the lighter copies of videos
   rm -f "$data"/applications/avela-{exe,look}.desktop "$m/packages/avela-look.xml"
   if [ -n "$(find "$data/applications" -name '*.desktop' -print -quit 2>/dev/null)" ]; then update-desktop-database -q "$data/applications" 2>/dev/null || true
   else rm -f "$data"/applications/{mimeinfo,intent}.cache; fi      # lists of nothing
