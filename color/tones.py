@@ -28,7 +28,10 @@ def nearer(x,h,C,keep,most=180):
     if C0<.045: return tone(L0,min(.03,C*.3)*(1 if L0>.3 else .8),h)
     d=off(h0,h); return tone(L0,C0*max(.25,min(1.1,C/.085)),h0-math.copysign(min(most,abs(d)*(1-keep)),d))
 
-def slots(main,names):
+def day(x):
+    """a colour of the dark templates as it is on a light ground: what lay near the ground stays near it, what stood out stands out"""
+    L,C,h=lch(x); return tone(min(.985,1.17-L) if L<.5 else max(.2,.27+(.955-L)*1.15),C,h)
+def slots(main,names,light=False):
     """colours 1 to 6 of a terminal: red and yellow keep their meaning, the others are neighbours of the main colour, far enough apart to tell them from each other; 4, the names of folders, looks like the folders"""
     _,C,h=lch(main); hf=lch(names)[2]; c=max(.055,min(.125,C)); k=max(.72,min(1.12,c/.09)); warm=35<h<95
     red,gold=(22,95) if warm else (turn(25,h,5),turn(86,h,6)); others=[]      # copper needs its place between the two
@@ -40,6 +43,7 @@ def slots(main,names):
     past=lambda x: off(x,h)*off(red,h)>0 and abs(off(x,h))>abs(off(red,h))      # rather not on the other side of red
     for _ in range(2): others.append(min((x for x in range(360) if all(abs(off(x,o))>=33 for o in others) and abs(off(x,red))>=34 and abs(off(x,gold))>=24),key=lambda x:abs(off(x,h))+20*past(x)))
     rest=sorted(others[2:],key=lambda x:abs(off(x,195))-abs(off(x,325)))
+    if light: return {'1':(.52,.15*k,red),'2':(.52,c,green),'3':(.55,.105*k,gold),'4':(.5,c*1.1,blue),'5':(.51,c,rest[1]),'6':(.53,c*.85,rest[0])}
     return {'1':(.72,.125*k,red),'2':(.8,c,green),'3':(.85,.1*k,gold),'4':(.74,c,blue),'5':(.76,c*.95,rest[1]),'6':(.86,c*.75,rest[0])}
 
 # ---- what is in a picture
@@ -69,8 +73,8 @@ def seen(src):
     return {'hues':hues[:6],'colour':round(whole/max(1,size),3),'dark':[round(d[0],1),round(d[1],3)],'bright':round(sorted(lights)[int(size*.85)],2)}
 
 # ---- a family
-def family(look,h,c,colour=1,share=1,others=(),dark=(0,0)):
-    """a main colour and one for each part: related, never the same. h and c as in seen(), colour of the whole picture, share of this hue, the other hues in it, its shadows"""
+def family(look,h,c,colour=1,share=1,others=(),dark=(0,0),light=False):
+    """a main colour and one for each part: related, never the same. h and c as in seen(), colour of the whole picture, share of this hue, the other hues in it, its shadows; light: for a light ground, the same hues deeper"""
     grey=c<.022; far={'calm':.8,'vivid':1.5}.get(look,1)
     if grey: h=255; C=.045 if look=='vivid' else .012
     else: C=min(.145,(.055+.42*c)*{'calm':.6,'vivid':1.45}.get(look,1))
@@ -88,11 +92,16 @@ def family(look,h,c,colour=1,share=1,others=(),dark=(0,0)):
         return tone(L-red*max(0,math.cos(math.radians(q-20)))**2,C*k,q)
     f=lambda L,k,q:t(L,k,q,D,.05)
     L,n,i,g=dict(natural=((.77,.69,.81,.87),1.05,.7,(.215,.3)),calm=((.80,.73,.82,.87),1,.8,(.225,.24)),vivid=((.75,.70,.76,.86),1.12,1,(.215,.34)),dark=((.70,.54,.66,.82),1,.85,(.165,.3)),two=((.78,.73,.81,.87),1,.75,(.215,.28)))[look]
+    if light:
+        L,n,i=dict(natural=((.56,.71,.76,.48),1.1,.85),calm=((.58,.74,.78,.48),1,.85),vivid=((.57,.69,.74,.48),1.15,1),dark=((.44,.55,.64,.40),1,.9),two=((.56,.70,.76,.48),1.05,.85))[look]
+        lift=.07*max(0,math.cos(math.radians(h-100)))      # a dark yellow is brown
+        return dict(accent=t(L[0]+lift,1.05,h),folders=t(L[1],n*wide,a,D),icons=t(L[2],i*wide,b,D),text=t(.27,.22,h),terminal=t(L[3],.7,second,D),surface=tone(.955,min(.02,max(.004,C*.16))*body*sc,h))
     return dict(accent=t(L[0],1,h,red=.07),folders=f(L[1],n*wide,a),icons=f(L[2],i*wide,b),text=t(.955,.14,h),terminal=f(L[3],.6,second),surface=tone(g[0],min(.036,max(.012,C*g[1])*body*sc),s))
-def of_picture(p,pick=0):
+def of_picture(p,pick=0,light=False):
     """every look for what seen() found; pick: another hue of the picture as the main one"""
     q=p['hues']; m=q[min(pick,len(q)-1)] if q else [255,0,0]
-    return {n:family(n,m[0],m[1],p['colour'],m[2],[x for x in q if x is not m],p['dark']) for n in LOOKS}
-def of_colour(x):
-    """every look for one chosen colour, which stays the main one in the first"""
-    L,C,h=lch(x); r={n:family(n,h,min(.24,max(.03,(C-.055)/.42)) if C>.022 else 0) for n in LOOKS}; r['natural']['accent']=x.lower(); return r
+    return {n:family(n,m[0],m[1],p['colour'],m[2],[x for x in q if x is not m],p['dark'],light) for n in LOOKS}
+def of_colour(x,light=False):
+    """every look for one chosen colour, which stays the main one in the first, on a light ground as dark as it has to be there"""
+    L,C,h=lch(x); r={n:family(n,h,min(.24,max(.03,(C-.055)/.42)) if C>.022 else 0,light=light) for n in LOOKS}
+    r['natural']['accent']=x.lower() if not light or L<=.62 else tone(.62,C,h); return r
