@@ -32,8 +32,11 @@ Widget {
     Component { id: thin; Column {
         readonly property size wants: Qt.size(440, 214)
         spacing: 22 * me.k
-        Digits { id: big; anchors.horizontalCenter: parent.horizontalCenter; text: me.hour + ":" + me.minute; size: 142 * me.k; weight: .05; color: me.ink
-            Text { visible: me.twelve; anchors { left: parent.right; leftMargin: 10 * me.k; bottom: parent.bottom } text: me.half; color: me.dim; font.pixelSize: 22 * me.k } }
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter; width: big.width; height: big.height
+            Digits { id: big; text: me.hour + ":" + me.minute; size: 142 * me.k; weight: .05; color: me.ink }
+            Text { visible: me.twelve; anchors { left: big.right; leftMargin: 10 * me.k; bottom: big.bottom } text: me.half; color: me.dim; font.pixelSize: 22 * me.k }
+        }
         Line { text: me.date; font.pixelSize: Math.max(12, 24 * me.k); font.weight: Font.Normal; font.letterSpacing: .4 * me.k }
     } }
 
