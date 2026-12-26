@@ -10,7 +10,7 @@ const words = {
     account: "account, password, login, user, language, region, time format, date, profile, adgangskode, kodeord, bruger, konto, sprog, dato, profil, şifre, parola, hesap, kullanıcı, dil, bölge, tarih, saat, profil",
     screen: "monitor, ekran ışığı, ışık, resolution, scale, scaling, zoom, refresh rate, hertz, skærm, opløsning, skalering, monitör, ekran, çözünürlük, ölçek, yenileme hızı",
     sound: "volume, audio, speaker, headphones, headset, mic, output, lydstyrke, højttaler, hovedtelefon, mikrofon, ses, hoparlör, kulaklık, mikrofon",
-    input: "touchpad, cursor, keyboard layout, scroll, shortcut, hotkey, keys, markør, tastatur, rulle, genvej, genvejstast, imleç, klavye, dokunmatik, kaydırma, kısayol, tuş",
+    input: "touchpad, cursor, keyboard layout, two languages, switch language, alt shift, scroll, shortcut, hotkey, keys, markør, tastatur, to sprog, skift sprog, rulle, genvej, genvejstast, imleç, klavye, iki dil, dil değiştir, dokunmatik, kaydırma, kısayol, tuş",
     printers: "print, scanner, udskriv, yazıcı, yazdır, çıktı",
     network: "wifi, wlan, internet, ethernet, lan, vpn, router, netværk, trådløst, kablosuz, internet, ağ, modem",
     bluetooth: "pair, wireless headphones, wireless mouse, parring, trådløs mus, eşleştir, kablosuz kulaklık, kablosuz fare",

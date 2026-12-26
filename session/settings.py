@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """What the settings app needs to know about the computer and KDE's settings, and the way to change them. The values live where KDE keeps them, so they are the same in Plasma.
 settings.py state | info | layouts | pictures      read, as JSON
-settings.py set KEY VALUE                           KEY: animations, speed, accel, natural, touchnatural, layout
+settings.py set KEY VALUE                           KEY: animations, speed, accel, natural, touchnatural, layout,
+                                                    layouts (all of them, the main one first, as in dk,tr(f)), layoutkey (true: Alt+Shift switches)
 settings.py screen NAME MODE SCALE                  MODE as in 1920x1080@60
 """
 import gettext, hashlib, json, os, platform, re, subprocess, sys
@@ -23,14 +24,16 @@ def keep(file, group, key, value):      # --notify: the programs that run hear o
     if r.returncode: sys.exit(r.stderr.strip() or 'not saved')
 
 def layouts():
-    """[id, name], a variant is written as in dk(mac)"""
-    try: tr = gettext.translation('xkeyboard-config').gettext
-    except OSError: tr = str
+    """[id, name, what else it may be looked for by], a variant is written as in dk(mac)"""
+    def tongue(*l):
+        try: return gettext.translation('xkeyboard-config', languages=l or None).gettext
+        except OSError: return str
+    tr, more = tongue(), [str, tongue('da'), tongue('tr')]      # who writes Turkish on a Danish desktop looks for Türkçe
     t = read('/usr/share/X11/xkb/rules/evdev.lst'); r = []
     for part, rx in (('layout', r'^  (\w+) +(.+)$'), ('variant', r'^  ([\w-]+) +(\w+): (.+)$')):
         block = re.search(rf'(?ms)^! {part}\n(.*?)(?=^!|\Z)', t)
         for m in re.findall(rx, block[1] if block else '', re.M):
-            r.append([m[0], tr(m[1])] if part == 'layout' else [f'{m[1]}({m[0]})', tr(m[2])])
+            r.append([m[0] if part == 'layout' else f'{m[1]}({m[0]})', tr(m[-1]), '|'.join(dict.fromkeys(f(m[-1]) for f in more))])
     return sorted((x for x in r if x[0] != 'custom'), key=lambda x: x[1].lower())
 
 # ---- mice and touchpads: KWin changes them at once and remembers each one in kcminputrc
@@ -64,9 +67,22 @@ def layout(v):
     a, _, b = v.rstrip(')').partition('('); now = keyboard(); new = (a, b)
     if new in now: now.remove(new)
     elif len(now) == 1: now = []      # only one: it is replaced
-    now = [new, *now][:4]
-    for k, x in ('LayoutList', ','.join(l for l, _ in now)), ('VariantList', ','.join(v for _, v in now)), ('DisplayNames', ',' * (len(now) - 1)), ('Use', 'true'): keep('kxkbrc', 'Layout', k, x)
-    subprocess.run(['busctl', '--user', 'emit', '/Layouts', 'org.kde.keyboard', 'reloadConfig'])
+    boards([new, *now][:4])
+def boards(new):
+    old = keyboard(); names = dict(zip(old, conf('kxkbrc', 'Layout', 'DisplayNames').split(',')))      # the letters somebody chose for one stay with it
+    for k, x in ('LayoutList', ','.join(l for l, _ in new)), ('VariantList', ','.join(v for _, v in new)), ('DisplayNames', ','.join(names.get(n, '') for n in new)), ('Use', 'true'): keep('kxkbrc', 'Layout', k, x)
+    if len(old) < 2 <= len(new) and not switch(): layoutkey('true')
+    else: reload()
+def reload(): subprocess.run(['busctl', '--user', 'emit', '/Layouts', 'org.kde.keyboard', 'reloadConfig'])
+def options(): return [x for x in conf('kxkbrc', 'Layout', 'Options').split(',') if x]
+def switch(): return next((x[4:] for x in options() if x.startswith('grp:')), '')      # what changes from one to the next
+def layoutkey(v):
+    if v == 'true' and switch(): return
+    rest = [x for x in options() if not x.startswith('grp:')]; keep('kxkbrc', 'Layout', 'Options', ','.join(rest + ['grp:alt_shift_toggle'] * (v == 'true'))); keep('kxkbrc', 'Layout', 'ResetOldOptions', 'true'); reload()
+def split(v):
+    """dk,tr(f) as [(dk, ''), (tr, f)]; None when one is unknown, there twice, or they are too many: KWin takes four"""
+    l = v.split(','); known = {x[0] for x in layouts()}
+    return [(a, b) for a, _, b in (x.rstrip(')').partition('(') for x in l)] if 0 < len(l) < 5 and len(set(l)) == len(l) and known.issuperset(l) else None
 
 # ---- movement: KDE's own speed of animations; 0 is off. The speed from before comes back
 SPEED = (os.environ.get('XDG_STATE_HOME') or HOME + '/.local/state') + '/avela/animation-speed'
@@ -87,6 +103,8 @@ KEYS = {
     'natural': (flag, lambda v: device(False, naturalScroll=v == 'true')),
     'touchnatural': (flag, lambda v: device(True, naturalScroll=v == 'true')),
     'layout': (lambda v: re.fullmatch(r'\w+(\([\w-]+\))?', v, re.A) and any(x[0] == v for x in layouts()), layout),
+    'layouts': (split, lambda v: boards(split(v))),
+    'layoutkey': (flag, layoutkey),
 }
 def change(key, v):
     if key not in KEYS or not KEYS[key][0](v): sys.exit('unknown key or invalid value')
@@ -117,7 +135,7 @@ def state():
     get = lambda p, *n: (props(p, 'org.kde.KWin.InputDevice', *n) if p else []) or [0.0] * len(n)
     speed, flat, natural = get(one(False), 'pointerAcceleration', 'pointerAccelerationProfileFlat', 'naturalScroll')
     return {'ready': True, 'screens': s, 'animations': factor() > 0, 'speed': speed, 'accel': not flat, 'natural': bool(natural), 'touchnatural': bool(get(one(True), 'naturalScroll')[0]), 'touchpad': bool(one(True)),
-            'layout': f'{lay}({var})' if var else lay}
+            'layout': f'{lay}({var})' if var else lay, 'layouts': ','.join(f'{a}({b})' if b else a for a, b in keyboard()), 'layoutkey': switch()}
 def info():
     cpu = re.search(r'model name\s*: (.*)', read('/proc/cpuinfo')); mem = re.search(r'MemTotal:\s+(\d+)', read('/proc/meminfo')); st = os.statvfs('/')
     name = re.search(r'(?m)^PRETTY_NAME="?(.*?)"?$', read('/etc/os-release')); up = int(float(read('/proc/uptime').split()[0]))
