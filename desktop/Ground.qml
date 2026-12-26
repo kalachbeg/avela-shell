@@ -35,8 +35,8 @@ Singleton {
     readonly property color pale: lightInk ? Theme.ink : Theme.base
     readonly property color deep: lightInk ? Theme.base : Theme.ink
     function apart(a, b) { return (Math.max(a, b) + .05) / (Math.min(a, b) + .05) }
-    // the accent as it can still be read there
-    function tint(g) { let c = Theme.accent, n = 0; const l = mat.light(g.back); while (n < .9 && apart(mat.light(c), l) < 5) { n += .1; c = mat.mix(Theme.accent, g.ink, n) } return c }
+    // a colour, the accent when none is given, as it can still be read there
+    function tint(g, from) { const a = from ?? Theme.accent; let c = a, n = 0; const l = mat.light(g.back); while (n < .9 && apart(mat.light(c), l) < 5) { n += .1; c = mat.mix(a, g.ink, n) } return c }
     function ink(g) {
         if (!g) return { ink: pale, back: deep, need: .6 }
         const p = mat.light(pale), d = mat.light(deep), up = Math.min(apart(p, g.high), apart(p, g.light) * .8), dn = Math.min(apart(d, g.low), apart(d, g.light) * .8), light = up * 1.35 >= dn      // light letters with a shadow look calmer, so they win when it is close

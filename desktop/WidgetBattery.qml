@@ -16,7 +16,7 @@ Widget {
     }
     Column {
         visible: !me.all.length; anchors.centerIn: parent; width: parent.width - 28; spacing: 8
-        Icon { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: me.size === "s" ? 48 : 34; name: "battery"; opacity: .7 }
-        Text { id: none; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: T.tr("Nothing with a battery is connected"); color: me.dim; font.pixelSize: 12 }
+        Icon { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: me.size === "s" ? 48 : 34; name: "battery" }
+        Text { id: none; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: T.tr("Nothing with a battery is connected"); color: me.dim; font.family: me.face(); font.variableAxes: me.axes(undefined, 500); font.pixelSize: 13 }
     }
 }
