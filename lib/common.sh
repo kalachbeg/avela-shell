@@ -193,7 +193,7 @@ P
   if [ -e "$state/shortcuts.json" ]; then find "$state" -mindepth 1 -maxdepth 1 ! -name shortcuts.json -exec rm -rf {} +; else rm -rf "${HOME:?}/.local/state/avela"; fi      # the keys from before could not be given back yet
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,AvelaMat-????????.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,start-dock,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
-  rm -f "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg      # those of earlier versions
+  rm -f "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg      # also when they came with an earlier version
   forget_files
   (cd "$data" && rmdir -p --ignore-fail-on-non-empty flatpak/exports/share/applications 2>/dev/null) || true      # made for programs that never came
 }

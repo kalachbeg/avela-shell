@@ -6,6 +6,9 @@ The newest is on top. Numbers follow one simple rule: the middle one goes up whe
 
 - Folders show what is in them the way real ones do: up to three pictures or films stand inside, behind the front of the folder, instead of lying on top of it.
 - Your pet, a page of its own in the settings: nine cats from orange to Scottish Fold and tuxedo, dogs, a fox, rabbits, a duck with her young, a penguin and a hedgehog live on the dock or in the top bar. Each has something to play with, from a ball of wool to an apple. They sit down, sleep more at night, and like to be stroked. A black widow or a black mamba can hang from the top bar. All of them stay at home until you let one out.
+- Eight more wallpapers with Avela's traveller, and all of them move: rain, water, mist, fireflies, leaves on the wind.
+- Every wallpaper of Avela comes in nine colours. Skin and lamplight stay as they are.
+- A new ground of the terminal shows in open windows at once, not only in new ones.
 
 ## 0.1, 26 December 2026
 
