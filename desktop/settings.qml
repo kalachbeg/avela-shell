@@ -29,6 +29,7 @@ ShellRoot {
         ["power", "preferences-system-power-management", T.tr("Power and sleep"), T.tr("When you are away, and what starts by itself"), "SetPower.qml"],
         ["doctor", "help-browser", T.tr("What is wrong?"), T.tr("Finds out why something does not work"), "SetDoctor.qml", T.tr("Computer")],
         ["about", "hwinfo", T.tr("System"), T.tr("How the computer is doing and what is in it"), "SetAbout.qml"],
+        ["updates", "system-software-update", T.tr("Updates"), T.tr("New versions of your programs and your system, and the way back"), "SetUpdates.qml"],
         ["backup", "preferences-system-backup", T.tr("Backup"), T.tr("A second copy of your files on another disk"), "SetBackup.qml"],
         ["ready", "emblem-checked", T.tr("Ready to use"), T.tr("Whether anything important is missing"), "SetReady.qml"]]
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
@@ -45,7 +46,7 @@ ShellRoot {
         ...["Browser", "Mail", "Files", "Terminal", "Text editor", "Pictures", "Music", "Video", "PDF"].map(t => [T.tr(t), "programs"]), ...["Picture", "Name", "Password", "Language and formats"].map(t => [T.tr(t), "account"]), ["VPN", "network"],
         ...["Lock the screen", "Turn the screen off", "Go to sleep", "When you are away", "Speed and power use", "Battery", "Start by themselves"].map(t => [T.tr(t), "power"]),
         ...["Remove programs", "Left behind"].map(t => [T.tr(t), "software"]), ...["Graphics driver", "Films and music", "Games from Steam", "Emoji", "Asian fonts", "Flathub"].map(t => [T.tr(t), "ready"]),
-        ...["Where the backup goes", "What stays out", "Older backups", "Older versions of a file", "Remind me", "Start when the disk is plugged in", "Remove old backups"].map(t => [T.tr(t), "backup"])]
+        ...["Where the backup goes", "What stays out", "Older backups", "Older versions of a file", "Remind me", "Start when the disk is plugged in", "Remove old backups"].map(t => [T.tr(t), "backup"]), ...["Go back", "Look for updates by itself"].map(t => [T.tr(t), "updates"])]
     property string want: (Quickshell.env("AVELA_PAGE") ?? "").split("/").slice(1).join("/")      // software/ID opens that program
     property int page: Math.max(0, pages.findIndex(p => p[0] === (Quickshell.env("AVELA_PAGE") ?? "").split("/")[0]))
     function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }      // Turkish i
@@ -81,7 +82,7 @@ ShellRoot {
         function page(): string { return root.pages[root.page][0] }
         // where a control stands in the window, by its English name, for tests: "x y width height"
         function where(name: string): string {
-            const is = [name, name.split(/(, |: | \(?\d+[%)]?$)/).map(T.tr).join("")]
+            const is = [name, T.tr(name), name.split(/(, |: | \(?\d+[%)]?$)/).map(T.tr).join("")]
             const hit = [place.item, side].reduce((h, i) => h ?? root.seek(i, c => c.activeFocusOnTab && is.includes(c.Accessible.name)) ?? root.seek(i, c => is.includes(c.Accessible.name) || is.includes(c.text)), null)
             if (!hit) return ""
             let p = hit; while (p && p !== place.item) p = p.parent

@@ -22,6 +22,7 @@ Singleton {
     property alias surface: store.surface
     property alias clear: store.clear
     property alias grain: store.grain
+    property alias updates: store.updates
     property bool ready: false      // the file was read, or there is none yet
     function set(key, value) { if (key === "night" || key === "warmth") Night.set(key, value); else { store[key] = value; file.writeAdapter() } }
     FileView {
@@ -40,6 +41,7 @@ Singleton {
             property bool quiet: false           // do not disturb
             property bool icons: true            // files on the desktop
             property bool welcomed: false        // the welcome was shown
+            property string updates: ""          // on: look for them by itself, off; empty: not asked yet
             property string me: ""               // when your name or picture last changed: time to look again
             property string wallpaper: ""        // a picture file; empty: the one from before
             property string surface: "glass"     // glass, noisy, plain

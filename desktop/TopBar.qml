@@ -78,6 +78,7 @@ PanelWindow {
             FocusRing { anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen) }
             Load { anchors.verticalCenter: parent.verticalCenter }
             ChargeSigns { anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen) }
+            UpdateSign { anchors.verticalCenter: parent.verticalCenter }
             Row {
                 anchors.verticalCenter: parent.verticalCenter; spacing: 9; visible: tray.count > 0
                 Repeater {
