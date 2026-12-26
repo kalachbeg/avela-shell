@@ -30,9 +30,9 @@ SetCard {
         SetLine {
             id: one; required property var modelData
             icon: modelData.icon; text: modelData.name || modelData.title
-            sub: [modelData.name ? modelData.title : "", modelData.off ? T.tr("Connected, but switched off") : modelData.charging ? T.tr("Charging") : ""].filter(x => x).join(" · ")
+            sub: [modelData.name ? modelData.title : "", modelData.off ? T.tr("Connected, but switched off") : modelData.charging ? T.tr("Charging") : modelData.guess ? T.tr("Measuring") : ""].filter(x => x).join(" · ")
             Icon { visible: !one.modelData.off; implicitSize: 22; name: one.modelData.level }
-            Text { visible: !one.modelData.off; text: one.modelData.charge + "%"; color: one.modelData.charge <= 15 && !one.modelData.charging ? Theme.bad : Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+            Text { visible: !one.modelData.off; text: one.modelData.guess ? "" : one.modelData.text; color: one.modelData.charge <= 15 && !one.modelData.charging ? Theme.bad : Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
         }
     }
     Text { visible: Charge.every.length === 0 && (card.part === "yes" || card.part === "old"); Layout.fillWidth: true; wrapMode: Text.Wrap; text: T.tr("Nothing with a battery of its own is connected right now."); color: Theme.dim; font.pixelSize: 13 }

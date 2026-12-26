@@ -12,13 +12,13 @@ GridLayout {
             required property var modelData
             readonly property bool empty: modelData.charge <= 15 && !modelData.charging
             Layout.fillWidth: true; Layout.preferredHeight: 50; radius: 16; color: Qt.alpha(Theme.ink, .12)
-            Accessible.role: Accessible.StaticText; Accessible.name: modelData.title + " " + modelData.charge + "%"
+            Accessible.role: Accessible.StaticText; Accessible.name: modelData.title + " " + modelData.text
             Icon { id: ic; x: 12; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; name: one.modelData.icon }
             Column {
                 anchors { left: ic.right; leftMargin: 9; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 Row {
                     spacing: 3
-                    Text { text: one.modelData.charge + "%"; color: one.empty ? Theme.bad : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+                    Text { text: one.modelData.text; color: one.empty ? Theme.bad : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
                     Icon { anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: one.modelData.level }
                 }
                 Text { width: parent.width; text: one.modelData.title; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }

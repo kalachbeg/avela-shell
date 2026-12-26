@@ -12,7 +12,7 @@ Widget {
     function hit() { if (!sample) Ui.toggle("control", screen) }
     WidgetNumbers {
         id: numbers; of: me; visible: me.all.length > 0
-        values: me.all.map(d => ({ name: d.title, note: d.name, icon: d.icon, value: d.charge, text: d.charge + "%", charging: d.charging, hot: d.charge <= 15 && !d.charging }))
+        values: me.all.map(d => ({ name: d.title, note: d.name, icon: d.icon, value: d.charge, text: d.text ?? d.charge + "%", charging: d.charging, hot: d.charge <= 15 && !d.charging }))
     }
     Column {
         visible: !me.all.length; anchors.centerIn: parent; width: parent.width - 28; spacing: 8

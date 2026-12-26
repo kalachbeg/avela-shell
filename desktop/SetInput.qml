@@ -27,5 +27,6 @@ SetPage {
                 return t ? keys.layouts.filter(l => keys.fold(l[1] + " " + l[0]).includes(t)).sort((a, b) => rank(a) - rank(b)) : keys.layouts.filter(l => !l[0].includes("(") || l[0] === SetKde.s.layout) }
             delegate: SetRow { required property var modelData; width: ListView.view.width; text: modelData[1]; on: SetKde.s.layout === modelData[0]; onHit: SetKde.set("layout", modelData[0]) }
         }
+        SetShortcuts {}
         SetField { Layout.fillWidth: true; icon: "input-keyboard-symbolic"; hint: T.tr("Try the keyboard here") } }
 }

@@ -39,6 +39,7 @@ ColumnLayout {
         SetScroll { parent: list; view: list }
     }
     Item { visible: f.open === ""; Layout.fillHeight: true }
+    SetShortcuts { visible: f.open === ""; icon: "preferences-desktop-keyboard" }
     SetLine {
         visible: f.open === "" && f.tongue.languages.length > 1; icon: "preferences-desktop-locale"; text: T.tr("Language"); sub: T.tr("Counts from the next time you log in")
         SetPill { text: f.tongue.languages.find(l => l[0] === (f.tongue.language || f.tongue.now))?.[1] ?? T.tr("Change"); Accessible.name: T.tr("Language") + ": " + text; onHit: f.open = "language" }

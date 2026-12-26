@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """How full are the mouse, keyboard and headset that talk to their own USB receiver? Linux does not tell, so this asks the receivers it knows, and only for that.
 Runs as a service (root, because of /dev/hidraw*), started when such a receiver is there, ends when it is gone. Everyone may read the answer:
-/run/avela-charge/state.json   [{"kind": "mouse" | "keyboard" | "headset", "name", "charge": 0-100, "charging": bool, "off": bool}]
+/run/avela-charge/state.json   [{"kind": "mouse" | "keyboard" | "headset", "name", "charge": 0-100, "charging": bool, "off": bool, "guess": bool}]
                                off: the receiver is there, but the device is switched off
 The questions are fixed below and none of them changes a setting. How they look was learnt from G-Helper and OpenLinkHub."""
 import glob, json, os, select, sys, time
@@ -39,7 +39,23 @@ def corsair(fd):
     a = get(0x0f); full = percent((a[3] | a[4] << 8) // 10) if a else None
     if not full: return None
     b = get(0x10)
+    if b and b[3] == 3: return 100, True, True      # it says itself that it is full
     return full, bool(b) and b[3] == 1
+
+# These tell too much while they hang on the cable, up to ten points within a minute, and for some minutes after it: their number counts only once it has come to rest.
+EAGER = {'Corsair K65 Plus'}
+CALM, LONGEST = 180, 1200
+class Rest:
+    """whether the number of an eager one can be believed"""
+    def __init__(self): self.off = self.since = None; self.value = 0
+    def guess(self, charge, charging, sure=False):
+        now = clock()
+        if sure: self.off = None; return False
+        if charging: self.off, self.since, self.value = now, now, charge; return True
+        if self.off is None: return False
+        if charge != self.value: self.since, self.value = now, charge
+        if now - self.since < CALM and now - self.off < LONGEST: return True
+        self.off = None; return False
 
 # maker, product, interface: what it is, its name, how to ask
 KNOWN = {(0x0b05, 0x1b84, 3): [('headset', 'ROG Pelta', asus_headset)],
@@ -84,7 +100,7 @@ class Ears:
         return told
 
 def main():
-    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, asked, none, text, ears = {}, {}, {}, {}, 0, None, Ears()
+    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, asked, rests, none, text, ears = {}, {}, {}, {}, {}, 0, None, Ears()
     while none < 6:
         there = {(node, d[0]): d for node, d in receivers()}; none = 0 if there else none + 1; ears.find()
         for d in (last, due, tries, asked):
@@ -98,10 +114,11 @@ def main():
             asked[k] = clock(); gone = bool(r) and not r[0]
             tries[k] = 0 if r and not gone else tries.get(k, 0) + 1
             if gone and tries[k] == 1 and k in last: due[k] = clock() + REST; continue      # a hole in the radio is not the switch: asked once more
-            if r: last[k] = clock(), dict(kind=kind, name=name, charge=r[0], charging=r[1], off=r[0] == 0)
+            guess = bool(r) and not gone and name in EAGER and rests.setdefault(k, Rest()).guess(*r)
+            if r: last[k] = clock(), dict(kind=kind, name=name, charge=r[0], charging=r[1], off=r[0] == 0, guess=guess)
             own = kind in ears.kinds()
             if r and (r[1] or kind == 'headset'): pause = QUICK
-            elif r: pause = EVERY
+            elif r: pause = 30 if guess else EVERY
             else: pause = SELDOM if own and tries[k] > 3 else SOON
             due[k] = clock() + pause
         last = {k: v for k, v in last.items() if clock() - v[0] < KEEP}
