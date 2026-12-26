@@ -18,8 +18,10 @@ FILES = ['.config/' + n for n in '''kdeglobals kwinrc kwinrulesrc plasmarc plasm
   kdedefaults/kdeglobals kdedefaults/kwinrc kdedefaults/plasmarc kdedefaults/kcminputrc kdedefaults/ksplashrc kdedefaults/kscreenlockerrc kdedefaults/package'''.split()] + [PANELS] + [
   f'.config/gtk-{v}.0/{n}' for v in (3, 4) for n in ('settings.ini', 'gtk.css', 'gtk-dark.css', 'colors.css', 'window_decorations.css', 'avela.css', 'noctalia.css')] + [
   '.gtkrc-2.0', '.icons/default/index.theme', '.local/bin/avela', '.local/state/kglobalshortcutsstaterc', '.config/autostart/*.desktop', '.local/share/konsole/*', '.local/share/color-schemes/*.colors',
-  '.config/avelarc', '.config/avela-*.json', '.config/avela/**']      # and what was set up in Avela, for its updates
+  '.config/avelarc', '.config/avela-*.json', '.config/avela/**',      # and what was set up in Avela, for its updates
+  '.local/state/avela/motion.tsv', '.local/state/avela/glass.tsv']      # what kwinrc said before the shell that runs now, else its copy could not be put right
 OWN = r'\.config/(avelarc$|avela-[^/]*\.json$|avela/)|\.local/bin/avela$'
+OURS = OWN + r'|\.local/share/(avela/|konsole/(Avela\.profile|AvelaMat\.colorscheme|avela-terminal)$|color-schemes/AvelaMat2?\.colors$)|\.local/state/avela/'      # not of the old desktop, also when that was copied beside a switched off Avela
 LISTS = {'packages.txt': (['pacman', '-Q'], ['dpkg-query', '-W'], ['rpm', '-qa']), 'packages-chosen.txt': (['pacman', '-Qqe'], ['apt-mark', 'showmanual']), 'packages-aur.txt': (['pacman', '-Qqm'],),
          'flatpaks.txt': (['flatpak', 'list', '--app', '--columns=application,version,origin'],), 'services.txt': (['systemctl', 'list-unit-files', '--state=enabled', '--no-legend', '--plain'],),
          'services-own.txt': (['systemctl', '--user', 'list-unit-files', '--state=enabled', '--no-legend', '--plain'],), 'gtk-settings.txt': (['dconf', 'dump', GTK],)}
@@ -109,7 +111,7 @@ def save(reason):
         with open(os.path.realpath(__file__), 'rb') as o: write(part + '/bring-back', o.read(), 0o700)
         source = HERE if os.path.isfile(HERE + '/uninstall.sh') else ''
         write(part + '/READ-ME.txt', note(f'{PLACE}/{name}', name, reason, fresh, source, len([1 for _, b in found.values() if b is not None])).encode())
-        write(part + '/list.json', json.dumps({'why': reason, 'before': fresh, 'from': source, 'files': entries, 'lists': sums}, indent=1).encode())
+        write(part + '/list.json', json.dumps({'why': reason, 'before': fresh, 'off': off(), 'from': source, 'desktop': re.sub(r'[^\w :.-]', '', os.environ.get('XDG_CURRENT_DESKTOP', ''))[:40], 'files': entries, 'lists': sums}, indent=1).encode())
         os.rename(part, f'{PLACE}/{name}'); part = ''
     except OSError as e:
         if part and re.fullmatch(re.escape(PLACE) + r'/\.' + NAME + r'\.part', part): shutil.rmtree(part, ignore_errors=True)      # half a copy is none
@@ -139,7 +141,7 @@ def note(folder, name, reason, fresh, source, n):
 def other(e, p):
     try: return not same(e, state(p)[0])
     except OSError: return True
-def differs(d): return [p for p, e in d['files'].items() if e['kind'] != 'other' and other(e, p)]
+def differs(d): return [p for p, e in d['files'].items() if e['kind'] != 'other' and not (d.get('off') and re.match(OURS, p)) and other(e, p)]
 def gtk(folder):
     """the settings of GTK programs, which are not in a file that can be copied: what was there, when it is something else now"""
     if not os.path.isfile(folder + '/lists/gtk-settings.txt') or not shutil.which('dconf'): return None

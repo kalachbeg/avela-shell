@@ -312,6 +312,15 @@ Hiçbir şey kaldırılmaz, elle düzenlediğin hiçbir şey sorulmadan değişt
 ~/Avela-backup/2026-12-26_15-04-05/bring-back     # ayarların o kopyadaki hâline döner; Avela olmadan da çalışır
 ```
 
+### Eski masaüstüne dönmek
+
+Ayarlarda bunun için iki düğme var, **Sistem** sayfasında:
+
+- **Eski masaüstüme dön.** Tema, renkler, simgeler, imleçler, paneller, duvar kâğıdı, terminal ve kilit ekranı eski hâline döner. Avela kurulu kalır. Başlat menüsündeki "Avela" ya da terminalde `avela on`, onu ayarlarınla geri getirir.
+- **Eski masaüstüme dön, Avela'yı kaldır.** Aynısı, ardından Avela bilgisayardan kaldırılır. İki kez sorar, sistemde parçaları varsa parolanı bir kez ister. Avela ile gelen programlar, sen işaretlemedikçe kalır.
+
+Oturumun açık kalır, programların kapanmaz. O ana kadarki hâlin önce kopyalanır. Tam ortasında elektrik giderse, sonraki girişte kaldığı yerden sürer.
+
 **Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
 
 ```sh

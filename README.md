@@ -312,6 +312,15 @@ Nothing is uninstalled, and nothing you edited by hand is replaced without askin
 ~/Avela-backup/2026-12-26_15-04-05/bring-back     # puts your settings back as they were in that copy; works without Avela
 ```
 
+### Back to your old desktop
+
+The settings have two buttons for it, on the page **System**:
+
+- **Back to my old desktop.** Theme, colours, icons, pointers, panels, wallpaper, terminal and lock screen become as they were. Avela stays installed. "Avela" in the start menu, or `avela on` in a terminal, brings it back with your settings.
+- **Back to my old desktop, without Avela.** The same, and then Avela is taken off the computer. It asks twice, and for your password once if it has parts in the system. Programs that came with Avela stay, unless you tick them.
+
+You stay logged in and your programs stay open. What you had until then is copied first. If the power goes in the middle, it goes on at the next login.
+
 To **update**, run the install command again. To **remove** Avela:
 
 ```sh

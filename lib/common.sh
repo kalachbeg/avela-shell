@@ -12,7 +12,7 @@ by_root() {
   "${root[@]}" rm -r -- "${d:?}"; trap - INT TERM; [ -z "$broken" ] || exit 130
   return $r
 }
-everything="assets bin color desktop icons lib lockscreen session shell terminal"
+everything="assets bin color desktop icons lib lockscreen session shell terminal uninstall.sh"
 
 # before the first change: a copy of all that may be changed (lib/before.py). Whoever calls this goes no further when it fails.   save_first install|update|remove
 save_first() {
@@ -136,7 +136,7 @@ forget_new() {
 }
 # takes away what session/prepare and the colour engine gave this user, when Avela on Plasma is not installed
 drop_look() {
-  local f scheme kde=$HOME/.config/kdeglobals
+  local f scheme kde=$HOME/.config/kdeglobals saved=$saved; [ ! -e "$state/off" ] || saved=/dev/null      # the old look is back already (lib/old.sh)
   if grep -qs $'^kdeglobals\tGeneral\tColorScheme\t$' "$saved" && [ -e "$kde" ]; then      # nobody had chosen colours
     python3 -I - "$kde" <<'P'
 import re,sys,os
@@ -175,7 +175,7 @@ forget_names() {
 forget_files() {
   local m=$data/mime n c=${XDG_CACHE_HOME:-$HOME/.cache}/avela/live
   rm -f "$c"/*.{mp4,no} "$c/lock"; rmdir "$c" "${c%/live}" 2>/dev/null || true      # the lighter copies of videos
-  rm -f "$data"/applications/avela-{exe,look}.desktop "$m/packages/avela-look.xml"
+  rm -f "$data"/applications/avela-{exe,look,on}.desktop "$m/packages/avela-look.xml"
   if [ -n "$(find "$data/applications" -name '*.desktop' -print -quit 2>/dev/null)" ]; then update-desktop-database -q "$data/applications" 2>/dev/null || true
   else rm -f "$data"/applications/{mimeinfo,intent}.cache; fi      # lists of nothing
   [ -d "$m" ] || return 0

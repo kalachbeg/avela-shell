@@ -26,6 +26,8 @@ files() {
 }
 # does a program run from this folder?
 in_use() { cat /proc/[0-9]*/environ 2>/dev/null | tr '\0' '\n' | grep -qE "^AVELA_DIR=($1|$2)$"; }
+# does it draw a desktop? The programs that were opened in it go on without it
+draws() { cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n' | grep -qE "^($1|$2)/(desktop/[A-Za-z]+\.qml|session/avela-session)$"; }
 ours() { grep -qsE "^(Exec=$to/|X-Avela=installed)" "$R$entry"; }
 session() {
   if [ -e "$R$entry" ] && ! ours && [ "${1:-}" = --replace-session ]; then mkdir -p "$R$kept"; mv "$R$entry" "$R$kept/avela.desktop"; fi
@@ -59,7 +61,7 @@ left() {
 }
 idle() {
   local d; for d in "$R$to-versions"/*; do
-    if [ -d "$d" ] && in_use "$d" "$to"; then echo "Avela is running. Log out of it first (or: avela shell off), then remove it." >&2; return 1; fi
+    if [ -d "$d" ] && draws "$d" "$to"; then echo "Avela is running. Log out of it first (or: avela shell off), then remove it." >&2; return 1; fi
   done
 }
 remove() {

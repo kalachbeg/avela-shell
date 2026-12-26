@@ -171,6 +171,9 @@ Window {
 
     Component { id: about; Page {
         Card { Repeater { model: win.s.info; RowLayout { id: ir; required property var modelData; visible: modelData[1] !== ""; Layout.fillWidth: true; Text { text: T.tr(ir.modelData[0]); color: win.dim; font.pixelSize: 13; Layout.preferredWidth: 130 } Text { text: ir.modelData[1]; color: win.fg; font.pixelSize: 13; Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText } } } }
+        Card { title: T.tr("Your desktop from before")
+            Line { text: T.tr("Back to my old desktop"); sub: T.tr("Avela stays and is one click away. It tells you first what will happen"); Pill { text: T.tr("Go back"); onHit: win.run(win.share + "avela/way-back/lib/old.sh window back") } }
+            Line { text: T.tr("Back to my old desktop, without Avela"); sub: T.tr("Avela is taken off the computer. It asks twice"); Pill { text: T.tr("Remove Avela"); onHit: win.run(win.share + "avela/way-back/lib/old.sh window away") } } }
         Flow { Layout.fillWidth: true; spacing: 8; Pill { text: T.tr("Check for updates"); onHit: win.launch("plasma-discover --mode update") } More { text: T.tr("Default applications"); to: "kcm_componentchooser" } More { text: T.tr("Date and time"); to: "kcm_clock" } More { text: T.tr("Language"); to: "kcm_regionandlang" } } } }
 
     Component { id: all; Page {

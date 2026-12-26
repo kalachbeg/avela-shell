@@ -1,6 +1,7 @@
 #!/bin/bash
 # avela status | avela bar full|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings | avela shell on|off|status
 # avela look save FILE | open FILE | back
+# avela on      after "Back to my old desktop"
 # avela color auto [n] | palette [hex] | custom [hex] | status
 # avela pet [NAME] [say "TEXT"] | --watch | list | tip | help
 D=~/.local/share/avela/shell; C=~/.config/avelarc
@@ -33,6 +34,7 @@ case "$1 $2" in
 "weather snow"|"weather rain") once; put Weather "$2"; systemctl --user enable avela-weather.service 2>/dev/null; systemctl --user restart avela-weather.service ;;
 "weather run") w=$(get Weather snow); exec /usr/bin/qml6 $D/Weather.qml -- "$w" ;;
 "status ") printf '{"bar":"%s","dock":"%s","weather":"%s","night":"%s"}\n' "$(get Bar full)" "$(get Dock always)" "$(get Weather off)" "$(kreadconfig6 --file kwinrc --group NightColor --key Active --default false)" ;;
+"on "|"shell on") o=$(dirname "$(dirname "$(readlink -f "$0")")")/lib/old.sh; [ -x "$o" ] || o=~/.local/share/avela/way-back/lib/old.sh; if [ "$1" = on ] || [ -e ~/.local/state/avela/off ]; then exec "$o" on; fi ;;&
 "shell "*) s=$(dirname "$(dirname "$(readlink -f "$0")")")/session/shell.sh; [ -x "$s" ] || s=/usr/share/avela/session/shell.sh; [ -x "$s" ] || { echo "This copy of Avela has no shell of its own." >&2; exit 1; }; exec "$s" "${@:2}" ;;
 "all ") exec python3 -I $D/settings.py ;;
 "set "*) exec python3 -I $D/settings.py "$2" "$3" ;;

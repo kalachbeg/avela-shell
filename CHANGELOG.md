@@ -14,6 +14,8 @@ The first numbered version. It is being tried on the branch `standalone`.
 - A new logo.
 - "What is wrong?" looks after sound, internet and speed, and says in plain words what to do.
 - Updates, removing programs, backups and help with programs for Windows in the settings.
+- An installer that asks step by step in the terminal, in English, Danish and Turkish. It sees what you have made your own, asks what may change, and copies all of it to `~/Avela-backup` first.
+- "Back to my old desktop" in the settings: one click brings back how it was, with Avela kept or removed.
 - Batteries of mouse, keyboard and headset in the bar.
 
 **Repaired**

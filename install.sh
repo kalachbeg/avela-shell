@@ -63,8 +63,11 @@ fi
 # ---- files
 say "Copying Avela"
 note_new; mkdir -p "$app" "$state" "$HOME/.local/bin" "$HOME/.config/systemd/user" "$data"/{applications,konsole,color-schemes,wallpapers} "$data/icons/hicolor/scalable/apps"
-rm -rf "${app:?}/bin" "${app:?}/shell" "${app:?}/color" "${app:?}/terminal"      # no leftovers from older versions; icons keeps your toned logos
+rm -rf "${app:?}/bin" "${app:?}/shell" "${app:?}/color" "${app:?}/terminal" "${app:?}/way-back"      # no leftovers from older versions; icons keeps your toned logos
 for d in bin shell color icons terminal; do mkdir -p "$app/$d"; cp -r "$d/." "$app/$d/"; done
+# all that the way back needs (lib/old.sh), so that the settings have it also when the folder you installed from is gone
+mkdir -p "$app/way-back/assets/wallpapers"; cp -r uninstall.sh lib session bin color desktop shell terminal "$app/way-back/"
+for w in assets/wallpapers/*.jpg; do : > "$app/way-back/$w"; done      # only their names are asked for
 ln -sfn "$app/bin/avela" "$HOME/.local/bin/avela"
 for w in widgets/*/; do
   n=$(basename "$w"); t=$data/plasma/plasmoids/$n
@@ -90,6 +93,7 @@ AVELA_NO_APPLY=1 python3 "$app/icons/build.py"
 "$app/color/avela-pointer" paint 2>/dev/null || note "The mouse pointers could not be drawn: rsvg-convert is missing."
 cp -L "$data/icons/Avela/Brand/scalable/avela-settings.svg" "$data/icons/hicolor/scalable/apps/"      # also there with another icon theme
 kbuildsycoca6 >/dev/null 2>&1 || true
+[ ! -e "$state/off" ] || apply=0      # the old desktop is back (lib/old.sh); "avela on" switches the new version on
 [ $apply = 1 ] || { say "Files are in place. Nothing was switched on."; exit 0; }
 
 # ---- look

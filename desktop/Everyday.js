@@ -17,7 +17,7 @@ const words = {
     phone: "android, iphone, mobile, mobil, telefon, cep telefonu",
     power: "battery, charge, charging, sleep, hibernate, startup, autostart, screen off, power saving, batteri, oplad, opstart, dvale, slumre, strøm, pil, şarj, başlangıç, otomatik başlat, uyku, güç, enerji",
     doctor: "problem, error, fix, repair, troubleshoot, not working, clock is wrong, fejl, reparer, virker ikke, hjælp, sorun, hata, onar, çalışmıyor, yardım, saat yanlış",
-    about: "storage, disk space, free space, memory, ram, version, computer name, specs, task manager, lager, lagerplads, ledig plads, hukommelse, version, depolama, boş alan, bellek, sürüm, bilgisayar adı",
+    about: "storage, disk space, free space, memory, ram, version, computer name, specs, task manager, lager, lagerplads, ledig plads, hukommelse, version, depolama, boş alan, bellek, sürüm, bilgisayar adı, old desktop, undo, uninstall avela, reset, gammelt skrivebord, fortryd, afinstaller avela, nulstil, eski masaüstü, geri al, avelayı kaldır, sıfırla",
     updates: "update, upgrade, restore, snapshot, opdater, opdatering, gendan, güncelle, güncelleme, geri yükle, eski haline",
     backup: "back up, copy, sikkerhedskopi, sikkerhedskopiering, kopi, yedek, yedekle, kopya",
     ready: "driver, codec, nvidia, graphics card, emoji, driver, grafikkort, sürücü, ekran kartı, kodek"

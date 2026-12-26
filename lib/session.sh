@@ -13,7 +13,8 @@ to=/usr/share/avela conf=$HOME/.config
 
 if [ "$what" = off ]; then
   stays=; save_first remove || note "It goes on without a copy: removing Avela needs no room."
-  if "${root[@]}" true; then by_root session session/system.sh remove
+  if [ -z "$(session/system.sh left)" ]; then :      # lib/old.sh has done it, or somebody else
+  elif "${root[@]}" true; then by_root session session/system.sh remove
   else      # nobody who may do that
     session/system.sh idle || exit 1
     stays=$(session/system.sh left)
@@ -69,7 +70,7 @@ say "Copying Avela to $to"
 by_root "$everything" session/system.sh session $replace
 say "Drawing the icons"
 "$R$to/session/prepare" || note "Not everything could be drawn, see $state/prepare.log. Avela tries again at the login."
-[ -z "$keep" ] || take_look
+[ -z "$keep" ] || [ -e "$state/off" ] || take_look
 mkdir -p "$HOME/.local/bin"; [ -e "$HOME/.local/bin/avela" ] || ln -sfn $to/bin/avela "$HOME/.local/bin/avela"
 say "Avela is ready."
 if [ -n "$R" ] || [ -e /etc/systemd/system/display-manager.service ]; then note "Log out and choose \"Avela\" on the login screen. Plasma stays there as it was."

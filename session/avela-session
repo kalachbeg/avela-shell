@@ -28,6 +28,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
 fi
 
 unset QT_QPA_PLATFORM; export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
+if [ -e "$HOME/.local/state/avela/off" ]; then unset AVELA_DIR; exec /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland; fi      # switched off in the settings: Plasma as it was, until "Avela" in the start menu switches it on
 "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
 # from here on it is a Plasma login like any other; the units see from the note that Avela draws it
 if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --default true)" = true ] && "$AVELA_DIR/session/shell.sh" units; then

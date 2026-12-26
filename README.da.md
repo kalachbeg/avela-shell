@@ -312,6 +312,15 @@ Intet bliver afinstalleret, og intet, du har rettet i hånden, bliver erstattet 
 ~/Avela-backup/2026-12-26_15-04-05/bring-back     # dine indstillinger, som de var i den kopi; virker uden Avela
 ```
 
+### Tilbage til dit gamle skrivebord
+
+Indstillingerne har to knapper til det på siden **System**:
+
+- **Tilbage til mit gamle skrivebord.** Tema, farver, ikoner, musemarkører, paneler, baggrund, terminal og låseskærm bliver, som de var. Avela bliver på computeren. "Avela" i startmenuen, eller `avela on` i en terminal, henter den tilbage med dine indstillinger.
+- **Tilbage til mit gamle skrivebord, uden Avela.** Det samme, og derefter fjernes Avela fra computeren. Den spørger to gange og beder om din adgangskode én gang, hvis den har dele i systemet. Programmer, der kom med Avela, bliver, medmindre du vælger dem.
+
+Du forbliver logget ind, og dine programmer forbliver åbne. Det, du havde indtil da, bliver kopieret først. Går strømmen midt i det hele, fortsætter det ved næste login.
+
 Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Avela:
 
 ```sh
