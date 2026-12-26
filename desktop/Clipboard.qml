@@ -33,7 +33,8 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Surface {
-        id: board
+        id: board; blurred: pop.still; behind: Behind.at(win.screen, x, y, width, height)
+        Behavior on color { Tint {} }
         anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(52, Math.round((parent.height - height) / 2)); width: 480; height: Math.min(560, parent.height - 140)
         opacity: pop.fade; transform: Scale { origin { x: board.width / 2; y: board.height / 2 } xScale: pop.size; yScale: pop.size }
         MouseArea { anchors.fill: parent }

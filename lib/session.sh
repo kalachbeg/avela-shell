@@ -23,7 +23,7 @@ if [ "$what" = off ]; then
     fi
   fi
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
-  session/motion.sh off || true
+  session/motion.sh off || true; session/glass.sh off || true
   # a shell that was kept for every login
   for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf avela-color.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
   for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d avela-color.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
