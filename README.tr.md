@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, KDE Plasma için sakin bir masaüstü katmanı" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Basit ve güzel bir Linux." width="100%">
 </p>
 
 <p align="center">
@@ -29,7 +26,6 @@
 <p align="center">
   <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Renkler&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
@@ -119,22 +115,6 @@ cd avela-shell
 
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
-<a id="colours"></a>
-
-## Her şey tek renkte
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Aynı masaüstü dört renk arasında değişiyor" width="100%">
-</p>
-
-Kontrol panelinden bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
-btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
-Varsayılan renk tabii ki avokado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
-</p>
-
 <a id="commands"></a>
 
 ## Komutlar
@@ -179,24 +159,29 @@ Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi
 > Bu bölüm **deneme aşamasında**. Yukarıdaki kurulum komutu bunu kurmaz ve gerçek ekranlarda henüz çok az kullanıldı. Günlük masaüstün Plasma olarak kalsın.
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="Başlat ekranı masaüstünün üstünde açılıp kapanıyor" width="100%">
+  <img src="docs/images/tour.webp" alt="Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor" width="100%">
 </p>
 
 <table>
 <tr>
 <td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Grafikler, sıcaklıklar ve programlarla çubuktaki menü" width="100%"><br>
+<b>Logonun altındaki menü</b><br>
+Çubuktaki logoya tıkla: bilgisayarın durumu, grafikler, sıcaklıklar ve programlar.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Hava durumu, notlar ve bildirimlerle takvim" width="100%"><br>
 <b>Takvim</b><br>
 Saate tıkla: hava durumu, planların, notların ve bildirimler.
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Avela oturumunun launchpad ekranı" width="100%"><br>
 <b>Launchpad</b><br>
 Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
+<td width="50%" valign="top">
 <img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
 <b>Ayarlar</b><br>
 Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.

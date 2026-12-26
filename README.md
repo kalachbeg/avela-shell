@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, a calm desktop layer for KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Linux, made simple and beautiful." width="100%">
 </p>
 
 <p align="center">
@@ -29,7 +26,6 @@
 <p align="center">
   <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Colours&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
@@ -119,22 +115,6 @@ cd avela-shell
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
-<a id="colours"></a>
-
-## One colour for everything
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="The same desktop changing between four colours" width="100%">
-</p>
-
-Pick a colour in the control panel and windows, panels, folders, file icons, Konsole and btop
-change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
-The default is, of course, avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
-</p>
-
 <a id="commands"></a>
 
 ## Commands
@@ -179,24 +159,29 @@ Avela is also growing into a shell that does not need Plasma, with its own bar, 
 > This part is **experimental**. The install command above does not set it up, and it has had little use on real screens so far. Keep Plasma as your daily desktop.
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="The launchpad opens over the desktop and closes again" width="100%">
+  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
 </p>
 
 <table>
 <tr>
 <td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="The menu of the bar with graphs, temperatures and programs" width="100%"><br>
+<b>The menu behind the logo</b><br>
+Click the logo in the bar to see how the computer is doing, with graphs, temperatures and programs.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
 <b>Calendar</b><br>
 Click the clock for the weather, your plans, notes and notifications.
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
 <b>Launchpad</b><br>
 Press Super for every program and one search field.
 </td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
+<td width="50%" valign="top">
 <img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
 <b>Settings</b><br>
 Colours, icons, devices and the rest of the computer in one window, with a search field.

@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, et roligt skrivebordslag til KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Linux, gjort enkelt og smukt." width="100%">
 </p>
 
 <p align="center">
@@ -29,7 +26,6 @@
 <p align="center">
   <a href="#install"><kbd>&nbsp;Installation&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Rundtur&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Farver&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
@@ -119,22 +115,6 @@ cd avela-shell
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
-<a id="colours"></a>
-
-## Én farve til det hele
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Det samme skrivebord skifter mellem fire farver" width="100%">
-</p>
-
-Vælg en farve i kontrolpanelet, så skifter vinduer, paneler, mapper, filikoner, Konsole og btop
-sammen. Tag en fra paletten, bland din egen, eller lad Avela følge din baggrund.
-Standardfarven er selvfølgelig avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Paletten: Avocado, Eng, Smør, Kaffe, Terrakotta, Rose, Lavendel, Himmel, Hav og Sten" width="640">
-</p>
-
 <a id="commands"></a>
 
 ## Kommandoer
@@ -179,24 +159,29 @@ Avela er også ved at blive en skal, der ikke behøver Plasma, med egen toplinje
 > Denne del er **på forsøgsstadiet**. Installationskommandoen ovenfor sætter den ikke op, og den er kun brugt lidt på rigtige skærme. Behold Plasma som dit daglige skrivebord.
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="Launchpad åbner over skrivebordet og lukker igen" width="100%">
+  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
 </p>
 
 <table>
 <tr>
 <td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="Menuen i bjælken med grafer, temperaturer og programmer" width="100%"><br>
+<b>Menuen bag logoet</b><br>
+Klik på logoet i bjælken, og se, hvordan computeren har det, med grafer, temperaturer og programmer.
+</td>
+<td width="50%" valign="top">
 <img src="docs/images/session-calendar.png" alt="Kalender med vejr, noter og notifikationer" width="100%"><br>
 <b>Kalender</b><br>
 Klik på uret, og se vejret, dine planer, noter og notifikationer.
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <img src="docs/images/session-launchpad.png" alt="Launchpad i Avela-sessionen" width="100%"><br>
 <b>Launchpad</b><br>
 Tryk på Super, og få alle programmer og ét søgefelt.
 </td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
+<td width="50%" valign="top">
 <img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
 <b>Indstillinger</b><br>
 Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
