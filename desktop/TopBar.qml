@@ -13,7 +13,7 @@ PanelWindow {
     readonly property bool hides: Prefs.bar === "hidden" || Prefs.bar === "away" && Windows.filled(screen)
     readonly property bool away: hides && !held && (Ui.popup === "" || Ui.bare)
     property bool held: false      // the pointer is there, or was a moment ago
-    // above a window that fills the screen it lies at the edge and runs from side to side, without corners and no thicker than before; the window gets the rest
+    // above a window that fills the screen it lies at the edge and runs from side to side, without corners, line or shadow and no thicker than before; the window gets the rest
     readonly property bool wide: Windows.filled(screen)
     readonly property int takes: wide ? 36 : 52
     property real fill: wide ? 1 : 0
@@ -42,7 +42,7 @@ PanelWindow {
     Timer { id: late; interval: 700; onTriggered: bar.held = false }
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Edge {
-        id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: 36; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
+        id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: 36; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim { room: 8; shade: m.shade * (1 - bar.fill); rind: m.rind * (1 - bar.fill); rim: m.rim * (1 - bar.fill); edge: Qt.alpha(m.edge, m.edge.a * (1 - bar.fill)) } readonly property var m: Theme.material; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
         Row {
             anchors { left: parent.left; leftMargin: 15 - bar.side; top: parent.top; bottom: parent.bottom }
             MouseArea {
