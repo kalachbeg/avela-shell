@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Programs nobody drew for: their own icon on the plate of each of the four packs.
+"""Programs nobody drew for: their own icon on the plate of each pack.
 usage: plates.py [output folder]      default ~/.local/share/avela/icons/plates; run build.py first
 Looks at the programs installed on this computer. An icon that is a tile already is cut to our plate, a free shape lies on it;
 in clear glass what stands out becomes white and the ground is let through. The pictures stay on this computer: logos belong to their owners.
@@ -7,15 +7,15 @@ More names go in ~/.config/avela/logos, one per line: icon-name alias alias"""
 import colorsys,glob,os,re,shutil,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-from packs import PACKS,svg
+from packs import PACKS,SIZE,STEPS,TINY,svg
 H=os.path.expanduser; OWN=H('~/.local/share/avela/icons'); OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else OWN+'/plates'; THEME=H('~/.local/share/icons/Avela'); BRANDS=OWN+'/brands'
 DATA=list(dict.fromkeys([H(os.environ.get('XDG_DATA_HOME') or '~/.local/share')]+[d.rstrip('/') for d in (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') if d]
     +['/var/lib/flatpak/exports/share',H('~/.local/share/flatpak/exports/share'),'/var/lib/snapd/desktop']))
 SIZES=('scalable','512x512','256x256','192x192','128x128','96x96','72x72','64x64','48x48')
 def known():
-    """every name that has a drawing of ours, in whatever style"""
+    """every name that has a drawing in the packs"""
     r=set()
-    for top in [f'{THEME}/{d}' for d in os.listdir(THEME) if d not in ('logo','toned','Plate')]+[OWN+'/brands',OWN+'/styles']:
+    for top in (OWN+'/brands',OWN+'/styles'):
         for _,_,fs in os.walk(top,followlinks=True): r.update(f.rsplit('.',1)[0] for f in fs)
     return r
 def programs():
@@ -24,19 +24,22 @@ def programs():
     for p in [p for d in DATA for p in sorted(glob.glob(d+'/applications/**/*.desktop',recursive=True))]:
         try: t=open(p,errors='ignore').read()
         except OSError: continue
-        m=re.search(r'^Icon=(.+)$',t.split('\n[',1)[0],re.M)      # the entry itself, not its actions
-        if m and '/' not in m[1]: r.setdefault(re.sub(r'\.(png|svg|xpm)$','',m[1].strip()),[])
+        t=t.partition('[Desktop Entry]')[2].split('\n[',1)[0]; m=re.search(r'^Icon=(.+)$',t,re.M)      # the entry itself, not its actions
+        if not m or '/' in m[1]: continue
+        n=re.sub(r'\.(png|svg|xpm)$','',m[1].strip())
+        if own(n,False) or not re.search(r'^NoDisplay=true',t,re.M) and not n.endswith('-symbolic'): r.setdefault(n,[])      # what no menu shows may use the name of an action
     p=H('~/.config/avela/logos')
     for l in open(p) if os.path.exists(p) else ():
         if l.split(): r[l.split()[0]]=l.split()[1:]
     return r
-def own(n):
-    """the program's own picture, the largest there is: from hicolor or the pixmaps, never another theme's drawing"""
+def own(n,ours=True):
+    """the program's own picture, the largest there is: from hicolor or the pixmaps; without one, our flat drawing of it"""
     for s in SIZES:
         for d in DATA:
             for e in ('svg','png') if s=='scalable' else ('png',):
                 if os.path.isfile(f'{d}/icons/hicolor/{s}/apps/{n}.{e}'): return f'{d}/icons/hicolor/{s}/apps/{n}.{e}'
-    return next((f'{d}/pixmaps/{n}.{e}' for d in DATA for e in ('svg','png','xpm') if os.path.isfile(f'{d}/pixmaps/{n}.{e}')),None)
+    return next((f'{d}/pixmaps/{n}.{e}' for d in DATA for e in ('svg','png','xpm') if os.path.isfile(f'{d}/pixmaps/{n}.{e}')),
+        next((f'{THEME}/{d}/scalable/{n}.svg' for d in ('apps','preferences') if ours and os.path.isfile(f'{THEME}/{d}/scalable/{n}.svg')),None))
 def run(*a): return subprocess.run(['magick',*a],capture_output=True,text=True)
 def hls(c): return colorsys.rgb_to_hls(*[int(c[i:i+2],16)/255 for i in (0,2,4)])
 def lum(c): return sum(w*int(c[i:i+2],16) for w,i in ((.2126,0),(.7152,2),(.0722,4)))
@@ -58,32 +61,49 @@ def drawing(n,src,tmp):
     v=look(n,src,tmp)
     if not v: return None
     fill,c,edge,w,h=v; tile=fill>=.86 and abs(w-h)<=.08*max(w,h); pic=f'{tmp}/{n}.png'; r={}; hue,l,s=hls(c)
-    k=80 if fill>=.7 and abs(w-h)<=.08*max(w,h) else 74      # a round sign may be a little larger than a ragged one
-    for p in PACKS:
-        plate=f'{BRANDS}/{p}/plate.png'; o=f'{tmp}/{n}.{p}.png'; mid=['-gravity','center','-background','none','-compose','over','-extent','128x128']
+    k=120 if fill>=.7 and abs(w-h)<=.08*max(w,h) else 111      # a round sign may be a little larger than a ragged one
+    for p in PACKS[:4]:
+        plate=f'{BRANDS}/{p}/plate.png'; o=f'{tmp}/{n}.{p}.png'; mid=['-gravity','center','-background','none','-compose','over','-extent','192x192']
         if p=='clear':
-            grey=['(',pic,'-resize','112x112!' if tile else f'{k}x{k}',*mid,')','(','-clone','0','-background',f'#{c}' if tile else 'black','-alpha','remove','-colorspace','Gray',
+            grey=['(',pic,'-resize','168x168!' if tile else f'{k}x{k}',*mid,')','(','-clone','0','-background',f'#{c}' if tile else 'black','-alpha','remove','-colorspace','Gray',
                 *([*(['-negate'] if lum(c)<lum(edge) else []),'-auto-level','-level','25%,85%'] if tile else ['-auto-level','+level','45%,100%']),')',      # on a tile the ground goes, lighter or darker than its sign
-                '(','-clone','0','-alpha','extract',')','(','-clone','1,2','-compose','multiply','-composite',')','-delete','0-2']
-            q=run(*grey,'-write','mpr:m','+delete','-size','128x128','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite',plate,'+swap','-compose','over','-composite','-strip','PNG32:'+o)
-        elif tile: q=run(pic,'-resize','116x116!',*mid,'(',f'{BRANDS}/normal/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+o)
+                '(','-clone','0','-alpha','extract',*(['(','-size','192x192','xc:black','-fill','white','-draw','roundrectangle 36,36 155,155 26,26',')','-compose','multiply','-composite'] if tile else []),')','(','-clone','1,2','-compose','multiply','-composite',')','-delete','0-2']
+            on=lambda plate,o: run(*grey,'-write','mpr:m','+delete','-size','192x192','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite',plate,'+swap','-compose','over','-composite','-strip','PNG32:'+o)
+            sign=f'{tmp}/{n}.sign.png'; q=run(*grey,'-write','mpr:m','+delete','-size','192x192','xc:white','mpr:m','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+sign)
+            if not q.returncode: q=on(plate,o)
+            tiny=f'{tmp}/{n}.tiny.png'
+            if not q.returncode: q=on(f'{BRANDS}/clear/tiny/plate.png',tiny)
+        elif tile: q=run(pic,'-resize','174x174!',*mid,'(',f'{BRANDS}/normal/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+o)
         else:
             g=min(s,.6); up,down=((of(hue,.27,g*.3),of(hue,.16,g*.3)) if l>.7 else (of(hue,.96,g*.6),of(hue,.88,g*.55)))      # pale in the shape's own hue, dark under a pale shape
-            ground=['(','-size','128x128',f'gradient:{up}-{down}','(',plate,'-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite',')'] if p=='normal' else [plate]
+            ground=['(','-size','192x192',f'gradient:{up}-{down}','(',plate,'-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite',')'] if p=='normal' else [plate]
             tone=['-modulate','170,100'] if p=='dark' and l<.3 and s>.25 else ['-channel','RGB','-negate','+channel'] if (p=='dark' and l<.3 or p=='light' and l>.82) else []      # a dark sign would drown in graphite, a white one in porcelain
             q=run(*ground,'(',pic,'-resize',f'{k}x{k}',*mid,*tone,')','-compose','over','-composite','-strip','PNG32:'+o)
         if q.returncode: return None
-        r[p]=o
+        r[p]={'scalable':o}
+        for z in TINY:
+            r[p][z]=f'{tmp}/{n}.{p}.{z}.png'
+            if run(tiny if p=='clear' else o,'-filter','Lanczos','-resize',f'{SIZE[z]}x{SIZE[z]}','-strip','PNG32:'+r[p][z]).returncode: return None
+    r['sharp']={}; r['line']={}
+    for z,px in SIZE.items():       # in steps: every one full or empty, then made larger without mixing
+        N=STEPS[z]; o=r['sharp'][z]=f'{tmp}/{n}.sharp.{z}.png'
+        if run(sign,'-filter','Box','-resize',f'{N}x{N}','-channel','A','-threshold','57%','+channel',f'{BRANDS}/sharp/{N}/plate.png','+swap','-compose','over','-composite','-filter','Point','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
+    wide=f'{tmp}/{n}.wide.png'      # only the drawing: a bright outline, thin inside
+    if run(sign,'-alpha','extract','-trim','+repage','-resize','165x165','-background','black','-gravity','center','-extent','192x192','-threshold','57%','-write','mpr:m','(','+clone','-morphology','EdgeIn','Disk:5.5',')','(','mpr:m','-evaluate','multiply','.28',')','-delete','0','-compose','Lighten','-composite','-blur','0x.6',wide).returncode: return None
+    for z,px in SIZE.items():
+        o=r['line'][z]=f'{tmp}/{n}.line.{z}.png'
+        if run('-size','192x192','xc:white',wide,'-alpha','off','-compose','CopyOpacity','-composite','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
     return r
 if __name__=='__main__':
     if not os.path.isdir(THEME): sys.exit('The icon theme is not built yet: run build.py first.')
     have=known(); todo={n:(own(n),a) for n,a in programs().items() if n not in have}; new=OUT+'.new'; shutil.rmtree(new,ignore_errors=True)
-    for pack in PACKS: os.makedirs(f'{new}/{pack}/scalable')
+    for pack in PACKS:
+        for s in ('scalable',*TINY): os.makedirs(f'{new}/{pack}/{s}')
     with tempfile.TemporaryDirectory(dir=os.path.dirname(OUT)) as tmp, ThreadPoolExecutor(4) as pool:
         got=list(pool.map(lambda q: (q[0],drawing(q[0],q[1][0],tmp)) if q[1][0] else (q[0],None),todo.items()))
         for n,b in got:
-            for pack in b or ():
-                d=f'{new}/{pack}/scalable'; open(f'{d}/{n}.svg','w').write(svg(b[pack]))
+            for pack,s in [(p,s) for p in b or () for s in b[p]]:
+                d=f'{new}/{pack}/{s}'; open(f'{d}/{n}.svg','w').write(svg(b[pack][s]))
                 for x in todo[n][1]:
                     if x not in have and not os.path.lexists(f'{d}/{x}.svg'): os.symlink(n+'.svg',f'{d}/{x}.svg')
     old=OUT+'.old'; shutil.rmtree(old,ignore_errors=True); os.path.exists(OUT) and os.rename(OUT,old); os.rename(new,OUT); shutil.rmtree(old,ignore_errors=True)

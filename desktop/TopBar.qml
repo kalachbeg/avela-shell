@@ -105,6 +105,7 @@ PanelWindow {
                     }
                 }
             }
+            LayoutSign { anchors.verticalCenter: parent.verticalCenter }
             Indicators { id: states; anchors.verticalCenter: parent.verticalCenter; onOpened: Ui.toggle("control", bar.screen, states) }
         }
     }

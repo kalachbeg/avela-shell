@@ -10,9 +10,9 @@ Item {
     property int lines: 1       // the styles in so many rows; a grid of its own, the ready one never came to rest with pictures that follow its width
     readonly property int columns: Math.max(1, Math.ceil(st.styles.length / lines))
     property int across: 2      // pictures side by side, and their size where there is room for it
-    property int size: 62
+    property int size: 48
     Repeater {
-        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Clear glass"), T.tr("See right through")]].filter(s => f.st.styles.includes(s[0]))
+        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Smooth glass"), T.tr("Clear with round edges")], ["sharp", T.tr("Sharp glass"), T.tr("Clear in small steps")], ["line", T.tr("Drawing"), T.tr("Clear without a tile")]].filter(s => f.st.styles.includes(s[0]))
         Rectangle {
             id: one
             required property var modelData
@@ -20,20 +20,20 @@ Item {
             readonly property bool on: f.st.style === modelData[0]
             x: index % f.columns * (width + f.spacing); y: Math.floor(index / f.columns) * (height + f.spacing)
             width: (f.width - f.spacing * (f.columns - 1)) / f.columns; height: Math.min((f.height - f.spacing * (f.lines - 1)) / f.lines - 4, 270); radius: 22
-            readonly property int fit: Math.min(f.size, (width - 24 - (f.size > 50 ? 14 : 9) * (f.across - 1)) / f.across)
+            readonly property int fit: Math.min(f.size, (width - 24 - (f.size > 40 ? 14 : 9) * (f.across - 1)) / f.across)
             color: Qt.alpha(on ? Theme.accent : Theme.ink, on ? .15 : over.containsMouse ? .09 : .05); border { width: activeFocus || on ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
             Behavior on color { Tint {} }
             activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1] + ", " + modelData[2]; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
             Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
             function pick() { if (!on) Colours.style(modelData[0]) }
             Grid {
-                anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 50 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
+                anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 40 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
-                    model: ["styles/%/folder", "brands/%/scalable/firefox", "brands/%/scalable/spotify", "styles/%/masters/preferences/scalable/preferences-avela-look"]
+                    model: ["org.kde.dolphin", "firefox", "steam", "preferences-avela-look"].map(n => `brands/%/${one.fit > 32 ? "mid" : "dock"}/${n}`)
                     Image {
                         id: pic
                         required property string modelData
-                        width: one.fit; height: one.fit; sourceSize: Qt.size(124, 124); mipmap: true; asynchronous: true; cache: false; retainWhileLoading: true
+                        width: one.fit; height: one.fit; sourceSize: Qt.size(width, height); asynchronous: true; cache: false; retainWhileLoading: true
                         source: `file://${Theme.home}/.local/share/avela/icons/${modelData.replace("%", one.modelData[0])}.svg`
                     }
                 }

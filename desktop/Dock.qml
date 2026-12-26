@@ -111,7 +111,7 @@ PanelWindow {
             big: Prefs.magnify; near: dock.near(dock.start + rest + 30)
         }
         Spot {
-            icon: "avela-start"; name: T.tr("Start menu"); onHit: Ui.toggle("launchpad", dock.screen)
+            icon: "avela-start-dock"; name: T.tr("Start menu"); onHit: Ui.toggle("launchpad", dock.screen)
             onMenu: dock.below(this, [{ text: T.tr("Settings"), icon: "configure-symbolic", run: dock.settings("look") }, { text: T.tr("Programs"), icon: "view-grid-symbolic", run: dock.settings("software") }, { text: T.tr("What is wrong?"), icon: "help-about-symbolic", run: dock.settings("doctor") },
                 null, { text: T.tr("Lock"), icon: "system-lock-screen-symbolic", run: () => Ui.lock() }])
         }

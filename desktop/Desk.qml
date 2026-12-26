@@ -111,16 +111,16 @@ Singleton {
 
     // ---- work on the disk
     Component { id: job; Process {
-        id: one; property var then
-        stdout: StdioCollector { onStreamFinished: { let r = {}; try { r = JSON.parse(text) } catch (e) { r = { why: " " } } if (r.why || r.failed?.length) root.trouble(r.why ?? ""); if (one.then) one.then(r); root.read() } }
+        id: one; property var then; property var stood      // where all of them were before
+        stdout: StdioCollector { onStreamFinished: { let r = {}; try { r = JSON.parse(text) } catch (e) { r = { why: " " } } if (r.why || r.failed?.length) root.trouble(r.why ?? ""); if (r.back?.length) root.steps = [...root.steps.slice(-29), { what: one.command[3], back: r.back.reduce((l, b) => l.concat(b), []), stood: one.stood }]; if (one.then) one.then(r); root.read() } }
         onExited: destroy()
     } }
-    function work(args, then) { job.createObject(root, { command: ["python3", "-I", Prefs.folder + "/session/files.py", ...args], then: then ?? null, running: true }) }
+    function work(args, then) { job.createObject(root, { command: ["python3", "-I", Prefs.folder + "/session/files.py", ...args], then: then ?? null, stood: cells, running: true }) }
     function trouble(why) { Quickshell.execDetached(["notify-send", "-a", "Avela", "-i", "dialog-warning", "--", T.tr("That did not work"), why.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")]) }
+    function idsOf(r) { return (r.made ?? []).filter(u => u.startsWith(folder + "/") && !u.slice(folder.length + 1).includes("/")).map(u => u.slice(u.lastIndexOf("/") + 1).replace(/[!$&'()*+,;=:@]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase())) }      // an address, written like the ids
     // new ones get the place that was asked for and are chosen
     function made(r, cell, name, gone) {
-        const ids = (r.made ?? []).map(u => u.slice(u.lastIndexOf("/") + 1).replace(/[!$&'()*+,;=:@]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()))      // an address, written like the ids
-        if (!ids.length || !(r.made[0].startsWith(folder + "/"))) return
+        const ids = idsOf(r); if (!ids.length) return
         ahead = ids.filter(id => !byId[id])
         if (cell >= 0) put(ids, ids.map((_, k) => cell + k), gone)
         choose(ids); if (name) { naming = ids[0]; nameIt() }
@@ -135,22 +135,38 @@ Singleton {
     function rename(id) { if (byId[id] && cells[id] !== undefined) show("rename", { id: id }) }
     function named(id, name) { const old = places[id]; work(["rename", byId[id].uri, name], r => made(r, old ? spot(old) : -1, false, id)) }
     function trash(ids) { const l = uris(ids); if (l.length) work(["trash", ...l]) }
+    // ---- cut: they turn pale and stay until they are pasted, here or in Dolphin; session/cut.py ends when something else is copied
+    readonly property var cut: knife.running ? knife.ids : []
+    Process { id: knife; property var ids: []; onExited: code => { if (code === 1) root.trouble("") } }
+    function take(ids) { const l = uris(ids); if (!l.length) return; knife.ids = ids; knife.exec(["python3", "-I", Prefs.folder + "/session/cut.py", ...l]) }
+    function letGo() { knife.running = false }
+
+    // ---- the way back, the latest first: files.py says how, places are ours
+    property var steps: []
+    property bool undoing: false
+    readonly property string undoes: steps.length ? T.tr({ trash: "Move to trash", rename: "Rename", move: "Move here", copy: "Copy here", link: "Link here", folder: "New folder", text: "New text file" }[steps[steps.length - 1].what]) : ""
+    function undo() {
+        if (undoing || !steps.length) return
+        const s = steps[steps.length - 1]; steps = steps.slice(0, -1); undoing = true
+        work(["undo", ...s.back], r => { undoing = false; const l = idsOf(r); if (!l.length) return; ahead = l.filter(id => !byId[id]); const old = l.filter(id => s.stood[id] !== undefined); put(old, old.map(id => s.stood[id])); choose(l) })
+    }
+
     function clip(ids) { const l = uris(ids); if (l.length) work(["clip", ...l]) }
-    function paste(cell) { work(["clipped"], r => { if (r.files?.length) bring(r.cut ? "move" : "copy", "", r.files, cell) }) }
-    function bring(how, to, l, cell) { work([how, to, ...l], r => { if (!to) made(r, cell) }) }
+    function paste(cell) { work(["clipped"], r => { if (r.files?.length) bring(r.cut ? "move" : "copy", "", r.files, cell, r.cut) }) }
+    function bring(how, to, l, cell, cut) { work([how, to, ...l], r => { if (!to) made(r, cell); if (cut && !r.why) work(["pasted", ...l]) }) }
     function make(what, name, cell) { work([what, name], r => made(r, cell, true)) }
 
     // ---- the small window above everything: a menu, a new name, a question, a choice of programs
     property string mode: ""
     property var data: ({})
-    function show(what, d, on) { Ui.popup = ""; mode = what; data = d; Ui.screen = on ?? Quickshell.screens[0]; Ui.popup = "desk" }
+    function show(what, d, on) { Ui.popup = ""; mode = ""; data = d; mode = what; Ui.screen = on ?? Quickshell.screens[0]; Ui.popup = "desk" }
 
     readonly property bool canPaste: !!state.clip
     function menuFor(p, screen, byKey) {
         const ids = picked, one = ids.length === 1 ? byId[ids[0]] : null, l = [{ text: T.tr("Open it"), icon: "document-open-symbolic", run: () => open(ids) }]
-        if (ids.every(id => byId[id].what === "file")) l.push({ text: T.tr("Open with…"), icon: "system-run-symbolic", run: () => openWith(ids) })
+        if (["file", "folder"].some(w => ids.every(id => byId[id].what === w))) l.push({ text: T.tr("Open with…"), icon: "system-run-symbolic", run: () => openWith(ids) })
         l.push(null)
-        if (state.clip) l.push({ text: T.tr("Copy"), icon: "edit-copy-symbolic", run: () => clip(ids) })
+        if (state.clip) l.push({ text: T.tr("Cut"), icon: "edit-cut-symbolic", run: () => take(ids) }, { text: T.tr("Copy"), icon: "edit-copy-symbolic", run: () => clip(ids) })
         if (one) l.push({ text: T.tr("Rename"), icon: "document-edit-symbolic", run: () => rename(one.id) })
         l.push({ text: T.tr("Move to trash"), icon: "user-trash-symbolic", run: () => trash(ids) })
         if (one && state.about) l.push(null, { text: T.tr("Properties"), icon: "document-properties-symbolic", run: () => Quickshell.execDetached(["kioclient", "openProperties", one.uri]) })
@@ -161,6 +177,7 @@ Singleton {
         if (main && on) {
             l.push({ text: T.tr("New folder"), icon: "folder-new-symbolic", run: () => make("folder", T.tr("New folder"), cell) }, { text: T.tr("New text file"), icon: "document-new-symbolic", run: () => make("text", T.tr("New text file") + ".txt", cell) })
             if (state.clip) l.push({ text: T.tr("Paste"), icon: "edit-paste-symbolic", run: () => paste(cell) })
+            if (undoes) l.push({ text: T.tr("Undo") + ": " + undoes, icon: "edit-undo-symbolic", run: () => undo() })
             l.push(null, { text: T.tr("Open the folder"), icon: "document-open-folder-symbolic", run: () => work(["open", folder]) })
             if (state.terminal) l.push({ text: T.tr("Terminal here"), icon: "utilities-terminal-symbolic", run: () => Quickshell.execDetached({ command: ["konsole"], workingDirectory: decode(folder.slice(7)) }) })
             l.push(null, { text: T.tr("Sort by name"), icon: "view-sort-ascending-symbolic", run: () => sort(false) }, { text: T.tr("Sort by type"), icon: "view-sort-symbolic", run: () => sort(true) }, null)

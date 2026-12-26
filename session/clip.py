@@ -48,6 +48,7 @@ def store():
         if last in names(): give(last)
         return
     if any(s in kinds for s in SECRET): return mark('-')      # a password: never kept, and nothing comes back after it
+    if 'application/x-kde-cutselection' in kinds and (paste('--no-newline', '--type', 'application/x-kde-cutselection') or b'').strip(b'\0 ') == b'1': return mark('-')      # cut files are for one paste
     if 'text/uri-list' in kinds: kind, end = 'text/uri-list', 'uris'
     else:
         kind = next((k for k in TEXTS if k in kinds), None); end = 'txt'

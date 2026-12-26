@@ -2,6 +2,7 @@
 """The shell's ear on KDE's D-Bus. Quickshell cannot be called over D-Bus itself, so this small program (python-gobject) listens for it.
 In, one JSON line each:  {"component", "action", "keys": ["Meta+V"], "title", "group"}     a global shortcut; what the user set in KDE's settings wins over "keys"
 Out: {"key": action, "component", "down": true, "screen"}   and   {"osd": method, "args": [...]}   {"call": method, "args": [...]}   {"badge": desktop file, "count": 5}      how much waits in a program; null: it has ended
+     {"layouts": [["dk", "Danish"], ...], "at": 0}      the keyboards, when there are several, and the one in use
 Actions of the component "plasmashell" are Plasma's own (the start menu on Meta, the clipboard on Meta+V): they are answered here only while Plasma's shell does not run.
 "from": a program of KDE that has the key by itself (systemsettings.desktop on Meta+I), with /action when it is not the one that starts it. It is borrowed while the shell runs and given back afterwards; who has chosen other keys keeps them.
 The keys are let go when the shell closes the pipe."""
@@ -112,6 +113,15 @@ def ended(b, sender, path, iface, name, args):
     b.signal_unsubscribe(watched.pop(who))
     for k in [k for k in badges if k[0] == who]: del badges[k]; tell(badge=k[1], count=None)
 bus.signal_subscribe(None, 'com.canonical.Unity.LauncherEntry', 'Update', None, None, 0, badge)
+
+# The keyboards KWin knows; it has this name only while there are several
+BOARDS = '/Layouts', 'org.kde.KeyboardLayouts'
+def boards(*_):
+    try: names, at = (call(*BOARDS, m, to='org.kde.keyboard').unpack()[0] for m in ('getLayoutsList', 'getLayout'))
+    except GLib.Error: return
+    tell(layouts=[[own or short, long] for short, own, long in names], at=at)
+for s in 'layoutChanged', 'layoutListChanged': bus.signal_subscribe('org.kde.keyboard', BOARDS[1], s, BOARDS[0], None, 0, boards)
+Gio.bus_watch_name_on_connection(bus, 'org.kde.keyboard', Gio.BusNameWatcherFlags.NONE, boards, lambda *_: tell(layouts=[], at=0))
 
 def answer(kind):
     def f(c, sender, path, iface, method, args, inv): tell(**{kind: method, 'args': args.unpack()}); inv.return_value(None)

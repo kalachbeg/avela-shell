@@ -32,14 +32,14 @@ SetCard {
             Accessible.role: Accessible.Graphic; Accessible.name: T.tr("This is how it looks")
             SetDesk {
                 width: parent.width; fine: true; window: true; tint: card.it?.accent ?? Theme.accent; bar: card.it?.bar ?? Prefs.bar; dock: card.it?.dock ?? Prefs.dock; weather: card.it?.weather ?? Prefs.weather
-                mark: Theme.home + "/.local/state/avela/marks/" + (card.it?.mark ?? Colours.st.mark) + (["glass", "ice"].includes(card.it?.coat ?? Colours.st.coat) ? "-" + (card.it?.coat ?? Colours.st.coat) : "") + ".svg"; picture: card.it?.picture ? Picture.link(card.it.picture) : Picture.source
+                mark: Theme.home + "/.local/state/avela/marks/" + (card.it?.mark ?? Colours.st.mark) + (["glass", "ice", "clear"].includes(card.it?.coat ?? Colours.st.coat) ? "-" + (card.it?.coat ?? Colours.st.coat) : "") + ".svg"; picture: card.it?.picture ? Picture.link(card.it.picture) : Picture.source
             }
         }
         ColumnLayout {
             Layout.fillWidth: true; spacing: 9
             Text { Layout.fillWidth: true; text: card.it?.name || T.tr("A look of Avela"); textFormat: Text.PlainText; color: Theme.ink; font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight }
             Fact { name: T.tr("Colours"); Repeater { model: card.it ? [...new Set([card.it.accent, ...Object.values(card.it.parts)])] : []; Rectangle { required property string modelData; width: 16; height: 16; radius: 8; color: modelData } } }
-            Fact { visible: !!card.it?.style; name: T.tr("Icon style"); text: T.tr({ light: "Bright", dark: "Dark", clear: "Clear glass" }[card.it?.style] ?? "Colourful") }
+            Fact { visible: !!card.it?.style; name: T.tr("Icon style"); text: T.tr({ light: "Bright", dark: "Dark", clear: "Smooth glass", sharp: "Sharp glass", line: "Drawing" }[card.it?.style] ?? "Colourful") }
             Fact { visible: !!card.it?.surface; name: T.tr("Glass"); text: T.tr({ clear: "See-through", noisy: "Grainy", plain: "Off" }[card.it?.surface] ?? "Frosted") }
             Fact { visible: !!card.it?.widgets; name: T.tr("Widgets"); text: [...new Set((card.it?.widgets ?? []).map(w => Widgets.kind(w.kind)?.name).filter(n => n))].join(", ") }
             Fact { visible: !!card.it?.weather; name: T.tr("Weather on the desktop"); text: T.tr({ snow: "Snow", rain: "Rain" }[card.it?.weather] ?? "Off") }
