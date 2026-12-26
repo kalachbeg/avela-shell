@@ -35,11 +35,11 @@ def signs(p,s,to,which,px):
     """cut the glass signs of one size out of their picture"""
     order=open(SRC+'/glass/glass.txt').read().split(); c=2*s; os.makedirs(to,exist_ok=True)
     wide,tall=map(int,subprocess.run(['magick','identify','-format','%w %h',f'{SRC}/glass/{p}-{s}.webp'],capture_output=True,text=True,check=True).stdout.split())
-    for y in range(0,tall,c):      # row by row: some distributions allow ImageMagick no more than 32 pictures at once
-        subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp[{wide}x{c}+0+{y}]','+repage','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip','-scene',str(y//c*(wide//c)),f'{to}/%d.cut.png'],check=True)
+    for y in range(0,tall,c):      # row by row: some distributions allow ImageMagick no more than 32 pictures at once, and no %d in a name
+        subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp[{wide}x{c}+0+{y}]','+repage','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip','-scene',str(y//c*(wide//c)),f'{to}/cut.png'],check=True)
     for i,k in enumerate(order):
-        if k in which: os.rename(f'{to}/{i}.cut.png',f'{to}/{k}.png')
-    for f in glob.glob(to+'/*.cut.png'): os.remove(f)
+        if k in which: os.rename(f'{to}/cut-{i}.png',f'{to}/{k}.png')
+    for f in glob.glob(to+'/cut-*.png'): os.remove(f)
 def pack(p,out,known):
     tmp=f'{out}/styles/.{p}'; n=0; shutil.rmtree(tmp,ignore_errors=True)
     look='clear' if p in GLASS else p; src=lambda k: next(d for d in (f'{SRC}/{x}/{k}' for x in (p,look,'normal')) if os.path.isdir(d))      # white paper is white in the light pack too
