@@ -640,10 +640,10 @@ def brands(style):
         p=f'{ICON}/{link}'; to=f'{os.path.dirname(STYLES)}/{d}/{style}'
         if os.path.isdir(os.path.dirname(to)) and os.path.islink(p) and os.readlink(p)!=to: os.symlink(to,p+'.new'); os.replace(p+'.new',p)
 def on_plate(d,c,**what):
-    """the plain white signs of the coloured pack on their plates, 384 px: name -> PNG. The settings go with this colour, a bin is always the green of things that are used again."""
+    """the plain white signs of the coloured pack on their plates, 384 px: name -> PNG. The settings go with this colour, a bin always stands on the red of an evening sky."""
     _,C,h=tones.lch(c); C=.012 if C<.02 else max(.17,min(.23,C*1.7)); d+='/layers/'; r={}
     for n,sign in what.items():
-        ground=f'gradient:{tones.tone(.74,C*.86,h-14)}-{tones.tone(.50,C,h+16)}' if sign=='gear' else 'gradient:#2fe0bd-#0b9a86'
+        ground=f'gradient:{tones.tone(.74,C*.86,h-14)}-{tones.tone(.50,C,h+16)}' if sign=='gear' else 'gradient:#ff7b50-#d73f91'
         q=subprocess.run(['magick','-size','384x384',ground,'(',d+'form.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-compose','over',f'{d}{sign}.png','-composite',d+'rim.png','-composite','-strip','PNG32:-'],capture_output=True)
         if not q.returncode: r[n]=q.stdout
     return r
