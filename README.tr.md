@@ -18,6 +18,7 @@
   <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
 </p>
 
 <p align="center">
@@ -128,7 +129,7 @@ Plasma'nın üstünde Avela böyle:
 - **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
 - **Launchpad:** Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 
-**Kendine göre ayarla.** Simgelerin üç tarzı var: elle çizilmiş, parlak ve mat. Başlat düğmesi için beş işaret, duvar kâğıdı olarak da cam bir levhadan gün doğumundaki kumullara kadar beş resim seni bekliyor.
+**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
 
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
@@ -184,7 +185,13 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 - **Paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
 > [!NOTE]
-> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar.
+> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar. O zamana kadar dalın kendisini al:
+>
+> ```sh
+> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
+> cd avela-shell
+> ./install.sh --session
+> ```
 
 Arch tabanlı bir sistemde böyle kurulur. Paket kurmadan önce sorar:
 
@@ -269,8 +276,8 @@ Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsa
 | <code>avela bar full&#124;hidden</code> | üst bar: hep görünür ya da gerekene kadar gizli |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
-| <code>avela color style drawn&#124;gloss&#124;matte</code> | simgelerin çizim tarzı |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | başlat düğmesindeki işaret |
+| <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | simge paketi |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
 | <code>avela color auto</code> | rengi duvar kâğıdından alır |
 | <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 
@@ -347,8 +354,11 @@ Avela daha genç, yani tek bir kişi bile çok şey değiştirebilir. En çok bu
 
 - [Sorun bildir](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Adım adım anlatımlar wiki'de (İngilizce)](https://github.com/kalachbeg/avela-shell/wiki)
 - [Soru sor ya da masaüstünü göster](https://github.com/kalachbeg/avela-shell/discussions)
 - [Katkı rehberi (İngilizce)](CONTRIBUTING.md)
+
+Avela ücretsiz ve öyle kalacak. Gününü biraz güzelleştiriyorsa [bana bir kahve ısmarlayabilirsin](https://buymeacoffee.com/kalach) ☕
 
 ## Teşekkürler
 

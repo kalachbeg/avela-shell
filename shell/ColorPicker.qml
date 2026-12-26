@@ -14,6 +14,8 @@ ColumnLayout {
     property color fg: Kirigami.Theme.textColor
     property color dim: Qt.alpha(fg, .68)
     property color accent: Qt.darker(Kirigami.Theme.focusColor, 1.12)
+    readonly property color dark: { const l = bright(accent) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], custom: "#d3b492" })
     property int pending: 0
     property int serial: 0
@@ -51,7 +53,7 @@ ColumnLayout {
         color: on ? f.accent : tm.containsMouse ? Qt.alpha(f.fg, .2) : Qt.alpha(f.fg, .12)
         Behavior on color { ColorAnimation { duration: 120 } }
         activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: text; Accessible.checked: on; Keys.onSpacePressed: hit(); border.width: activeFocus ? 2 : 0; border.color: f.fg
-        Text { id: tt; anchors.centerIn: parent; text: tab.text; color: tab.on ? "#1b1815" : f.fg; font.pixelSize: f.big ? 13 : 11; font.weight: Font.DemiBold }
+        Text { id: tt; anchors.centerIn: parent; text: tab.text; color: tab.on ? f.dark : f.fg; font.pixelSize: f.big ? 13 : 11; font.weight: Font.DemiBold }
         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!tab.on) tab.hit() }
     }
 

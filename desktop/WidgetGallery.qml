@@ -98,13 +98,13 @@ PanelWindow {
                     Keys.onReturnPressed: win.put(e); Keys.onEnterPressed: win.put(e); Keys.onSpacePressed: win.put(e)
                     Keys.onLeftPressed: (tiles.itemAt(index - 1) ?? list.itemAt(Widgets.kinds.indexOf(page.it))).forceActiveFocus(); Keys.onRightPressed: tiles.itemAt(index + 1)?.forceActiveFocus()
                     ClippingRectangle {
-                        id: shot; anchors { fill: parent; margins: 6; bottomMargin: 32 } radius: 14; color: Theme.base; border { width: tile.activeFocus ? 2 : 1; color: tile.activeFocus ? Theme.ink : over.containsMouse ? Theme.accent : Theme.line }
+                        id: shot; anchors { fill: parent; margins: 6; bottomMargin: 32 } radius: 14; color: Theme.base; border { width: tile.activeFocus ? 2 : 1; color: tile.activeFocus ? Theme.ink : grip.containsMouse ? Theme.accent : Theme.line }
                         Image { x: -width * .12; y: -height * .1; width: Math.max(parent.width, parent.height * 1.78) * 1.7; height: width / 1.78; source: Picture.source; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(960, 540) }
-                        WidgetSample { anchors.centerIn: parent; it: tile.e; width: tile.box.width; height: tile.box.height; scale: Math.min(.82, (shot.width - 28) / width, (shot.height - 24) / height) * (over.pressed ? .97 : 1); Behavior on scale { Glide { duration: Theme.quick } } }
+                        WidgetSample { anchors.centerIn: parent; it: tile.e; width: tile.box.width; height: tile.box.height; scale: Math.min(.82, (shot.width - 28) / width, (shot.height - 24) / height) * (grip.pressed ? .97 : 1); Behavior on scale { Glide { duration: Theme.quick } } }
                     }
                     Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 7 } text: tile.text; color: Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold }
                     MouseArea {
-                        id: over; anchors.fill: shot; hoverEnabled: true; preventStealing: true; cursorShape: pressed && win.carried ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        id: grip; anchors.fill: shot; hoverEnabled: true; preventStealing: true; cursorShape: pressed && win.carried ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                         property point from
                         property bool moved: false
                         function at(e) { return mapToItem(null, e.x, e.y) }
