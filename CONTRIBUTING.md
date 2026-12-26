@@ -66,6 +66,6 @@ It is young. Save your work before the second way, and say in the pull request w
 | `lockscreen` | Avela's face for KDE's lock screen |
 | `lib` | panel layout, shared script functions, installer parts for the desktop of its own, login screen and updates |
 | `systemd` | user services |
-| `assets`, `docs` | logo, wallpapers and mascot; pictures for the README |
+| `assets`, `docs` | logo and wallpapers; pictures for the README |
 
 Please be kind and patient, above all with beginners. Insults and harassment are removed.

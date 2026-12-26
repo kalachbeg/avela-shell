@@ -24,7 +24,7 @@ PanelWindow {
     implicitHeight: above + 60
     color: "transparent"
 
-    LazyLoader { active: Mascot.dock && !Game.on; DockMascot { below: dock } }
+    LazyLoader { active: Mood.dock && !Game.on; DockLogo { below: dock } }
     Binding { target: Ui; property: "padX"; value: dock.start + 30 }
 
     DockPreview { id: peek; screen: dock.screen; apps: dock.apps; left: 0 }

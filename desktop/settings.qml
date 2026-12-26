@@ -41,7 +41,7 @@ ShellRoot {
         ...["Colours", "Glass", ...(Prefs.surface === "plain" ? [] : ["See-through", "Transparency"]), "Icon style", "Start button", "Match the wallpaper", "Fine tuning", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Moving wallpaper", "Living pictures", "Your own video"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Icons on the desktop"), "desktop"], [T.tr("Copy text from the screen"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
-        ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Mascot", "Your picture in her place", "Reacts to the day", "Avocado on the dock"].map(t => [T.tr(t), "desktop"]),
+        ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Logo", "Your picture in its place", "Reacts to the day", "Logo on the dock"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Window previews"), "desktop"], [T.tr("Magnifier"), "desktop"],
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
@@ -127,7 +127,7 @@ ShellRoot {
                     ClippingRectangle {
                         anchors { fill: parent; margins: 4 } radius: 19; color: Qt.alpha(Theme.accent, .16)
                         Image { anchors.fill: parent; visible: SetWho.face !== ""; source: SetWho.face; sourceSize: Qt.size(96, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                        Image { anchors.fill: parent; visible: SetWho.face === ""; source: "file://" + Prefs.folder + "/assets/mascot/calm.png"; sourceClipRect: Qt.rect(120, 30, 740, 740); asynchronous: true; mipmap: true }
+                        Logo { anchors.centerIn: parent; width: 24; visible: SetWho.face === "" }
                     } }
                 Column { x: 64; width: parent.width - 72; anchors.verticalCenter: parent.verticalCenter; spacing: 1
                     Text { width: parent.width; text: SetWho.name; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
