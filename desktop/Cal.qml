@@ -9,6 +9,9 @@ Singleton {
     id: root
     property var entries: []        // the days on show, sorted
     property var soon: []           // the next two weeks
+    property var month: []          // this month, for the widget on the desktop, while eyes > 0
+    property int eyes: 0
+    onEyesChanged: if (eyes) look()
     property var one: []            // the chosen day, which may be outside the month on show
     property string chosen: ""
     property var bad: []            // files that could not be read
@@ -56,6 +59,7 @@ Singleton {
     function look() {
         if (from) ask({ do: "list", n: "shown", from: from, to: to })
         const t = new Date(); ask({ do: "list", n: "soon", from: iso(t), to: iso(shift(t, 13)) })
+        if (eyes) ask({ do: "list", n: "month", from: iso(new Date(t.getFullYear(), t.getMonth(), 1)), to: iso(new Date(t.getFullYear(), t.getMonth() + 1, 0)) })
         if (chosen) ask({ do: "list", n: chosen, from: chosen, to: chosen })
     }
     function save(e) { ask(Object.assign({ do: "save" }, e)) }
@@ -72,7 +76,7 @@ Singleton {
         let m; try { m = JSON.parse(line) } catch (e) { return }
         if (m.do === "changed") look()
         else if (m.do === "remind") remind(m.entry)
-        else if (m.do === "list" && !m.error) { if (m.n === "soon") soon = m.entries; else if (m.n === chosen) one = m.entries; else if (m.n === "shown") { entries = m.entries; bad = m.bad } }
+        else if (m.do === "list" && !m.error) { if (m.n === "soon") soon = m.entries; else if (m.n === "month") month = m.entries; else if (m.n === chosen) one = m.entries; else if (m.n === "shown") { entries = m.entries; bad = m.bad } }
         else if (m.error) { console.warn("calendar:", m.error); failed() }
         else if (m.do === "save") saved()
         else if (m.do === "delete") { back = true; later.restart() }

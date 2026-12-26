@@ -31,6 +31,7 @@ ShellRoot {
     Clipboard {}
     TrayMenu {}
     DeskPopup {}
+    WidgetGallery {}
     BackupWatch {}
     Moods {}
 }

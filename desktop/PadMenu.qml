@@ -46,7 +46,7 @@ MouseArea {
                     Accessible.ignored: !modelData; Accessible.role: Accessible.MenuItem; Accessible.name: modelData?.text ?? ""; Accessible.onPressAction: menu.run(index)
                     Rectangle { visible: !row.modelData; anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter } height: 1; color: Theme.line }
                     Rectangle { anchors.fill: parent; radius: 10; color: Theme.ink; opacity: row.modelData && menu.at === row.index ? .12 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
-                    Icon { visible: !!row.modelData; x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: row.modelData?.icon ?? ""; opacity: .85 }
+                    Icon { visible: !!row.modelData?.icon; x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: row.modelData?.icon ?? ""; opacity: .85 }
                     Text { id: label; x: 38; width: row.width - x - 10; anchors.verticalCenter: parent.verticalCenter; text: row.modelData?.text ?? ""; color: Theme.ink; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
                 }
             }

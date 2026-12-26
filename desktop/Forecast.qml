@@ -14,7 +14,8 @@ Singleton {
     readonly property var here: Qt.locale()
     readonly property bool fahrenheit: here.measurementSystem === Locale.ImperialUSSystem
     readonly property bool open: Ui.popup === "history"
-    readonly property bool shown: open || bar
+    property int eyes: 0            // so many widgets on the desktop show it
+    readonly property bool shown: open || bar || eyes > 0
     property var towns: []          // the answer to a search
     property string problem: ""     // of the search: offline, service
     property string asked: ""       // the search that was answered

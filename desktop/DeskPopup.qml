@@ -20,7 +20,7 @@ PanelWindow {
     Loader { id: body; anchors.fill: parent; active: pop.there; opacity: pop.fade; scale: Desk.mode === "menu" ? 1 : .97 + .03 * pop.shown; sourceComponent: ({ menu: menu, rename: rename, ask: ask, "with": choose })[Desk.mode] ?? null; onLoaded: item.forceActiveFocus() }
 
     Component { id: menu; FocusScope {
-        PadMenu { id: list; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open) Ui.close() }) }
+        PadMenu { id: list; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open && Ui.popup === "desk") Ui.close() }) }
         Item { focus: true; Keys.onPressed: e => { list.key(e); e.accepted = true } }
         Component.onCompleted: list.show(Desk.data.point, Desk.data.entries, !!Desk.data.byKey)
     } }

@@ -10,8 +10,9 @@ Item {
     property color tint: Qt.alpha(Theme.base, .64)
     property real blur: 1
     property bool shadow: true
+    property point follow      // the place of a parent that moves: what is behind is looked up again
     default property alias content: inside.data
-    readonly property rect area: { x; y; width; height; scale; backdrop?.width; backdrop?.height; return backdrop ? mapToItem(backdrop, 0, 0, width, height) : Qt.rect(0, 0, 0, 0) }
+    readonly property rect area: { x; y; follow; width; height; scale; backdrop?.width; backdrop?.height; return backdrop ? mapToItem(backdrop, 0, 0, width, height) : Qt.rect(0, 0, 0, 0) }
 
     RectangularShadow { anchors.fill: parent; visible: glass.shadow; radius: glass.radius; blur: 44; offset.y: 12; color: "#52000000" }
     Item {
