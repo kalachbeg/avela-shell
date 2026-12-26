@@ -32,14 +32,14 @@ SetPage {
         Repeater { model: tiles.kinds; Tile { required property var modelData; kind: modelData[0]; text: modelData[1]; on: Animals[pg.place].includes(kind); onHit: Animals.turn(pg.place, kind) } }
     }
 
-    SetCard { icon: "preferences-desktop-emoticons"; title: T.tr("Who keeps you company?"); sub: T.tr("They play, walk and sleep. Click one to stroke it, or its toy to throw it.")
+    SetCard { icon: "preferences-avela-pets"; title: T.tr("Who keeps you company?"); sub: T.tr("They play, walk and sleep. Click one to stroke it, or its toy to throw it.")
         SetLine { text: T.tr("Where"); sub: Animals[pg.place].map(Animals.name).join(", ") || T.tr("Nobody yet"); SetChoice { model: [["dock", T.tr("On the dock")], ["bar", T.tr("In the top bar")]]; value: pg.place; onPick: v => pg.place = v } }
         SetLine { text: T.tr("Cats") }
         Tiles { kinds: Animals.cats }
         SetLine { text: T.tr("Other animals"); sub: T.tr("Up to five in one place; the first one goes home when another comes") }
         Tiles { kinds: Animals.others }
     }
-    SetCard { icon: "preferences-desktop-emoticons"; title: T.tr("Hanging from the top bar"); sub: T.tr("They come down, look around and go up again. A click sends them up at once.")
+    SetCard { icon: "preferences-avela-pets"; title: T.tr("Hanging from the top bar"); sub: T.tr("They come down, look around and go up again. A click sends them up at once.")
         Flow { Layout.fillWidth: true; spacing: 8; Repeater { model: Animals.hangers; Tile { required property var modelData; hanging: true; kind: modelData[0]; text: modelData[1]; on: Animals.hang.includes(kind); onHit: Animals.set("hang", on ? Animals.hang.filter(h => h !== kind) : [...Animals.hang, kind]) } } }
     }
     SetCard {
