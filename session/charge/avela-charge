@@ -6,8 +6,8 @@ Runs as a service (root, because of /dev/hidraw*), started when such a receiver 
 The questions are fixed below and none of them changes a setting. How they look was learnt from G-Helper and OpenLinkHub."""
 import glob, json, os, select, sys, time
 
-EVERY, SOON, CABLE, KEEP = 60, 20, 3, 3600        # seconds between two questions; for one that is silent or switched off; on its cable, so that the end is seen at once; a device that sleeps keeps its last answer this long
-SELDOM = 300        # for a silent one that tells by itself when it is back
+EVERY, SOON, QUICK, KEEP = 60, 5, 3, 600        # seconds between two questions; for one that is silent; on its cable, and for headsets, which are switched on and off all the time; a mouse or keyboard that sleeps keeps its last answer this long
+SELDOM, REST = 300, 1        # for a silent one that tells by itself when it is back; nobody is asked more often than this, whatever is plugged in and out
 def clock(): return time.clock_gettime(time.CLOCK_BOOTTIME)      # goes on while the computer sleeps, so everything is asked anew after that
 def packet(*b, n=64): return bytes(b) + bytes(n - len(b))
 def percent(n): return n if 0 < n <= 100 else None
@@ -23,16 +23,17 @@ def ask(fd, question, fits, wait=1.0):
                 if len(r) >= 16 and fits(r): return r
     except OSError: pass
     return None
-def asus(fd, report, what): return ask(fd, packet(report, 0x12, what), lambda r: r[0] == report and r[1] == 0x12 and r[2] == what)
+AWAY = b'\xff\xaa'      # the receiver answers alone: the device is off or asleep
+def asus(fd, report, what): return ask(fd, packet(report, 0x12, what), lambda r: r[0] == report and (r[1] == 0x12 and r[2] == what or r[1:3] == AWAY))
 def asus_headset(fd):
     a = asus(fd, 0xcc, 7)
-    if a and a[6] == 0: return 0, False      # switched off, the receiver answers alone
+    if a and (a[6] == 0 or AWAY in (a[1:3], a[5:7])): return 0, False      # switched off
     if not a or not percent(a[6]): return None
     b = asus(fd, 0xcc, 8)
     return percent(a[6]), bool(b) and b[5] == 2
 def asus_mouse(fd):
     a = asus(fd, 3, 7)
-    return (percent(a[5]), a[10] > 0) if a and percent(a[5]) else None
+    return (percent(a[5]), a[10] > 0) if a and a[1] == 0x12 and percent(a[5]) else None
 def corsair(fd):
     def get(what): return ask(fd, packet(0, 9, 2, what, n=65), lambda r: r[0] == 1 and r[1] == 2 and r[2] == 0)
     a = get(0x0f); full = percent((a[3] | a[4] << 8) // 10) if a else None
@@ -83,10 +84,10 @@ class Ears:
         return told
 
 def main():
-    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, none, text, ears = {}, {}, {}, 0, None, Ears()
+    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, asked, none, text, ears = {}, {}, {}, {}, 0, None, Ears()
     while none < 6:
         there = {(node, d[0]): d for node, d in receivers()}; none = 0 if there else none + 1; ears.find()
-        for d in (last, due, tries):
+        for d in (last, due, tries, asked):
             for k in set(d) - set(there): del d[k]
         for k, (kind, name, how) in there.items():
             if clock() < due.get(k, 0): continue
@@ -94,11 +95,13 @@ def main():
             except OSError: due[k] = clock() + SOON; continue
             try: r = how(fd)
             finally: os.close(fd)
-            tries[k] = 0 if r else tries.get(k, 0) + 1
+            asked[k] = clock(); gone = bool(r) and not r[0]
+            tries[k] = 0 if r and not gone else tries.get(k, 0) + 1
+            if gone and tries[k] == 1 and k in last: due[k] = clock() + REST; continue      # a hole in the radio is not the switch: asked once more
             if r: last[k] = clock(), dict(kind=kind, name=name, charge=r[0], charging=r[1], off=r[0] == 0)
             own = kind in ears.kinds()
-            if r and r[1]: pause = CABLE
-            elif r and r[0]: pause = EVERY
+            if r and (r[1] or kind == 'headset'): pause = QUICK
+            elif r: pause = EVERY
             else: pause = SELDOM if own and tries[k] > 3 else SOON
             due[k] = clock() + pause
         last = {k: v for k, v in last.items() if clock() - v[0] < KEEP}
@@ -110,5 +113,5 @@ def main():
         if '--once' in sys.argv: return
         told = ears.wait(max(.1, min([5, *(d - clock() for d in due.values())])))      # new receivers are found within five seconds
         for k in due:
-            if k[1] in told: due[k] = 0
+            if k[1] in told: due[k] = min(due[k], asked.get(k, 0) + REST)
 if __name__ == '__main__': main()
