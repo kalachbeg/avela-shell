@@ -7,7 +7,7 @@ D=~/.local/share/avela/shell; C=~/.config/avelarc
 get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
 put() { kwriteconfig6 --file "$C" --group UI --key "$1" "$2"; }
 command -v qdbus6 >/dev/null || ! command -v qdbus-qt6 >/dev/null || qdbus6() { qdbus-qt6 "$@"; }      # the names in Fedora
-qml=$(command -v qml6 || command -v qml-qt6)
+qml=$(command -v qml6) || qml=/usr/lib64/qt6/bin/qml      # under the name qml-qt6 the window would not find its icon
 plasma() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1" >/dev/null; }
 once() { mkdir -p ~/.local/state/avela; exec 9>~/.local/state/avela/switch.lock; flock -w 10 9; }   # one change at a time (avelarc.lock is taken by KConfig itself)
 # Avela's own shell draws this desktop: its choices lie in a file of its own, which it follows by itself
