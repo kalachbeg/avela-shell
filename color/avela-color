@@ -15,6 +15,7 @@ avela-color style NAME     which pack of icons: normal, light, dark or clear
 avela-color mark NAME      the sign of the start button: system (the one this computer runs), avela, pear, fold, block, leaf, own (~/.config/avela/hicolor/avela-start.svg), or another system such as debian
 avela-color coat NAME      what it is made of: plain, glass, ice or clear (glass without colour)
 avela-color look JSON      all of these at once, as session/look.py gives them
+avela-color pointer NAME   the mouse pointer, one of Avela's own: avela (with a leaf in your colour), black, white; a size (24, 32, 48) may follow
 avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
@@ -790,6 +791,7 @@ def main():
         with Lock('apply.lock'): put(ST+'/applied',json.dumps({k:v for k,v in finished().items() if k not in a}))
         a=[]
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
+    if a[:1]==['pointer']: os.execv(D+'/avela-pointer',[D+'/avela-pointer','own',*(a[1:] or ['?'])])      # KDE keeps that choice, not Avela
     if a and a[0] not in ('status','auto','palette','custom','tones','part','set','reset','mine','style','mark','coat','ground','look'): sys.exit(__doc__)
     if a[:1]==['status']: print(status()); return
     if a:                                       # note the choice at once, even while an older one is being applied

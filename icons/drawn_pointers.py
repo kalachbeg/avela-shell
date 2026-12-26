@@ -1,13 +1,18 @@
-"""The mouse pointers of Avela as an Xcursor theme: cream with a dark outline and a leaf in your colour.
-usage: drawn_pointers.py <theme folder> [#accent]      needs rsvg-convert and magick
+"""The mouse pointers of Avela as Xcursor themes. The first is cream with a dark outline and a leaf in your colour;
+a black and a white one are plain, with a soft shadow.
+usage: drawn_pointers.py <theme folder> [#accent] [set] [few]      needs rsvg-convert and magick
 Everything is drawn anew for each size, with straight edges on whole pixels: at 24 one unit of the drawing is one pixel.
-A picture is a third larger than its size, as in other themes, so the signs beside the arrow find room."""
+A drawing has a third more room than its size, as in other themes, so the signs beside the arrow find room; the file keeps only what is drawn.
+With 'few' only what the settings show of a set is drawn: arrow, hand and the one that waits, in two sizes."""
 import math, os, shutil, struct, subprocess, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drawn import INK, CREAM, BRICK, STONE
-SIZES = (24, 32, 36, 48, 64, 72, 96); FRAMES, DELAY = 24, 40
-BODY, RED, SEED = CREAM[0], BRICK[1], STONE[1]
-K = 1.0; LINE = 1; LEAF, SIGN = '#9cb44a', INK      # pixels to a unit, the outline in pixels, your colour and what is written on it
+from drawn import INK as DARK, CREAM, BRICK, STONE
+SIZES = (24, 32, 36, 48, 64, 72, 96); FEW = (32, 64); SHOWN = ('default', 'pointer', 'wait')
+WHOLE = {48: 2, 64: 2, 72: 6, 96: 12}      # a screen that doubles or triples takes these sizes, and its programs want them to divide evenly
+SEED = STONE[1]
+K = 1.0; LINE = 1; NOW = 'avela'      # pixels to a unit, the outline in pixels, the set that is drawn
+BODY, INK, LEAF, RED, SHADE = CREAM[0], DARK, '#9cb44a', BRICK[1], 0      # what a set is made of: body, outline, its colour, the one for no, how dark its shadow is
+SIGN, PALE = INK, BODY      # what is written on its colour, and on the one for no
 
 # ---------- the pen: a layer is an outline around all its forms, then the forms themselves
 def n(v): return f'{v:.2f}'.rstrip('0').rstrip('.')
@@ -38,15 +43,21 @@ def layer(*forms):
         if 'a' in d: o += f'<path d="{d}" stroke="{INK}" stroke-width="{n(2.2 * LINE)}"/>'      # round ones evenly
         else: o += f'<path d="{d}" stroke="{INK}" stroke-width="{2 * LINE}"/>' + ''.join(f'<path d="{d}" transform="translate({n(x * LINE)} {n(y * LINE)})" stroke="{INK}" fill="{INK}" stroke-width="{n(.6 * LINE)}"/>' for x in (-.7, .7) for y in (-.7, .7))
     return o + ''.join(f'<path d="{d}" fill="{c}"/>' for d, c in forms)
-def fill(d, c=INK): return f'<path d="{d}" fill="{c}"/>'
-def stroke(d, w, c=INK): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{n(w * K)}" stroke-linecap="round" stroke-linejoin="round"/>'
+def fill(d, c=None): return f'<path d="{d}" fill="{c or INK}"/>'
+def stroke(d, w, c=None): return f'<path d="{d}" fill="none" stroke="{c or INK}" stroke-width="{n(w * K)}" stroke-linecap="round" stroke-linejoin="round"/>'
+def snug(v): return q(v) / K      # a place in units that lies on a whole pixel
 def turn(pts, a, c=16): s, t = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}[a]; return [(c + (p[0] - c) * t - (p[1] - c) * s, c + (p[0] - c) * s + (p[1] - c) * t, *p[2:]) for p in pts]
 
 # ---------- the arrow; its stem is the leaf
-def arrow():
+def leafed():
     vein = stroke(free('M 9.8 16.2 L 12 20.6'), .5) if K >= 2 else ''
     leaf = free('M 8.2 13.4 C 6.8 17.2 9.2 20.6 13.2 22.4 C 14.6 18.4 13.4 15 10.8 12.6 Z')
     return layer((leaf, LEAF)) + vein + layer((poly((4, 4), (4, 18, .6), (8, 14), (14, 14, .6)), BODY))
+def plain():
+    """a calm arrow with a stem: the long edges stand on whole pixels, the stem leans freely"""
+    a, b, c = snug(4), snug(15), snug(19.5)
+    return layer((poly((a, a), (a, c, .9), (7.5, 16.2, .3), (10.3, 22, 1.2), (13, 20.8, 1.2), (10.6, b, .3), (b, b, 1), snap=False), BODY))
+def arrow(): return SETS[NOW][2]()
 def mirrored(): return f'<g transform="translate({q(32)} 0) scale(-1 1)">{arrow()}</g>'
 
 # ---------- signs beside the arrow
@@ -54,7 +65,7 @@ def badge(c=None): return layer((dot(23.5, 23.5, 5.5), c or LEAF))
 def plus(): return arrow() + badge() + fill(rect(20, 23, 7, 1) + rect(23, 20, 1, 7), SIGN)
 def link(): return arrow() + badge() + fill(rect(20, 23, 6, 1), SIGN) + stroke(free('M 24 20.8 L 26.7 23.5 L 24 26.2'), 1.1, SIGN)
 def ask(): return arrow() + badge() + stroke(free('M 21.7 22.1 C 21.7 19.6 25.4 19.6 25.4 22 C 25.4 23.4 23.5 23.4 23.5 24.7'), 1.3, SIGN) + fill(dot(23.5, 26.7, .8), SIGN)
-def nodrop(): return arrow() + badge(RED) + fill(rect(20, 23, 7, 1.4), BODY)
+def nodrop(): return arrow() + badge(RED) + fill(rect(20, 23, 7, 1.4), PALE)
 def menu(): return arrow() + layer((rect(18, 17, 10, 12, 1.2), BODY)) + fill(rect(20, 19, 6, 2), LEAF) + fill(rect(20, 23, 6, 1) + rect(20, 26, 6, 1))
 
 # ---------- waiting: two leaves turn around the stone
@@ -65,11 +76,15 @@ def blade(x, y, r, thick, start, long=138):
         u = j / 24; a = math.radians(start + long * u); h = thick / 2 * math.sin(math.pi * u ** .8)
         for l, v in ((out, r + h), (back, r - h)): l.append(f'{n((x + v * math.cos(a)) * K)} {n((y + v * math.sin(a)) * K)}')
     return 'M' + 'L'.join(out + back[::-1]) + 'Z'
-def leaves(x, y, r, thick, stone, i):
-    a = 360 * i / FRAMES - 90; s = stone
+def leaves(x, y, r, thick, stone, i, of):
+    a = 360 * i / of - 90; s = stone
     return layer((blade(x, y, r, thick, a), LEAF), (blade(x, y, r, thick, a + 180), BODY)) + (layer((dot(x, y, s), SEED)) + fill(dot(x - s * .3, y - s * .34, s * .3), STONE[0]) if s else '')
-def wait(i=0): return leaves(16, 16, 8, 4.6, 2.8, i)
-def progress(i=0): return arrow() + leaves(24, 24, 5, 3.4, 0, i)      # no room for the stone
+def turning(i, of): return leaves(16, 16, 8, 4.6, 2.8, i, of)
+def beside(i, of): return arrow() + leaves(24, 24, 5, 3.4, 0, i, of)      # no room for the stone
+def pair(i, of): return layer(*[(blade(16, 16, 8, 4.6, 180 * i / of - 90 + k), BODY) for k in (0, 180)])      # both alike: half a turn brings them back
+def paired(i, of): return arrow() + layer(*[(blade(24, 24, 5, 3.4, 180 * i / of - 90 + k), BODY) for k in (0, 180)])
+def wait(i=0): f, of, _ = SETS[NOW][3]; return f(i, of)
+def progress(i=0): f, of, _ = SETS[NOW][4]; return f(i, of)
 
 # ---------- hands
 CUFF = lambda: layer((rect(13, 23, 10, 3, .6), LEAF))
@@ -83,7 +98,7 @@ def openhand():
 def fist():
     p = poly((11, 11, 1.4), (14, 11, .8), (14, 10, 1), (17, 10, 1), (20, 10, 1), (20, 11, .8), (23, 11, 1.4), (23, 18, 3), (21, 23, 1), (13, 23, 1), (9, 18.4, 1), (9, 15, 1.2), (11, 14.4))
     return CUFF() + layer((p, BODY)) + lines(15, (14, 10.4), (17, 10.4), (20, 11))
-def fist_no(): return fist() + badge(RED) + fill(rect(20, 23, 7, 1.4), BODY)
+def fist_no(): return fist() + badge(RED) + fill(rect(20, 23, 7, 1.4), PALE)
 
 # ---------- exact ones: the pixel right and below of 16 is the middle
 def beam(): return layer((rect(16, 7, 1, 19), BODY), (rect(13, 6, 7, 1), BODY), (rect(13, 26, 7, 1), BODY))
@@ -114,10 +129,12 @@ def corner(a):
     h = [(11, 11), (18, 11), (15.5, 13.5), (21, 19), (19, 21), (13.5, 15.5), (11, 18)]; bar = [(6, 6), (20, 6), (20, 8), (8, 8), (8, 20), (6, 20)]
     return layer((poly(*turn(bar, a)), LEAF)) + layer((poly(*turn(h, a)), BODY))
 def one(a): return layer((poly(*turn([(6, 16), (12, 10), (12, 15), (25, 15), (25, 17), (12, 17), (12, 22)], a)), BODY))
-def upright(): return layer((free('M 16 17 C 13 20 13.6 23.4 16 26 C 18.4 23.4 19 20 16 17 Z'), LEAF)) + layer((poly((16, 5), (23, 19, .6), (16, 16.5), (9, 19, .6)), BODY))
+def upright():
+    if NOW != 'avela': return layer((poly((16, 5), (23, 18, .6), (17, 16), (17, 26, .8), (15, 26, .8), (15, 16), (9, 18, .6)), BODY))
+    return layer((free('M 16 17 C 13 20 13.6 23.4 16 26 C 18.4 23.4 19 20 16 17 Z'), LEAF)) + layer((poly((16, 5), (23, 19, .6), (16, 16.5), (9, 19, .6)), BODY))
 
 # ---------- the rest
-def forbidden(): return layer((dot(16, 16, 9.5), RED)) + fill(rect(10, 14, 12, 4, .6), BODY)
+def forbidden(): return layer((dot(16, 16, 9.5), RED)) + fill(rect(10, 14, 12, 4, .6), PALE)
 def lens(more):
     s = layer((poly((20, 18), (26, 24, 1), (24, 26, 1), (18, 20)), LEAF)) + layer((dot(14, 14, 7), BODY)) + fill(rect(11, 13, 6, 2))
     return s + (fill(rect(13, 11, 2, 6)) if more else '')
@@ -169,40 +186,80 @@ SET = {
  'pencil': (pen_, (5, 26.99), 'draft'), 'color-picker': (dropper, (5, 26.99), ''),
  'pirate': (skull, MID, ''), 'x-cursor': (ex, MID, 'X_cursor'),
 }
-def colours(accent):
-    global LEAF, SIGN
-    LEAF = accent; r, g, b = (int(accent[i:i + 2], 16) for i in (1, 3, 5)); SIGN = INK if .3 * r + .59 * g + .11 * b > 105 else BODY
-def sheet(size):
-    """every picture of one size, drawn at once: name -> [(width, x, y, delay, pixels)]"""
+# ---------- the sets. name: what it is called, a few words (also in Danish and Turkish), its arrow, the one that waits and the one beside the arrow (how many pictures, how long each stays)
+SETS = {
+ 'avela': ('Avela', ('Cream pointers with a leaf in your colour', 'Cremefarvede markører med et blad i din farve', 'Senin renginde yapraklı, krem imleçler'), leafed, (turning, 24, 40), (beside, 24, 40)),
+ 'black': ('Black', ('Black pointers with a fine white edge', 'Sorte markører med en fin hvid kant', 'İnce beyaz kenarlı siyah imleçler'), plain, (pair, 12, 40), (paired, 12, 40)),
+ 'white': ('White', ('White pointers with a fine black edge', 'Hvide markører med en fin sort kant', 'İnce siyah kenarlı beyaz imleçler'), plain, (pair, 12, 40), (paired, 12, 40)),
+}
+# what each is made of: body, outline, its colour, the one for no, how dark its shadow is
+LOOKS = {'avela': (CREAM[0], DARK, '#9cb44a', BRICK[1], 0), 'black': ('#141416', '#ffffff', '#77777c', BRICK[1], .3), 'white': ('#ffffff', '#141416', '#a2a2a8', BRICK[1], .3)}
+def light(c): return .3 * int(c[1:3], 16) + .59 * int(c[3:5], 16) + .11 * int(c[5:7], 16)
+def wear(name, accent=None):
+    """the colours of a set; only the first one takes yours"""
+    global NOW, BODY, INK, LEAF, RED, SHADE, SIGN, PALE
+    NOW = name; BODY, INK, LEAF, RED, SHADE = LOOKS[name]
+    if accent and name == 'avela': LEAF = accent
+    dark, PALE = sorted((BODY, INK), key=light); SIGN = dark if light(LEAF) > 105 else PALE
+def moving(name): return SETS[NOW][3 if name == 'wait' else 4][1:] if name in ('wait', 'progress') else (1, 0)      # how many pictures, how long each stays
+def folder(name): return 'Avela-cursors' + ('' if name == 'avela' else '-' + name)
+def about(name):
+    title, (en, da, tr) = SETS[name][:2]
+    return f'[Icon Theme]\nName={"Avela" if name == "avela" else "Avela " + title}\nComment={en}\nComment[da]={da}\nComment[tr]={tr}\nInherits=breeze_cursors,Adwaita\n'
+def mark():
+    """changes when the drawings do"""
+    import hashlib
+    d = os.path.dirname(os.path.abspath(__file__)); return hashlib.sha256(b''.join(open(f'{d}/{f}', 'rb').read() for f in ('drawn_pointers.py', 'drawn.py'))).hexdigest()[:16]
+
+def sheet(size, names):
+    """every picture of one size, drawn at once"""
     global K, LINE
-    K = size / 24; LINE = max(1, math.floor(K + .4)); w = math.ceil(32 * K); cells = []
-    for name, (fn, hot, _) in SET.items():
-        for i in range(FRAMES if fn in (wait, progress) else 1): cells.append((name, fn(i) if fn in (wait, progress) else fn(), [min(w - 1, int(v * K + 1e-6)) for v in hot]))
+    K = size / 24; LINE = max(1, math.floor(K + .4)); w = math.ceil((36 if SHADE else 32) * K); cells = []
+    for name in names:
+        fn, hot, _ = SET[name]; of = moving(name)[0]
+        for i in range(of): cells.append((name, fn(i) if of > 1 else fn(), [min(w - 1, int(v * K + 1e-6)) for v in hot]))
     cols = 10; rows = -(-len(cells) // cols); W, H = cols * w, rows * w
-    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" stroke-linejoin="round">' + ''.join(f'<g transform="translate({i % cols * w} {i // cols * w})">{s}</g>' for i, (_, s, _) in enumerate(cells)) + '</svg>'
+    def cell(i, s):
+        """each in a frame of its own, so that a shadow never reaches its neighbour"""
+        if SHADE: s = f'<use href="#c{i}" filter="url(#soft)"/><g id="c{i}">{s}</g>'
+        return f'<svg x="{i % cols * w}" y="{i // cols * w}" width="{w}" height="{w}">{s}</svg>'
+    soft = f'<filter id="soft" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 {SHADE} 0"/><feGaussianBlur stdDeviation="{n(.75 * K)}"/><feOffset dx="{n(.3 * K)}" dy="{n(1.1 * K)}"/></filter>' if SHADE else ''
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" stroke-linejoin="round">{soft}' + ''.join(cell(i, s) for i, (_, s, _) in enumerate(cells)) + '</svg>'
     a = subprocess.Popen(['rsvg-convert', '--unlimited'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     b = subprocess.Popen(['magick', 'png:-', '(', '+clone', '-background', 'black', '-alpha', 'remove', ')', '+swap', '-compose', 'CopyAlpha', '-composite', '-depth', '8', 'BGRA:-'], stdin=a.stdout, stdout=subprocess.PIPE); a.stdout.close()
     a.stdin.write(svg.encode()); a.stdin.close(); return cells, w, W, H, a, b
-def build(folder):
-    pics = {k: [] for k in SET}; todo = [(s, sheet(s)) for s in SIZES]
+def seen(al, W, X, Y, w):
+    """where something is in one square of a sheet: left, top, right, bottom"""
+    rows = [al[(Y + y) * W + X:(Y + y) * W + X + w] for y in range(w)]; ys = [y for y, r in enumerate(rows) if r.count(0) < w]
+    return (min(w - len(rows[y].lstrip(b'\0')) for y in ys), ys[0], max(len(rows[y].rstrip(b'\0')) for y in ys), ys[-1] + 1) if ys else None
+def build(folder, names=None, sizes=SIZES):
+    names = names or list(SET); pics = {k: [] for k in names}; todo = [(s, sheet(s, names)) for s in sizes]
     for size, (cells, w, W, H, a, b) in todo:
         px = b.stdout.read()
         if a.wait() or b.wait() or len(px) != W * H * 4: sys.exit('the pointers could not be drawn')
+        al = px[3::4]; box = {}; step = WHOLE.get(size, 1)
+        for i, (name, _, hot) in enumerate(cells):      # the room that every picture of a pointer needs, the pixel that points included
+            d = seen(al, W, i % 10 * w, i // 10 * w, w) or (*hot, hot[0] + 1, hot[1] + 1); o = box.get(name, (hot[0], hot[1], hot[0] + 1, hot[1] + 1))
+            box[name] = (min(o[0], d[0]), min(o[1], d[1]), max(o[2], d[2]), max(o[3], d[3]))
         for i, (name, _, hot) in enumerate(cells):
-            o = (i // 10 * w * W + i % 10 * w) * 4
-            pics[name].append((size, w, *hot, DELAY if name in ('wait', 'progress') else 0, b''.join(px[o + y * W * 4:o + (y * W + w) * 4] for y in range(w))))
+            x0, y0, x1, y1 = box[name]; cw, ch = -(-(x1 - x0) // step) * step, -(-(y1 - y0) // step) * step; X, Y = i % 10 * w, i // 10 * w
+            x0, y0 = max(0, min(x0, w - cw)), max(0, min(y0, w - ch)); have = min(cw, w - x0); pad = bytes(4 * (cw - have))
+            rows = [px[((Y + y) * W + X + x0) * 4:((Y + y) * W + X + x0 + have) * 4] + pad for y in range(y0, min(y0 + ch, w))]
+            pics[name].append((size, cw, ch, hot[0] - x0, hot[1] - y0, moving(name)[1], b''.join(rows) + bytes(4 * cw * (ch - len(rows)))))
     new = folder + '.new'; shutil.rmtree(new, ignore_errors=True); os.makedirs(new + '/cursors')
     for name, all_ in pics.items():      # the format of libXcursor: a head, a list of what is inside, the pictures
         pos = 16 + 12 * len(all_); toc = body = b''
-        for size, w, x, y, delay, data in all_:
-            toc += struct.pack('<III', 0xfffd0002, size, pos + len(body)); body += struct.pack('<9I', 36, 0xfffd0002, size, 1, w, w, x, y, delay) + data
+        for size, w, h, x, y, delay, data in all_:
+            toc += struct.pack('<III', 0xfffd0002, size, pos + len(body)); body += struct.pack('<9I', 36, 0xfffd0002, size, 1, w, h, x, y, delay) + data
         with open(f'{new}/cursors/{name}', 'wb') as f: f.write(b'Xcur' + struct.pack('<III', 16, 0x10000, len(all_)) + toc + body)
         for x in SET[name][2].split(): os.symlink(name, f'{new}/cursors/{x}')
-    with open(new + '/index.theme', 'w') as f: f.write('[Icon Theme]\nName=Avela\nComment=Cream pointers with a leaf in your colour\nComment[da]=Cremefarvede markører med et blad i din farve\nComment[tr]=Senin renginde yapraklı, krem imleçler\nInherits=breeze_cursors,Adwaita\n')
+    with open(new + '/index.theme', 'w') as f: f.write(about(NOW))
+    with open(new + '/drawn', 'w') as f: f.write(mark() + ' ' + LEAF + '\n')      # the settings draw a set again when this is no longer true
     old = folder + '.old'; shutil.rmtree(old, ignore_errors=True)
     if os.path.isdir(folder): os.rename(folder, old)
     os.rename(new, folder); shutil.rmtree(old, ignore_errors=True)
 if __name__ == '__main__':
-    if len(sys.argv) < 2 or not sys.argv[1].strip('/'): sys.exit(__doc__)
-    if len(sys.argv) > 2: colours(sys.argv[2])
-    build(os.path.abspath(sys.argv[1])); print(len(SET), 'pointers,', sum(len(v[2].split()) for v in SET.values()), 'other names')
+    a = [x for x in sys.argv[1:] if x != 'few']; few = len(a) < len(sys.argv) - 1
+    if not a or not a[0].strip('/') or any(x[:1] != '#' and x not in SETS for x in a[1:]): sys.exit(__doc__ + '\nsets: ' + ', '.join(SETS))
+    wear(next((x for x in a[1:] if x in SETS), 'avela'), next((x for x in a[1:] if x[:1] == '#'), None))
+    build(os.path.abspath(a[0]), SHOWN if few else None, FEW if few else SIZES); print(len(SHOWN if few else SET), 'pointers,', sum(len(v[2].split()) for v in SET.values()), 'other names')
