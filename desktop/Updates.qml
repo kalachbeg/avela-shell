@@ -11,7 +11,7 @@ Singleton {
     readonly property bool running: job.running
     readonly property bool sign: Prefs.updates === "on" && waiting > 0 || running
     readonly property string words: running ? T.tr("Installing updates") : waiting === 1 ? T.tr("One update is waiting") : T.tr("%1 updates are waiting").replace("%1", waiting)
-    function open() { Quickshell.execDetached(["sh", "-c", 'quickshell ipc -p "$1" call settings open updates >/dev/null 2>&1 || AVELA_PAGE=updates exec quickshell -n -p "$1"', "sh", Prefs.folder + "/desktop/settings.qml"]) }
+    function open() { Start.go(["sh", "-c", 'quickshell ipc -p "$1" call settings open updates >/dev/null 2>&1 || AVELA_PAGE=updates exec quickshell -n -p "$1"', "sh", Prefs.folder + "/desktop/settings.qml"]) }
     IpcHandler { target: "updates"; function look(): void { file.reload(); job.look() } function waiting(): string { return `${root.waiting} ${root.running}` } }
     FileView {
         id: file; path: Quickshell.env("HOME") + "/.cache/avela/updates.json"; printErrors: false; watchChanges: true; onFileChanged: reload()

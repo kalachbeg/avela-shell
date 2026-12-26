@@ -21,7 +21,7 @@ avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
 """
-import base64, colorsys, fcntl, functools, glob, json, os, re, shutil, subprocess, sys, tempfile, time
+import base64, colorsys, fcntl, functools, glob, json, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
 sys.dont_write_bytecode=True
 import tones
 H=os.path.expanduser; D=os.path.dirname(os.path.realpath(__file__)); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
@@ -54,9 +54,23 @@ def put(path,data,mode='w'):
     os.replace(tmp,path)
 def tpl(n):
     u=H('~/.config/avela/'+n); return glassy(n,read(u if os.path.exists(u) else f'{D}/templates/{n}'))      # your own version wins
+def terminal_ground():
+    """what is behind the text of the terminal, chosen in the settings: follow (as the desktop), glass, noisy, matte, clear or plain; how much shows through and how strong the grain is, 0 to 1"""
+    try: d=json.loads(read(H('~/.config/avela/terminal-ground.json')))
+    except ValueError: d={}
+    d=d if isinstance(d,dict) else {}; r={'kind':d.get('kind') if d.get('kind') in ('glass','noisy','matte','clear','plain') else 'follow'}
+    for k,v in (('clear',.7),('grain',.5)): r[k]=min(1,max(0,d[k])) if isinstance(d.get(k),(int,float)) and d[k]==d[k] else v
+    return r
+def grain(colour,alpha,strength):
+    """a small tile of coloured grain that Konsole lays out as its background; what is behind it still shows"""
+    rnd=random.Random(7); n=128; amp=4+18*strength; rows=b''
+    for _ in range(n): rows+=b'\0'+b''.join(bytes([*(max(0,min(255,round(c+g))) for c in colour),round(255*alpha)]) for g in (rnd.gauss(0,amp) for _ in range(n)))
+    part=lambda k,d:struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d))
+    p=ST+'/terminal-grain.png'; put(p,b'\x89PNG\r\n\x1a\n'+part(b'IHDR',struct.pack('>2I5B',n,n,8,6,0,0,0))+part(b'IDAT',zlib.compress(rows,9))+part(b'IEND',b''),'wb'); return p
 def glassy(n,t):
     """terminal and title bars let as much through as the windows; session/glass.sh notes how much"""
     m=re.match(r'(\w+) (\d+)$',read(ST+'/glass.look').strip())
+    if n=='konsole.colorscheme' and terminal_ground()['kind']!='follow': return t      # it has a ground of its own, see paint_terminal
     if not m or n not in ('konsole.colorscheme','AvelaMat.colors'): return t
     a=1-int(m[2])/100
     if n[0]=='A': return re.sub(r'(?m)^(\w*[Bb]ackground\w*=\d+,\d+,\d+),185$',lambda m:m[1]+f',{a*255:.0f}'*(a<1),t)
@@ -516,7 +530,12 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     # as much of the picture shows through as was wished for, but no more than leaves the colours readable on it
     wish=re.search(r'(?m)^Opacity=([\d.]+)',t); words=[v for n,v in new.items() if not n.startswith(('Background','Color0'))]; far=ints(tones.tone(behind,0,0))
     n=next(n for n in range(round(100-100*float(wish[1])),-1,-1) if n==0 or min(contrast(v,mix(far,ground,n/100)) for v in words)>=4.5) if wish and words else 0
+    g=terminal_ground(); look=g['kind']
+    if look!='follow' and words:      # a ground of its own: a share of what the colours allow; matte is always dense
+        most=0 if look=='plain' else next(n for n in range(30 if look=='matte' else 80,-1,-1) if n==0 or min(contrast(v,mix(far,ground,n/100)) for v in words)>=4.5); n=round(most*g['clear'])
+        t=re.sub('(?m)^Blur=.*$','Blur='+('true' if n and look!='clear' else 'false'),t)
     if wish: t=t.replace(wish[0],f'Opacity={1-n/100:.2f}')
+    if look=='noisy' and wish: t=re.sub('(?m)^Wallpaper=.*$',lambda m:f"Wallpaper={grain(ground,1-n/100,g['grain'])}\nFillStyle=Tile\nWallpaperOpacity=1",t)
     if t: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),colour.sub(lambda m:f'[{m[1]}]\nColor='+','.join(map(str,new[m[1]])),t)); tell_terminals(ground,new['Foreground'])
     if os.path.exists(ST+'/terminal/chosen'): subprocess.run([sys.executable,'-I',D+'/../terminal/greeting.py','colour',acc.lower()],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)      # the greeting is drawn in advance
     if os.path.isdir(H('~/.config/btop')) and not kept('terminal'):

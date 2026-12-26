@@ -23,7 +23,7 @@ ShellRoot {
         SetWait { visible: SetHelp.admin.working && get.mine; step: SetHelp.admin.step; word: T.tr("Installing. This can take a few minutes.") }
         SetWays { visible: !SetHelp.admin.working || !get.mine; root: false; usable: !SetHelp.admin.working; word: T.tr("Install it now"); command: get.app ? "flatpak install flathub " + get.app : ""; about: T.tr("flatpak looks after the programs that come from Flathub. install brings the one that is named."); onDone: { root.error = ""; get.mine = true; SetHelp.admin.run(["app", get.app]) } }
     }
-    function shop(id) { Quickshell.execDetached(["xdg-open", "appstream://" + id]) }
+    function shop(id) { Start.go(["xdg-open", "appstream://" + id]) }
     Component.onCompleted: { Quickshell.watchFiles = false; SetHelp.exe.run(["look", file]) }
     Connections {
         target: SetHelp.exe
@@ -78,7 +78,7 @@ ShellRoot {
                         SetPill { visible: !!root.d?.store; text: T.tr("Show in the store"); Accessible.name: text + ": Bottles"; onHit: root.shop(root.bottles) }
                     }
                     Get { app: root.d && !root.d.with.length && !root.d.store ? root.bottles : "" }
-                    SetLine { visible: !!root.d?.steam; icon: "steam"; text: "Steam"; sub: T.tr("For games: in Steam choose Games, then Add a Non-Steam Game."); SetPill { text: T.tr("Open Steam"); onHit: Quickshell.execDetached(["xdg-open", "steam://open/games"]) } }
+                    SetLine { visible: !!root.d?.steam; icon: "steam"; text: "Steam"; sub: T.tr("For games: in Steam choose Games, then Add a Non-Steam Game."); SetPill { text: T.tr("Open Steam"); onHit: Start.go(["xdg-open", "steam://open/games"]) } }
                 }
                 SetPill { Layout.alignment: Qt.AlignRight; text: T.tr("Close"); onHit: Qt.quit() }
             }

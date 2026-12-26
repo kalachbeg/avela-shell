@@ -23,5 +23,5 @@ Scope {
             else if (d.late === -1) root.say(T.tr("Time for a backup"), T.tr("There is no complete backup yet"), "preferences-system-backup")
         } }
     }
-    Process { id: note; stdout: StdioCollector { onStreamFinished: if (text.trim() === "open") Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", "backup"]) } }
+    Process { id: note; stdout: StdioCollector { onStreamFinished: if (text.trim() === "open") Start.go([Prefs.folder + "/bin/avela", "settings", "backup"]) } }
 }
