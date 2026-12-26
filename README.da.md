@@ -123,7 +123,7 @@ Sådan er Avela på dit Plasma:
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
+**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Musemarkøren findes i tolv udgaver: en med et blad i din farve, sort, hvid og klart glas, og for sjov en bi, en sommerfugl, en mariehøne, en pote, en avocado, et snefnug, en raket og et papirfly. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
 
 <p align="center">
   <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
@@ -271,6 +271,7 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
 | <code>avela color mark system&#124;avela&#124;own</code> | tegnet på startknappen; `system` er tegnet for din distribution |
+| <code>avela color pointer black</code> | musemarkøren: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow eller plane |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 

@@ -123,7 +123,7 @@ Plasma'nın üstünde Avela böyle:
 - **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
 - **Launchpad:** Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 
-**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
+**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Fare imlecinin on iki çeşidi var: senin renginde yapraklı olanı, siyahı, beyazı ve saydam camı; eğlencesine de arılı, kelebekli, uğur böcekli, patili, avokadolu ve kar taneli olanlar, bir roket ve bir kâğıt uçak. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
 
 <p align="center">
   <img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%">
@@ -271,6 +271,7 @@ Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsa
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | simge paketi |
 | <code>avela color mark system&#124;avela&#124;own</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
+| <code>avela color pointer black</code> | fare imleci: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow veya plane |
 | <code>avela color auto</code> | rengi duvar kâğıdından alır |
 | <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 

@@ -101,10 +101,10 @@ case $scheme in AvelaMat*) ;; *)
   set_key kdeglobals General ColorScheme "$scheme"; plasma-apply-colorscheme AvelaMat >/dev/null || true ;; esac
 [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || { set_key kdeglobals Icons Theme Avela; set_icons Avela; }
 [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = avela ] || { set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; }
-if [ -e "$data/icons/Avela-cursors/index.theme" ] && [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" != Avela-cursors ]; then
-  set_key kcminputrc Mouse cursorTheme "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
-  "$app/color/avela-pointer" set Avela-cursors
-fi
+cursor=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)
+case $cursor in Avela-cursors*) ;; *)      # one of Avela's own, chosen before, stays
+  if [ -e "$data/icons/Avela-cursors/index.theme" ]; then set_key kcminputrc Mouse cursorTheme "$cursor"; "$app/color/avela-pointer" set Avela-cursors; fi ;;
+esac
 [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
 
 plugins=/usr/lib/qt6/plugins; [ -d $plugins ] || plugins=$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib64/qt6/plugins)
