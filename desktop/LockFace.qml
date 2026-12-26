@@ -252,7 +252,7 @@ Item {
                 readOnly: face.busy; opacity: face.busy ? .5 : 1; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.dark
                 inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase; activeFocusOnTab: true
                 cursorDelegate: Rectangle { width: 2; radius: 1; color: Theme.accent; visible: field.cursorVisible && face.awake && !face.busy }
-                Accessible.role: Accessible.EditableText; Accessible.name: T.tr("Password"); Accessible.description: face.name; Accessible.passwordEdit: true
+                Accessible.role: Accessible.EditableText; Accessible.name: T.tr("Password"); Accessible.description: T.tr("Password") + ": " + face.name; Accessible.passwordEdit: true
                 onTextEdited: { face.hint = false; face.wake(); face.edited() }
                 onAccepted: face.send()
                 Keys.priority: Keys.BeforeItem
@@ -327,7 +327,7 @@ Item {
                     id: key
                     required property var modelData
                     armed: face.sure === modelData[2]; tip: armed ? "" : modelData[1]; label: modelData[1] + (armed ? "?" : ""); width: armed ? ask.implicitWidth + face.px(56) : height; clip: width !== height
-                    onHit: { if (armed) { face.sure = ""; face.power(modelData[2]) } else { face.sure = modelData[2]; nap.restart() } }
+                    onHit: { if (armed) { face.sure = ""; face.power(modelData[2]) } else { face.sure = modelData[2]; nap.restart(); note.Accessible.announce(key.label, Accessible.Assertive) } }
                     Keys.onEscapePressed: { face.sure = ""; face.focusInput() }
                     Behavior on width { Glide {} }
                     Icon { x: face.px(9); anchors.verticalCenter: parent.verticalCenter; implicitSize: face.px(18); name: key.modelData[0]; dark: key.armed }
@@ -338,12 +338,12 @@ Item {
     }
     Choice { id: desks; anchors { right: bar.right; bottom: bar.top; bottomMargin: 10 } transformOrigin: Item.BottomRight; rows: face.sessions; current: face.session; onPicked: i => face.pickSession(i) }
     Rectangle {
-        id: label; readonly property bool on: face.told !== null && face.told.tip !== "" && !slowly.running
+        id: tag; readonly property bool on: face.told !== null && face.told.tip !== "" && !slowly.running
         property string words
         onOnChanged: if (on) { words = face.told.tip; const p = face.told.mapToItem(face, face.told.width / 2, 0); x = Math.max(8, Math.min(face.width - width - 8, p.x - width / 2)); y = p.y - height - 8 }
         z: 9; width: spoken.implicitWidth + face.px(22); height: spoken.implicitHeight + face.px(12); radius: 8; color: Qt.alpha(Theme.base, .94); border { width: 1; color: Qt.alpha(Theme.ink, .13) }
         opacity: on ? 1 : 0; visible: opacity > 0
         Behavior on opacity { Glide { duration: Theme.quick } }
-        Text { id: spoken; anchors.centerIn: parent; text: label.words; color: Theme.ink; font.pixelSize: face.px(13); textFormat: Text.PlainText }
+        Text { id: spoken; anchors.centerIn: parent; text: tag.words; color: Theme.ink; font.pixelSize: face.px(13); textFormat: Text.PlainText }
     }
 }

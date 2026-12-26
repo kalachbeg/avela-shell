@@ -62,7 +62,7 @@ ShellRoot {
 
     function fail(text) {
         busy = leaving = false; secret = ""
-        if (blank) { asked = asked.concat(user); message = T.tr("Type your password") } else { wrong = true; message = text || message }
+        if (blank) { asked = asked.concat(user); message = message || T.tr("Type your password") } else { wrong = true; message = text || message }
         emptied()
     }      // what was said before counts: "locked for 10 minutes"
     function submit(password) { if (busy || user === "") return; if (password === "" && asked.includes(user)) { message = T.tr("Type your password"); return } busy = true; wrong = false; message = ""; secret = password; blank = password === ""; Greetd.createSession(user) }
