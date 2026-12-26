@@ -50,12 +50,13 @@ P
   restore_keys
   if [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Avela'" ]; then gsettings reset org.gnome.desktop.interface icon-theme || true; fi
   if [ -s "$state/fastfetch.last" ] && ! cmp -s "$state/fastfetch.last" "$HOME/.config/fastfetch/config.jsonc"; then sed -i '/^fastfetch/d' "$state/new-files" 2>/dev/null || true; fi      # yours by now
+  forget_colours      # first, or the folders below are not empty yet
   while IFS= read -r f; do case $f in gtk-?.0/noctalia.css|fastfetch/config.jsonc|btop/themes/avela.theme|avela-color.json) rm -f "$HOME/.config/$f"; rmdir -p --ignore-fail-on-non-empty "$HOME/.config/${f%/*}" 2>/dev/null || true ;; esac; done < <(cat "$state/new-files" 2>/dev/null)
   if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors"; rmdir "$HOME/.icons" 2>/dev/null || true; fi
   rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors" "${HOME:?}/.local/state/avela"
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg assets/wallpapers/*.png; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
-  forget_files; forget_colours
+  forget_files
 }
 # the entries that open our own kinds of files, and what the two lists of them are made into
 forget_files() {
