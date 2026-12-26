@@ -183,7 +183,13 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 - **Paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
 > [!NOTE]
-> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar.
+> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar. O zamana kadar dalın kendisini al:
+>
+> ```sh
+> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
+> cd avela-shell
+> ./install.sh --session
+> ```
 
 Arch tabanlı bir sistemde böyle kurulur. Paket kurmadan önce sorar:
 

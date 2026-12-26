@@ -183,7 +183,13 @@ The first start asks for your colour, icons and wallpaper.
 - **Share it:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
 
 > [!NOTE]
-> The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there.
+> The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there. Until then, take the branch itself:
+>
+> ```sh
+> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
+> cd avela-shell
+> ./install.sh --session
+> ```
 
 Install it on an Arch-based system. It asks before it installs packages:
 
