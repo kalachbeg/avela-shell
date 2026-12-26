@@ -98,7 +98,7 @@ set_key() {
   kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" -- "$4"
 }
 restore_keys() {
-  [ -e "$saved" ] || return 0
+  local line f g k v; [ -e "$saved" ] || return 0
   while IFS= read -r line; do
     IFS=$'\x1f' read -r f g k v <<< "${line//$'\t'/$'\x1f'}"
     [ -n "$k" ] || continue
