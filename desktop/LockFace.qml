@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Controls as QQC
 import "I18n.js" as T
 
 // The face of the lock screen and of the login screen. It only shows and reports; whoever uses it checks the password.
@@ -39,6 +38,7 @@ Item {
     function wake() { awake = true; nap.restart() }
 
     property string sure: ""      // power button that waits for a second click
+    property Item told: null      // the button under the pointer, whose name appears after a moment
     property bool plain: false    // the password can be read
     property bool hint: false     // Enter without a password
     property int misses: 0        // wrong ones in a row
@@ -53,8 +53,9 @@ Item {
     readonly property color bad: "#ffa396"
     readonly property color ground: Qt.alpha(Theme.base, Math.min(.88, .34 + veil * .8))      // under what is typed or pressed: the brighter the picture, the more solid
     readonly property string name: fullName || user
-    // Enter in an empty field is mostly a slip, and a few wrong tries lock a user out for minutes. Pressed again it counts, for users without a password.
-    function send() { if (busy) return; if (typing || open || hint) { hint = false; submit(field.text) } else hint = true }
+    // Enter in an empty field is mostly a slip, and a few wrong tries lock a user out for minutes. Pressed again it counts, for users without a password;
+    // who had a wrong one has one.
+    function send() { if (busy) return; if (typing || open || hint && misses === 0) { hint = false; submit(field.text) } else { edited(); hint = true } }
     // sizes follow the screen, but not all the way
     readonly property real k: { const n = Math.min(width / 1920, height / 1080); return Math.max(.8, Math.min(1.8, 1 + (n - 1) * .7)) }
     function px(n) { return Math.round(n * k) }
@@ -73,6 +74,7 @@ Item {
     Appear on shown {}
     Behavior on there { Glide { duration: Theme.come } }
     Behavior on veil { Glide {} }
+    Timer { id: slowly; interval: 600 }
     Timer { id: calm; interval: 5000; onTriggered: face.sure = "" }
     Timer { id: nap; interval: face.login ? 60000 : 30000; running: face.awake; onTriggered: if (face.busy || face.typing || face.open || users.on || desks.on) restart(); else face.awake = false }
     Timer { id: clock; property date date: new Date(); interval: 1000; repeat: true; running: true; onTriggered: { const now = new Date(); if (now.getMinutes() !== date.getMinutes() || now - date > 60000) date = now } }
@@ -92,7 +94,7 @@ Item {
         Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit(); Keys.onSpacePressed: hit()
         Behavior on color { Tint {} }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: press.hit() }
-        QQC.ToolTip.text: tip; QQC.ToolTip.visible: near && tip !== ""; QQC.ToolTip.delay: 600
+        onNearChanged: if (near) { face.told = press; slowly.restart() } else if (face.told === press) face.told = null
         Ring {}
     }
     component Choice: Glass {       // a short list to pick from; arrows, Enter and Escape work
@@ -315,9 +317,9 @@ Item {
         Row {
             id: row; anchors.centerIn: parent; spacing: face.px(6)
             Press {
-                visible: face.sessions.length > 1; rest: desks.on ? .16 : 0; width: label.width + face.px(46)
-                tip: desks.on ? "" : T.tr("Desktop to start"); label: T.tr("Desktop to start") + ": " + label.text; Keys.onUpPressed: hit(); onHit: desks.toggle()
-                Text { id: label; x: face.px(16); anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, face.px(200)); elide: Text.ElideRight; text: face.sessions[face.session] ?? ""; color: Theme.ink; font { pixelSize: face.px(14); weight: Font.Medium } textFormat: Text.PlainText }
+                visible: face.sessions.length > 1; rest: desks.on ? .16 : 0; width: desk.width + face.px(46)
+                tip: desks.on ? "" : T.tr("Desktop to start"); label: T.tr("Desktop to start") + ": " + desk.text; Keys.onUpPressed: hit(); onHit: desks.toggle()
+                Text { id: desk; x: face.px(16); anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, face.px(200)); elide: Text.ElideRight; text: face.sessions[face.session] ?? ""; color: Theme.ink; font { pixelSize: face.px(14); weight: Font.Medium } textFormat: Text.PlainText }
                 Icon { anchors { right: parent.right; rightMargin: face.px(12); verticalCenter: parent.verticalCenter } implicitSize: face.px(14); name: "go-up-symbolic"; opacity: .75 }
             }
             Repeater {      // the first click asks, the second one does it
@@ -336,4 +338,13 @@ Item {
         }
     }
     Choice { id: desks; anchors { right: bar.right; bottom: bar.top; bottomMargin: 10 } transformOrigin: Item.BottomRight; rows: face.sessions; current: face.session; onPicked: i => face.pickSession(i) }
+    Rectangle {
+        id: label; readonly property bool on: face.told !== null && face.told.tip !== "" && !slowly.running
+        property string words
+        onOnChanged: if (on) { words = face.told.tip; const p = face.told.mapToItem(face, face.told.width / 2, 0); x = Math.max(8, Math.min(face.width - width - 8, p.x - width / 2)); y = p.y - height - 8 }
+        z: 9; width: spoken.implicitWidth + face.px(22); height: spoken.implicitHeight + face.px(12); radius: 8; color: Qt.alpha(Theme.base, .94); border { width: 1; color: Qt.alpha(Theme.ink, .13) }
+        opacity: on ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { Glide { duration: Theme.quick } }
+        Text { id: spoken; anchors.centerIn: parent; text: label.words; color: Theme.ink; font.pixelSize: face.px(13); textFormat: Text.PlainText }
+    }
 }

@@ -31,14 +31,14 @@ ShellRoot {
 
     // who can log in: the one who set this screen up, and every other ordinary user of the computer
     property var others: []
-    readonly property var people: others.map(p => p.name === who.user ? { name: p.name, full: who.fullName || p.full, avatar: own(who.avatar) } : p).sort((a, b) => (b.name === who.user) - (a.name === who.user))
+    readonly property var people: others.map(p => p.name === who.user ? { name: p.name, full: who.fullName || p.full, avatar: own(who.avatar) || p.avatar } : p).sort((a, b) => (b.name === who.user) - (a.name === who.user))
     readonly property int person: Math.max(0, people.findIndex(p => p.name === last.user))
     readonly property string user: people[person]?.name ?? ""
     Process {
         running: true
         command: ["getent", "passwd"]
         stdout: StdioCollector { onStreamFinished: root.others = text.split("\n").map(l => l.split(":")).filter(p => p.length === 7 && p[2] >= 1000 && p[2] < 60000 && !/(nologin|false)$/.test(p[6]))
-            .map(p => ({ name: p[0], full: p[4].split(",")[0], avatar: "" })) }
+            .map(p => ({ name: p[0], full: p[4].split(",")[0], avatar: "/var/lib/AccountsService/icons/" + p[0] })) }
     }
     function pickUser(index) { if (busy || !people[index]) return; last.user = people[index].name; memory.writeAdapter(); wrong = false; message = ""; emptied() }
     function pickSession(index) { last.session = sessions[index]?.name ?? ""; memory.writeAdapter() }
