@@ -2,6 +2,7 @@
 # avela status | avela bar full|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings | avela shell on|off|status
 # avela look save FILE | open FILE | back
 # avela color auto [n] | palette [hex] | custom [hex] | status
+# avela pet [NAME] [say "TEXT"] | --watch | list | tip | help
 D=~/.local/share/avela/shell; C=~/.config/avelarc
 get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
 put() { kwriteconfig6 --file "$C" --group UI --key "$1" "$2"; }
@@ -25,6 +26,7 @@ dock() {
 }
 
 case "$1 $2" in
+"pet "*) shift; a=$(dirname "$(dirname "$(readlink -f "$0")")"); exec python3 -I "$a/terminal/pet.py" "$@" ;;
 "dock always"|"dock away"|"dock hidden") once; dock "$2" ;;
 "bar full"|"bar hidden") once; bar "$2" ;;
 "weather off") once; put Weather off; systemctl --user disable --now avela-weather.service 2>/dev/null ;;
@@ -47,5 +49,5 @@ case "$1 $2" in
   fi
   exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
 "exe "*) d=$(dirname "$(dirname "$(readlink -f "$0")")"); AVELA_FILE=$(realpath -- "$2") exec quickshell -p "$d/desktop/exe.qml" ;;      # a program for Windows was opened
-*) echo "avela status | bar full|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | look save|open|back | settings | shell on|off|status" >&2; exit 1 ;;
+*) echo "avela status | bar full|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | look save|open|back | settings | shell on|off|status | pet" >&2; exit 1 ;;
 esac
