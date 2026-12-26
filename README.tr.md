@@ -197,15 +197,6 @@ Görseller [sayfanın üst kısmında](#look).
 - **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde sis ve ışık ya da senin bir videon. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
 - **Paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
-> [!NOTE]
-> `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar. O zamana kadar dalın kendisini al:
->
-> ```sh
-> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
-> cd avela-shell
-> ./install.sh --session
-> ```
-
 Arch tabanlı bir sistemde böyle kurulur. Paket kurmadan önce sorar:
 
 ```sh

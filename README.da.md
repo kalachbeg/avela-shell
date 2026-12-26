@@ -197,15 +197,6 @@ Billederne er [øverst på siden](#look).
 - **Levende baggrunde:** tåge og lys i Avelas egne billeder eller din egen video. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
 - **Del det:** farver, ikoner og baggrund i én fil. Du ser en andens udseende, før du tager det i brug, og du kan gå tilbage til dit eget.
 
-> [!NOTE]
-> Kommandoerne med `--session` og `--login` henter Avela fra grenen `main`. De virker, når denne del er kommet med der. Indtil da kan du hente selve grenen:
->
-> ```sh
-> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
-> cd avela-shell
-> ./install.sh --session
-> ```
-
 Sådan installerer du den på et Arch-baseret system. Den spørger, før den installerer pakker:
 
 ```sh
