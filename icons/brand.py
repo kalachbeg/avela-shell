@@ -39,6 +39,18 @@ def arc(x,y,r,a0,a1,move=True):
 def sector(x,y,r,a0,a1,r0=0):
     if not r0: return f'M{f(x)} {f(y)}L'+arc(x,y,r,a0,a1)[1:]+'z'
     q=at(x,y,r0,a1); return arc(x,y,r,a0,a1)+f'L{f(q[0])} {f(q[1])}'+arc(x,y,r0,a1,a0,False)+'z'
+def tri(x,y,r,a=0,q=0): return ngon(x,y,r,3,a,q)       # a: where it points
+def bubble(x,y,r,a=225,n=1.45,w=24):
+    """a round speech bubble; its tail points along a"""
+    p,q,z=at(x,y,r,a+w),at(x,y,r,a-w),at(x,y,r*n,a); return disc(x,y,r)+f'M{f(p[0])} {f(p[1])}L{f(z[0])} {f(z[1])}L{f(q[0])} {f(q[1])}z'
+def cloud(x,y,k=1): return f'M{f(x-22*k)} {f(y+14*k)}a{f(11*k)} {f(11*k)} 0 0 1 {f(-1.5*k)} {f(-21.9*k)}a{f(15.5*k)} {f(15.5*k)} 0 0 1 {f(30*k)} {f(-5.6*k)}a{f(12.5*k)} {f(12.5*k)} 0 0 1 {f(17*k)} {f(27.5*k)}z'
+def shield(x,y,w,h): a,b=w/2,h/2; return f'M{f(x)} {f(y-b)}L{f(x+a)} {f(y-b*.72)}V{f(y)}C{f(x+a)} {f(y+b*.5)} {f(x+a*.5)} {f(y+b*.85)} {f(x)} {f(y+b)}C{f(x-a*.5)} {f(y+b*.85)} {f(x-a)} {f(y+b*.5)} {f(x-a)} {f(y)}V{f(y-b*.72)}z'
+def drop(x,y,r): return f'M{f(x)} {f(y-r*1.7)}C{f(x+r*.5)} {f(y-r)} {f(x+r)} {f(y-r*.5)} {f(x+r)} {f(y)}a{f(r)} {f(r)} 0 0 1 {f(-2*r)} 0C{f(x-r)} {f(y-r*.5)} {f(x-r*.5)} {f(y-r)} {f(x)} {f(y-r*1.7)}z'
+def cube(x,y,r):
+    """a cube seen from a corner: its top, left and right side"""
+    v=[at(x,y,r,90-i*60) for i in range(6)]; P=lambda *i: 'M'+'L'.join(f'{f(q[0])} {f(q[1])}' for q in i)+'z'; c=(x,y)
+    return P(v[0],v[1],c,v[5]),P(v[5],c,v[3],v[4]),P(c,v[1],v[2],v[3])
+def doc(x,y,w,h,c=12,r=4): return poly([(x,y,r),(x+w-c,y,1),(x+w,y+c,1),(x+w,y+h,r),(x,y+h,r)])
 # ---------- letters: an own heavy alphabet, drawn with a pen 1.7 wide on a grid seven high
 PEN=1.7
 GL={'A':(5.6,'M.6 7L2.8 .3 5 7M1.5 4.9H4.1'),'B':(5,'M.85 .85H2.7A1.45 1.45 0 0 1 2.7 3.75H.85zM.85 3.75H3A1.2 1.2 0 0 1 3 6.15H.85z'),'C':(5.4,'M4.9 2.1A2.55 2.65 0 1 0 4.9 4.9'),'D':(5.5,'M.85 .85H2.3A2.65 2.65 0 0 1 2.3 6.15H.85z'),'E':(4.4,'M4.2 .85H.85V6.15H4.2M.85 3.5H3.8'),'F':(4.2,'M4.2 .85H.85V7M.85 3.7H3.7'),

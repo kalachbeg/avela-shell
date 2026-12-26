@@ -51,10 +51,10 @@ SMALL=1.16      # at 16 px the plate fills the picture and the mark its plate
 # ---------- matte
 def m_tone(c):
     h,l,s_=hls(c); return mix(of(h,.05+l*.885,s_*.9),'a88560',.05)
-M_PLATE=squircle(4,4,40,40,11.5); S_PLATE=squircle(3,3,42,42,11.5)
+M_PLATE=squircle(4,4,40,40,11.5); S_PLATE=squircle(3,3,42,42,11.5); S_IN=squircle(3.75,3.75,40.5,40.5,10.8)
 def matte(b,small=False):
     pc=b['plate']; k=.4*b['k']*(SMALL if small else 1); P=S_PLATE if small else M_PLATE; side=p(P,lg('fff@.07 000@.1',0,0,1,0))
-    o=p(P,paint(pc,m_tone))+side
+    o=p(P,paint(pc,m_tone))+side+(s(S_IN,lg('fff@.34 .45:fff@0'),1.5) if small and lum(last(pc))<.2 else '')       # at 16 px a dark plate would sink into a dark ground
     if b['face']: o+=cut(P,put(''.join(shape(l,col(l,m_tone),l['o']) for l in b['face']),24,24,.42)+side)
     m=''
     for l in layers(b,small):
@@ -68,7 +68,7 @@ def gloss(b,small=False):
     mat=((lite(a,.2)+' '+z) if a==z else stops(pc),deep(z,.28)+' '+deep(z,.56))
     face=put(''.join(shape(l,col(l),l['o']) for l in b['face']),24,22.5,.42) if b['face'] else ''
     o=G.ground()+p(G.TILE,lg(mat[1],0,.55,0,1),1,'translate(0 3)')+p(G.TILE,lg('.8:000@0 1:000@.35'),1,'translate(0 3)')+s(G.TILE,'000',.7,.12)+p(G.TILE,lg(mat[0]))+(cut(G.TILE,face) if face else '')
-    o+=G.glow(G.TILE,.2 if dark else .34)+G.shade(G.TILE,.2,.6)+G.rim(G.TILE_IN,.34 if dark else .6,.7,0,.3)
+    o+=G.glow(G.TILE,.2 if dark else .34)+G.shade(G.TILE,.2,.6)+G.rim(G.TILE_IN,(.6 if small else .34) if dark else .6,1.3 if small and dark else .7,0,.3)
     m=''
     for l in layers(b,small):
         if l['h']: m+=''.join(shape(l,'000',.1,f'translate(0 {f(.9*(i+1))})') for i in range(1 if small else 3))
@@ -78,23 +78,32 @@ def gloss(b,small=False):
             if not small and 'w' not in l: m+=s(l['d'],lg('fff@.6 .55:fff@0',**VEIL),1)
     m=put(m,24,22.5,k); return fin(o+(cut(G.TILE,m) if b['bleed'] else m))
 # ---------- glass
-RIM='fff@.95 .3:fff@.1 .7:fff@.05 fff@.45'      # the bright edge of a pane: strongest upper left, a little again lower right
+RIM='fff .2:fff@.12 .55:fff@0 .8:fff@.14 fff@.85'      # the bright edge of a pane: strongest upper left, again lower right where the light comes out
 GP=squircle(3.5,3.5,41,41,11.5); GP_IN=squircle(4,4,40,40,11); GS=squircle(3,3,42,42,11.5); GS_IN=squircle(3.5,3.5,41,41,11)
+def hold(c):
+    """how much of the ground a pane of this colour keeps back in its middle: a clear colour lets most through, grey, black and white would turn to fog"""
+    h,l,s_=hls(c); return .4+.4*max(1-s_*1.25,abs(l-.5)*1.5-.2,0)
+def pane(d,a,z,inner=None,q=None):
+    """a sheet of frosted, tinted glass: thin in the middle, the colour gathers at the rim, a little milk calms what lies behind,
+    light comes in upper left and out lower right. Only the colours it is given, white and black: so the colour engine can turn a pane in the accent family."""
+    q=hold(z) if q is None else q; e=min(.94,q+.38)
+    o=(p(d,rg(f'{a}@{f(q)} .55:{a}@{f(q+.05)} .86:{z}@{f(e-.12)} 1:{z}@{f(e)}',.5,.46,.62)) if q else '')+p(d,lg('fff@.3 .5:fff@.13 1:fff@.1'))
+    o+=p(d,rg('fff@.5 .5:fff@.12 fff@0',.84,.9,.5))+s(d,'000',.5,.3)
+    return o+s(inner or d,lg(RIM,0,0,1,1),1.1)
 def glass(b,small=False):
-    """only the colours it is given, white and black: so a pane in the accent family can be turned by the colour engine"""
     pc=b['plate']; a,z=first(pc),last(pc); k=.4*b['k']*(SMALL if small else 1); P,IN=(GS,GS_IN) if small else (GP,GP_IN)
-    q=.64+.28*lum(z)       # a light pane has to hold more, or a dark ground turns it grey
     o='' if small else p(P,'000',.1,'translate(0 1.1)')+p(P,'000',.07,'translate(0 2.1)')
-    o+=p(P,lg(f'{a}@{f(q+.06)} {z}@{f(q+.12)}'))+(p(P,lg('fff@.16 .6:fff@0')) if a==z else '')
-    if b['face']: o+=cut(P,put(''.join(shape(l,col(l),l['o']*.8) for l in b['face']),24,24,.43))
-    o+=p(P,rg('fff@.16 fff@0',.5,1.05,.55))+p(P,lg('fff@.26 .4:fff@0'))+s(P,'000',.5,.3)+s(IN,lg(RIM,0,0,1,1),.9)
-    m=''
+    if b['face']: o+=cut(P,put(''.join(shape(l,col(l),l['o']*.74) for l in b['face']),24,24,.43))+pane(P,a,z,IN,0)       # a printed plate is its own colour
+    else: o+=pane(P,a,z,IN)
+    m=''; fall=((.9,1.8,.2),) if small else ((.7,1.5,.2),(1.5,3.2,.15),(2.3,5,.1),(3.1,6.8,.06))
     for l in layers(b,small):
-        if l['h']: m+=''.join(shape(l,'000',.08,f'translate(0 {f(1.1*(i+1))})') for i in range(1 if small else 3))
-        m+=shape(l,col(l),l['o']*(.94 if l['h'] else .88))
         if l['h']:
-            m+=shape(l,lg(f'fff@.28 .4:fff@0 .6:{z}@0 1:{z}@.2',**VEIL))
-            if not small and 'w' not in l: m+=s(l['d'],lg('fff@.95 .5:fff@0',x1=10,y1=10,x2=70,y2=90,user=1),1.1)
+            m+=''.join(shape(l,z,v,f'translate({x} {y})')+shape(l,'000',v*.45,f'translate({x} {y})') for x,y,v in fall)       # the pane above throws a shadow in the plate's own colour
+            m+=shape(l,col(l),.95,'translate(0 1.7)')+shape(l,'000',.3,'translate(0 1.7)')                                    # and has a thickness
+        m+=shape(l,col(l),l['o']*(.96 if l['h'] else .9))
+        if l['h']:
+            m+=shape(l,lg(f'fff@.3 .4:fff@0 .62:{z}@0 1:{z}@.16',**VEIL))
+            if 'w' not in l: m+=s(l['d'],lg('fff .45:fff@0',x1=10,y1=10,x2=70,y2=90,user=1),1.6 if small else 1.3)
     m=put(m,24,24,k); return fin(o+(cut(P,m) if b['bleed'] else m))
 # ---------- drawn
 def d_tones(c):
@@ -113,11 +122,15 @@ def drawn(b,small=False,name=''):
         for l in layers(b,small):
             c=d_tones(mid(l['c']))
             if small: o+=shape(l,c[1],l['o'])                                  # no room for the pen at 16 px: flat pieces inside one firm line
-            elif 'w' in l: o+=(stroke(l,DR.INK,l['w']+2*DR.D()) if l['h'] else '')+stroke(l,c[1],None,l['o'])
+            elif 'w' in l: o+=(stroke(l,DR.INK,l['w']*1.2+2*DR.D()) if l['h'] else '')+stroke(l,c[1],l['w']*1.2,l['o'])       # the pen would eat a thin line
             elif l['h']: o+=DR.form(l['d'],c,s=5,l=0,w=DR.D()*1.15,heavy=False)
             else: o+=DR.fill(l['d'],c[1],l['o'])
         return o
-    face=DR.at(lambda:''.join(shape(l,d_tones(mid(l['c']))[1],l['o']) for l in b['face']),128-110,123-110,2.2) if b['face'] else ''
+    def field(l):
+        v=HEX.findall(l['c']); o=shape(l,d_tones(v[0])[1],l['o'])
+        if len(v)>1 and l['c'][0]!='o' and 'w' not in l: o+=cut(l['d'],p({'>':'M50 -20H130V120H50z','\\':'M130 -30V130H-30z','/':'M-30 -30H130V130z'}.get(l['c'][0],'M-20 50H120V130H-20z'),d_tones(v[-1])[1]),256)      # two flat fields instead of a run of colour
+        return o
+    face=DR.at(lambda:''.join(field(l) for l in b['face']),128-110,123-110,2.2) if b['face'] else ''
     m=DR.at(body,128-50*k,123-50*k,k)
     if small: return DR.form(DR.rrect(16,16,224,224,56),t,face+m,s=0,l=0,w=15,heavy=False)
     return DR.shadow(128,239,94,8)+(DR.form(d,t,face,s=12,l=7,over=m) if b['bleed'] else DR.form(d,t,face,s=12,l=7)+m)
