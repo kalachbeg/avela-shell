@@ -16,11 +16,25 @@ MouseArea {
     property bool gone: false          // is leaving
     property bool big: false           // drawn finer, because it may grow
     property real near: 0              // 0 to 1: how much it grows now
+    property bool movable: false       // held for a moment, or pulled, it comes along with the pointer
+    property bool carried: false
+    property bool spent: false         // this press was a move and no click
+    property real from: 0
+    signal lift()
+    signal carry(real x)
+    signal drop(bool here)
+    function take() { hold.stop(); tell.stop(); told = false; spent = true; lift() }
+    Timer { id: hold; interval: 380; onTriggered: if (b.pressed) b.take() }
+    onPressed: e => { spent = false; from = e.x; if (movable && e.button === Qt.LeftButton) hold.restart() }
+    onPositionChanged: e => { if (!movable || !(pressedButtons & Qt.LeftButton)) return; if (!spent && Math.abs(e.x - from) > 10) take(); if (carried) carry(e.x) }
+    onReleased: { hold.stop(); if (carried) drop(true) }
+    onCanceled: { hold.stop(); if (carried) drop(false) }
+    preventStealing: movable
     signal hit()
     signal middle()
     signal menu()
     width: 60; height: 52; enabled: !gone; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-    onClicked: e => { tell.stop(); told = false; if (e.button === Qt.MiddleButton) middle(); else if (e.button === Qt.RightButton) menu(); else hit() }
+    onClicked: e => { tell.stop(); told = false; if (spent && e.button === Qt.LeftButton) return; if (e.button === Qt.MiddleButton) middle(); else if (e.button === Qt.RightButton) menu(); else hit() }
     onDoubleClicked: e => e.accepted = true      // the habit from the desktop: the second one must not take back what the first one did
     Accessible.role: Accessible.Button; Accessible.name: waits ? name + " (" + waits + ")" : name; Accessible.onPressAction: hit()
     property bool told: false
@@ -37,13 +51,13 @@ MouseArea {
     onGoneChanged: there = gone ? 0 : 1
     Rectangle {
         anchors { fill: parent; leftMargin: 6; rightMargin: 6; topMargin: 3; bottomMargin: 3 } radius: 12
-        color: Theme.ink; opacity: b.pressed ? .16 : b.containsMouse ? .1 : 0
+        color: Theme.ink; opacity: b.carried ? 0 : b.pressed ? .16 : b.containsMouse ? .1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.ms(140) } }
     }
     Icon {
         id: pic
         property real jump: 0
-        property real push: b.pressed ? .92 : 1
+        property real push: b.carried ? 1.18 : b.pressed ? .92 : 1
         readonly property real grown: 1 + .55 * b.near      // upwards, its foot stays where it is
         anchors { centerIn: parent; verticalCenterOffset: -2 - 15 * (grown - 1) - jump } implicitSize: b.big ? 48 : 30; name: b.icon
         scale: 30 / implicitSize * grown * push * (.4 + .6 * b.there); opacity: b.there

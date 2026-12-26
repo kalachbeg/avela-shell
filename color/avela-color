@@ -196,7 +196,7 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-glass-dark.jpg') if own and os.path.isfile(f)),'')      # who had the night forest from before keeps it
+    f=D+'/../assets/wallpapers/avela-glass-dark.jpg'; return f if own and os.path.isfile(f) else ''
 def scene(f):
     """the colours in the wallpaper; of a film those of a picture from its start"""
     if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
