@@ -127,7 +127,7 @@ Sådan er Avela på dit Plasma:
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fem tegn at vælge imellem, og der er fem baggrunde, fra en rude af glas til klitter ved solopgang.
+**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
@@ -274,8 +274,8 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela bar full&#124;hidden</code> | toplinje: altid synlig eller skjult, til du skal bruge den |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
-| <code>avela color style drawn&#124;gloss&#124;matte</code> | hvordan ikonerne er tegnet |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | tegnet på startknappen |
+| <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | tegnet på startknappen; `system` er tegnet for din distribution |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 
@@ -352,6 +352,7 @@ Avela er stadig ungt, så én person kan gøre en stor forskel. Det her hjælper
 
 - [Meld et problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Foreslå noget](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Vejledninger i små trin, i wikien (på engelsk)](https://github.com/kalachbeg/avela-shell/wiki)
 - [Spørg, eller vis dit skrivebord](https://github.com/kalachbeg/avela-shell/discussions)
 - [Guide til bidrag (på engelsk)](CONTRIBUTING.md)
 

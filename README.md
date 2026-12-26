@@ -127,7 +127,7 @@ This is Avela on your Plasma:
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
 - **Launchpad:** Every program, full screen, one click from the dock.
 
-**Make it yours.** Icons come in three styles: hand-drawn, glossy and matte. The start button has five signs to pick from, and there are five wallpapers, from a pane of glass to dunes at sunrise.
+**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. There are also five wallpapers, from a pane of glass to dunes at sunrise.
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
@@ -275,7 +275,7 @@ You never need them, everything is in the settings window. If you prefer the ter
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | which pack of icons |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | the sign on the start button |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf&#124;system</code> | the sign on the start button; `system` is the one of your distribution |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 
@@ -352,6 +352,7 @@ Avela is still young, so one person can make a real difference. This helps most:
 
 - [Report a problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Suggest something](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Guides in small steps, in the wiki](https://github.com/kalachbeg/avela-shell/wiki)
 - [Ask, or show your desktop](https://github.com/kalachbeg/avela-shell/discussions)
 - [Contribution guide](CONTRIBUTING.md)
 
