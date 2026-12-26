@@ -53,9 +53,8 @@ Item {
     readonly property color bad: "#ffa396"
     readonly property color ground: Qt.alpha(Theme.base, Math.min(.88, .34 + veil * .8))      // under what is typed or pressed: the brighter the picture, the more solid
     readonly property string name: fullName || user
-    // Enter in an empty field is mostly a slip, and a few wrong tries lock a user out for minutes. Pressed again it counts, for users without a password;
-    // who had a wrong one has one.
-    function send() { if (busy) return; if (typing || open || hint && misses === 0) { hint = false; submit(field.text) } else { edited(); hint = true } }
+    // Enter in an empty field is mostly a slip, and a few wrong tries lock a user out for minutes. Pressed again it asks the login whether this user has a password at all.
+    function send() { if (busy) return; if (typing || open || hint && login) { hint = false; submit(field.text) } else { edited(); hint = true } }
     // sizes follow the screen, but not all the way
     readonly property real k: { const n = Math.min(width / 1920, height / 1080); return Math.max(.8, Math.min(1.8, 1 + (n - 1) * .7)) }
     function px(n) { return Math.round(n * k) }

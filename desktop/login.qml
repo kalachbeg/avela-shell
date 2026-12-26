@@ -18,6 +18,7 @@ ShellRoot {
     property bool wrong: false
     property bool busy: false
     property bool leaving: false
+    property bool blank: false
     property string message: ""
     property string secret: ""
     property var sessions: []      // [{ name, exec, desktop }]
@@ -59,11 +60,12 @@ ShellRoot {
     readonly property int chosen: Math.max(0, [last.session || who.session, "Avela", "Plasma (Wayland)"].map(n => sessions.findIndex(s => s.name === n)).find(i => i >= 0) ?? 0)
 
     function fail(text) { busy = leaving = false; secret = ""; wrong = true; message = text || message; emptied() }      // what was said before counts: "locked for 10 minutes"
-    function submit(password) { if (busy || user === "") return; busy = true; wrong = false; message = ""; secret = password; Greetd.createSession(user) }
+    function submit(password) { if (busy || user === "") return; busy = true; wrong = false; message = ""; secret = password; blank = password === ""; Greetd.createSession(user) }
     Connections {
         target: Greetd
         function onAuthMessage(message, error, responseRequired, echoResponse) {
-            if (responseRequired) { Greetd.respond(root.secret); root.secret = "" }
+            if (responseRequired && root.blank) { Greetd.cancelSession(); root.busy = false; root.message = T.tr("Type your password") }      // nothing typed: not a wrong try
+            else if (responseRequired) { Greetd.respond(root.secret); root.secret = "" }
             else { if (message) root.message += (root.message ? "\n" : "") + message; Greetd.respond("") }
         }
         function onAuthFailure(message) {
