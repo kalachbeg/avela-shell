@@ -6,6 +6,7 @@ Item {
     id: view
     required property var screen
     required property Item picture        // the wallpaper, for the glass
+    readonly property bool editing: Widgets.editing
     readonly property bool main: screen === Quickshell.screens[0]
     readonly property bool seen: !Ui.locked && !Windows.filled(screen)
     readonly property var mine: Widgets.on ? Widgets.those(screen) : []
@@ -39,6 +40,10 @@ Item {
     }
     function settle(f, r) { const at = Widgets.written(r, width, height); Widgets.change(f.it.id, { x: at[0], y: at[1] }) }
     function push(f, dx, dy) { settle(f, Widgets.clear(Qt.rect(f.place.x + dx * Desk.cw / 2, f.place.y + dy * Desk.ch / 2, f.width, f.height), others(f.it.id), width, height)) }
+    // another size, with one corner where it was
+    function resize(f, size, x, y, right) { const b = Widgets.box(Object.assign({}, f.it, { size: size })), at = Widgets.written(Widgets.clear(Qt.rect(right ? x - b.width : x, y, b.width, b.height), others(f.it.id), width, height), width, height); Widgets.change(f.it.id, { size: size, x: at[0], y: at[1] }) }
+    function toPanel() { panel.item?.take() }
+    function frameOf(id) { for (let i = 0; i < all.count; i++) if (all.itemAt(i)?.it.id === id) return all.itemAt(i); return null }
     // to the next one in this direction
     function walk(f, dx, dy) {
         let best = null, far = 1e9
@@ -46,10 +51,20 @@ Item {
         if (best) best.forceActiveFocus()
     }
 
+    // ---- while they are arranged the desktop steps back; a click on it ends that
+    onEditingChanged: if (editing) { keyed = false; const f = frameOf(Widgets.chosen) ?? all.itemAt(0); if (f) f.forceActiveFocus(); else ended.forceActiveFocus() }
+    Rectangle { id: ended; anchors.fill: parent; color: Qt.alpha(Ground.deep, .34); visible: opacity > 0; opacity: view.editing ? 1 : 0; Behavior on opacity { Glide {} }
+        Keys.onPressed: e => { if (e.key === Qt.Key_Escape) Widgets.done(); else if (e.key === Qt.Key_Z && e.modifiers & Qt.ControlModifier) Widgets.undo(); else if (e.key === Qt.Key_Tab && all.count) all.itemAt(0).forceActiveFocus(); else return; e.accepted = true }
+        // the one with the keys was removed: they do not get lost
+        Connections { target: view; function onMineChanged() { if (view.editing) Qt.callLater(() => { if (view.editing && !Widgets.chosen && !all.count || !view.Window.activeFocusItem || view.Window.activeFocusItem === view.Window.contentItem) (all.itemAt(0) ?? ended).forceActiveFocus() }) } }
+        MouseArea { anchors.fill: parent; enabled: view.editing; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: if (Widgets.chosen) Widgets.chosen = ""; else Widgets.done() } }
+
     onHeldChanged: if (!held) Widgets.over = null
     WidgetPlace { on: Widgets.over?.screen === view.screen; place: Widgets.over?.place ?? Qt.rect(0, 0, 0, 0) }
     Repeater {
         id: all; model: ScriptModel { values: view.mine; objectProp: "id" }
         WidgetFrame { required property var modelData; it: modelData; board: view; place: view.places[modelData.id] ?? Qt.rect(0, 0, 10, 10) }
     }
+    Loader { z: 4; anchors.fill: parent; active: view.editing; sourceComponent: WidgetTools { board: view } }
+    Loader { id: panel; z: 5; anchors.fill: parent; active: view.editing && !view.held && view.mine.some(e => e.id === Widgets.chosen); sourceComponent: WidgetPanel { board: view } }
 }
