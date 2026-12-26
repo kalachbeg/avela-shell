@@ -2,24 +2,43 @@
 
 The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
 
-## Coming in 0.1
+## 0.1, 26 December 2026
 
-The first numbered version. It is being tried on the branch `standalone`.
+The first numbered version.
 
 **New**
 
 - A desktop of its own, next to Plasma on the login screen: bar, dock, launchpad, control panel, notifications, settings and lock screen. KWin manages the windows.
 - Six packs of icons: in colour, light, dark, clear glass, paper and a fine outline, for nearly 300 programs and games. Small sizes have drawings of their own.
-- The start button shows the sign of your own distribution; 26 are in the box.
+- The start button shows the sign of your own distribution; 26 are in the box. It can look like the icons beside it, and then follows their pack.
 - A new logo.
 - "What is wrong?" looks after sound, internet and speed, and says in plain words what to do.
 - Updates, removing programs, backups and help with programs for Windows in the settings.
+- An installer that asks step by step in the terminal, in English, Danish and Turkish. It sees what you have made your own, asks what may change, and copies all of it to `~/Avela-backup` first.
+- "Back to my old desktop" in the settings: one click brings back how it was, with Avela kept or removed.
+- The top bar can make way for a window that fills the screen, as the dock does; at the top edge it comes back and the window moves down for it.
+- The terminal has a ground of its own in the settings: frosted, grainy, matte, see-through or one colour, with sliders for transparency and grain. How soft the blur is can be set for all windows.
+- The greeting of the terminal can say much more about the computer: desktop, shell, icons, packages, screen, processor, graphics. The weather is gone from it.
+- When the top bar stays and a window fills the screen, the bar fills the gaps around itself and runs from side to side.
 - Batteries of mouse, keyboard and headset in the bar.
+- Twelve mouse pointers of Avela's own: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. Each has shaded drawings and moves: the bee beats its wings, the butterfly folds them, the ladybird walks in a circle, the rocket's flame flickers. The settings show the arrow, the hand and the waiting one of each.
 
 **Repaired**
 
 - Text on dark accent colours can be read (#5).
 - The icons change on other distributions than Arch, too (#2).
+- Folders, files and devices in the packs Paper and Fine line were the ones of Glass; they have 199 drawings of their own now. Gears, clocks and about 140 other signs are made of true circles and straight lines.
+- `avela bar`, `avela dock`, `avela weather` and `avela status` only knew Plasma's panels; with Avela's own shell they did nothing. They work there now, and the bar has `away` too.
+- Folders in yellow, orange and light blue were nearly white, and the paper in coloured folders had stains. Each colour is clear now.
+- The start icon of the icon set still showed the old avocado.
+- The launchpad opened with a delay of a second or more, because it read every icon again each time. Now it is there at once.
+- Plain text files were shown as an empty white page. They have lines and a TXT label now; only files that really are empty stay blank.
+- Five file icons of the pack Glass (Dart, TypeScript, SQL, CUE and tickets) were cut off at the bottom.
+- Colourful icons: Blender is white on its own orange, and the bin of the dock lies on a tile of all colours. In the dark pack the bin is dark like the programs beside it.
+- The frosted glass of the dock stayed on the screen for a while after the dock had slid away.
+- The hidden top bar trembled or left again at once when the pointer came to it.
+- Snow and rain fall on every screen (#6).
+- The control panel on Plasma can be used with the keyboard and a screen reader (#4).
 
 **Gone**
 

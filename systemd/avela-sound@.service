@@ -1,0 +1,16 @@
+[Unit]
+Description=Avela sound: %i
+BindsTo=pipewire.service
+After=pipewire.service wireplumber.service
+StartLimitIntervalSec=60
+StartLimitBurst=4
+[Service]
+ExecStart=/usr/bin/pipewire -c %h/.local/state/avela/sound/%i.conf
+Restart=on-failure
+RestartSec=2
+LockPersonality=yes
+NoNewPrivileges=yes
+RestrictNamespaces=yes
+Slice=session.slice
+[Install]
+WantedBy=pipewire.service

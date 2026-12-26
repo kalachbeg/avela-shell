@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Avela look
+Name[da]=Avela-udseende
+Name[tr]=Avela görünümü
+Exec=AVELA_BIN look open %f
+Icon=preferences-desktop-theme
+NoDisplay=true
+MimeType=application/x-avela-look;

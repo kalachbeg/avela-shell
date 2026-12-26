@@ -1,0 +1,32 @@
+name My snail | Min snegl | Salyangozum
+natural a #d8a25e c #efd9ae
+move still 1600 blink 140 still 900 2 350 still 500 2 350
+
+Draw your own here. Every picture starts with a line in brackets, [still] is the one that stays.
+[still ink] says which colour a sign has: a main, h lighter, d darker, c cream, w white, p pink, q red, o orange, y yellow, l leaf. A space is the main colour.
+[blink from 3] holds only what is different from [still], from line 3 on. After "move" stands what it does, and for how many thousandths of a second.
+Save the file and look at it with:  avela pet my-figure
+
+[still]
+             o  o
+    .---.     \/
+   /  _  \   (oo)
+  |  (@)  |  / /
+  |   ~   |_/ /
+ (___________/
+[still ink]
+             w  w
+              cc
+      d      cwwc
+     ddd     c c
+      d     cc c
+cccccccccccccc
+[blink from 3]
+   /  _  \   (--)
+[2]
+              o  o
+    .---.      \/
+   /  _  \    (oo)
+  |  (@)  |  _/ /
+  |   ~   |_/ _/
+ (___________/

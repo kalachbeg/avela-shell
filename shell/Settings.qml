@@ -19,6 +19,8 @@ Window {
     readonly property color fg: Kirigami.Theme.textColor
     readonly property color dim: Qt.alpha(fg, .65)
     readonly property color accent: Qt.darker(Kirigami.Theme.focusColor, 1.12)
+    readonly property color dark: { const l = bright(accent) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     readonly property color card: Qt.alpha(fg, .06)
     color: bg
 
@@ -66,12 +68,12 @@ Window {
     component Switch: Rectangle { id: sw; property bool on; property bool usable: true; signal hit()
         implicitWidth: 46; implicitHeight: 26; radius: 13; opacity: usable ? 1 : .4; color: on ? win.accent : Qt.alpha(win.fg, .2); Behavior on color { ColorAnimation { duration: 130 } }
         activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.checked: on; Keys.onSpacePressed: if (usable) hit(); border.width: activeFocus ? 2 : 0; border.color: win.fg
-        Rectangle { x: sw.on ? 23 : 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: sw.on ? "#1b1815" : win.fg; Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } } }
+        Rectangle { x: sw.on ? 23 : 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: sw.on ? win.dark : win.fg; Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } } }
         MouseArea { anchors.fill: parent; enabled: sw.usable; cursorShape: Qt.PointingHandCursor; onClicked: sw.hit() } }
     component Pill: Rectangle { id: pl; property string text; property bool on: false; signal hit()
         implicitWidth: pt.implicitWidth + 28; implicitHeight: 32; radius: 16; color: on ? win.accent : pm.containsMouse ? Qt.alpha(win.fg, .18) : Qt.alpha(win.fg, .1); Behavior on color { ColorAnimation { duration: 120 } }
         activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); border.width: activeFocus ? 2 : 0; border.color: win.fg
-        Text { id: pt; anchors.centerIn: parent; text: pl.text; color: pl.on ? "#1b1815" : win.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
+        Text { id: pt; anchors.centerIn: parent; text: pl.text; color: pl.on ? win.dark : win.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
         MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pl.hit() } }
     component Choice: RowLayout { id: ch; property var model: []; property string value; signal pick(string v); spacing: 6
         Repeater { model: ch.model; Pill { required property var modelData; text: modelData[1]; on: ch.value === modelData[0]; onHit: if (!on) ch.pick(modelData[0]) } } }
@@ -169,6 +171,9 @@ Window {
 
     Component { id: about; Page {
         Card { Repeater { model: win.s.info; RowLayout { id: ir; required property var modelData; visible: modelData[1] !== ""; Layout.fillWidth: true; Text { text: T.tr(ir.modelData[0]); color: win.dim; font.pixelSize: 13; Layout.preferredWidth: 130 } Text { text: ir.modelData[1]; color: win.fg; font.pixelSize: 13; Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText } } } }
+        Card { title: T.tr("Your desktop from before")
+            Line { text: T.tr("Back to my old desktop"); sub: T.tr("Avela stays and is one click away. It tells you first what will happen"); Pill { text: T.tr("Go back"); onHit: win.run(win.share + "avela/way-back/lib/old.sh window back") } }
+            Line { text: T.tr("Back to my old desktop, without Avela"); sub: T.tr("Avela is taken off the computer. It asks twice"); Pill { text: T.tr("Remove Avela"); onHit: win.run(win.share + "avela/way-back/lib/old.sh window away") } } }
         Flow { Layout.fillWidth: true; spacing: 8; Pill { text: T.tr("Check for updates"); onHit: win.launch("plasma-discover --mode update") } More { text: T.tr("Default applications"); to: "kcm_componentchooser" } More { text: T.tr("Date and time"); to: "kcm_clock" } More { text: T.tr("Language"); to: "kcm_regionandlang" } } } }
 
     Component { id: all; Page {

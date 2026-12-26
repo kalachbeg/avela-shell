@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "X-Plasma-APIVersion": "2",
+    "KPlugin": {
+        "Id": "avela.lock",
+        "Name": "Avela lock screen",
+        "Description": "Only the face of the lock screen; everything else comes from Plasma's own shell",
+        "License": "GPL-3.0-or-later"
+    }
+}

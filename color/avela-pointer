@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""The mouse pointer, in Plasma and in Avela the same: kept in kcminputrc and taken at once by KWin and running programs.
+avela-pointer list              the themes there are, with small pictures, as JSON
+avela-pointer now               {"theme": ..., "size": ...}
+avela-pointer set THEME [SIZE]  use a theme; without a size the present one stays
+avela-pointer own NAME [SIZE]   use one of Avela's own, by its short name: avela, black, white, ...
+avela-pointer paint [#rrggbb]   draw Avela's own again, with the leaf in this colour
+Of Avela's own only the first is drawn in full from the start. Another one is drawn when it is chosen; until then there are just its three pictures for the settings.
+"""
+import functools, hashlib, json, os, re, struct, subprocess, sys, time, zlib
+HOME = os.path.expanduser('~'); D = os.path.dirname(os.path.realpath(__file__)); OWN = 'Avela-cursors'; SIZES = ('24', '32', '48')
+HOLD = HOME + '/.local/share/icons'; KEEP = (os.environ.get('XDG_CACHE_HOME') or HOME + '/.cache') + '/avela/pointers'      # where Avela's own are drawn, and the small pictures
+
+def run(*c):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired): return None
+def read(p):
+    try: return open(p, errors='replace').read()
+    except OSError: return ''
+def key(name, other): r = run('kreadconfig6', '--file', 'kcminputrc', '--group', 'Mouse', '--key', name, '--default', other); return r.stdout.strip() if r and r.stdout.strip() else other
+def keep(name, v): run('kwriteconfig6', '--notify', '--file', 'kcminputrc', '--group', 'Mouse', '--key', name, v)
+def now(): s = key('cursorSize', '24'); return {'theme': key('cursorTheme', 'breeze_cursors'), 'size': int(s) if s.isdigit() else 24}
+def places(): return [HOME + '/.icons', HOME + '/.local/share/icons', *(x + '/icons' for x in (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') if x[:1] == '/')]
+def pointer(v):
+    """the folder of a theme with mouse pointers, or None"""
+    if re.fullmatch(r'[\w+-][\w .+-]{0,99}', v): return next((f'{d}/{v}' for d in places() if any(os.path.isfile(f'{d}/{v}/cursors/{n}') for n in ('left_ptr', 'default'))), None)
+def tell(): run('dbus-send', '--session', '--type=signal', '/KGlobalSettings', 'org.kde.KGlobalSettings.notifyChange', 'int32:5', 'int32:0')      # 5: the pointer
+def use(theme, size=''):
+    was = now()
+    if size: keep('cursorSize', size)
+    if theme != was['theme']:      # KDE's own tool also tells X11 programs and those started later
+        r = run('plasma-apply-cursortheme', theme)
+        if not r or r.returncode: keep('cursorTheme', theme)
+    tell()
+def again():
+    """KWin reads a theme it already shows only when something is different: another size for a moment"""
+    was = now()
+    set_ = run('kreadconfig6', '--file', 'kcminputrc', '--group', 'Mouse', '--key', 'cursorSize'); own = bool(set_ and set_.stdout.strip())
+    quiet = lambda *v: run('kwriteconfig6', '--file', 'kcminputrc', '--group', 'Mouse', '--key', 'cursorSize', *v)
+    try: quiet(str(was['size'] + 1)); tell(); time.sleep(.15)
+    finally: quiet(str(was['size'])) if own else quiet('--delete'); tell()
+@functools.cache
+def pen():
+    """the drawings of Avela's own, or nothing where they are missing"""
+    sys.path.insert(0, D + '/../icons')
+    try: import drawn_pointers
+    except ImportError: return None
+    return drawn_pointers
+def own(): p = pen(); return {p.folder(k): k for k in p.SETS} if p else {}      # folder: short name
+def fresh(d): p = pen(); return bool(p) and read(d + '/drawn').split()[:1] == [p.mark()]
+def draw(theme, *accent, few=False):
+    """one of Avela's own, in full where themes live or only what the settings show; False when it could not be drawn"""
+    p = pen(); d = f'{KEEP}/few/{theme}' if few else f'{HOLD}/{theme}'
+    try: os.makedirs(os.path.dirname(d), exist_ok=True); p.wear(own()[theme], *accent); p.build(d, *((p.SHOWN, p.FEW) if few else ()))
+    except (OSError, SystemExit): return False
+    link = f'{HOME}/.icons/{theme}'      # KDE's settings look only here
+    if not few and not os.path.lexists(link): os.makedirs(HOME + '/.icons', exist_ok=True); os.symlink('../.local/share/icons/' + theme, link)
+    return True
+def paint(*accent):
+    """the first anew, the others only when their drawings changed: in full when they are in use or were once, else their small pictures"""
+    was = now()['theme']; new = False
+    if not own() or not draw(OWN, *accent): sys.exit('the pointers could not be drawn')
+    for t in own():
+        if t == OWN: continue
+        whole = os.path.isdir(f'{HOLD}/{t}') or t == was
+        if not fresh(f'{HOLD}/{t}' if whole else f'{KEEP}/few/{t}') and draw(t, few=not whole) and t == was: new = True
+    if was == OWN or new: again()
+def ready(v):
+    """the folder of a theme that can be used: one of Avela's own is drawn first when it never was"""
+    if v in own() and not os.path.isfile(f'{HOLD}/{v}/cursors/default') and not draw(v): return None
+    return pointer(v)
+
+# ---- small pictures
+MOST = 30      # pictures of a moving pointer; of more, every second or third
+def parts(f, size, moving):
+    """the pictures of the size nearest to this one in an open Xcursor file: where they start, and how long each stays"""
+    if f.read(4) != b'Xcur': raise ValueError('not a pointer')
+    head, _, n = struct.unpack('<3I', f.read(12)); f.seek(head); at = [x for x in struct.iter_unpack('<3I', f.read(12 * min(n, 9999))) if x[0] == 0xfffd0002]
+    near = min((x[1] for x in at), key=lambda s: abs(s - size)); at = [o for _, s, o in at if s == near]
+    if not moving or len(at) < 2: return at[:1], 0
+    step = -(-len(at) // MOST); f.seek(at[0] + 32); return at[::step], struct.unpack('<I', f.read(4))[0] * step
+def look(file, size, moving=False):
+    """one picture of an Xcursor file as PNG, without the empty edge; of a moving one all pictures side by side"""
+    pics = []
+    with open(file, 'rb') as f:
+        for o in parts(f, size, moving)[0]:
+            f.seek(o + 16); w, h, x, y = struct.unpack('<4I', f.read(16)); f.seek(o + 36)
+            if not 0 < w <= 512 or not 0 < h <= 512: raise ValueError('not a pointer')
+            p = f.read(4 * w * h); c = bytearray(p); c[0::4], c[2::4] = p[2::4], p[0::4]      # red and blue change places
+            if len(p) != 4 * w * h: raise ValueError('not a pointer')
+            for i, a in enumerate(p[3::4]):      # the colours of a half clear pixel are kept darker than they are
+                if 8 < a < 255: c[4 * i:4 * i + 3] = bytes(min(255, v * 255 // a) for v in c[4 * i:4 * i + 3])
+                elif a <= 8: c[4 * i:4 * i + 4] = b'\0\0\0\0'
+            pics.append((w, h, x, y, bytes(c)))
+    # all on one ground with the pixel that points at the same place, then cut to what is seen in any of them
+    left, top = max(p[2] for p in pics), max(p[3] for p in pics); W, H = left + max(p[0] - p[2] for p in pics), top + max(p[1] - p[3] for p in pics); rows = []
+    for w, h, x, y, c in pics:
+        l, t = left - x, top - y; rows.append([bytes(4 * W)] * t + [bytes(4 * l) + c[4 * w * j:4 * w * (j + 1)] + bytes(4 * (W - l - w)) for j in range(h)] + [bytes(4 * W)] * (H - t - h))
+    seen = [(len(line[3::4].lstrip(b'\0')), len(line[3::4].rstrip(b'\0')), j) for r in rows for j, line in enumerate(r) if any(line[3::4])]
+    if not seen: raise ValueError('nothing to see')
+    x0, x1, y0, y1 = W - max(s[0] for s in seen), max(s[1] for s in seen), min(s[2] for s in seen), max(s[2] for s in seen) + 1
+    raw = b''.join(b'\0' + b''.join(r[j][4 * x0:4 * x1] for r in rows) for j in range(y0, y1))
+    part = lambda k, d: struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d))
+    return b'\x89PNG\r\n\x1a\n' + part(b'IHDR', struct.pack('>2I5B', (x1 - x0) * len(rows), y1 - y0, 8, 6, 0, 0, 0)) + part(b'IDAT', zlib.compress(raw)) + part(b'IEND', b'')
+SHOW = (('left_ptr', 'default'), ('hand2', 'pointer', 'pointing_hand', 'hand1'), ('wait', 'watch'))
+def themes():
+    """[theme, its name, picture of the arrow, of the hand, of the one that waits, how many pictures that one has side by side, how long each stays]:
+    Avela's own first, drawn in full or not; the pictures end in 32.png and 64.png"""
+    os.makedirs(KEEP, exist_ok=True); r = []; now = set(); ours = own(); found = {}
+    for t in sorted({n for d in places() if os.path.isdir(d) for n in os.listdir(d)}, key=str.lower):
+        d = pointer(t)
+        if d and t != 'default': found[t] = d
+    for t in ours:      # not chosen so far: its small pictures are enough
+        d = f'{KEEP}/few/{t}'
+        if t not in found and (fresh(d) or draw(t, few=True)): found[t] = d
+    for t, d in found.items():
+        name = re.search(r'(?m)^Name=(.+)$', read(d + '/index.theme')); row = [t, pen().SETS[ours[t]][0] if t in ours else name[1].strip() if name else t]; many = [1, 0]
+        for names in SHOW:
+            f = next((f'{d}/cursors/{n}' for n in names if os.path.isfile(f'{d}/cursors/{n}')), ''); p = ''
+            if f:
+                p = f'{KEEP}/{hashlib.md5(f"{f} {os.stat(f).st_mtime_ns}".encode()).hexdigest()}-'
+                try:
+                    for s in (32, 64):
+                        now.add(f'{p}{s}.png')
+                        if os.path.exists(f'{p}{s}.png'): continue
+                        png = look(f, s, names is SHOW[2])
+                        with open(f'{p}{s}.new', 'wb') as o: o.write(png)
+                        os.replace(f'{p}{s}.new', f'{p}{s}.png')
+                    if names is SHOW[2]:
+                        with open(f, 'rb') as o: at, ms = parts(o, 32, True); many = [len(at), ms]
+                except (OSError, ValueError, struct.error): p = ''
+            row.append(p)
+        if row[2]: r.append(row + many)
+    for f in os.listdir(KEEP):      # pictures of pointers that are gone or were painted anew
+        if re.fullmatch(r'[0-9a-f]{32}-(32|64)\.png', f) and f'{KEEP}/{f}' not in now: os.remove(f'{KEEP}/{f}')
+    return sorted(r, key=lambda x: list(ours).index(x[0]) if x[0] in ours else len(ours))
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['own'] and len(a) in (2, 3): a = ['set', next((t for t, k in own().items() if k == a[1]), ''), *a[2:]]; a[1] or sys.exit('pointers: ' + ', '.join(own().values()))
+    if a == ['list']: print(json.dumps(themes()))
+    elif a == ['now']: print(json.dumps(now()))
+    elif a[:1] == ['set'] and len(a) in (2, 3) and (len(a) == 2 or a[2] in SIZES) and ready(a[1]): use(*a[1:])
+    elif a[:1] == ['paint'] and len(a) < 3 and all(re.fullmatch('#[0-9a-f]{6}', x) for x in a[1:]): paint(*a[1:])
+    else: sys.exit(__doc__)

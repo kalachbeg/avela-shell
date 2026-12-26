@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Program for Windows
+Name[da]=Program til Windows
+Name[tr]=Windows programı
+Comment=Shows what it is and what can be done with it
+Comment[da]=Viser, hvad det er, og hvad der kan gøres
+Comment[tr]=Ne olduğunu ve ne yapılabileceğini gösterir
+Exec="AVELA_BIN" exe %f
+Icon=application-x-ms-dos-executable
+NoDisplay=true
+StartupNotify=true
+MimeType=application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-dos-executable;application/x-msdos-program;application/x-msdownload;application/x-ms-installer;

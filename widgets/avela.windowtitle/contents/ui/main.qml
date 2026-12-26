@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.taskmanager as TaskManager
 import "I18n.js" as T
@@ -15,6 +16,6 @@ PlasmoidItem {
     fullRepresentation: Item {
         Layout.minimumWidth: lbl.width + 16; Layout.maximumWidth: Layout.minimumWidth; Layout.preferredWidth: Layout.minimumWidth
         Text { id: lbl; anchors.verticalCenter: parent.verticalCenter; x: 8; width: Math.min(implicitWidth, 260); elide: Text.ElideRight; textFormat: Text.PlainText
-            text: root.app || T.tr("Desktop"); color: "#f7f5f1"; font.pixelSize: 13; font.weight: Font.DemiBold }
+            text: root.app || T.tr("Desktop"); color: Kirigami.Theme.textColor; font.pixelSize: 13; font.weight: Font.DemiBold }
     }
 }

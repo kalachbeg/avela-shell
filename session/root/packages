@@ -1,0 +1,268 @@
+#!/usr/bin/python3 -I
+# Installs all waiting updates, as root. Asked for through pkexec; local.avela.packages.policy says who may.
+#   packages update [replace:OLD:NEW | conflict:OLD:NEW ...]     the words are questions of pacman you have said yes to
+# The work happens in a systemd unit of its own, so closing a window or a crash of the desktop does not interrupt it.
+# Nothing is read from the environment or from files of a user, and no shell is used. How far it is: /run/avela-packages/state.json.
+import configparser, glob, json, os, re, select, signal, subprocess, sys, time, traceback
+
+ROOT = ""      # tests write a folder in here
+RUN, LOGS, CACHE = "/run/avela-packages", "/var/log/avela-packages", "/var/cache/avela-packages"
+BIN = "/usr/bin/"
+UNIT = "avela-packages"
+ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin", "LC_ALL": "C.UTF-8", "HOME": "/root"}
+MiB = 1024 ** 2
+NAME = r"[a-z0-9@_+][a-z0-9@._+-]*"
+QUESTION = re.compile(r"\[(Y/n|y/N)\]\s*$|\(default=\w+\):?\s*$")
+LAST = re.compile(r"^:: (Proceed with (installation|download))\? \[Y/n\]\s*$")
+# never thrown out for something new, even when you said yes to the conflict
+PROTECTED = re.compile(r"""(
+    linux(-(lts|zen|hardened|rt|rt-lts|cachyos[a-z0-9-]*))?(-headers)? | linux-firmware.* | (amd|intel)-ucode | base | filesystem | glibc | gcc-libs | systemd.* | dbus.* | pacman.* | archlinux-keyring | cachyos-.*(keyring|mirrorlist) | bash | util-linux.* | coreutils.* | shadow | sudo | polkit.* | pam.* | openssl
+    | limine.* | grub.* | refind | efibootmgr | mkinitcpio.* | dracut.* | plymouth | btrfs-progs | cryptsetup | lvm2 | mdadm | snapper | snap-pac | cachyos-snapper-support
+    | .*nvidia.* | mesa | lib32-mesa | (lib32-)?vulkan-(radeon|intel|nouveau|icd-loader) | xf86-video-.* | chwd | networkmanager.* | iwd | wpa_supplicant | wireless-regdb | bluez.* | pipewire.* | wireplumber | alsa-.*
+    | kwin.* | plasma.* | kscreen.* | powerdevil | bluedevil | systemsettings | polkit-kde-agent | kwallet.* | xdg-desktop-portal.* | sddm.* | greetd.* | ly | gdm | lightdm | layer-shell-qt | xorg-xwayland | wayland
+    | quickshell.* | qt6-.* | kirigami.* | python | python-gobject | imagemagick | librsvg | darkly.* | flatpak | konsole | dolphin | avela.*
+    )""", re.X)
+
+state, log, stopping, final, keep = {}, None, False, False, []
+
+
+class Stop(Exception):
+    def __init__(self, kind, *detail): self.kind, self.detail = kind, [str(d)[:300] for d in detail][:40]
+
+
+def say(**new):
+    state.update(new)
+    with open(RUN + "/state.json.new", "w") as f: json.dump(state, f)
+    os.replace(RUN + "/state.json.new", RUN + "/state.json")
+
+
+def write(text): log.write(text); log.flush()
+
+
+def read(path):
+    try:
+        with open(path, errors="replace") as f: return f.read()
+    except OSError: return ""
+
+
+def ask(program, *args):
+    """runs a program to its end: (exit code, output, errors)"""
+    r = subprocess.run([BIN + program, *args], env=ENV, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", cwd="/", timeout=120)
+    return r.returncode, r.stdout, r.stderr
+
+
+# ---- is it safe to begin
+def locked(base):
+    if os.path.lexists(base + "/db.lck"): raise Stop("lock", base + "/db.lck")      # never taken away here
+
+
+def battery():
+    level = None
+    for p in glob.glob(ROOT + "/sys/class/power_supply/*"):
+        kind = read(p + "/type").strip()
+        if kind != "Battery" and read(p + "/online").strip() == "1": return
+        if kind == "Battery" and read(p + "/scope").strip() != "Device":
+            if read(p + "/status").strip() in ("Charging", "Full"): return
+            n = read(p + "/capacity").strip()
+            if n.isdigit(): level = max(level or 0, int(n))
+    if level is not None and level < 40: raise Stop("battery", level)
+
+
+def free(path): s = os.statvfs(path); return s.f_bavail * s.f_frsize
+
+
+def size(text, name):
+    m = re.search(r"^%s:\s+(-?[\d.]+) (B|KiB|MiB|GiB)" % name, text, re.M)
+    return int(float(m[1]) * {"B": 1, "KiB": 1024, "MiB": MiB, "GiB": 1024 * MiB}[m[2]]) if m else 0
+
+
+def space(text):
+    load = size(text, "Total Download Size")
+    # a snapshot keeps the old files, so all new ones need room of their own
+    need = load + (size(text, "Total Installed Size") + 1024 * MiB if state["way"] else max(0, size(text, "Net Upgrade Size")) + 300 * MiB)
+    if free(ROOT + "/") < need: raise Stop("space", need, free(ROOT + "/"))
+    if free(ROOT + "/var/cache") < load + 200 * MiB: raise Stop("space", load + 200 * MiB, free(ROOT + "/var/cache"))
+    for p in ("/boot", "/efi", "/boot/efi"):      # a new start file is written before the old one goes
+        if not os.path.ismount(ROOT + p): continue
+        most = max((os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(ROOT + p) for f in fs if re.search(r"vmlinuz|initr|\.efi$", f)), default=0)
+        if free(ROOT + p) < most + 16 * MiB: raise Stop("boot", p)
+
+
+def snapshots():
+    """who takes the snapshot: ("pacman", its name in snapper), ("here", name) or None"""
+    known = re.search(r'^SNAPPER_CONFIGS="?([^"\n]*)', read(ROOT + "/etc/conf.d/snapper"), re.M)
+    for name in known[1].split() if known else []:
+        if not re.fullmatch(r"[\w.-]+", name) or not re.search(r'^SUBVOLUME="?/"?\s*$', read(f"{ROOT}/etc/snapper/configs/{name}"), re.M): continue
+        if os.path.exists(ROOT + "/usr/share/libalpm/hooks/05-snap-pac-pre.hook") and not os.path.lexists(ROOT + "/etc/pacman.d/hooks/05-snap-pac-pre.hook"):
+            ini = configparser.ConfigParser(); ini["root"] = {"snapshot": "True"}
+            try:
+                ini.read(ROOT + "/etc/snap-pac.ini")
+                if ini.getboolean(name, "snapshot", fallback=False): return "pacman", name
+            except (configparser.Error, ValueError): pass
+        if os.path.exists(BIN + "snapper"): return "here", name
+    return None
+
+
+def snapshot(who):
+    say(phase="snapshot", done=0, name="")
+    if not who or who[0] != "here": return
+    code, out, err = ask("snapper", "-c", who[1], "create", "-t", "single", "-c", "number", "-d", "Before the updates", "-p")
+    write("\n$ snapper create\n%s%s\n" % (out, err))
+    if code or not out.strip().isdigit(): raise Stop("snapshot", (err or out).strip())
+    say(snapshot=int(out))
+
+
+# ---- pacman
+def protected(names): return [n for n in names if PROTECTED.fullmatch(n)]
+
+
+def reason(text):
+    """why pacman stopped by itself, from its last words"""
+    for kind, form, words in (
+            ("lock", r"unable to lock database", None), ("files", r"conflicting files|exists in filesystem", r"^\S+: (/\S+) exists in filesystem"),
+            ("space", r"not enough free disk space|No space left|Partition \S+ (is|too)", None), ("keys", r"PGP signature|unknown trust|required key missing|key .* could not be", r"Import PGP key ([^\s,?]+)"),
+            ("damaged", r"invalid or corrupted|error: .*corrupted", r"^(\S+) is invalid or corrupted"), ("depends", r"could not satisfy dependencies|breaks dependency|unable to satisfy", r"^:: (.*(?:breaks dependency|unable to satisfy).*)$"),
+            ("offline", r"failed to synchronize|failed retrieving file|failed to retrieve|Could not resolve", None)):
+        if re.search(form, text): return Stop(kind, *(re.findall(words, text, re.M)[:4] if words else []))
+    return Stop("other", *[l for l in text.splitlines() if l.startswith("error: ")][-3:])
+
+
+def question(text):
+    """a question that ends the job"""
+    for kind, form in (("keys", r"Import PGP key ([^\s,?]+)"), ("damaged", r"File (\S+) is corrupted"), ("skip", r"skip the above package")):
+        m = re.search(form, text)
+        if m: return Stop("keys" if "PGP" in text else kind, *(m.groups() or re.findall(r"^\s{5}(\S.*?)\s*$", text, re.M)[:1]))
+    return Stop("question", text.strip())
+
+
+def pacman(args, watch, allowed=(), check=None, last=True):
+    """Runs pacman. Its last question gets a yes when check(text) lets it and all that is to be thrown out was allowed; every other one gets the end of the input, which means no."""
+    global final
+    write("\n$ pacman %s\n" % " ".join(args))
+    p = subprocess.Popen([BIN + "pacman", *args, "--noprogressbar", "--color", "never"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=ENV, cwd="/")
+    text, line, why, wants, heard, told = "", "", None, [], time.time(), False
+    def yes(): p.stdin.write(b"y\n"); p.stdin.flush()
+    while True:
+        if stopping and not final and not told: told = True; p.send_signal(signal.SIGINT)      # pacman tidies up after this one
+        if not select.select([p.stdout], [], [], 1)[0]:
+            if not final and not told and time.time() - heard > 1800: told = True; why = Stop("offline"); p.send_signal(signal.SIGINT)
+            continue
+        part = os.read(p.stdout.fileno(), 65536).decode("utf-8", "replace"); heard = time.time()
+        if not part: break
+        part = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", part)
+        write(part); text = (text + part)[-400000:]
+        *whole, line = (line + part).split("\n")
+        for l in whole: watch(l)
+        if not QUESTION.search(line): continue
+        if p.stdin.closed: why = why or question(text[text.rfind("\n:: ") + 1:]); line = ""; continue
+        change = re.match(r":: Replace (%s) with \S+/(%s)\? " % (NAME, NAME), line)
+        clash = re.match(r":: (%s)-[^-\s]+-[^-\s]+ and \S+ are in conflict(?: \(.*\))?\. Remove (%s)\? " % (NAME, NAME), line)
+        if clash and protected([clash[2]]): why = Stop("protected", clash[2]); p.stdin.close()
+        elif change or clash:      # go on, to know all of them; without your yes the last question is not answered
+            word = "replace:%s:%s" % change.groups() if change else "conflict:%s:%s" % (clash[2], clash[1])
+            if word not in allowed and word not in wants: wants.append(word)
+            yes()
+        elif LAST.match(line):
+            try:
+                if wants: raise Stop("agree", *wants)
+                if stopping: raise Stop("stopped")
+                if check: check(text)
+                if last: final = True
+                yes()
+            except Stop as s: why = s
+            p.stdin.close()      # from here on nothing is answered any more
+        else: why = question(text[text.rfind("\n:: ") + 1:]); p.stdin.close()
+        line = ""
+    if not p.stdin.closed: p.stdin.close()
+    code = p.wait()
+    if state["changed"]:
+        if code: raise reason(text)
+    elif why: raise why
+    elif told: raise Stop("stopped")
+    elif code: raise reason(text)
+
+
+def follow(who):
+    """reads what pacman says while it changes the system"""
+    def watch(l):
+        m = re.match(r"^Packages? \((\d+)\)", l)
+        if m: say(total=int(m[1]))
+        elif l.startswith(":: Processing package changes"): say(phase="install", changed=True, done=0)
+        elif l.startswith(":: Running post-transaction hooks"): say(phase="finish", name="", done=0)
+        elif not state["changed"]:
+            m = who and re.match(r"^==> %s: (\d+)$" % re.escape(who[1]), l)
+            if m: say(snapshot=int(m[1]))
+        elif state["phase"] == "install":
+            m = re.match(r"^(?:upgrading|installing|reinstalling|downgrading|removing) (\S+?)\.\.\.$", l)
+            if m: say(done=min(state["done"] + 1, state["total"]), name=m[1])
+        elif state["phase"] == "finish":
+            m = re.match(r"^\( *(\d+)/(\d+)\) ", l)
+            if m: say(done=int(m[1]), total=int(m[2]))
+        if re.search(r"command failed to execute correctly|^==> ERROR:|errors were encountered during the build", l): say(trouble=(state["trouble"] + [l.strip()[:300]])[:8])
+        if re.search(r"installed as /\S+\.pacnew", l): say(pacnew=state["pacnew"] + 1)
+        m = re.search(r"saved as (/\S+\.pacsave)", l)
+        if m: say(kept=(state["kept"] + [m[1]])[:20])
+    return watch
+
+
+def stay():
+    """no sleep and no shutdown until this program ends"""
+    keep.append(subprocess.Popen([BIN + "systemd-inhibit", "--what=shutdown:sleep:idle:handle-power-key:handle-suspend-key:handle-lid-switch", "--who=Avela", "--why=Updates are being installed", "--mode=block", BIN + "cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=ENV))
+
+
+# ---- the job
+def update(base, who, allowed):
+    # everything is loaded first, with a copy of the package lists: when that fails, the real lists are still the old ones
+    copy = CACHE + "/db"; os.makedirs(copy, exist_ok=True)
+    if os.path.lexists(copy + "/local"): os.unlink(copy + "/local")
+    os.symlink(base + "/local", copy + "/local")
+    if os.path.lexists(copy + "/db.lck"): os.unlink(copy + "/db.lck")      # of this copy only, and there is never a second one of us
+    say(phase="lists")
+    def loading(l):
+        m = re.match(r"^Packages? \((\d+)\)", l)
+        if m: say(phase="download", total=int(m[1]), done=0)
+        elif state["phase"] == "download" and l.endswith(" downloading..."): say(done=min(state["done"] + 1, state["total"]), name=l.split()[0])
+    pacman(["-Syuw", "--dbpath", copy, "--logfile", "/dev/null"], loading, allowed, space, last=False)
+    if not state["total"]: return "none"
+    locked(base); battery(); stay(); snapshot(who)
+    pacman(["-Syu"], follow(who), allowed, space)
+    return "done"
+
+
+def stop(*_):
+    global stopping
+    stopping = True      # once the changes have begun pacman may finish; systemd waits for it
+
+
+def work(words):
+    global log
+    signal.signal(signal.SIGTERM, stop)
+    log = open(LOGS + "/last.log", "w", errors="replace")
+    say(job="update", started=time.time(), ended=0, phase="check", done=0, total=0, name="", result="", kind="", detail=[], changed=False, way="", snapshot=0, trouble=[], pacnew=0, kept=[])
+    try:
+        base = ask("pacman-conf", "DBPath")[1].strip().rstrip("/") or ROOT + "/var/lib/pacman"
+        locked(base); battery()
+        who = snapshots(); say(way=who[0] if who else "")
+        say(result=update(base, who, words[1:]))
+    except Stop as s: say(result="failed", kind=s.kind, detail=s.detail); write("\nStopped: %s %s\n" % (s.kind, " ".join(s.detail)))
+    except Exception: say(result="failed", kind="other", detail=[]); write("\n" + traceback.format_exc())
+    finally: say(ended=time.time()); log.close()
+
+
+def fits(words):
+    return len(words) <= 300 and words[:1] == ["update"] and all(re.fullmatch(r"(replace|conflict):%s:%s" % (NAME, NAME), w) for w in words[1:])
+
+
+def main():
+    words = sys.argv[1:]
+    inside = words[:1] == ["work"] and "PKEXEC_UID" not in os.environ
+    if inside: words = words[1:]
+    if not fits(words): print("Not a job for this program. It knows: update.", file=sys.stderr); return 2
+    if inside: work(words); return 0
+    if subprocess.run([BIN + "systemctl", "is-active", "--quiet", UNIT + ".service"], env=ENV).returncode == 0: print("Something is being installed already.", file=sys.stderr); return 3
+    more = ["Type=exec", "RuntimeDirectory=avela-packages", "RuntimeDirectoryPreserve=yes", "LogsDirectory=avela-packages", "CacheDirectory=avela-packages", "UMask=0022", "OOMScoreAdjust=-900", "KillMode=mixed", "TimeoutStopSec=30min"]
+    r = subprocess.run([BIN + "systemd-run", "--quiet", "--collect", "--expand-environment=no", "--unit=" + UNIT, "--description=Avela installs updates", *["--property=" + m for m in more], "--", os.path.abspath(sys.argv[0]), "work", *words], env=ENV, stdin=subprocess.DEVNULL)
+    return 4 if r.returncode else 0
+
+
+if __name__ == "__main__": sys.exit(main())

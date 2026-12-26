@@ -6,7 +6,7 @@
 
 ![Først åbner menuen i bjælken, så launchpad, så indstillingerne](docs/images/tour.gif)
 
-<sub>Billederne viser den næste version af Avela, et selvstændigt skrivebord, som stadig er <b>eksperimentelt</b>.<br>Kommandoen nedenfor installerer Avela oven på KDE Plasma. Det ligner, men er ikke det samme. <a href="#session">Mere om den næste version</a></sub>
+<sub>Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
 
 </div>
 
@@ -30,9 +30,9 @@
   <a href="#look"><kbd>&nbsp;Billeder&nbsp;</kbd></a>&nbsp;
   <a href="#install"><kbd>&nbsp;Installation&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Rundtur&nbsp;</kbd></a>&nbsp;
+  <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
-  <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
 </p>
 
@@ -86,12 +86,23 @@ konfigurationsfiler, der ikke passer sammen. Avela Shell klarer det på én gang
 startmenu, kontrolpanel, indstillinger, ikoner, baggrund, terminal og de programmer, du skal
 bruge for at komme i gang, alt sammen i én rolig stil.
 
-Det er ikke et nyt styresystem. Det ligger oven på KDE Plasma, så alt det, du kender fra KDE,
+Det er ikke et nyt styresystem. Det bygger på KDE Plasma, så alt det, du kender fra KDE,
 virker stadig, og én kommando fjerner det igen. Er du ny på Linux, er det lavet til dig.
+
+Du kan bruge det på to måder, og du kan godt have begge:
+
+| | På dit Plasma | Et selvstændigt skrivebord |
+| :-- | :-- | :-- |
+| **Det ser du** | Plasmas paneler, klædt på som Avela | Avelas egen toplinje, dock, launchpad, notifikationer og indstillinger i stedet for Plasmas |
+| **Hvem styrer vinduerne?** | KWin, som altid | KWin, som altid |
+| **Hvor langt er det?** | her er det bedst at begynde | eksperimentelt, og her sker det nye |
+| | [Installation](#install) | [Se nærmere](#session) |
 
 <a id="install"></a>
 
 ## Installation
+
+Én kommando, og en guide i terminalen spørger om resten: Avela som [sit eget skrivebord](#session) eller på det Plasma, du har, hvilke programmer og hvilken loginskærm.
 
 Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede systemer som CachyOS, EndeavourOS, Manjaro og Arch selv åbner du Konsole og indsætter:
 
@@ -99,11 +110,13 @@ Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede syst
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
 ```
 
-Installationen
+Guiden
 
-1. viser de pakker, du mangler, og spørger, før den installerer dem,
-2. gemmer dine nuværende paneler, din baggrund og dit udseende,
-3. spørger, før den sætter Avelas toplinje, dock og baggrund ind i stedet.
+1. ser på din computer og siger, hvad der mangler,
+2. stiller nogle få spørgsmål; Enter tager forslaget, og hvert trin kan springes over,
+3. viser hele listen over, hvad der vil ske, og begynder først, når du siger ja.
+
+Bliver den afbrudt, fortsætter samme kommando derfra. Den taler dansk, engelsk og tyrkisk.
 
 Vil du læse et script, før du kører det?
 
@@ -130,9 +143,9 @@ cd avela-shell
 | :-- | :-- |
 | `--yes` | ingen spørgsmål |
 | `--no-packages` | installerer ingen pakker |
+| `--keep=LISTE` | behold dine egne `colours`, `icons`, `pointers`, `windows`, `panels`, `wallpaper`, `gtk` eller `terminal`; også `all` eller `none` |
 | `--no-layout` | beholder dine paneler og din baggrund |
 | `--no-apply` | kopierer kun filerne |
-| `--logos` | toner også logoerne på dine installerede programmer; de bliver på din computer |
 
 </details>
 
@@ -140,29 +153,120 @@ cd avela-shell
 
 ## En rundtur
 
+Sådan er Avela på dit Plasma:
+
 - **Startmenu:** Fastgjorte programmer, søgning og tænd/sluk-knapper. Skriv, og tryk Enter.
 - **Kontrolpanel:** Netværk, Bluetooth, lyd, lysstyrke, musik, farver og strøm samlet ét sted.
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fire tegn at vælge imellem, og der er ti baggrunde, fra en stille natteskov til neonregn.
+**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Musemarkøren findes i tolv udgaver: en med et blad i din farve, sort, hvid og klart glas, og for sjov en bi, en sommerfugl, en mariehøne, en pote, en avocado, et snefnug, en raket og et papirfly. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
+
+<a id="session"></a>
+
+## Et selvstændigt skrivebord
+
+Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: toplinjen, docken, launchpad, kontrolpanelet, notifikationerne, indstillingerne og låseskærmens udseende er Avelas. Resten er det KDE, du kender. KWin styrer vinduerne, KDE's tjenester tager sig af genveje, skærme og lyd, og de bruger alle de indstillinger, du allerede har. Plasma bliver på loginskærmen, som det var.
+
+> [!WARNING]
+> Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen er i brug på én rigtig computer, slået til i en kørende Plasma-session. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
+
+Billederne er [øverst på siden](#look).
+
+**Hver dag**
+
+- **Forhåndsvisning i docken:** levende billeder af et programs vinduer over dets ikon. De programmer, du har fastgjort i Plasma, følger med.
+- **Kontrolpanel:** netværk, Bluetooth, lydstyrken for hvert program, lysstyrke, musik, en fokustimer og spiltilstand.
+- **Batterier:** mus, tastatur og headset viser i toplinjen, hvor meget strøm de har, hvis de fortæller computeren det.
+- **Udklipsholder:** Super+V henter det frem, du kopierede tidligere. Det glemmes, når du logger ud.
+- **Din telefon:** batteri, notifikationer og filer gennem KDE Connect.
+
+**Hold computeren i orden**
+
+- **Hvad er galt?** Ingen lyd, intet internet, en langsom computer: vælg det, der ikke virker. Avela ser på det og siger med almindelige ord, hvad du skal gøre nu.
+- **Opdateringer:** hvad der venter, én knap til det hele og vejen tilbage, hvis dit system laver snapshots.
+- **Programmer:** hvad der er installeret, hvad der forsvinder sammen med det, du fjerner, og hvad der bliver tilbage.
+- **Programmer til Windows:** åbn en .exe, så fortæller Avela, om der findes en version til Linux, eller hvad der kan køre den.
+- **Sikkerhedskopier:** kopier af din personlige mappe på en anden disk, og du kan hente ældre versioner tilbage. Det er nyt, så behold indtil videre endnu en kopi af vigtige filer.
+
+**Dit udseende**
+
+- **Flader:** glas, kornet glas eller ensfarvet, og du bestemmer, hvor meget der skinner igennem.
+- **Levende baggrunde:** tåge og lys i Avelas egne billeder eller din egen video. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
+- **Del det:** farver, ikoner og baggrund i én fil. Du ser en andens udseende, før du tager det i brug, og du kan gå tilbage til dit eget.
+
+Sådan installerer du den på et Arch-baseret system. Den spørger, før den installerer pakker:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --session
+```
+
+Log derefter ud, og vælg **Avela**. Eller se den først:
+
+```sh
+/usr/share/avela/session/avela-session    # i et vindue; ændrede indstillinger glemmes, når du lukker det
+/usr/share/avela/bin/avela shell on       # i den Plasma-session, du er i; dine vinduer bliver åbne
+/usr/share/avela/bin/avela shell off      # Plasmas paneler igen
+```
+
+Kør installationskommandoen igen for at opdatere. En kørende session beholder sin version, til du logger ind igen. Vil du kun fjerne denne del, så kør `~/.local/share/avela-source/uninstall.sh --session`.
+
+Det mangler endnu i forhold til Plasmas egne paneler: Plasma-widgets, flere paneler og aktiviteter. Kalenderen henter vejret fra Open-Meteo.
+
+<details>
+<summary><b>Det, der kræver din adgangskode én gang</b></summary>
+<br>
+
+Nogle ting må kun computerens administrator. Avela har en lille del til hver, og ingen af dem er installeret, før du gør det. Indstillingerne viser dig kommandoen, når du får brug for en af de to første.
+
+| Del | Hvad den er til |
+| :-- | :-- |
+| `sudo /usr/share/avela/session/root/setup` | installere opdateringer fra indstillingerne |
+| `sudo /usr/share/avela/session/remove/setup` | fjerne programmer fra indstillingerne |
+| `sudo /usr/share/avela/session/charge/setup` | læse batteriet i nogle få trådløse modtagere, som Linux ikke kender |
+
+De to første beder om din adgangskode, hver gang de gør noget. Tilføj `--remove` for at fjerne en del igen, og gør det, før du fjerner selve skrivebordet.
+
+</details>
+
+<details>
+<summary><b>Loginskærm og låseskærm</b></summary>
+<br>
+
+**Loginskærm.** Den skifter hele computerens loginskærm ud, og kun hvis du beder om det:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --login
+```
+
+Også denne kommando virker først, når loginskærmen er på `main`. Den spørger først og viser den nye skærm et øjeblik, før noget skiftes. Du kan stadig vælge Plasma og andre skriveborde der. Den gamle loginskærm bliver på computeren. Den bør komme tilbage af sig selv, hvis Avelas fejler tre gange inden for fem minutter, og du kan hente den tilbage med `~/.local/share/avela-source/uninstall.sh --login`.
+
+Kan du slet ikke logge ind: Tryk Ctrl+Alt+F3, log ind der, kør `sudo /var/lib/avela-login/back.sh off`, og genstart.
+
+> [!WARNING]
+> Loginskærmen har kun kørt i et testmiljø: aldrig ved en rigtig opstart af en computer, og ikke med flere skærme, fingeraftrykslæser eller smartkort.
+
+**Låseskærm.** Avela-sessionen bruger KDE's egen lås med Avelas udseende. I Plasma er den slået fra. `/usr/share/avela/session/lock-screen on` slår den til fra næste login, `off` slår den fra igen.
+
+</details>
 
 <a id="commands"></a>
 
 ## Kommandoer
 
-Det hele findes i indstillingerne. Foretrækker du terminalen:
+Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du terminalen, eller vil du lære den at kende:
 
 | Kommando | Virkning |
 | :-- | :-- |
 | <code>avela settings</code> | åbner indstillingerne |
-| <code>avela bar full&#124;hidden</code> | toplinje: altid synlig eller skjult, til du skal bruge den |
+| <code>avela bar full&#124;away&#124;hidden</code> | toplinje: altid synlig, væk mens et vindue fylder skærmen, eller skjult, til du skal bruge den |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
-| <code>avela color style drawn&#124;gloss&#124;matte</code> | hvordan ikonerne er tegnet |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | tegnet på startknappen |
+| <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
+| <code>avela color mark system&#124;avela&#124;own</code> | tegnet på startknappen; `system` er tegnet for din distribution |
+| <code>avela color pointer black</code> | musemarkøren: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow eller plane |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 
@@ -173,28 +277,43 @@ Hvis terminalen ikke finder `avela`, så brug `~/.local/bin/avela`.
 ## Hvad det ændrer, og hvordan du fortryder
 
 - **Det spørger først.** Pakker og paneler ændres kun, når du siger ja, medmindre du bruger `--yes`.
-- **Det bliver i din hjemmemappe.** Kun pakkehåndteringen beder om din adgangskode.
-- **Det passer sig selv.** Ingen konto og ingen sporing. Efter installationen går Avela ikke på nettet.
-- **Det kan fortrydes.** Afinstallationen giver dig dine gamle paneler, din baggrund og dit udseende tilbage. Installerede pakker bliver, til du selv fjerner dem.
+- **Det bliver i din hjemmemappe.** Kun pakkehåndteringen beder om din adgangskode. [Det selvstændige skrivebord](#session) og dets loginskærm lægger også filer i systemet, men kun hvis du installerer dem.
+- **Det passer sig selv.** Ingen konto og ingen sporing. På dit Plasma går det ikke på nettet efter installationen. Det selvstændige skrivebord gør det til tre ting, og kun når du vil have dem: vejret, når du har valgt en by, at se efter opdateringer og undersøgelsen af internettet på siden "Hvad er galt?".
+- **Det kan fortrydes.** Alt, hvad det kan ændre, bliver kopieret først, og én kommando henter det tilbage. Installerede pakker bliver, til du selv fjerner dem.
+
+### Hvis du allerede har indrettet dig
+
+Installationen ser på, hvad du har: temaer, farver, ikoner, musemarkører, paneler og widgets, baggrund, terminal, GTK-indstillinger, loginskærmen og bjælker, der starter af sig selv. Den fortæller, hvad den fandt, og lader dig vælge:
+
+1. **Tag Avelas udseende.** Dit eget bliver kopieret og kan komme tilbage.
+2. **Behold noget af det.** Du vælger, hvad der bliver, og Avela klarer resten.
+3. **Kun ved login.** Avela bliver et ekstra skrivebord, og dit eget bliver, som det er.
+4. **Stop.** Intet bliver ændret.
+
+Intet bliver afinstalleret, og intet, du har rettet i hånden, bliver erstattet uden at spørge. Med `--yes` kan ingen spørges, så dine egne paneler, din baggrund og dine rettede filer bliver. `--keep=icons,terminal` siger, hvad der skal beholdes; `--keep=none` beholder intet.
+
+**Der er altid en kopi.** Før hver installation, opdatering og fjernelse kommer dine indstillinger i `~/Avela-backup`, i en mappe med datoen, sammen med en liste over dine pakker og tjenester og en kort note. Er der ikke plads, stopper installationen, før den ændrer noget. De nyeste seks bliver, og altid den første.
+
+**Også et snapshot, hvis dit system kan.** Er Snapper eller Timeshift sat op, laver installationen et snapshot af systemet med navnet "Before Avela", før den installerer pakker eller ændrer systemet. Uden dem siger den det og går videre med kopien.
+
+```sh
+~/Avela-backup/2026-12-26_15-04-05/bring-back     # dine indstillinger, som de var i den kopi; virker uden Avela
+```
+
+### Tilbage til dit gamle skrivebord
+
+Indstillingerne har to knapper til det på siden **System**:
+
+- **Tilbage til mit gamle skrivebord.** Tema, farver, ikoner, musemarkører, paneler, baggrund, terminal og låseskærm bliver, som de var. Avela bliver på computeren. "Avela" i startmenuen, eller `avela on` i en terminal, henter den tilbage med dine indstillinger.
+- **Tilbage til mit gamle skrivebord, uden Avela.** Det samme, og derefter fjernes Avela fra computeren. Den spørger to gange og beder om din adgangskode én gang, hvis den har dele i systemet. Programmer, der kom med Avela, bliver, medmindre du vælger dem.
+
+Du forbliver logget ind, og dine programmer forbliver åbne. Det, du havde indtil da, bliver kopieret først. Går strømmen midt i det hele, fortsætter det ved næste login.
 
 Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Avela:
 
 ```sh
-~/.local/share/avela-source/uninstall.sh     # eller ./uninstall.sh i din egen kopi
+~/.local/share/avela-source/uninstall.sh     # viser, hvad der er, spørger og fjerner det hele; eller ./uninstall.sh i din egen kopi
 ```
-
-<a id="session"></a>
-
-## På vej: et selvstændigt skrivebord
-
-Avela er også ved at blive en skal, der ikke behøver Plasma, med egen toplinje, dock, launchpad, indstillinger, notifikationer og låseskærm, skrevet med Quickshell. KDE's KWin styrer vinduerne.
-
-> [!WARNING]
-> Denne del er **på forsøgsstadiet**. Installationskommandoen ovenfor sætter den ikke op, og den er kun brugt lidt på rigtige skærme. Behold Plasma som dit daglige skrivebord.
-
-Billederne er [øverst på siden](#look).
-
-Den bliver bygget på grenen [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) og kommer hertil, når den er klar til alle. I README'en dér står, hvordan du prøver den.
 
 <a id="questions"></a>
 
@@ -203,13 +322,19 @@ Den bliver bygget på grenen [`standalone`](https://github.com/kalachbeg/avela-s
 <details>
 <summary><b>Er det en Linux-distribution?</b></summary>
 <br>
-Nej. Det er et lag til det KDE Plasma, du allerede har.
+Nej. Det ligger oven på det KDE Plasma, du allerede har, eller ved siden af som et ekstra skrivebord.
+</details>
+
+<details>
+<summary><b>Har det sin egen vindueshåndtering?</b></summary>
+<br>
+Nej. KDE's KWin styrer vinduerne, både på dit Plasma og på Avelas eget skrivebord. Titellinjer, fliser, vinduesregler og genveje bliver, som du har sat dem.
 </details>
 
 <details>
 <summary><b>Kan jeg stadig bruge almindelige KDE-temaer og widgets?</b></summary>
 <br>
-Ja. Det er stadig Plasma: tilføj widgets, flyt paneler, eller skift tema, som du plejer.
+På dit Plasma, ja: tilføj widgets, flyt paneler, eller skift tema, som du plejer. Avelas eget skrivebord har endnu ikke plads til Plasma-widgets.
 </details>
 
 <details>
@@ -237,7 +362,7 @@ Avela er på vej til at blive et selvstændigt skrivebord, som man kender på de
 - **Linux gjort enkelt.** Alt kan klares med en knap i indstillingerne, forklaret i almindelige ord. Findes der en kommando, der gør det samme, står den ved siden af til dem, der vil lære den.
 - **Et let skift fra Windows eller et andet system.** Installationen skal være nogle få klare spørgsmål, og den første dag skal du kunne finde rundt uden at slå noget op.
 
-I dag står det på KDE Plasma. KWin, KDE's vindueshåndtering, bliver: den er moden, god til spil og skærme, og der er ingen grund til at bygge den igen. Det, man ser og rører ved omkring den, bliver Avelas eget, stykke for stykke. Den første del kan allerede prøves, se [På vej: et selvstændigt skrivebord](#session).
+I dag står det på KDE Plasma. KWin, KDE's vindueshåndtering, bliver: den er moden, god til spil og skærme, og der er ingen grund til at bygge den igen. Det, man ser og rører ved omkring den, bliver Avelas eget, stykke for stykke. Meget af det er der allerede, noget er stadig på vej.
 
 **Kom og byg det sammen med os.** [Her er der mest brug for hjælp](#contributing).
 
@@ -277,6 +402,7 @@ Avela bygger på andres arbejde. Tak til alle bag disse projekter:
 | Projekt | Bruges til |
 | :-- | :-- |
 | [KDE Plasma og Breeze](https://kde.org/plasma-desktop/) | selve skrivebordet og ikoner, der udfylder hullerne |
+| [Quickshell](https://quickshell.org) | det, Avelas eget skrivebord er skrevet med |
 | [Darkly](https://github.com/Bali10050/Darkly) | programmernes stil og vinduesrammer |
 | [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx) | sløring bag vinduer |
 | [btop](https://github.com/aristocratos/btop) | systemovervågning |

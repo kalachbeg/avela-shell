@@ -1,0 +1,16 @@
+ls -la|viser alle filer i mappen, også de skjulte
+cd Documents|går ind i en mappe, cd .. går ud igen
+Tab|skriver en kommando eller et filnavn færdigt
+Pil op|henter det, du skrev før
+Ctrl+C|stopper det, der kører
+Ctrl+Shift+V|sætter ind, Ctrl+Shift+C kopierer
+man ls|forklarer en kommando, q går ud igen
+df -h|viser, hvor meget plads der er på diskene
+less fil.txt|læser en lang tekst, q går ud igen
+cp a.txt b.txt|kopierer en fil
+mv gammel ny|giver en fil et andet navn eller sted
+mkdir Billeder/Sommer|laver en ny mappe
+dolphin .|åbner mappen i et vindue
+btop|viser, hvad computeren er i gang med
+clear|tømmer skærmen
+avela pet say hej|lader din figur tale

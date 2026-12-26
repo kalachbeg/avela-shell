@@ -1,29 +1,37 @@
 #!/usr/bin/env python3
 """System colours from one accent: scheme, folders, logos, terminal, btop.
 avela-color                follow the current state (used by the watcher)
-avela-color auto [n]       colour n (0-4) from the wallpaper, follows wallpaper changes
+avela-color auto [n]       everything in tones of the wallpaper, also when it changes; n (0-5): another colour of the picture as the main one
+avela-color tones NAME     how they are mixed: natural, calm, vivid, dark or two (two colours); also for a ready or an own colour
 avela-color palette [hex]  a ready colour, without hex the last one used
 avela-color custom [hex]   own colour, without hex the last one used ('#rrggbb' alone does the same)
 avela-color part NAME #hex one part in a colour of its own: folders, icons, text, terminal or surface (windows and menus);
                            'follow' instead of the colour gives it the main one again; more pairs may come after it
 avela-color set NAME       a ready set: main colour and parts at once
-avela-color reset          every part follows the main colour again
-avela-color style NAME     how the icons are drawn: matte, gloss or drawn
-avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
+avela-color ground NAME    dark or light: the same tones for a dark or a light ground
+avela-color reset          every part follows again
+avela-color mine           the parts get their own colours from before back
+avela-color style NAME     which pack of icons: normal, light, dark or clear
+avela-color mark NAME      the sign of the start button: system (the one this computer runs), avela, own (~/.config/avela/hicolor/avela-start.svg), or another system such as debian
+avela-color coat NAME      what it is made of: plain, icons (a tile like the icons, and it follows their pack), colour, light or dark (only the sign, in tones of your colour), glass, ice or clear (glass without colour)
+avela-color look JSON      all of these at once, as session/look.py gives them
+avela-color pointer NAME   the mouse pointer, one of Avela's own: avela (with a leaf in your colour), black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow, plane; a size (24, 32, 48) may follow
+avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
 """
-import base64, colorsys, fcntl, json, os, re, subprocess, sys, time
+import base64, colorsys, fcntl, functools, glob, json, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
+sys.dont_write_bytecode=True
+import tones
 H=os.path.expanduser; D=os.path.dirname(os.path.realpath(__file__)); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
-STYLES=H('~/.local/share/avela/icons/styles'); LEAF='#9cb44a'      # other ways to draw the icons, one folder each; their default colour
-FALLBACK='breeze-dark'        # shown for a moment to empty icon caches
+STYLES=H('~/.local/share/avela/icons/styles'); LEAF='#9cb44a'; VIOLET='#7341b9'      # the packs of icons, one folder each; the default colour of folders, and the one they are painted in
 CONF=H('~/.config/avela-color.json'); BASE='#d3b492'      # colour the masters are drawn in
 # default look, five tones: cream (folders), light olive (accent), green, dark olive, bark (surfaces)
 CREAM,OLIVE,GREEN,MOSS,BARK=('#f0d273', '#c6c452', '#87a52c', '#777b22', '#70601a')
 AVO=OLIVE
 PALETTE=[[OLIVE,'Avocado'],['#a9cb57','Meadow'],[CREAM,'Butter'],['#d3b492','Coffee'],['#dd9b7c','Terracotta'],['#d99aa5','Rose'],['#b5a3d6','Lavender'],['#93b1d6','Sky'],['#86c2bc','Sea'],['#bdb6ae','Stone']]
-PARTS=('folders','icons','text','terminal','surface')
+PARTS=tones.PARTS
 INK='#f7f5f1'                 # text that follows
 def ready(accent,*own): return {'accent':accent,'parts':dict(zip(PARTS,own))}
 SETS={'Avocado':ready(OLIVE),
@@ -45,38 +53,102 @@ def put(path,data,mode='w'):
     if os.path.exists(path): os.chmod(tmp,os.stat(path).st_mode&0o777)
     os.replace(tmp,path)
 def tpl(n):
-    u=H('~/.config/avela/'+n); return read(u if os.path.exists(u) else f'{D}/templates/{n}')      # your own version wins
+    u=H('~/.config/avela/'+n); return glassy(n,read(u if os.path.exists(u) else f'{D}/templates/{n}'))      # your own version wins
+def terminal_ground():
+    """what is behind the text of the terminal, chosen in the settings: follow (as the desktop), glass, noisy, matte, clear or plain; how much shows through and how strong the grain is, 0 to 1"""
+    try: d=json.loads(read(H('~/.config/avela/terminal-ground.json')))
+    except ValueError: d={}
+    d=d if isinstance(d,dict) else {}; r={'kind':d.get('kind') if d.get('kind') in ('glass','noisy','matte','clear','plain') else 'follow'}
+    for k,v in (('clear',.7),('grain',.5)): r[k]=min(1,max(0,d[k])) if isinstance(d.get(k),(int,float)) and d[k]==d[k] else v
+    return r
+def grain(colour,alpha,strength):
+    """a small tile of coloured grain that Konsole lays out as its background; what is behind it still shows"""
+    rnd=random.Random(7); n=128; amp=4+18*strength; rows=b''
+    for _ in range(n): rows+=b'\0'+b''.join(bytes([*(max(0,min(255,round(c+g))) for c in colour),round(255*alpha)]) for g in (rnd.gauss(0,amp) for _ in range(n)))
+    part=lambda k,d:struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d))
+    p=ST+'/terminal-grain.png'; put(p,b'\x89PNG\r\n\x1a\n'+part(b'IHDR',struct.pack('>2I5B',n,n,8,6,0,0,0))+part(b'IDAT',zlib.compress(rows,9))+part(b'IEND',b''),'wb'); return p
+def glassy(n,t):
+    """terminal and title bars let as much through as the windows; session/glass.sh notes how much"""
+    m=re.match(r'(\w+) (\d+)$',read(ST+'/glass.look').strip())
+    if n=='konsole.colorscheme' and terminal_ground()['kind']!='follow': return t      # it has a ground of its own, see paint_terminal
+    if not m or n not in ('konsole.colorscheme','AvelaMat.colors'): return t
+    a=1-int(m[2])/100
+    if n[0]=='A': return re.sub(r'(?m)^(\w*[Bb]ackground\w*=\d+,\d+,\d+),185$',lambda m:m[1]+f',{a*255:.0f}'*(a<1),t)
+    return re.sub('(?m)^Blur=.*$','Blur='+('true' if a<1 else 'false'),re.sub('(?m)^Opacity=.*$',f'Opacity={a:.2f}',t))
+def in_avela():
+    """is this login drawn by Avela's own shell? (session/shell.sh notes it with the first process of the login)"""
+    if os.environ.get('AVELA_WINDOW'): return True
+    n=read(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')+'/avela/shell').split()
+    return len(n)==3 and n[2]=='avela' and n[0].isdigit() and read(f'/proc/{n[0]}/stat').rpartition(')')[2].split()[19:20]==[n[1]]
+def hand_over():
+    """one engine for each login: the one that belongs to the running shell. Two of different age would paint against each other."""
+    e=read(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')+'/avela/dir').strip()+'/color/avela-color'
+    if in_avela() and not os.environ.get('AVELA_WINDOW') and os.access(e,os.X_OK) and not os.path.samefile(e,__file__): os.execv(e,[e,*sys.argv[1:]])
 def run(*c):
     try: return subprocess.run(c,check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     except OSError: return None         # not installed here
 def section(t,name):
     m=re.search(r'(?ms)^'+re.escape(name)+r'\n(.*?)(?=^\[|\Z)',t); return m[1] if m else ''
+LIGHT=False      # the ground everything lies on, as conf() last found it; the templates are for a dark one
+def day(v): return ints(tones.day(hx([x/255 for x in v]))) if LIGHT else v
 def conf():
     try: c=json.loads(read(CONF))
     except ValueError: c={}
     if not isinstance(c,dict): c={}
-    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'style':'matte','mark':''}; r.update({k:v for k,v in c.items() if k in r and type(v) is type(r[k])})
+    r={'mode':'palette','accent':AVO,'pick':0,'wall':'','colors':[],'lastPalette':AVO,'custom':'#d3b492','parts':{},'own':{},'style':'normal','mark':'','coat':'plain','tones':'','ground':'dark','scene':{},'shell':{}}
+    if not ('mode' in c or 'accent' in c or os.path.exists(ST+'/applied')): r.update(mode='auto',tones='natural')      # nobody has chosen anything here yet: match the wallpaper
+    r.update({k:v for k,v in c.items() if k in r and type(v) is type(r[k])})
     if r['mode'] not in ('auto','palette','custom'):       # file from the first version
         known=r['accent'] in [x for x,_ in PALETTE]; r['mode']='palette' if known else 'custom'; r['lastPalette' if known else 'custom']=r['accent']
-    if r['style'] not in styles(): r['style']='matte'
+    if r['tones'] not in tones.LOOKS: r['tones']=''       # one colour for everything, as before there were tones
+    if r['ground']!='light': r['ground']='dark'
+    global LIGHT; LIGHT=r['ground']=='light'
+    if r['style'] not in styles(): r['style']=next((n for n in ({'glass':'clear','sharp':'paper'}.get(r['style'],'normal'),*styles()) if n in styles()),'')      # the packs of earlier versions had other names
     if r['mark'] not in marks(): r['mark']=marks()[0]
-    r['parts']={k:v.lower() for k,v in r['parts'].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
+    if r['coat'] not in COATS: r['coat']='plain'
+    for p in ('parts','own'): r[p]={k:v.lower() for k,v in r[p].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
     return r
-def styles(): return ['matte']+[n for n in ('gloss','drawn') if os.path.isdir(f'{STYLES}/{n}/masters')]
+def styles(): return [n for n in ('normal','light','dark','clear','paper','line') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
-def marks(): return ['own']*os.path.exists(OWNMARK)+['pear','fold','block','leaf']      # the first one is used until another is chosen
+# signs of other systems: the name, how a small one is drawn, how many pixels bolder, and what /etc/os-release calls the system.
+# grid: only straight edges, always in whole pixels; steps: in whole pixels when it is of glass; pane: thin inside, with a bright edge;
+# badge: its first part is the pane, the others shine on it; lit: too fine for a pane, bright all over
+SYSTEMS={'archlinux':('Arch Linux','steps',0,'arch'),'manjaro':('Manjaro','grid',0,'manjaro manjaro-arm'),'endeavouros':('EndeavourOS','pane',0,'endeavouros'),'cachyos':('CachyOS','pane',0,'cachyos'),
+ 'garudalinux':('Garuda','lit',1.1,'garuda'),'artixlinux':('Artix','steps',0,'artix'),'debian':('Debian','lit',1,'debian'),'ubuntu':('Ubuntu','lit',0,'ubuntu'),'linuxmint':('Linux Mint','lit',.7,'linuxmint'),
+ 'popos':('Pop!_OS','badge',0,'pop'),'zorin':('Zorin OS','pane',0,'zorin'),'elementary':('elementary OS','lit',1,'elementary'),'kdeneon':('KDE neon','lit',1,'neon'),'kalilinux':('Kali Linux','lit',1,'kali'),
+ 'mxlinux':('MX Linux','badge',0,'mx'),'deepin':('deepin','lit',.4,'deepin'),'fedora':('Fedora','badge',0,'fedora nobara'),'redhat':('Red Hat','pane',0,'rhel'),'almalinux':('AlmaLinux','lit',.4,'almalinux'),
+ 'rockylinux':('Rocky Linux','pane',0,'rocky'),'opensuse':('openSUSE','lit',.3,'opensuse opensuse-tumbleweed opensuse-leap opensuse-slowroll suse sles'),'nixos':('NixOS','lit',.6,'nixos'),
+ 'gentoo':('Gentoo','pane',0,'gentoo'),'voidlinux':('Void Linux','pane',0,'void'),'alpinelinux':('Alpine Linux','badge',0,'alpine'),'solus':('Solus','badge',0,'solus')}
+RELEASE=os.environ.get('AVELA_OS_RELEASE') or '/etc/os-release'      # another file only in tests
+def system():
+    """the sign of the system this computer runs, else of the one it is made from, else none"""
+    d=dict(re.findall(r'(?m)^(ID|ID_LIKE)=["\']?([^"\'\n]*)',read(RELEASE) or read('/usr/lib/os-release')))
+    if d.get('ID')=='debian' and os.path.exists('/etc/mx-version'): return 'mxlinux'      # it leaves Debian's name in the file
+    return next((k for n in [d.get('ID',''),*d.get('ID_LIKE','').split()] for k,s in SYSTEMS.items() if n.lower() in s[3].split()),'')
+def marks(): return ['own']*os.path.exists(OWNMARK)+['system']*bool(system())+['avela',*SYSTEMS]      # the first one is used until another is chosen
+COATS=('icons','colour','light','dark','plain','glass','ice','clear')      # what the sign is made of
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
     def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
     def __exit__(s,*a): s.f.close()
+def mixes(mode,c):
+    """every look the wallpaper, or the chosen colour, can have"""
+    if mode=='auto': return tones.of_picture(c['scene'],c['pick'],LIGHT) if 'hues' in c['scene'] else {}
+    x=c['custom'] if mode=='custom' else c['lastPalette']; r=tones.of_colour(x,LIGHT)
+    if x==AVO and not LIGHT: r['natural']={'accent':AVO,**follows(AVO),'surface':'#1a1915'}      # mixed by hand, on the ground that belongs to it
+    return r
+def toned(c):
+    """the tones in use; nothing when it is one colour for everything, or the default green"""
+    return {} if not LIGHT and c['mode']=='palette' and c['lastPalette']==AVO and c['tones']=='natural' else mixes(c['mode'],c).get(c['tones'],{})
 def follows(acc):
     """the colour each part has while it follows the main one"""
     warm=CREAM if acc==AVO else acc
     return {'folders':warm,'icons':warm,'text':INK,'terminal':acc,'surface':BARK if acc==AVO else acc}
 def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
-    c=conf(); acc=c['accent']; g=c['parts'].get; f=lambda k:g(k) or 'follow '+acc
-    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),g('surface') or 'follow '+acc],'gtk':[acc,g('text',''),g('surface','')],'scheme':[acc,g('text',''),g('surface','')]}
+    c=conf(); acc=c['accent']; t=toned(c); g=lambda k,d='':c['parts'].get(k) or t and 'tone '+t[k] or d; f=lambda k:g(k,'follow '+acc)
+    day_=['light']*LIGHT      # unchanged entries stay as they were noted
+    return {'start':[acc,c['mark'],c['coat'],LIGHT]+[c['style']]*(c['coat']=='icons'),'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],c['scene'].get('deep',0) if LIGHT else c['scene'].get('bright',0),c['mark']]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -97,11 +169,16 @@ def default_wall():            # Plasma writes no image until the wallpaper is c
     laf=re.search(r'(?m)^LookAndFeelPackage=(.*)',section(read(H('~/.config/kdeglobals')),'[KDE]'))
     m=re.search(r'(?m)^Image=(.*)',section(read(f'/usr/share/plasma/look-and-feel/{laf[1] if laf else "org.kde.breeze.desktop"}/contents/defaults'),'[Wallpaper]'))
     return '/usr/share/wallpapers/'+(m[1] if m else 'Next')
+def shell():
+    """the settings of Avela's own shell"""
+    try: d=json.loads(read(H('~/.config/avela-shell.json')))
+    except ValueError: d={}
+    return d if isinstance(d,dict) else {}
 def wallpaper():
-    own='KDE' not in os.environ.get('XDG_CURRENT_DESKTOP','')      # Avela's own session keeps its choice itself
+    own=in_avela()      # Avela's own shell keeps its choice itself
     if own:
-        m=re.search(r'"wallpaper": *("(?:[^"\\\\]|\\\\.)*")',read(H('~/.config/avela-shell.json'))); f=json.loads(m[1]) if m else ''
-        if os.path.isfile(f): return f
+        f=shell().get('wallpaper')
+        if isinstance(f,str) and os.path.isfile(f): return f
     t=read(H('~/.config/plasma-org.kde.plasma.desktop-appletsrc'))
     for n in re.findall(r'(?m)^\[Containments\]\[(\d+)\]$',t):
         p=re.search(r'(?m)^wallpaperplugin=(.*)',section(t,f'[Containments][{n}]'))
@@ -119,26 +196,15 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    f=H('~/.local/share/wallpapers/avela-night-forest.jpg'); return f if own and os.path.isfile(f) else ''
-def soft(h,s): return hx(colorsys.hls_to_rgb(h,.70,max(.24,min(.46,s*.75))))
-def candidates(f):
-    src=f+'[0]'; tmp=None
-    if f.lower().endswith(('.mp4','.webm','.mkv','.mov')):
-        tmp=os.path.join(ST,'frame.png'); run('ffmpeg','-y','-ss','1','-i',f,'-frames:v','1','-vf','scale=160:-1',tmp); src=tmp
-    o=subprocess.run(['magick',src,'-alpha','off','-colorspace','sRGB','-resize','72x72!','-colors','16','-depth','8','-format','%c','histogram:info:-'],capture_output=True,text=True).stdout
-    if tmp and os.path.exists(tmp): os.remove(tmp)
-    r=[]
-    for c,x in re.findall(r'(\d+):.*?#([0-9A-F]{6})',o):
-        h,l,s=colorsys.rgb_to_hls(*rgb(x)); r.append((int(c)**.6*s*(1-abs(l-.5)*1.4),h,s))
-    out=[]
-    for _,h,s in sorted(r,reverse=True):
-        if s>.08 and all(min(abs(h-q),1-abs(h-q))>.10 for q,_ in out): out.append((h,s))
-    out=[soft(h,s) for h,s in out[:5]]
-    for d in (.5,.12,-.12,.33):                    # few colours in the picture: add relatives
-        if len(out)>=4 or not out: break
-        h,l,s=colorsys.rgb_to_hls(*rgb(out[0])); n=soft((h+d)%1,s)
-        if all(min(abs(q-n1),1-abs(q-n1))>.07 for n1 in [(h+d)%1] for q in [colorsys.rgb_to_hls(*rgb(o))[0] for o in out]): out.append(n)
-    return out or [BASE]
+    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-glass-dark.jpg') if own and os.path.isfile(f)),'')      # who had the night forest from before keeps it
+def scene(f):
+    """the colours in the wallpaper; of a film those of a picture from its start"""
+    if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
+    tmp=os.path.join(ST,'frame.png')
+    for at in ('1','0'):      # some are over by then
+        run('ffmpeg','-y','-ss',at,'-i',f,'-frames:v','1','-vf','scale=160:-1',tmp)
+        if os.path.exists(tmp): r=tones.seen(tmp); os.remove(tmp); return r
+    return {}
 
 # ---- readable text
 def ints(h): return [round(x*255) for x in rgb(h)]
@@ -155,12 +221,38 @@ def fit(v,grounds,need=4.5,veil=1):
             if c>=need: return n
             best=max(best,(c,n))
     return best[1]
-def written(own): h,l,s=colorsys.rgb_to_hls(*rgb(own)); return [round(x*255) for x in colorsys.hls_to_rgb(h,max(l,.78),s)]      # own colour as text
+def written(own):
+    if own.startswith('tone'): return ints(own[5:])
+    h,l,s=colorsys.rgb_to_hls(*rgb(own)); return [round(x*255) for x in colorsys.hls_to_rgb(h,min(l,.3) if LIGHT else max(l,.78),s)]      # own colour as text
 
 # ---- applying
 def hue(own):
     """'follow #hex' or an own colour -> colour, own"""
     return own.split()[-1],not own.startswith('follow')
+def blend(t):
+    """the masters in a tone: its middle brown becomes the tone, light places lean to yellow and dark ones to blue"""
+    L0,C0,h0=tones.lch(t); Lm,Cm,_=tones.lch('#a88560'); M={}
+    for x in FAMILY:
+        L,C,_=tones.lch(x); d=L-Lm; M[x]=tones.tone(L0+d*(.92 if d>0 else .8),C0*max(.8,min(1.1,C/Cm)),tones.turn(h0,96 if d>0 else 278,60*abs(d)))[1:]
+    return M
+CRATE=('d8b07e','c4925f','946e48','e3c595','cba56f','a88150')      # cardboard is only brown until something else is chosen
+ALLOF=re.compile(r'(?<=#)[0-9a-f]{6}\b',re.I); NAMED=re.compile(r'folder-(red|orange|yellow|green|cyan|blue|violet|magenta|grey|black|white|brown|pink|purple)')      # someone chose that very colour for a folder
+def dress(t):
+    """a whole drawing in a tone, what is not brown in it as well; labels that tell the type of a file stay what they are"""
+    L,C,h=tones.lch(t); M=blend(t); far={'mimes':(.75,28)}; memo={}; done={}; plain=swap(M)
+    def f(text,kind,name=''):
+        if NAMED.match(name): return text
+        if kind in ('apps','preferences'): return plain(text)      # programs and settings are known by their own colours
+        k=(kind,text)
+        if k not in done:
+            keep=far.get(kind,(.3,180)); m=memo.setdefault(kind,dict(M))
+            def one(q):
+                x=q[0].lower()
+                if x not in m: m[x]=x if x in ('ffffff','000000') else tones.nearer(x,h,C,*((0,) if x in CRATE else keep))[1:]      # light and shadow
+                return m[x]
+            done[k]=ALLOF.sub(one,text)
+        return done[k]
+    return f
 def mapper(acc,most=1.35,own=False):
     h0,l0,s0=colorsys.rgb_to_hls(*rgb(BASE)); h1,l1,s1=colorsys.rgb_to_hls(*rgb(acc)); k=min(most,s1/s0); d=max(-.2,min(.12,(l1-l0)*.7)) if own else 0      # an own dark colour gives dark icons
     def f(x):
@@ -168,30 +260,36 @@ def mapper(acc,most=1.35,own=False):
     return ({c:c for c in FAMILY} if acc==BASE else {c:f(c) for c in FAMILY}),(h1-h0)*360,k,1+d/l0
 def drawn(own):
     """mapper for icons and folders"""
+    if own.startswith('tone'): return (blend(own[5:]),)+mapper(own[5:],1.75,True)[1:]
     c,o=hue(own); return mapper(CREAM,1.75) if c==AVO and not o else mapper(c,1.75 if o else 1.35,o)
 def tint(v,acc,k):
     """grey-brown surface or text -> same lightness, accent hue, still quiet"""
     if acc==BASE: return v
     h,l,s=colorsys.rgb_to_hls(*[x/255 for x in v]); h1=colorsys.rgb_to_hls(*rgb(BARK if acc==AVO else acc))[0]
-    s=min(.16,max(s,.09)*k) if l<.5 else min(.35,s*k)
+    s=min(.16,max(s,.09)*k) if (l>.8 if LIGHT else l<.5) else min(.35,s*k)
     return [round(x*255) for x in colorsys.hls_to_rgb(h1,l,s)]
 def shade(v,own):
-    """a surface in a colour of its own: same lightness, more of the colour"""
+    """a surface in a colour of its own: same lightness, more of the colour; in a tone it takes on the darkness of that too"""
+    if own.startswith('tone'):
+        L0,C,h=tones.lch(own[5:]); L=tones.lch(hx([x/255 for x in v]))[0]
+        if LIGHT: return ints(tones.tone(L+L0-.955,C*min(2.5,1+max(0,.955-L)*10),h) if L>.5 else tones.tone(L,min(.036,C*2),h))
+        return ints(tones.tone(L+L0-.215,C*max(.8,min(1.5,L/.215)),h))
     l=colorsys.rgb_to_hls(*[x/255 for x in v])[1]; h,_,s=colorsys.rgb_to_hls(*rgb(own)); return [round(x*255) for x in colorsys.hls_to_rgb(h,l,min(.34,s*.6))]
 def make_scheme(look,name):
-    acc,text,surface=look; M,_,k,_=mapper(acc); a=ints(acc); rows=[]; sec=''; grounds={}
+    acc,text,surface,*link=look; link=[x for x in link if x!='light']; M,_,k,_=mapper(acc); a=ints(acc); rows=[]; sec=''; grounds={}
     for ln in tpl('AvelaMat.colors').split('\n'):
         if ln.startswith('['): sec=ln
         m=re.match(r'(\w+)=(\d+),(\d+),(\d+)(,\d+)?$',ln)
         if m and not sec.startswith('[ColorEffects'):
-            v=[int(m[i]) for i in (2,3,4)]; x='%02x%02x%02x'%tuple(v); h,l,s=colorsys.rgb_to_hls(*[q/255 for q in v]); back='Background' in m[1]
+            v=[int(m[i]) for i in (2,3,4)]; x='%02x%02x%02x'%tuple(v); h,l,s=colorsys.rgb_to_hls(*[q/255 for q in v]); back='Background' in m[1]; night=not LIGHT or sec.startswith('[Colors:Complementary') or x=='d3b492'
+            if not night: v=day(v)      # KDE keeps the complementary colours dark in its light schemes too
             if x=='d3b492':
-                h2,l2,s2=colorsys.rgb_to_hls(*rgb(acc)); v=[round(q*255) for q in colorsys.hls_to_rgb(h2,max(l2,.62),s2)] if m[1].startswith('Foreground') else a
+                h2,l2,s2=colorsys.rgb_to_hls(*rgb(link[0] if link and m[1]=='ForegroundLink' else acc)); v=[round(q*255) for q in colorsys.hls_to_rgb(h2,max(l2,.62) if night and x!='d3b492' or not LIGHT else l2,s2)] if m[1].startswith('Foreground') else a
             elif m[1] in ('ForegroundNegative','ForegroundNeutral'): pass
             elif back and surface: v=shade(v,surface)
-            elif text and not back and 'Selection' not in sec and (x in ('f6f2ed','c2bab0')): v=written(text)
-            elif x in M: v=ints(M[x])
-            elif 15<h*360<50 and s>.22 and .3<l<.85: v=ints(mapper1(x,acc))
+            elif text and not back and 'Selection' not in sec and (x in ('f6f2ed','c2bab0')): v=written(text) if not (LIGHT and night) else v
+            elif x in M: v=day(ints(M[x])) if not night else ints(M[x])
+            elif 15<h*360<50 and s>.22 and .3<l<.85: v=ints(mapper1(hx([q/255 for q in v]),acc))
             else: v=tint(v,acc,k)
             if back: grounds.setdefault(sec,{})[m[1]]=v
             rows.append([sec,m[1],v,m[5] or '',x]); continue
@@ -214,41 +312,270 @@ def mapper1(x,acc):
     return hx(colorsys.hls_to_rgb((h+h1-h0)%1,l,min(1,s*min(1.35,s1/s0))))
 rx=re.compile('|'.join(FAMILY),re.I)
 def swap(M): return lambda t:rx.sub(lambda m:M[m[0].lower()],t)
-def paint_start(acc,mark):
-    for m in marks(): put(f'{ST}/marks/{m}.svg',swap(mapper(acc)[0])(read(OWNMARK) if m=='own' else tpl(f'marks/{m}.svg')))      # the settings show them all
-    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),read(f'{ST}/marks/{mark}.svg'))
-def paint_terminal(own,surface):
+@functools.lru_cache(64)
+def steps(svg,N):
+    """the pixels a sign of one colour fills when it is N of them wide"""
+    r=subprocess.run(['magick','-background','none','-density','960','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
+    return {(x,y) for y in range(N) for x in range(N) if r[y*N+x]>=128} if len(r)==N*N else set()
+PANEL=[205,202,204]      # what a light bar and dock look like where the wallpaper behind them is dark
+def seen(v):
+    """as dark as it has to be to stand out from a light panel; it stays as muted as it was"""
+    L,C,h=tones.lch(hx([x/255 for x in v]))
+    while contrast(v,PANEL)<3 and L>0: L-=.01; v=ints(tones.tone(L,C,h))
+    return v
+def shine(one,two,light):
+    """the colours of the edge from one corner to the other, and where the light falls on it; darker on a light ground"""
+    if LIGHT: one,two=(seen(mix([40,30,60],v,.38)) for v in (one,two)); return (one,two),(one,two)
+    return (one,two),(mix([255]*3,one,light),mix([255]*3,two,light))
+def thin(one,two): return (.2,.1) if one==two else (.46,.34)      # how much of its colour the inside keeps
+def stepped(svg,one,two,light,N=20,colour='',solid=False):
+    """a sign of one colour in small steps, like the big one in the terminal: a bright edge, and inside it you look through; or all of it in the one colour"""
+    full=steps(svg,N); has=lambda x,y:(x,y) in full
+    if not full: return ''
+    kinds={'pane':[],'edge':[],'lit':[]}
+    for x,y in sorted(full,key=lambda c:(c[1],c[0])): kinds['lit' if not has(x,y-1) or not has(x-1,y) else 'edge' if not all(has(x+a,y+b) for a,b in ((1,0),(0,1),(1,1),(-1,-1),(1,-1),(-1,1))) else 'pane'].append((x,y))
+    def way(cells):
+        out=''; cells=list(cells)
+        while cells:
+            x,y=cells.pop(0); w=1
+            while cells and cells[0]==(x+w,y): cells.pop(0); w+=1
+            out+=f'M{x} {y}h{w}v1h-{w}z'
+        return out
+    if colour: return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><path d="{way(sorted(full,key=lambda c:(c[1],c[0])))}" fill="{colour}"/></svg>'
+    if solid: kinds={'edge':sorted(full,key=lambda c:(c[1],c[0]))}      # one even piece in your colours
+    edge,lit=shine(one,two,light); at=(1,1,N-1,N-1)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',at,one,two,*thin(one,two))+fade('edge',at,*edge)+fade('lit',at,*lit)+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
+def fade(n,at,a,b,o=1,q=1):
+    c=lambda v:hx([x/255 for x in v]); x,y,x2,y2=at
+    return f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="{x:g}" y1="{y:g}" x2="{x2:g}" y2="{y2:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
+def fitted(svg,how,bold,one,two,light,N,colour='',solid=False):
+    """a sign with curves: its outer edges lie on whole pixels when it is N of them wide"""
+    x,y,w,h=map(float,re.search(r'viewBox="([^"]+)"',svg)[1].split()); d=re.search(r' d="([^"]+)"',svg)[1]; line=bold if colour or solid or how=='lit' else 1
+    W,Hh=(min(N,round((v*N/max(w,h)-N%2)/2)*2+N%2) for v in (w,h)); sx,sy=(W-line)/w,(Hh-line)/h
+    way=lambda d,fill,edge='':f'<path d="{d}" fill="{fill}"'+(f' stroke="{edge}" stroke-width="{2*line/(sx+sy):.3f}" stroke-linejoin="round"' if edge and line else '')+'/>'
+    if colour: defs,body='',way(d,colour,colour)
+    else:
+        edge,lit=shine(one,two,light); at=(x,y,x+w,y+h); defs='<defs>'+fade('pane',at,one,two,*thin(one,two))+fade('edge',at,lit[0],edge[1])+'</defs>'; first,_,rest=d.partition('z')
+        body=way(d,'url(#avela-edge)','url(#avela-edge)') if solid or how=='lit' else way(first+'z','url(#avela-pane)','url(#avela-edge)')+way(rest,'url(#avela-edge)') if how=='badge' else way(d,'url(#avela-pane)','url(#avela-edge)')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}">{defs}<g transform="translate({(N-W+line)/2-x*sx:.4f} {(N-Hh+line)/2-y*sy:.4f}) scale({sx:.5f} {sy:.5f})">{body}</g></svg>'
+def glassed(acc,coat):
+    """the two colours a sign of glass or ice goes over between"""
+    if coat=='clear': return [255]*3,[255]*3      # no colour at all, like the glass icons
+    h,l,s=colorsys.rgb_to_hls(*rgb(acc)); near=.17 if .4<h<.95 else .06; two=colorsys.hls_to_rgb((h+max(-near,min(near,.58-h)))%1,max(.55,l),min(1,s*1.15)); two=[x*255 for x in two]; one=mix([255]*3,ints(acc),.12)
+    return (mix([236,248,255],one,.62),mix([150,205,250],two,.6)) if coat=='ice' else (one,two)
+def glyph(svg,n,colour,to=None):
+    """a sign n pixels wide in one colour, or going over into a second one: straight ones lie on whole pixels, drawings keep their colours"""
+    if len({v.lower() for v in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)})==1 or 'fill="#' not in svg: svg=re.sub(r'fill="#[0-9a-fA-F]{3,6}"',f'fill="{colour}"',svg)
+    flat=svg      # what is measured has no gradient in it
+    if to: svg=svg.replace(f'fill="{colour}"','fill="url(#avela-sign)"'); colour,ends="url(#avela-sign)",(ints(colour),ints(to))
+    D=400; b=subprocess.run(['magick','-background','none','svg:-','-resize',f'{D}x{D}','-gravity','center','-extent',f'{D}x{D}','-alpha','extract','-threshold','50%','-depth','8','gray:-'],input=flat.encode(),capture_output=True).stdout
+    if len(b)!=D*D or not any(b): return ''
+    rows=[b[y*D:y*D+D] for y in range(D)]; full=[y for y in range(D) if any(rows[y])]; left=min(rows[y].index(255) for y in full); right=max(rows[y].rindex(255) for y in full)+1; top,low=full[0],full[-1]+1
+    if len(set(rows))<60:      # every line straight: its edges move to the nearest pixel, the corners stay round
+        s=steps(flat,n+2); cells=sorted(s,key=lambda c:(c[1],c[0])); out=''
+        near=lambda x,y,a,b:((x+a,y) in s)+((x,y+b) in s)+((x+a,y+b) in s)
+        for y in sorted({y for _,y in cells}):
+            xs=[x for x,v in cells if v==y]
+            while xs:
+                x=xs[0]; w=1
+                while x+w in xs: w+=1
+                xs=xs[w:]; out+=f'M{x-1} {y-1}h{w}v1h-{w}z'
+        # a corner that fell away is there again, a little rounded
+        for x in range(1,n+1):
+            for y in range(1,n+1):
+                if (x,y) in s: continue
+                for a,c in ((1,1),(1,-1),(-1,1),(-1,-1)):
+                    if near(x,y,a,c)==3 and near(x,y,-a,-c)==0 and (x-a,y+c) not in s and (x+a,y-c) not in s:
+                        q,z=(x-1 if a>0 else x),(y-1 if c>0 else y); out+=f'M{q+a} {z}L{q+a} {z+c}L{q} {z+c}Q{q} {z} {q+a} {z}z'
+        return ('<defs>'+fade('sign',(0,0,n,n),*ends)+'</defs>' if to else '')+f'<path fill="{colour}" d="{out}"/>'
+    x,y,w,h=map(float,re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg).groups()); u=max(w,h)/D; x,y=x+w/2-max(w,h)/2+left*u,y+h/2-max(w,h)/2+top*u; w,h=(right-left)*u,(low-top)*u; k=n/max(w,h)
+    return ('<defs>'+fade('sign',(x,y,x+w,y+h),*ends)+'</defs>' if to else '')+f'<g transform="translate({(n-w*k)/2-x*k:.4f} {(n-h*k)/2-y*k:.4f}) scale({k:.5f})">'+re.search(r'<svg[^>]*>(.*)</svg>',svg,re.S)[1]+'</g>'
+def tile(svg,acc,style,N):
+    """a sign the way the icons beside it are made: on a tile in your colour, light or dark, on clear glass, or cut out of card"""
+    if style=='line': return ''
+    h,l,s=colorsys.rgb_to_hls(*rgb(acc)); of=lambda l,s:hx(colorsys.hls_to_rgb(h,l,s)); s=min(.62,s) if s>.05 else s
+    m=max(1,round(N*(.045 if style=='clear' else .06))); side=N-2*m; n=round(N*(.8 if style=='paper' else .7 if N<24 else .53)); n+=(N-n)%2
+    one,two,ink={'light':('#ffffff','#e9e7ec',of(.42,s)),'dark':('#3b3a3f','#232226',of(.76,s)),'paper':('','','#ececec'),'clear':('#ffffff','#ffffff','#ffffff')}.get(style,(of(.60,s),of(.38,s),'#ffffff'))
+    body=glyph(svg,n,ink); at=(N-n)//2
+    if not body: return ''
+    g=f'<g transform="translate({at} {at})">'; low=f'<g transform="translate({at} {at+N/40:g})" opacity=".28">'+re.sub(r'fill="#[0-9a-fA-F]{3,6}"','fill="#000000"',body)+'</g>'
+    plate='' if style=='paper' else f'<defs><linearGradient id="avela-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{one}"'+(' stop-opacity=".2"' if style=='clear' else '')+f'/><stop offset="1" stop-color="{two}"'+(' stop-opacity=".1"' if style=='clear' else '')+f'/></linearGradient></defs><rect x="{m}" y="{m}" width="{side}" height="{side}" rx="{side*.235:.2f}" fill="url(#avela-tile)"/>'
+    if style=='clear': plate+=f'<rect x="{m+.5}" y="{m+.5}" width="{side-1}" height="{side-1}" rx="{side*.235-.5:.2f}" fill="none" stroke="#ffffff" stroke-opacity=".75"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}">{plate}{low}{g}{body}</g></svg>'
+def alone(svg,acc,coat,N):
+    """a sign without any ground, just as wide and high as the tiles beside it: in your colour, a light or a dark tone of it"""
+    h,l,s=colorsys.rgb_to_hls(*rgb(acc)); of=lambda l,s:[x*255 for x in colorsys.hls_to_rgb(h,l,s)]
+    two=glassed(acc,'glass')[1]; h2=colorsys.rgb_to_hls(*(v/255 for v in two))[0]; v=min(.82,max(.6,s)) if s>.08 else s      # lively, but no neon
+    one,two=(of(.68,v),[x*255 for x in colorsys.hls_to_rgb(h2,.58,v)]) if coat=='colour' else ([255]*3,of(.86,min(.8,s))) if coat=='light' else (of(.56,min(.6,s)),of(.42,min(.6,s)))
+    if LIGHT: one,two=((of(.42,min(.6,s)),of(.32,min(.6,s))) if coat=='light' else (seen(one),seen(two)))      # pale on a pale ground could not be made out
+    m=max(1,round(N*.06)); body=glyph(svg,N-2*m,*(hx([x/255 for x in v]) for v in (one,two)))
+    return body and f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><g transform="translate({m} {m})">{body}</g></svg>'
+def start_sign(mark,acc,coat='plain',N=20,solid=False):
+    """a sign as it is shown N pixels wide; solid: of one colour it is an even piece in your colours, the drawn ones stay as they are"""
+    if solid: coat='glass'
+    if mark=='system': mark=system() or 'avela'
+    own=tpl(f'marks/{mark}-{N}.svg')      # a drawing for just this size, when the large one would blur
+    svg=swap(mapper(acc)[0])(read(OWNMARK) if mark=='own' else own or tpl(f'marks/{mark}.svg'))
+    if LIGHT and coat=='plain' and (mark in SYSTEMS or mark=='avela'): svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{hx([x/255 for x in seen(ints(m[1]))])}"',svg)      # a pale colour would be lost
+    if solid and mark not in SYSTEMS and len(set(re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)))!=1: return svg
+    if coat in ('icons','colour','light','dark'):
+        if made:=tile(svg,acc,conf()['style'],N) if coat=='icons' else alone(svg,acc,coat,N): return made
+        coat='clear'
+    if mark not in SYSTEMS: return coated(svg,acc,coat,N,solid)
+    how,bold=SYSTEMS[mark][1:3]; bold*=not own; one,two=glassed(acc,coat); light=.18 if coat=='glass' else .5; colour=re.search(r'fill="([^"]+)"',svg)[1] if coat=='plain' else ''
+    if how=='grid' or how=='steps' and not colour and N<40: return stepped(svg,one,two,light,N,colour,solid) or svg
+    return fitted(svg,how,bold,one,two,light,N,colour,solid)
+def small_sign(svg,one,two,light,px,solid=False):
+    """a sign of one colour for so many pixels, as large as it can be: made of whole steps when all its lines run straight along the pixels, like Manjaro's; with curves or slopes it stays smooth"""
+    D=400; r=subprocess.run(['magick','-background','none','svg:-','-resize',f'{D}x{D}','-gravity','center','-extent',f'{D}x{D}','-alpha','extract','-threshold','50%','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
+    if len(r)!=D*D or not any(r): return ''
+    rows=[r[y*D:y*D+D] for y in range(D)]; full=[y for y in range(D) if any(rows[y])]
+    if len(set(rows))<60 and (whole:=stepped(svg,one,two,light,px,solid=solid)): return whole
+    solid=solid or px<24      # an edge would fill the gaps
+    left=min(rows[y].index(255) for y in full); right=max(rows[y].rindex(255) for y in full)+1; top,low=full[0],full[-1]+1
+    x,y,w,h=map(float,re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg).groups()); u=max(w,h)/D; x,y=x+w/2-max(w,h)/2+left*u,y+h/2-max(w,h)/2+top*u; w,h=(right-left)*u,(low-top)*u
+    line=0 if solid else max(w,h)/px*(.85 if px<40 else 1.6); side=max(w,h)*px/(px-1.2)+line; x-=(side-w)/2; y-=(side-h)/2; edge,lit=shine(one,two,light); at=(x+side*.1,y+side*.1,x+side*.9,y+side*.9)
+    body=re.search(r'<svg[^>]*>(.*)</svg>',svg,re.S)[1]; paint='fill="url(#avela-edge)"' if solid else f'fill="url(#avela-pane)" stroke="url(#avela-edge)" stroke-width="{line:.3g}" stroke-linejoin="round"'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x:g} {y:g} {side:g} {side:g}" width="{px}" height="{px}"><defs>'+('' if solid else fade('pane',at,one,two,*thin(one,two)))+fade('edge',at,*(edge if solid else lit))+'</defs>'+re.sub(r'fill="#[0-9a-fA-F]{3,6}"',paint,body)+'</svg>'
+def coated(svg,acc,coat,px=20,solid=False):
+    """a sign as a pane of glass or a piece of ice: a bright edge, thin inside, and it goes over into a colour close by"""
+    if coat=='plain' or not (box:=re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg)): return svg
+    one,two=glassed(acc,coat); svg=re.sub(r'<ellipse[^>]*opacity="\.2"/>','',svg)      # no shadow on the ground
+    svg=re.sub(r'="#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"',r'="#\1\1\2\2\3\3"',svg); x,y,w,hh=map(float,box.groups()); c=lambda v:hx([q/255 for q in v]); edge=.55 if coat=='glass' else .8
+    fade=lambda n,a,b,o,q:f'<linearGradient id="{n}" gradientUnits="userSpaceOnUse" x1="{x+w*.1:g}" y1="{y+hh*.1:g}" x2="{x+w*.9:g}" y2="{y+hh*.9:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
+    defs='<defs>'+fade('avela-pane',one,two,.82,.62)+fade('avela-edge',mix([255]*3,one,edge),mix([255]*3,two,edge*.45),1,1)+'</defs>'; colours={v.lower() for v in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)}
+    if len(colours)==1 and (small:=small_sign(svg,one,two,.18 if coat=='glass' else .5,px,solid)): return small
+    if len(colours)==1: svg=re.sub(r'fill="#[0-9a-fA-F]{3,6}"',f'fill="url(#avela-pane)" stroke="url(#avela-edge)" stroke-width="{w*.013:.2g}" stroke-linejoin="round"',svg)
+    else:      # a drawing: its dark outline is the edge, and what is inside lets light through
+        dark=min(colours,key=lambda v:sum(ints(v))) if colours else ''
+        svg=re.sub(f'stroke="{dark}"','stroke="url(#avela-edge)"',svg,flags=re.I); svg=re.sub(f'fill="{dark}"','fill="url(#avela-pane)"',svg,flags=re.I)
+        svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{c(mix([225,243,255],ints(m[1]),.45) if coat=="ice" else mix([255]*3,ints(m[1]),.1) if coat=="clear" else mix(ints(acc),ints(m[1]),.12))}" fill-opacity="{.3 if coat=="clear" else .58}"',svg)
+    return re.sub(r'(<svg[^>]*>)',lambda m:m[1]+defs,svg,count=1)
+def paint_start(acc,mark,coat='plain',*_):
+    for m in marks():      # the settings show them all
+        for k in COATS: put(f'{ST}/marks/{m}'+('' if k=='plain' else '-'+k)+'.svg',start_sign(m,acc,k,52))
+    # in the bar it is small: there the one without colour is an even piece in your colours, a bare outline would be hard to make out
+    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),start_sign(mark,acc,coat,20,True) if coat=='clear' else start_sign(mark,acc,coat))
+    # the dock shows it at 30 px: a drawing of 20 steps would fall between the pixels
+    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start-dock.svg'),start_sign(mark,acc,coat,30))
+def sign(acc):
+    """the start sign for the terminal, two points of the template in each letter"""
+    a=ints(acc); ink={'a':a,'h':mix([255]*3,a,.35),'d':mix([0]*3,a,.28),'l':[93,125,46],'c':[240,231,148],'b':[150,95,55],'k':[205,160,120]}; rows=tpl('terminal-sign.txt').split(); out=''
+    for up,low in zip(rows[::2],rows[1::2]):
+        for u,d in zip(up,low):
+            f,b=ink.get(u),ink.get(d); c=lambda n,v:f'\x1b[{n};2;'+';'.join(map(str,v))+'m'
+            out+=c(38,f)+c(48,b)+'▀\x1b[0m' if f and b else c(38,f or b)+('▀' if f else '▄')+'\x1b[0m' if f or b else ' '
+        out+='\n'
+    return out
+def pane(svg,one,two,ground):
+    """an own start sign for the terminal, as a pane of glass: its edge is bright, what lies inside is thinner, and it goes from one colour to the other"""
+    W,Hh=30,28; r=subprocess.run(['magick','-background','none','svg:-','-resize',f'{W}x{Hh}','-gravity','center','-extent',f'{W}x{Hh}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
+    if len(r)!=W*Hh or max(r)<128: return ''
+    full=lambda x,y: 0<=x<W and 0<=y<Hh and r[y*W+x]>=128
+    def dot(x,y):
+        if not full(x,y): return None
+        c=mix(ints(two),ints(one),(x/W+y/Hh)/2); edge=not all(full(x+a,y+b) for a,b in ((1,0),(-1,0),(0,1),(0,-1)))
+        return [round(v) for v in (mix([255]*3,c,.18) if not full(x,y-1) or not full(x-1,y) else c if edge else mix(c,ground,.52+.16*(1-y/Hh)))]
+    c=lambda n,v:f'\x1b[{n};2;'+';'.join(map(str,v))+'m'; out=''
+    for y in range(0,Hh,2):
+        for x in range(W):
+            f,b=dot(x,y),dot(x,y+1); out+=c(38,f)+c(48,b)+'▀\x1b[0m' if f and b else c(38,f or b)+('▀' if f else '▄')+'\x1b[0m' if f or b else ' '
+        out+='\n'
+    return out
+def facts(t,one,two):
+    """the names beside the sign go from one colour to the other, unless they have colours of their own"""
+    try: d=json.loads(t); rows=[i for i,m in enumerate(d['modules']) if (m if isinstance(m,str) else m['type']) not in ('title','separator','break','colors')]
+    except (ValueError,KeyError,TypeError): return t
+    if 'keys' in d.get('display',{}).get('color',{}): return t
+    for n,i in enumerate(rows):
+        m=d['modules'][i]; m={'type':m} if isinstance(m,str) else m
+        if 'keyColor' not in m: d['modules'][i]={**m,'keyColor':'38;2;'+';'.join(str(round(v)) for v in mix(two,one,n/max(1,len(rows)-1)))}
+    row=''.join('{#38;2;%d;%d;%d}●  '%tuple(mix(two,one,n/7)) for n in range(8))+'{#}'      # the sixteen colours of a terminal are for errors and warnings, here they would only be loud
+    d['modules']=[{'type':'custom','format':row} if (m if isinstance(m,str) else m['type'])=='colors' else m for m in d['modules']]
+    for n,k in (('green',one),('yellow',mix(one,two,.5)),('red',two)): d.setdefault('display',{}).setdefault('percent',{}).setdefault('color',{}).setdefault(n,'38;2;%d;%d;%d'%tuple(k))
+    d.setdefault('display',{}).setdefault('color',{}).setdefault('title','38;2;'+';'.join(str(round(v)) for v in one))
+    return json.dumps(d,indent=2,ensure_ascii=False)+'\n'
+def tell_terminals(ground,ink):
+    """Konsole reads its colours only once: gives open windows that use Avela's profile the new ground and text; the rest comes with the next window"""
+    code='\x1b]11;%s\a\x1b]10;%s\a'%tuple(hx([x/255 for x in v]) for v in (ground,ink)); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
+    if KEEP or not any(read(f'/proc/{p}/comm').strip()=='konsole' for p in os.listdir('/proc') if p.isdigit()): return
+    ask=lambda *a:(subprocess.run(['qdbus6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
+    try:
+        for s in [x for x in ask() if x.startswith('org.kde.konsole')]:
+            for q in [x for x in ask(s) if x.startswith('/Sessions/')]:
+                if ask(s,q,'org.kde.konsole.Session.profile')!=['Avela']: continue
+                tty=os.readlink('/proc/%s/fd/0'%ask(s,q,'org.kde.konsole.Session.processId')[0])
+                if not re.fullmatch(r'/dev/pts/\d+',tty): continue
+                n=os.open(tty,os.O_WRONLY|os.O_NOCTTY|os.O_NONBLOCK)      # a terminal that was stopped with Ctrl+S must not hold us
+                try: os.write(n,code.encode())
+                finally: os.close(n)
+    except (OSError,IndexError,subprocess.TimeoutExpired): pass
+def paint_terminal(own,surface,main='',names='',behind=0,*_):
     acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme')
     colour=re.compile(r'(?m)^\[(\w+)\]\nColor=(\d+),(\d+),(\d+)'); new={}; ink=written(acc)
     for m in colour.finditer(t):
-        n=m[1]; v=[int(m[i]) for i in (2,3,4)]
+        n=m[1]; v=day([int(m[i]) for i in (2,3,4)])
         if n.startswith('Background'): new[n]=shade(v,under) if s_own else shade(v,acc) if mine else tint(v,acc,k)
         elif n.startswith('Color2'): new[n]=ints(mapper1(hx([x/255 for x in v]),acc))           # the brown that stands for green takes the accent
         elif re.match('Color[07]|Foreground',n): new[n]=tint(v,acc,k)                           # greys follow it quietly; red, yellow, blue and the others keep their meaning
         else: new[n]=v
-    ground=new.get('Background',[28,27,26])
-    if mine: new.update(Foreground=ink,ForegroundFaint=mix(ink,ground,.75),ForegroundIntense=mix(ink,[255]*3,.6),Color7=mix(ink,ground,.9),Color7Faint=mix(ink,ground,.9),Color7Intense=mix(ink,[255]*3,.6))
+    if main:
+        S=tones.slots(main,names,LIGHT)
+        for n in new:
+            if n[:5]=='Color' and n[5:6] in S: L,C,h=S[n[5]]; new[n]=ints(tones.tone(L+(-.07 if LIGHT else .07)*n.endswith('Intense'),C,h))
+    ground=new.get('Background',day([28,27,26])); far=[0]*3 if LIGHT else [255]*3
+    if mine: new.update(Foreground=ink,ForegroundFaint=mix(ink,ground,.75),ForegroundIntense=mix(ink,far,.6),Color7=mix(ink,ground,.9),Color7Faint=mix(ink,ground,.9),Color7Intense=mix(ink,far,.6))
     for n in new:
-        if not n.startswith('Background') and n not in ('Color0','Color0Faint'): new[n]=fit(new[n],[ground])      # colour 0 is black, a ground itself
-    if t: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),colour.sub(lambda m:f'[{m[1]}]\nColor='+','.join(map(str,new[m[1]])),t))
-    if os.path.isdir(H('~/.config/btop')):
-        b=sub(tpl('avela.theme')); chosen=re.search(r'\[selected_bg\]="(#\w{6})"',b)
+        if not n.startswith('Background') and n not in ('Color0','Color0Faint'): new[n]=fit(new[n],[ground],5.6 if LIGHT and n[:6]!='Color0' else 4.5)      # colour 0 is black, a ground itself
+    # as much of the picture shows through as was wished for, but no more than leaves the colours readable on it
+    wish=re.search(r'(?m)^Opacity=([\d.]+)',t); words=[v for n,v in new.items() if not n.startswith(('Background','Color0'))]; far=ints(tones.tone(behind,0,0))
+    n=next(n for n in range(round(100-100*float(wish[1])),-1,-1) if n==0 or min(contrast(v,mix(far,ground,n/100)) for v in words)>=4.5) if wish and words else 0
+    g=terminal_ground(); look=g['kind']
+    if look!='follow' and words:      # a ground of its own: a share of what the colours allow; matte is always dense
+        most=0 if look=='plain' else next(n for n in range(30 if look=='matte' else 80,-1,-1) if n==0 or min(contrast(v,mix(far,ground,n/100)) for v in words)>=4.5); n=round(most*g['clear'])
+        t=re.sub('(?m)^Blur=.*$','Blur='+('true' if n and look!='clear' else 'false'),t)
+    if wish: t=t.replace(wish[0],f'Opacity={1-n/100:.2f}')
+    if look=='noisy' and wish: t=re.sub('(?m)^Wallpaper=.*$',lambda m:f"Wallpaper={grain(ground,1-n/100,g['grain'])}\nFillStyle=Tile\nWallpaperOpacity=1",t)
+    if t: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),colour.sub(lambda m:f'[{m[1]}]\nColor='+','.join(map(str,new[m[1]])),t)); tell_terminals(ground,new['Foreground'])
+    if os.path.exists(ST+'/terminal/chosen'): subprocess.run([sys.executable,'-I',D+'/../terminal/greeting.py','colour',acc.lower()],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)      # the greeting is drawn in advance
+    if os.path.isdir(H('~/.config/btop')) and not kept('terminal'):
+        L,C,h=tones.lch(main or acc); b=ALLOF.sub(lambda m:hx([x/255 for x in day(ints(M.get(m[0]) or (m[0] if m[0] in ('ff4d6d','ffffff') else tones.nearer(m[0],h,C,.25)[1:])))])[1:],tpl('avela.theme')); chosen=re.search(r'\[selected_bg\]="(#\w{6})"',b)
         def word(m):
             v=ink if mine and m[1] in ('main_fg','title','graph_text') else ints(m[2]); return f'theme[{m[1]}]="'+hx([x/255 for x in fit(v,[ints(chosen[1]) if m[1]=='selected_fg' and chosen else ground])])+'"'
         put(H('~/.config/btop/themes/avela.theme'),re.sub(r'theme\[(main_fg|title|hi_fg|selected_fg|inactive_fg|graph_text|proc_misc)\]="(#\w{6})"',word,b))
+    paint_editor(new,shade(day([19,18,17]),under) if s_own else tint(day([19,18,17]),acc,k))
     tri=re.compile(r'(?<=38;2;)(\d+);(\d+);(\d+)')
     def subrgb(m):
         x='%02x%02x%02x'%tuple(map(int,m.groups())); return ';'.join(map(str,fit(ints(M[x]),[ground]))) if x in M else m[0]
-    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc')))
-    if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
-def paint_gtk(acc,text,surface):
-    k=mapper(acc)[2]; grounds=[]
+    one,two=[fit(new.get(n,ints(acc)),[ground]) for n in ('Color2','Color5')]
+    mark=conf()['mark']; mark=system() if mark=='system' else mark; how=SYSTEMS.get(mark,('','',0))[1]
+    flat=read(OWNMARK) if mark=='own' else start_sign(mark,acc,'plain',28) if how in ('lit','pane','badge') else tpl(f'marks/{mark}.svg') if mark=='avela' or how else ''      # a sign of one colour is a pane of glass here, a drawn one the avocado
+    put(ST+'/terminal-sign',flat and pane(flat,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
+    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign'); new=facts(new,one,two)
+    if new and not kept('terminal') and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
+def paint_editor(ansi,page):
+    """the page of KWrite and Kate, in the colours of the terminal"""
+    c=lambda n: hx([x/255 for x in fit(ansi.get(n,[230]*3),[page])]); ink=c('Foreground'); m=lambda a,p: hx([x/255 for x in mix(ints(a),page,p)]); red,green,gold,blue,pink,sea=[c(f'Color{i}') for i in range(1,7)]
+    s=lambda x,**more: {'text-color':x,'selected-text-color':x,**{k.replace('_','-'):v for k,v in more.items()}}; quiet=hx([x/255 for x in fit(ints(m(ink,.6)),[page])])
+    words={**dict.fromkeys('Normal Operator Variable'.split(),s(ink)),**dict.fromkeys('Keyword ControlFlow'.split(),s(green,bold=True)),**dict.fromkeys('Function BuiltIn Extension'.split(),s(blue)),**dict.fromkeys('DataType Attribute Annotation RegionMarker'.split(),s(sea)),
+        **dict.fromkeys('String VerbatimString Char SpecialString'.split(),s(gold)),**dict.fromkeys('SpecialChar Import Preprocessor'.split(),s(pink)),**dict.fromkeys('DecVal BaseN Float Constant'.split(),s(pink)),**dict.fromkeys('Comment CommentVar Documentation Information Others'.split(),s(quiet)),
+        'Alert':s(red,bold=True),'Error':s(red,underline=True),'Warning':s(gold)}
+    page_=hx([x/255 for x in page]); bar=m(ink,.05); marks={**dict.fromkeys('MarkBookmark MarkExecution TemplateFocusedPlaceholder'.split(),m(blue,.5)),**dict.fromkeys('MarkBreakpointActive MarkBreakpointReached MarkError'.split(),m(red,.5)),**dict.fromkeys('MarkBreakpointDisabled MarkWarning'.split(),m(gold,.5))}
+    put(H('~/.local/share/org.kde.syntax-highlighting/themes/avela.theme'),json.dumps({'metadata':{'name':'Avela','revision':1,'license':'SPDX-License-Identifier: MIT','copyright':['SPDX-FileCopyrightText: Avela']},'text-styles':words,'editor-colors':{**marks,
+        'BackgroundColor':page_,'IconBorder':page_,'CurrentLine':bar,'CurrentLineNumber':ink,'LineNumbers':m(ink,.45),'BracketMatching':m(green,.4),'CodeFolding':m(ink,.12),'IndentationLine':m(ink,.16),'Separator':m(ink,.12),'TabMarker':m(ink,.25),'WordWrapMarker':m(ink,.12),
+        'ModifiedLines':m(gold,.7),'SavedLines':m(green,.7),'SearchHighlight':m(gold,.4),'ReplaceHighlight':m(green,.35),'SpellChecking':red,'TextSelection':m(green,.35),'TemplateBackground':bar,'TemplatePlaceholder':m(ink,.12),'TemplateReadOnlyPlaceholder':m(ink,.08)}},indent=1))
+    for n in ('kwrite','kate'):      # only where nobody has chosen a theme
+        if not KEEP and not kept('terminal') and shutil.which(n) and not re.search(r'(?m)^(Color Theme|Auto Color Theme Selection)=',section(read(H(f'~/.config/{n}rc')),'[KTextEditor Renderer]')):
+            for k,v in (('Auto Color Theme Selection','false'),('Color Theme','Avela')): run('kwriteconfig6','--file',n+'rc','--group','KTextEditor Renderer','--key',k,v)
+def paint_gtk(acc,text,surface,*_):
+    if kept('gtk'): return
+    k=mapper(acc)[2]; grounds=[]; front=lambda v: lum(v)<.4 if LIGHT else lum(v)>.18
     def turn(x):
         h,l,s=colorsys.rgb_to_hls(*rgb(x))
         if not .55<h<.78: return None                       # keep reds and other signal colours
-        if l<.5 and surface: return shade(ints(x),surface)
+        if l<.5 and surface: return shade(day(ints(x)),surface)
         if l>.5 and text: return written(text)
-        return tint([round(q*255) for q in colorsys.hls_to_rgb(35/360,l,min(s,.08))],acc,k)
+        return tint(day([round(q*255) for q in colorsys.hls_to_rgb(35/360,l,min(s,.08))]),acc,k)
     on=fit(max(([25,24,22],[255]*3),key=lambda v:contrast(v,ints(acc))),[ints(acc)])      # text on the accent
     def gtk(m):
         x=m[2].lower()
@@ -256,68 +583,109 @@ def paint_gtk(acc,text,surface):
         elif x=='cacdff': v=fit(ints(acc),grounds) if m[1]=='accent_color' and grounds else ints(acc)
         else:
             v=turn(x)
-            if v and grounds and lum(v)>.18: v=fit(v,grounds)
+            if v and grounds and front(v): v=fit(v,grounds)
         return m[0] if v is None else m[0][:-7]+hx([q/255 for q in v])
+    side=lambda *v: shade(day(v),surface) if surface else tint(day(v),acc,k)
+    own={'window':side(25,24,22),'view':side(19,18,17),'header':side(27,26,25),'side':side(23,22,21),'card':side(*((19,18,17) if LIGHT else (36,35,33)))}; ink=fit(written(text) if text else day([246,242,237]),list(own.values()))
+    own={n:hx([q/255 for q in v]) for n,v in {**own,'text':ink,'accent':ints(acc),'on':on,'strong':fit(ints(acc),list(own.values()))}.items()}
     for v in ('3','4'):
-        g=tpl(f'gtk{v}.css'); grounds[:]=[c for x in set(re.findall(r'_bg_color #([0-9a-fA-F]{6})\b',g)) if x.lower() not in ('cacdff','212870') for c in [turn(x)] if c and lum(c)<.18]
-        if g: put(H(f'~/.config/gtk-{v}.0/noctalia.css'),re.sub(r'(?:@define-color (\w+) )?#([0-9a-fA-F]{6})\b',gtk,g))
+        d=H(f'~/.config/gtk-{v}.0/'); g=tpl(f'gtk{v}.css')
+        if not g:      # no templates of your own: ours, unless other colours have been put there
+            t=read(d+'gtk.css'); mine='@import url("avela.css");\n'
+            if mine in t or not re.search(r"@define-color|@import(?! *(url\()?['\"](colors|window_decorations)\.css)|-bg-color:",t):
+                put(d+'avela.css',re.sub(r'\$(\w+)',lambda m:own[m[1]],tpl('gtk.css')))
+                if mine not in t: put(d+'gtk.css',mine+t)      # imports have to come first
+            continue
+        grounds[:]=[c for x in set(re.findall(r'_bg_color #([0-9a-fA-F]{6})\b',g)) if x.lower() not in ('cacdff','212870') for c in [turn(x)] if c and not front(c)]
+        put(d+'noctalia.css',re.sub(r'(?:@define-color (\w+) )?#([0-9a-fA-F]{6})\b',gtk,g))
 def styled():
     """name -> its place in the theme and its drawing in every style. The place is the same whatever the style, because running programs remember it."""
     r={}
-    for n in styles()[1:]:
+    for n in styles():
         for kind in ('places','mimes','devices','apps','preferences'):
             d=f'{STYLES}/{n}/masters/{kind}/scalable'
             for f in sorted(os.listdir(d)) if os.path.isdir(d) else ():
                 if not f.endswith('.svg'): continue
                 if any(os.path.lexists(f'{ICON}/{d2}/16/{f}') for d2 in ('actions','status')): continue      # the thin signs of toolbars stay thin
-                if not f.startswith('avela') and not os.path.lexists(f'{ICON}/logo/64/{f[:-4]}.png'): r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # KDE would take 'avela' for avela-start and avela-trash; a logo that is still in place is a brand
+                if (not f.startswith('avela') or f=='avela-settings.svg') and not os.path.lexists(f'{ICON}/logo/64/{f[:-4]}.png'): r.setdefault(f[:-4],(kind,{}))[1].setdefault(n,f'{d}/{f}')      # KDE would take 'avela' for avela-start and avela-trash; a logo that is still in place is a brand
     return r
-def matte(name):
-    p=f'{ICON}/toned/64/{name}.png'      # the logo of a program
-    if os.path.exists(p): return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64"><image width="64" height="64" xlink:href="data:image/png;base64,'+base64.b64encode(open(p,'rb').read()).decode()+'"/></svg>'
-    return next((x for d in ('places','mimes','devices','apps','preferences') for x in [read(f'{ICON}/{d}/scalable/{name}.svg')] if x),'')
+def framed(png):
+    """a picture as an SVG file, so that its name stays the same in every pack"""
+    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64"><image width="64" height="64" xlink:href="data:image/png;base64,'+base64.b64encode(png).decode()+'"/></svg>'
+def turn_folders(c,style,only='*'):
+    """the pictures of the folders in this colour: name -> SVG. Clear glass has none to turn."""
+    src=f'{STYLES}/{style}/tint'; r={}
+    if not os.path.isdir(src): return r
+    (h0,l0,s0),(h,l,s)=(colorsys.rgb_to_hls(*rgb(x)) for x in (VIOLET,c))
+    light=max(80,min(150,100+(l-l0)*110)) if style=='normal' else 100; how=f'{light:.0f},{max(0,min(170,100*s/s0)):.0f},{100+(((h-h0)*360+180)%360-180)/1.8:.1f}'
+    with tempfile.TemporaryDirectory(dir=ST) as d:
+        subprocess.run(['magick','mogrify','-path',d,'-modulate',how,'-define','png:exclude-chunks=date,time','-strip',*sorted(glob.glob(f'{src}/{only}.png'))],capture_output=True)
+        for f in os.listdir(d): r[f[:-4]]=framed(open(f'{d}/{f}','rb').read())
+    return r
 def paint_style(folders,own,style):
     """these lie in the theme's first folders, so they are found before the others"""
-    c,mine=hue(own); sub=swap(mapper(LEAF if c==AVO and not mine else c,1.75,True)[0])
+    c,mine=hue(own); c=LEAF if c==AVO and not mine else c; mine=turn_folders(c,style) if folders else {}
+    if folders:       # the chooser shows a folder of every pack in the same colour
+        for n in styles(): put(f'{STYLES}/{n}/folder.svg',turn_folders(c,n,'folder').get('folder') or read(f'{STYLES}/{n}/masters/places/scalable/folder.svg'))
     for name,(kind,by) in styled().items():
         if (kind!='places')==folders: continue
-        t=sub(read(by[style])) if style in by else matte(name) or sub(read(next(iter(by.values()))))
+        src=by.get(style) or next(iter(by.values())); t=mine.get(os.path.basename(os.path.realpath(src))[:-4]) or read(src)
         p=f'{ICON}/Style/{kind}/scalable/{name}.svg'
         if t!=read(p): put(p,t)
+        q=f'{ICON}/{kind}/scalable/{name}.svg'      # GTK does not look into the first folders
+        if style in by and os.path.isfile(q) and not os.path.islink(q) and t!=read(q): put(q,t)
+def brands(style):
+    """the marks of programs keep their colours and lie ready in every style: the theme's first folder only has to point at the right set"""
+    for link,d in (('Brand','brands'),('Plate','plates')):
+        p=f'{ICON}/{link}'; to=f'{os.path.dirname(STYLES)}/{d}/{style}'
+        if os.path.isdir(os.path.dirname(to)) and os.path.islink(p) and os.readlink(p)!=to: os.symlink(to,p+'.new'); os.replace(p+'.new',p)
+def bins(c,style):
+    """the bin of the dock, on a plate like the programs beside it"""
+    b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
+    if all(r.values()): return r
+    d=f'{b}/{style}'; h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
+    # white on a tile: colourful in all colours, bright in this colour, dark on the same dark one as the programs
+    tile=[d+('/bin-ground.png' if style=='normal' else '/plate.png')]
+    if style=='light': tile=['-size','192x192',f'gradient:{at(l+.06)}-{at(l-.14)}','(',d+'/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite']
+    for n in ('','-full'):
+        q=subprocess.run(['magick',*tile,'(',f'{d}/bin{n}.png',')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','PNG32:-'],capture_output=True)
+        if not q.returncode: r['avela-trash'+n]=framed(q.stdout)
+    return r
 def paint_icons(folders,own,style):
     """the folders, or everything else that is drawn"""
     M,dh,k,light=drawn(own); c,mine=hue(own); sub=swap(M); stone=c==BASE and not mine      # the masters are drawn in this colour
     # file icons: paper, fold and lines take the colour, the mark that tells the type keeps its own
     ph,_,ps=colorsys.rgb_to_hls(*rgb(CREAM if c==AVO and not mine else c)); ps=min(1,ps*1.1)
     PAPER={} if stone else {o:hx(colorsys.hls_to_rgb(ph,l,ps*s))[1:] for o,l,s in (('f4e9d9',.87,1),('c9baa5',.68,.9),('b8b0a4',.60,.6),('a3968a',.50,.55))}
-    prx=re.compile('|'.join(PAPER) or r'(?!)',re.I); sheet=lambda x:prx.sub(lambda m:PAPER[m[0].lower()],sub(x))
-    png=[]
+    prx=re.compile('|'.join(PAPER) or r'(?!)',re.I); sheet=lambda x:prx.sub(lambda m:PAPER[m[0].lower()],sub(x)); full=dress(c) if own.startswith('tone') else None
+    png=[]; known=styled()
     for r,_,fs in os.walk(MASTER):
         kind=os.path.relpath(r,MASTER).split(os.sep)[0]
         if (kind=='places')!=folders: continue
         for f in fs:
             src=os.path.join(r,f); dst=os.path.join(ICON,os.path.relpath(src,MASTER))
             if not os.path.isdir(os.path.dirname(dst)): continue
-            if f.endswith('.svg'): put(dst,(sheet if kind=='mimes' else sub)(read(src)))
+            if style in known.get(os.path.basename(os.path.realpath(dst))[:-4],('',{}))[1]: continue      # paint_style does these
+            if f.endswith('.svg'):
+                x=read(src); x=full(x,kind,f) if full and kind not in ('emblems','weather') else (sheet if kind=='mimes' else sub)(x)
+                if x!=read(dst): put(dst,x)
             elif c==BASE: put(dst,open(src,'rb').read(),'wb')
             else: png.append(subprocess.Popen(['magick',src,'-modulate',f'{light*100:.0f},{k*100:.0f},{100+((dh+180)%360-180)/1.8:.1f}','-strip',dst]))
     for p in png: p.wait()
     paint_style(folders,own,style)
+    if not folders:
+        brands(style); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
+        if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
-        for f in ('avela-trash.svg','avela-trash-full.svg'): put(H('~/.local/share/icons/hicolor/scalable/apps/')+f,style!='matte' and read(f'{ICON}/Style/places/scalable/user{f[5:]}') or sub(tpl('hicolor/'+f)))
+        made=bins(LEAF if c==AVO and not mine else c,style)
+        for n in ('avela-trash','avela-trash-full'): put(H(f'~/.local/share/icons/hicolor/scalable/apps/{n}.svg'),made.get(n) or sub(tpl(f'hicolor/{n}.svg')))
 def paint_signs(text):
     """the thin signs of the bar; KDE programs give them their text colour themselves, others take what is in the file"""
-    c=hx([x/255 for x in written(text)]) if text else '#f0eae2'
-    for d in [f'{ICON}/{k}/{n}' for k in ('status','actions') for n in (16,22)]:
+    c=hx([x/255 for x in written(text)]) if text else hx([x/255 for x in day([240,234,226])])
+    for d in [f'{ICON}/{k}/{n}' for k in ('status','actions') for n in (16,18,20,22)]:
         for f in os.listdir(d) if os.path.isdir(d) else []:
             p=f'{d}/{f}'; t='' if os.path.islink(p) or not f.endswith('.svg') else read(p); n=re.sub(r'(\.ColorScheme-Text \{ color: |<g class="ColorScheme-Text" color=")#[0-9a-f]{6}',r'\g<1>'+c,t)
             if n!=t: put(p,n)
-def paint_bars(text,surface):
-    """title bars of Avela's own session: the same surface and text"""
-    c=lambda v:hx([x/255 for x in v])[1:]; ground=shade([25,24,22],surface) if surface else ints('1a1915'); ink=fit(written(text),[ground]) if text else ints('f6f4ed')
-    lua=f'if hl.plugin.hyprbars then hl.config({{ plugin = {{ hyprbars = {{ bar_color = "rgba({c(ground)}e6)", ["col.text"] = "rgb({c(ink)})" }} }} }}) end'
-    put(ST+'/titlebar.lua',lua+'\n')
-    if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'): run('hyprctl','eval',lua)
 def apply(look,done,todo):
     """paints the jobs in todo; False when a newer choice came in between, which then goes on from here"""
     def note(*jobs): done.update((j,look[j]) for j in jobs); put(ST+'/applied',json.dumps(done))
@@ -332,54 +700,84 @@ def apply(look,done,todo):
         for j in pictures: paint_start(*look[j]) if j=='start' else paint_icons(j=='folders',*look[j])
         if wanted()!=look: return False
         if pictures: switch_icons()
-        paint_scheme(look['scheme']); note('scheme',*pictures)
+        if not KEEP: paint_scheme(look['scheme']); pictures.append('scheme')
+        note(*pictures)
     print('colour',look['scheme'][0]); return True
+def paint_pointer(force):
+    """the mouse pointers, after all else because they take longest; a new choice need not wait for them. Without the programs that draw them the old ones stay"""
+    with Lock('pointer.lock'):
+        want=wanted()['pointer']; acc=want[0]
+        if finished().get('pointer')==want and not force: return
+        r=run(sys.executable,D+'/avela-pointer','paint',LEAF if acc==AVO else acc)
+        if r and r.returncode==0:
+            with Lock('apply.lock'): put(ST+'/applied',json.dumps({**finished(),'pointer':want}))
+KEEP=bool(os.environ.get('AVELA_KEEP_LOOK'))      # only Avela's own pictures, nothing that Plasma or programs show
+def kept(word): return word in read(H('~/.config/avela/keep')).split()      # what somebody wanted to keep of their own when Avela came
 def switch_icons():
+    """tells running programs that the pictures are new: they empty their caches and look again. No other theme in between, that showed for a moment."""
+    if KEEP: return
     try: os.remove(H('~/.cache/icon-cache.kcache'))
     except FileNotFoundError: pass
-    t=re.search(r'(?m)^Theme=(.*)',section(read(H('~/.config/kdeglobals')),'[Icons]'))
-    mark=ST+'/icon-switch'
-    if t and (t[1].strip()=='Avela' or t[1].strip()==FALLBACK and os.path.exists(mark)):          # only a theme switch empties the icon caches of running programs
-        put(mark,''); run('/usr/lib/plasma-changeicons',FALLBACK); run('/usr/lib/plasma-changeicons','Avela'); os.remove(mark); time.sleep(1.2)
-        for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):
-            o=read(H(f)); n=re.sub(r'(?m)^gtk-icon-theme-name=.*','gtk-icon-theme-name=Avela',o)
-            if n!=o: put(H(f),n)
-        run('gsettings','set','org.gnome.desktop.interface','icon-theme','Avela')
+    t=re.search(r'(?m)^Theme=(.*)',section(read(H('~/.config/kdeglobals')),'[Icons]')); mark=ST+'/icon-switch'
+    if t and t[1].strip()=='breeze-dark' and os.path.exists(mark): run('kwriteconfig6','--notify','--file','kdeglobals','--group','Icons','--key','Theme','Avela')      # an older version was broken off in between
+    elif not t or t[1].strip()!='Avela': return
+    if os.path.exists(mark): os.remove(mark)
+    for g in ('0','2'): run('dbus-send','--session','--type=signal','/KIconLoader','org.kde.KIconLoader.iconChanged','int32:'+g)      # the desktop's and the toolbars'
+    put(ST+'/painted',str(time.time()))      # Avela's shell reads its icons again
+    for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):
+        o=read(H(f)); n=re.sub(r'(?m)^gtk-icon-theme-name=.*','gtk-icon-theme-name=Avela',o)
+        if n!=o: put(H(f),n)
+    run('gsettings','set','org.gnome.desktop.interface','icon-theme','Avela')
 def paint_scheme(look):
     # last: programs empty their picture caches when the scheme changes, so the new icons must be in place by now
-    acc,text,surface=look; now=scheme(); paint_signs(text); paint_bars(text,surface)
+    acc,text,surface,*_=look; now=scheme(); paint_signs(text)
     if now.startswith('AvelaMat'):
         name='AvelaMat2' if now=='AvelaMat' else 'AvelaMat'   # a new name, or KDE thinks nothing changed
         make_scheme(look,name)
         # an accent saved by System Settings would be painted over every later choice
         run('kwriteconfig6','--file','kdeglobals','--group','General','--key','AccentColor','--delete')
         run('plasma-apply-colorscheme',name)
-    elif live()!=acc: run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
+    elif live()!=acc and not kept('colours'): run('plasma-apply-colorscheme','--accent-color',acc)      # another scheme is in use: only its accent
     # plasmashell reads the palette one step late: tell it again now that the file is written
     run('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:0','int32:0')
 def refresh_wall(c):
-    f=wallpaper(); key=f'2:{f}:{os.path.getmtime(f):.0f}' if f else ''
-    if key and (key!=c['wall'] or not c['colors']): c['wall']=key; c['colors']=candidates(f); return True
-    return False
+    """looks at the wallpaper when it is another one than last time"""
+    f=wallpaper(); key=f'{f}:{os.path.getmtime(f):.0f}' if f else ''
+    if not f or c['scene'].get('of')==key: return False
+    s=scene(f); c['scene']={**(s or c['scene']),'of':key}
+    if not s: return True      # it cannot be read: the colours from before stay
+    if c['wall'][2:]!=key or c['tones'] or not c['colors']:      # whoever has one colour from this picture keeps it
+        c['wall']='3:'+key; c['colors']=[tones.of_picture(c['scene'],i)['natural']['accent'] for i in range(max(1,len(c['scene']['hues'])))]
+        c['pick']=0
+    return True
 def settle(c):
     if c['mode']=='auto' and c['colors']: c['pick']=min(c['pick'],len(c['colors'])-1); c['accent']=c['colors'][c['pick']]
     elif c['mode']=='palette': c['accent']=c['lastPalette']
     elif c['mode']=='custom': c['accent']=c['custom']
+    t=toned(c); c['accent']=t.get('accent',c['accent']); c['shell']={}
+    if (t or LIGHT) and not KEEP and scheme().startswith('AvelaMat'):      # what Avela's own shell shows at once, before the programs are painted
+        g=lambda k:c['parts'].get(k) or t and 'tone '+t[k]; under=day([25,24,22]); ink=day([246,242,237]); k=mapper(c['accent'])[2]
+        c['shell']={'base':hx([x/255 for x in (shade(under,g('surface')) if g('surface') else tint(under,c['accent'],k))]),'ink':hx([x/255 for x in (written(g('text')) if g('text') else tint(ink,c['accent'],k))])}
     save(c)
-def current(c): return next((n for n,s in SETS.items() if s['accent']==c['accent'] and s['parts']==c['parts']),'')
+def current(c): return '' if c['tones'] else next((n for n,s in SETS.items() if s['accent']==c['accent'] and s['parts']==c['parts']),'')
 def choose(a):
     """notes a choice; under choice.lock"""
     c=conf()
+    if c['parts'] and a[0] not in ('part','style','mark','coat','ground') and not current(c): c['own']=c['parts']      # kept aside, "mine" brings them back
     if a[0]=='part': c['parts']={k:v for k,v in {**c['parts'],**dict(zip(a[1::2],a[2::2]))}.items() if v!='follow'}
-    elif a[0]=='reset': c['parts']={}
-    elif a[0] in ('style','mark'): c[a[0]]=a[1]
+    elif a[0]=='mine': c['parts']=c['own'] or c['parts']
+    elif a[0]=='reset': c['parts']={}; c['tones']=c['tones'] or 'natural'
+    elif a[0]=='tones': c['parts']={}; c['tones']=a[1]
+    elif a[0] in ('style','mark','coat'): c[a[0]]=a[1]
+    elif a[0]=='ground': global LIGHT; c['ground']=a[1]; LIGHT=a[1]=='light'
+    elif a[0]=='look':
+        c.update({'tones':'','ground':'dark',**a[1]}); LIGHT=c['ground']=='light'
+        if c['mode']=='auto': refresh_wall(c); c['pick']=a[1].get('pick',c['pick'])
     elif a[0]=='set':
-        s=SETS[a[1]]; c['parts']=dict(s['parts']); c['mode']='palette' if s['accent'] in [x for x,_ in PALETTE] else 'custom'; c['lastPalette' if c['mode']=='palette' else 'custom']=s['accent']
+        s=SETS[a[1]]; c['tones']=''; c['parts']=dict(s['parts']); c['mode']='palette' if s['accent'] in [x for x,_ in PALETTE] else 'custom'; c['lastPalette' if c['mode']=='palette' else 'custom']=s['accent']
     else:
-        c['mode']=a[0]; v=a[1] if len(a)>1 else ''
-        if a[0]=='auto':
-            refresh_wall(c)
-            if v: c['pick']=int(v)
+        c['mode']=a[0]; c['tones']=c['tones'] or 'natural'; c['parts']={}; v=a[1] if len(a)>1 else ''      # everything follows; a part gets a colour of its own only after this
+        if a[0]=='auto': refresh_wall(c); c['pick']=int(v or 0)
         elif v: c['lastPalette' if a[0]=='palette' else 'custom']=v
     settle(c)
 def picture():
@@ -389,59 +787,114 @@ def picture():
         m=re.search(r'(?m)^Image=(?:file://)?(/.*)',read(H('~/.config/kscreenlockerrc')))
         if m and os.path.isfile(m[1]): return m[1]
     return f
-LOGIN='/var/lib/avela-login/look'
+LOGIN=os.environ.get('AVELA_LOGIN') or '/var/lib/avela-login/look'
+PLASMA=os.environ.get('AVELA_LOGIN_PICTURE') or '/var/lib/avela-picture'
+def surface():
+    """what surfaces are made of, as chosen in the settings"""
+    d=shell()
+    num=lambda k: str(round(min(1,max(0,d[k])),3)) if type(d.get(k)) in (int,float) else ''
+    return ('avelaSurface',d['surface'] if d.get('surface') in ('glass','clear','noisy','plain') else ''),('avelaClear',num('clear')),('avelaGrain',num('grain'))
+def locker(f):
+    """tells KDE's lock screen, when it wears Avela's face, which picture, sign and name to show; see lockscreen/"""
+    data=[H('~/.local/share')]+(os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+    if not any(os.path.exists(d+'/plasma/shells/avela.lock') for d in data): return
+    import pwd
+    have=dict(re.findall(r'(?m)^(avela\w+)=(.*)',section(read(H('~/.config/kscreenlockerrc')),'[Greeter][LnF][General]')))
+    for k,v in (('avelaPicture',f if os.path.isfile(f) else ''),('avelaSign',H('~/.local/share/icons/hicolor/scalable/apps/avela-start-dock.svg')),('avelaName',pwd.getpwuid(os.getuid()).pw_gecos.split(',')[0]),*surface()):
+        if have.get(k,'')!=v: run('kwriteconfig6','--file','kscreenlockerrc','--group','Greeter','--group','LnF','--group','General','--key',k,'--',v)
+def given(f):
+    """the picture, or our dark glass when there is none"""
+    return next((x for x in (f,D+'/../assets/wallpapers/avela-glass-dark.jpg',H('~/.local/share/wallpapers/avela-glass-dark.jpg')) if os.path.isfile(x)),'')
+def plasma(f):
+    """gives KDE's own login screen the wallpaper, blurred and a little darker, when session/login.sh made a place for it"""
+    f=given(f); tmp=f'{PLASMA}/.{os.getpid()}.jpg'
+    if not f or not os.access(PLASMA,os.W_OK): return
+    subprocess.run(['magick',f+'[0]','-auto-orient','-resize','640x640>','-blur','0x5','-resize','300%','-fill','#161514','-colorize','10','-strip','-quality','92',tmp],capture_output=True)
+    if os.path.exists(tmp): os.chmod(tmp,0o644); os.replace(tmp,PLASMA+'/login.jpg')
 def login(f=''):
     """gives the login screen a copy of the colours and the wallpaper; does nothing when it is not installed"""
+    f=f or picture(); locker(f); plasma(f)
     if not os.access(LOGIN,os.W_OK): return
     import pwd,shutil
-    u=pwd.getpwuid(os.getuid()); f=f or picture(); pic=''; face=''
+    u=pwd.getpwuid(os.getuid()); pic=''; face=''
     def small(src,name,size):
         tmp=f'{LOGIN}/.{os.getpid()}.{name}'
         ok=subprocess.run(['magick',src+'[0]','-auto-orient','-resize',size,'-strip','-quality','90',tmp],capture_output=True).returncode==0
         if ok: os.chmod(tmp,0o644); os.replace(tmp,f'{LOGIN}/{name}')
         elif os.path.exists(tmp): os.remove(tmp)
         return f'{LOGIN}/{name}' if ok else ''
-    if not os.path.isfile(f): f=H('~/.local/share/wallpapers/avela-night-forest.jpg')
-    if os.path.isfile(f): pic=small(f,'picture.jpg','1920x1920>')
+    f=given(f)
+    if f: pic=small(f,'picture.jpg','1920x1920>')
     for x in (H('~/.face'),H('~/.face.icon'),'/var/lib/AccountsService/icons/'+u.pw_name):
         if os.path.isfile(x): face=small(x,'face.png','256x256^'); break
     for src,name in ((CONF,'avela-color.json'),(H('~/.config/kdeglobals'),'kdeglobals')):
         if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
-    keys=dict(re.findall(r'(?m)^(LayoutList|VariantList|Options)=(.*)',read(H('~/.config/kxkbrc'))))
-    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'layout':keys.get('LayoutList',''),'variant':keys.get('VariantList',''),'options':keys.get('Options',''),'session':'Plasma (Wayland)' if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP','') else 'Avela'})); os.chmod(LOGIN+'/who.json',0o644)
+    put(LOGIN+'/avela-shell.json',json.dumps({k:v if k=='surface' else float(v) for k,v in ((k[5:].lower(),v) for k,v in surface()) if v})); os.chmod(LOGIN+'/avela-shell.json',0o644)
+    c=conf(); mark=start_sign(c['mark'],c['accent'],c['coat'],30)
+    if mark: put(LOGIN+'/sign.svg',mark); os.chmod(LOGIN+'/sign.svg',0o644)
+    # the keyboard, and how the screens stand: a password typed in another layout never fits
+    keep=[(H('~/.config/kwinoutputconfig.json'),'kwinoutputconfig.json')]+[(H('~/.config/kxkbrc'),'kxkbrc')]*bool(re.search(r'(?mi)^Use=true',read(H('~/.config/kxkbrc'))))
+    for src,name in keep:
+        if os.path.isfile(src): put(f'{LOGIN}/{name}',read(src)); os.chmod(f'{LOGIN}/{name}',0o644)
+    if len(keep)<2 and os.path.exists(LOGIN+'/kxkbrc'): os.remove(LOGIN+'/kxkbrc')
+    put(LOGIN+'/who.json',json.dumps({'user':u.pw_name,'fullName':u.pw_gecos.split(',')[0],'avatar':face,'picture':pic,'sign':LOGIN+'/sign.svg' if mark else '','session':'Avela' if in_avela() else 'Plasma (Wayland)'})); os.chmod(LOGIN+'/who.json',0o644)
+def looks(a):
+    """the choices of a whole look, each one checked"""
+    try: d=json.loads(a[0])
+    except (IndexError,ValueError): d=None
+    is_hex=lambda v:isinstance(v,str) and re.fullmatch(r'#[0-9a-f]{6}',v)
+    good={'mode':lambda v:v in ('auto','palette','custom'),'pick':lambda v:type(v) is int and 0<=v<=4,'lastPalette':is_hex,'custom':is_hex,'style':lambda v:v in styles(),'mark':lambda v:v in marks(),'coat':lambda v:v in COATS,
+          'tones':lambda v:v=='' or v in tones.LOOKS,'ground':lambda v:v in ('dark','light'),'parts':lambda v:isinstance(v,dict) and all(k in PARTS and is_hex(x) for k,x in v.items())}
+    if not isinstance(d,dict) or any(k not in good or not good[k](v) for k,v in d.items()): sys.exit('not a look')
+    return d
+def status():
+    with Lock('choice.lock'):
+        c=conf()
+        if refresh_wall(c): save(c)
+    return json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom','parts','own','style','mark','coat','tones','ground')},'styles':styles(),'marks':marks(),'system':system(),'systems':{k:v[0] for k,v in SYSTEMS.items()},'palette':PALETTE,'follow':toned(c) or follows(c['accent']),'looks':{m:mixes(m,c) for m in ('auto','palette','custom')},
+        'set':current(c),'sets':[{'name':n,**s,'shown':{**follows(s['accent']),**s['parts']}} for n,s in SETS.items()]})
 def main():
-    a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
+    a=[x for x in sys.argv[1:] if x not in ('--force','--tell')]; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
+    if not force: hand_over()      # a new copy paints once itself, before its shell starts
     if a and a[0].startswith('#'): a=['custom',a[0]]
     if a==['wallpaper']: print(picture()); return
+    if a[:1]==['again']:      # what these jobs read has changed, though no choice of a colour
+        with Lock('apply.lock'): put(ST+'/applied',json.dumps({k:v for k,v in finished().items() if k not in a}))
+        a=[]
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
-    if a and a[0] not in ('status','auto','palette','custom','part','set','reset','style','mark'): sys.exit(__doc__)
-    if a[:1]==['status']:
-        with Lock('choice.lock'):
-            c=conf()
-            if refresh_wall(c): save(c)
-        print(json.dumps({**{k:c[k] for k in ('mode','accent','pick','colors','lastPalette','custom','parts','style','mark')},'styles':styles(),'marks':marks(),'palette':PALETTE,'follow':follows(c['accent']),'set':current(c),'sets':[{'name':n,**s,'shown':{**follows(s['accent']),**s['parts']}} for n,s in SETS.items()]})); return
+    if a[:1]==['pointer']: os.execv(D+'/avela-pointer',[D+'/avela-pointer','own',*(a[1:] or ['?'])])      # KDE keeps that choice, not Avela
+    if a and a[0] not in ('status','auto','palette','custom','tones','part','set','reset','mine','style','mark','coat','ground','look'): sys.exit(__doc__)
+    if a[:1]==['status']: print(status()); return
     if a:                                       # note the choice at once, even while an older one is being applied
         hexa=r'#[0-9a-f]{6}'
         if a[0]=='set':
             a[1:]=[n for n in SETS if a[1:] and n.lower()==a[1].lower()]
             if len(a)<2: sys.exit('sets: '+', '.join(SETS))
+        elif a[0]=='look': a[1:]=[looks(a[1:])]
         else: a=[x.lower() for x in a]
-        for k,known in (('style',styles()),('mark',marks())):
-            if a[0]==k and (len(a)!=2 or a[1] not in known): sys.exit(k+'s: '+', '.join(known))
+        for k,known in (('style',styles()),('mark',marks()),('coat',COATS),('tones',tones.LOOKS),('ground',('dark','light'))):
+            if a[0]==k and (len(a)!=2 or a[1] not in known): sys.exit(k.rstrip('s')+'s: '+', '.join(known))
         if a[0]=='part' and (len(a)<3 or len(a)%2==0 or any(k not in PARTS or not re.fullmatch(hexa+'|follow',v) for k,v in zip(a[1::2],a[2::2]))): sys.exit('use: avela-color part '+'|'.join(PARTS)+' #rrggbb|follow')
-        if a[0] in ('auto','palette','custom') and len(a)>1 and not re.fullmatch(r'\d' if a[0]=='auto' else hexa,a[1]): sys.exit('invalid colour')
+        if a[0] in ('auto','palette','custom') and len(a)>1 and not re.fullmatch(r'[0-5]' if a[0]=='auto' else hexa,a[1]): sys.exit('invalid colour')
         with Lock('choice.lock'): choose(a)
+        if '--tell' in sys.argv: print(status(),flush=True)      # the settings show it while the programs are still being painted
+    again=force
     with Lock('apply.lock'):
         if not a and not force:                 # watcher: System Settings or the wallpaper changed
-            time.sleep(.2); l=live(); last=(finished().get('scheme') or [''])[0]
+            if time.time()-(os.path.getmtime(H('~/.config/kdeglobals')) if os.path.exists(H('~/.config/kdeglobals')) else 0)<1: time.sleep(.2)      # System Settings writes it in steps
+            l=live(); last=(finished().get('scheme') or [''])[0]
             with Lock('choice.lock'):
                 c=conf()
                 if l and last and l!=last and c['accent']==last: c['mode']='custom'; c['custom']=l; settle(c)
-                elif c['mode']=='auto' and refresh_wall(c): settle(c)
+                elif refresh_wall(c): settle(c)
+        with Lock('choice.lock'):
+            c=conf()
+            if not c['accent'] or c['tones'] and not c['shell'] and not KEEP or not os.path.exists(CONF) or '"mode"' not in read(CONF): refresh_wall(c); settle(c)      # the first run notes what it starts with
         for _ in range(6):
-            w=wanted(); done={} if force else finished()
+            w=wanted(); done={k:v for k,v in finished().items() if not force or k=='pointer'}
             if w['scheme'][0]!=live(): done.pop('scheme',None)
-            todo=[k for k in w if done.get(k)!=w[k]]; force=False
+            todo=[k for k in w if done.get(k)!=w[k] and k!='pointer' and not (KEEP and k in ('gtk','scheme','terminal'))]; force=False
             if not todo or apply(w,done,todo) and wanted()==w: break
-    if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP',''): login()      # Avela's own shell does this itself
+    paint_pointer(again)
+    if not in_avela(): login()      # Avela's own shell does this itself
 main()

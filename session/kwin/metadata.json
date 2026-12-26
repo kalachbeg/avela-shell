@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Category": "Window Open/Close Animation",
+        "Description": "Windows grow softly when they open and leave quickly",
+        "Description[da]": "Vinduer vokser blødt frem og forsvinder hurtigt",
+        "Description[tr]": "Pencereler yumuşakça büyüyerek açılır, çabucak kapanır",
+        "EnabledByDefault": false,
+        "Icon": "avela-start",
+        "Id": "avela_motion",
+        "License": "GPL",
+        "Name": "Avela"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-Plasma-API": "javascript"
+}

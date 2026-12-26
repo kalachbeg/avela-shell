@@ -12,8 +12,8 @@ PlasmoidItem {
     id: root
     switchWidth: 300; switchHeight: 300
     hideOnWindowDeactivate: true
-    readonly property color ink: "#f7f5f1"
-    readonly property color soft: "#b3a99d"
+    readonly property color ink: Kirigami.Theme.textColor
+    readonly property color soft: Qt.alpha(ink, .7)
     readonly property color sky: Kirigami.Theme.focusColor
     property var allApps: null
     readonly property var pins: rootModel.favoritesModel
@@ -50,7 +50,7 @@ PlasmoidItem {
         readonly property bool here: GridView.isCurrentItem && GridView.view.activeFocus
         width: GridView.view.cellWidth; height: GridView.view.cellHeight
         function run() { GridView.view.model.trigger(index, "", null); root.expanded = false }
-        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 14; color: "#f7f5f1"; opacity: tile.here ? .16 : ma.containsMouse ? .09 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 14; color: root.ink; opacity: tile.here ? .16 : ma.containsMouse ? .09 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
         Kirigami.Icon { id: ic; anchors.horizontalCenter: parent.horizontalCenter; y: 13; width: 42; height: 42; roundToIconSize: false; source: tile.model.decoration; scale: ma.pressed ? .92 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
         Text { anchors { top: ic.bottom; topMargin: 7; left: parent.left; right: parent.right; margins: 2 } text: tile.model.display ?? ""; color: root.ink; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; maximumLineCount: 1 }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -60,7 +60,7 @@ PlasmoidItem {
 
     fullRepresentation: FocusScope {
         id: full
-        Rectangle { anchors.fill: parent; anchors.margins: -4; radius: 14; color: "#a61b1a19" }
+        Rectangle { anchors.fill: parent; anchors.margins: -4; radius: 14; color: Qt.alpha(Kirigami.Theme.backgroundColor, .65) }
         Layout.minimumWidth: 600; Layout.maximumWidth: 600; Layout.preferredWidth: 600
         readonly property int h: Screen.height > 200 ? Math.min(640, Screen.height - 110) : 640
         Layout.minimumHeight: h; Layout.maximumHeight: h; Layout.preferredHeight: h
@@ -71,7 +71,7 @@ PlasmoidItem {
 
         Rectangle {
             id: bar; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 } height: 46; radius: 23
-            color: "#1ff7f5f1"; border.width: 1; border.color: field.activeFocus ? Qt.alpha(Kirigami.Theme.focusColor, .5) : "transparent"
+            color: Qt.alpha(root.ink, .12); border.width: 1; border.color: field.activeFocus ? Qt.alpha(Kirigami.Theme.focusColor, .5) : "transparent"
             Kirigami.Icon { x: 17; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: "search-symbolic"; color: root.soft; isMask: true }
             TextInput {
                 id: field; anchors { left: parent.left; right: parent.right; leftMargin: 46; rightMargin: 20; verticalCenter: parent.verticalCenter }
@@ -116,7 +116,7 @@ PlasmoidItem {
             delegate: Item {
                 id: hit; required property int index; required property var model
                 width: ListView.view.width; height: 54
-                Rectangle { anchors.fill: parent; radius: 14; color: "#f7f5f1"; opacity: hit.ListView.isCurrentItem ? .14 : hm.containsMouse ? .08 : 0 }
+                Rectangle { anchors.fill: parent; radius: 14; color: root.ink; opacity: hit.ListView.isCurrentItem ? .14 : hm.containsMouse ? .08 : 0 }
                 Kirigami.Icon { id: hi; x: 12; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; roundToIconSize: false; source: hit.model.decoration }
                 Column { anchors { left: hi.right; right: parent.right; leftMargin: 14; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     Text { width: parent.width; text: hit.model.display ?? ""; color: root.ink; font.pixelSize: 14; elide: Text.ElideRight; textFormat: Text.PlainText }
@@ -127,14 +127,14 @@ PlasmoidItem {
         Text { anchors.centerIn: home; visible: full.searching && !runner.querying && list.count === 0; text: T.tr("No results"); color: root.soft; font.pixelSize: 14 }
         Item {
             id: foot; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 22; rightMargin: 14; bottomMargin: 10 } height: 44
-            Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; rightMargin: 8 } height: 1; color: "#1ff7f5f1" }
+            Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; rightMargin: 8 } height: 1; color: Qt.alpha(root.ink, .12) }
             Text { y: 18; text: user.fullName || user.loginName; color: root.ink; font.pixelSize: 13; font.weight: Font.Medium }
             Row { anchors { right: parent.right; bottom: parent.bottom } spacing: 2
                 Repeater { model: sys
                     Item { id: pw; required property int index; required property var model
                         readonly property bool want: ["lock-screen", "suspend", "logout", "reboot", "shutdown"].indexOf(model.favoriteId) >= 0
                         visible: want; width: want ? 36 : 0; height: 34
-                        Rectangle { anchors.fill: parent; radius: 12; color: "#f7f5f1"; opacity: pm.containsMouse ? .12 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                        Rectangle { anchors.fill: parent; radius: 12; color: root.ink; opacity: pm.containsMouse ? .12 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
                         Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: ({ "lock-screen": "system-lock-screen-symbolic", "suspend": "system-suspend-symbolic", "logout": "system-log-out-symbolic", "reboot": "system-reboot-symbolic", "shutdown": "system-shutdown-symbolic" })[pw.model.favoriteId] ?? ""; color: pm.containsMouse ? root.ink : root.soft; isMask: true }
                         MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: { root.expanded = false; sys.trigger(pw.index, "", null) } }
                         QQC.ToolTip { visible: pm.containsMouse; delay: 500; text: pw.model.display ?? "" }

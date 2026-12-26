@@ -1,0 +1,26 @@
+/* Avela: the colours of GTK programs, written anew with every choice. Rules of your own go into gtk.css, they come after these. */
+@define-color accent_color $strong;
+@define-color accent_bg_color $accent;
+@define-color accent_fg_color $on;
+@define-color window_bg_color $window;
+@define-color window_fg_color $text;
+@define-color view_bg_color $view;
+@define-color view_fg_color $text;
+@define-color headerbar_bg_color $header;
+@define-color headerbar_fg_color $text;
+@define-color headerbar_backdrop_color $window;
+@define-color sidebar_bg_color $side;
+@define-color sidebar_fg_color $text;
+@define-color sidebar_backdrop_color $side;
+@define-color secondary_sidebar_bg_color $window;
+@define-color secondary_sidebar_fg_color $text;
+@define-color card_bg_color $card;
+@define-color card_fg_color $text;
+@define-color dialog_bg_color $card;
+@define-color dialog_fg_color $text;
+@define-color popover_bg_color $card;
+@define-color popover_fg_color $text;
+@define-color overview_bg_color $side;
+@define-color overview_fg_color $text;
+@define-color theme_selected_bg_color $accent;
+@define-color theme_selected_fg_color $on;

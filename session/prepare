@@ -1,0 +1,69 @@
+#!/bin/bash
+# Gives this user what Avela draws with: icons, signs, wallpapers and terminal colours. Does nothing when all is up to date.
+# Plasma's own look stays as it is: colours and icons of the programs are only chosen for someone who never used Plasma.
+#   AVELA_KEEP_LOOK=1  never chooses them
+set -u
+[ ! -e "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" ] || export AVELA_KEEP_LOOK=1
+src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
+python3 -I "$src/session/pins.py"      # the programs pinned in Plasma's panel come along, once
+mkdir -p "$data/flatpak/exports/share/applications"      # programs fetched for this user are only noticed at once in a folder that is there when the shell starts
+now=$(cat "$src"/icons/*.{py,sh} "$src"/icons/packs/names.txt <(cd "$src/icons/packs" && ls -l --time-style=+ */*/ | awk '{ print $5, $NF }') "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/terminal/{*.py,greet.sh,pets/*,tips/*} "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
+[ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
+# from here on something changes: the way back comes first. In the window for trying out all of it goes into a copy anyway
+[ -n "${AVELA_WINDOW:-}" ] || (cd "$src" && . lib/common.sh && save_first "$(coming)") || exit 1
+mkdir -p "$state"
+(. "$src/lib/common.sh"; note_new)
+mkdir -p "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
+cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
+if [ -d "$HOME/.config/avela/hicolor" ]; then cp "$HOME"/.config/avela/hicolor/*.svg "$data/icons/hicolor/scalable/apps/" 2>/dev/null; fi
+[ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "normal"}' > "$HOME/.config/avela-color.json"
+for f in "$src"/assets/wallpapers/*.jpg; do [ -e "$data/wallpapers/${f##*/}" ] || cp "$f" "$data/wallpapers/"; done
+# the colour engine writes these later, so what is there stays
+[ -e "$data/color-schemes/AvelaMat.colors" ] || cp "$src/color/templates/AvelaMat.colors" "$data/color-schemes/"
+[ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
+[ -e "$data/konsole/Avela.profile" ] || sed "s#AVELA_TERMINAL#$data/konsole/avela-terminal#" "$src/color/templates/Avela.profile" > "$data/konsole/Avela.profile"
+cp "$src/color/templates/avela-terminal" "$data/konsole/"
+# a profile from before the terminal greeting: without this line a new tab in an old window keeps the old colours
+grep -q '^Command=.' "$data/konsole/Avela.profile" || sed -i "s#^\[General\]\$#&\nCommand=$data/konsole/avela-terminal#" "$data/konsole/Avela.profile"
+# offers to explain a program for Windows when one is opened; a program you chose yourself for these files comes first
+mkdir -p "$data/applications"
+for n in exe look; do sed "s#AVELA_BIN#$src/bin/avela#" "$src/session/avela-$n.desktop" > "$data/applications/avela-$n.desktop.new" && mv "$data/applications/avela-$n.desktop.new" "$data/applications/avela-$n.desktop"; done
+install -Dm644 "$src/session/avela-look.xml" "$data/mime/packages/avela-look.xml"; update-mime-database "$data/mime" 2>/dev/null
+update-desktop-database -q "$data/applications" 2>/dev/null
+if [ -z "${AVELA_KEEP_LOOK:-}" ]; then
+if ! grep -qs '^DefaultProfile=' "$HOME/.config/konsolerc"; then printf 'konsolerc\tDesktop Entry\tDefaultProfile\t\n' >> "$state/before.tsv"; kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Avela.profile 2>/dev/null; fi
+# programs get the same look, but only where you have not chosen one
+python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" /usr/lib/qt6/plugins/styles/darkly6.so "$state/before.tsv" <<'P'
+import configparser,os,sys
+def load(p):
+    c=configparser.RawConfigParser(strict=False,delimiters=('=',),comment_prefixes=('#',),interpolation=None); c.optionxform=str
+    if os.path.exists(p): c.read(p,encoding='utf-8')
+    return c
+def unset(k,o): return not k.has_option(*o)
+f,scheme,style,saved=sys.argv[1:]; f=os.path.realpath(f); k=load(f); s=load(scheme); before=str({x:dict(k[x]) for x in k})
+def chosen(g,o,v):      # uninstall takes these away again
+    put(g,o,v)
+    with open(saved,'a',encoding='utf-8') as h: h.write(f'kdeglobals\t{g}\t{o}\t\n')
+def put(g,o,v):
+    if not k.has_section(g): k.add_section(g)
+    k.set(g,o,v)
+if unset(k,('General','ColorScheme')):
+    for g in s.sections():
+        if g.startswith('Colors:') or g=='WM':
+            for o,v in s.items(g): put(g,o,v)
+    chosen('General','ColorScheme','AvelaMat')
+if unset(k,('Icons','Theme')): chosen('Icons','Theme','Avela')
+if unset(k,('KDE','widgetStyle')) and os.path.exists(style): chosen('KDE','widgetStyle','Darkly')
+if str({x:dict(k[x]) for x in k})!=before:
+    t=f+'.avela'
+    with open(t,'w',encoding='utf-8') as o: k.write(o,space_around_delimiters=False)
+    os.replace(t,f)
+P
+fi
+AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
+# our pointer, once, and only where you have not chosen one
+if [ ! -e "$state/pointer" ] && [ -e "$data/icons/Avela-cursors/index.theme" ]; then
+  [ -n "${AVELA_KEEP_LOOK:-}" ] || grep -qs '^cursorTheme=' "$HOME/.config/kcminputrc" || { printf 'kcminputrc\tMouse\tcursorTheme\t\n' >> "$state/before.tsv"; kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Avela-cursors; }
+  touch "$state/pointer"
+fi
+[ "$(cat "$state/prepared" 2>/dev/null)" = "$now" ]
