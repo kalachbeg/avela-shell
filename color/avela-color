@@ -13,7 +13,7 @@ avela-color reset          every part follows again
 avela-color mine           the parts get their own colours from before back
 avela-color style NAME     which pack of icons: normal, light, dark or clear
 avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
-avela-color coat NAME      what it is made of: plain, glass or ice
+avela-color coat NAME      what it is made of: plain, glass, ice or clear (glass without colour)
 avela-color look JSON      all of these at once, as session/look.py gives them
 avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
@@ -96,7 +96,7 @@ def conf():
 def styles(): return [n for n in ('normal','light','dark','clear','sharp','line') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
 def marks(): return ['own']*os.path.exists(OWNMARK)+['avela','pear','fold','block','leaf']      # the first one is used until another is chosen
-COATS=('plain','glass','ice')      # what the sign is made of
+COATS=('plain','glass','ice','clear')      # what the sign is made of
 class Lock:
     def __init__(s,name): s.p=os.path.join(ST,name)
     def __enter__(s): s.f=open(s.p,'w'); fcntl.flock(s.f,fcntl.LOCK_EX)
@@ -298,11 +298,12 @@ def stepped(svg,one,two,light,N=20):
         return out
     dim=lambda v:mix([40,30,60],v,.38)      # on a light ground the edge is darker
     c=lambda v:hx([q/255 for q in v]); fade=lambda n,a,b,o,q:f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="1" y1="1" x2="{N-1}" y2="{N-1}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',one,two,.46,.34)+(fade('edge',dim(one),dim(two),1,1)+fade('lit',dim(one),dim(two),1,1) if LIGHT else fade('edge',one,two,1,1)+fade('lit',mix([255]*3,one,light),mix([255]*3,two,light),1,1))+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',one,two,*((.2,.1) if one==two else (.46,.34)))+(fade('edge',dim(one),dim(two),1,1)+fade('lit',dim(one),dim(two),1,1) if LIGHT else fade('edge',one,two,1,1)+fade('lit',mix([255]*3,one,light),mix([255]*3,two,light),1,1))+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
 def coated(svg,acc,coat,px=20):
     """a sign as a pane of glass or a piece of ice: a bright edge, thin inside, and it goes over into a colour close by"""
     if coat=='plain' or not (box:=re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg)): return svg
     h,l,s=colorsys.rgb_to_hls(*rgb(acc)); near=.17 if .4<h<.95 else .06; two=colorsys.hls_to_rgb((h+max(-near,min(near,.58-h)))%1,max(.55,l),min(1,s*1.15)); two=[x*255 for x in two]; one=mix([255]*3,ints(acc),.12)
+    if coat=='clear': one=two=[255]*3      # no colour at all, like the glass icons
     if coat=='ice': one,two=mix([236,248,255],one,.62),mix([150,205,250],two,.6)
     svg=re.sub(r'<ellipse[^>]*opacity="\.2"/>','',svg)      # no shadow on the ground
     svg=re.sub(r'="#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"',r'="#\1\1\2\2\3\3"',svg); x,y,w,hh=map(float,box.groups()); c=lambda v:hx([q/255 for q in v]); edge=.55 if coat=='glass' else .8
@@ -313,7 +314,7 @@ def coated(svg,acc,coat,px=20):
     else:      # a drawing: its dark outline is the edge, and what is inside lets light through
         dark=min(colours,key=lambda v:sum(ints(v))) if colours else ''
         svg=re.sub(f'stroke="{dark}"','stroke="url(#avela-edge)"',svg,flags=re.I); svg=re.sub(f'fill="{dark}"','fill="url(#avela-pane)"',svg,flags=re.I)
-        svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{c(mix([225,243,255],ints(m[1]),.45) if coat=="ice" else mix(ints(acc),ints(m[1]),.12))}" fill-opacity=".58"',svg)
+        svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{c(mix([225,243,255],ints(m[1]),.45) if coat=="ice" else mix([255]*3,ints(m[1]),.1) if coat=="clear" else mix(ints(acc),ints(m[1]),.12))}" fill-opacity="{.3 if coat=="clear" else .58}"',svg)
     return re.sub(r'(<svg[^>]*>)',lambda m:m[1]+defs,svg,count=1)
 def paint_start(acc,mark,coat='plain',*_):
     for m in marks():      # the settings show them all
@@ -500,11 +501,13 @@ def bins(c,style):
     """the bin of the dock, on a plate like the programs beside it and in the colour of the folders"""
     b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
     if all(r.values()): return r
-    plate=f"{b}/{'dark' if style=='dark' else 'light'}/plate.png"
-    for n,t in turn_folders(c,'normal','user-trash*').items():
-        pic=base64.b64decode(t.split('base64,')[1].split('"')[0])
-        q=subprocess.run(['magick',plate,'(','png:-','-trim','+repage','-resize','108x108',')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','png:-'],input=pic,capture_output=True)
-        if not q.returncode: r['avela'+n[4:]]=framed(q.stdout)
+    d=f'{b}/{style}'; h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
+    # colourful: white on a tile of this colour; bright and dark: in this colour on their own tile
+    tile=['-size','192x192',f'gradient:{at(l+.06)}-{at(l-.14)}','(',d+'/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite'] if style=='normal' else [d+'/plate.png']
+    paint=[] if style=='normal' else ['-fill',at(l-.06 if style=='light' else l+.08),'-colorize','100']
+    for n in ('','-full'):
+        q=subprocess.run(['magick',*tile,'(',f'{d}/bin{n}.png',*paint,')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','PNG32:-'],capture_output=True)
+        if not q.returncode: r['avela-trash'+n]=framed(q.stdout)
     return r
 def paint_icons(folders,own,style):
     """the folders, or everything else that is drawn"""

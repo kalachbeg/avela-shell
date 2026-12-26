@@ -54,7 +54,7 @@ SetPage {
     }
     SetCard { icon: "avela-start"; title: T.tr("Start button"); sub: T.tr("The sign in the bar and in the dock"); visible: pg.st.marks.length > 1
         SetLine { text: T.tr("Made of"); sub: T.tr("Glass and ice let what lies behind shine through")
-            Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: pg.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
+            Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"], ["clear", "See-through"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: pg.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
         Flow {
             Layout.fillWidth: true; spacing: 10
             Repeater {

@@ -60,6 +60,7 @@ def pack(p,out,known):
         if s in TINY or p!='clear': files={k:f'{own}/{k}.webp' if os.path.exists(f'{own}/{k}.webp') else f for k,f in files.items()}
         pictures(sorted(files.values()),tmp,px,smooth='Point' if p=='sharp' else 'Lanczos'); write(f'{br}/{s}',want.items()); shutil.rmtree(tmp)
     pictures([f'{SRC}/{look}/plate.webp'],br,192)
+    if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp'],br,192)      # white, for the colour engine
     if p=='clear': pictures([f'{SRC}/{p}/small/plate.webp'],br+'/tiny',192)
     if p=='sharp':
         for q in set(STEPS.values()): pictures([f'{SRC}/{p}/{q}/plate.webp'],f'{br}/{q}',q)
