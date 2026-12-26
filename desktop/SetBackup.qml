@@ -29,6 +29,7 @@ SetPage {
     readonly property var words: ({
         none: T.tr("Choose where the backup goes first."), gone: T.tr("The disk is not connected, or it was pulled out. What was complete stays complete."), full: T.tr("There is not enough room on the disk. Delete older backups below, or choose a larger disk."), locked: T.tr("The disk is locked. Open it in Dolphin with its password first."),
         readonly: T.tr("Nothing can be written to this disk."), stopped: T.tr("The backup was stopped. The next one goes on from there."), broken: T.tr("The last backup was interrupted. The next one goes on from there."), busy: T.tr("Another backup is still at work."), inuse: T.tr("The disk is still in use. Close what is open on it and try again."),
+        other: T.tr("Another computer or another installation went on with these backups. They stay as they are; begin your own beside them."),
         "new": T.tr("Your earlier backups are not on this disk any more. Is it the right one?"), strange: T.tr("Something on the disk is not as Avela left it, so nothing was touched."), unsafe: T.tr("This was not deleted, because something about it looks unusual."),
         verify: T.tr("The check found a difference, so this backup does not count. Please try again."), outside: T.tr("Only files from your personal folder are in the backups.") })
     function say(w) { return w ? words[w] ?? T.tr("That did not work.") : "" }
@@ -105,7 +106,7 @@ SetPage {
             Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 12; text: T.tr("You can close this window and go on working. Leave the disk connected.") }
         }
         SetNote { visible: text !== "" && !pg.busy; bad: !["stopped", "broken"].includes(pg.d.error); text: pg.job.error === "broken" && pg.job.what === "make" ? pg.words.broken : pg.say(pg.d.error) }
-        SetSure { visible: !pg.busy && pg.d.error === "new"; word: T.tr("Begin a new backup here"); onDone: pg.act("start", "new") }
+        SetSure { visible: !pg.busy && ["new", "other"].includes(pg.d.error); word: T.tr("Begin a new backup here"); onDone: pg.act("start", "new") }
         // what a complete backup could not take
         SetLine {
             visible: !pg.busy && !!pg.d.last && pg.d.missed.length > 0
@@ -115,6 +116,7 @@ SetPage {
         Repeater { model: pg.pieces && !pg.busy ? pg.d.missed.slice(0, 40) : []; Text { required property var modelData; Layout.fillWidth: true; elide: Text.ElideMiddle; color: Theme.dim; font.pixelSize: 12; textFormat: Text.PlainText; text: modelData[0] + " · " + ({ disk: T.tr("on another disk"), big: T.tr("too large"), broken: T.tr("damaged") }[modelData[1]] ?? T.tr("could not be read")) } }
         SetNote { visible: text !== "" && !pg.busy; bad: false; text: pg.d.last?.changed ? T.tr("Files that changed while they were copied: %1. Close your programs before the next backup to have them right.").replace("%1", pg.d.last.changed) : "" }
         SetNote { visible: text !== "" && !pg.busy; bad: false; text: !pg.job.done ? "" : pg.job.what === "check" ? T.tr("Every file in the backup was read again and is in order.") : pg.job.what === "forget" ? T.tr("The old backup was deleted.") : pg.job.what === "bring" ? T.tr("Your files are back:") + " " + pg.job.places.slice(0, 5).map(p => p[1]).join(", ") : "" }
+        SetNote { visible: text !== "" && !pg.busy; text: pg.job.what !== "bring" || !pg.job.left_count ? "" : (pg.job.beside ? T.tr("The backup does not hold everything from there, so it was put beside what you have now.") + " " : "") + T.tr("Not in the backup: %1").replace("%1", pg.job.left_count) + " (" + pg.job.left.slice(0, 5).map(l => l[0]).join(", ") + (pg.job.left_count > 5 ? ", …" : "") + ")" }
         SetNote { visible: text !== "" && !pg.busy; text: pg.job.what === "make" || pg.job.done || !pg.job.ended ? "" : pg.job.error ? pg.say(pg.job.error) : pg.job.bad_count ? (pg.job.what === "check" ? T.tr("These files in the backup are damaged. The next backup copies them again:") : T.tr("These could not be brought back:")) + " " + pg.job.bad.slice(0, 5).map(b => b[0]).join(", ") : "" }
     }
 
@@ -225,7 +227,7 @@ SetPage {
         RowLayout {
             spacing: 8; visible: open.chosen.length > 0
             SetLine {
-                text: T.tr("Chosen: %1").replace("%1", open.chosen.length); sub: T.tr("Beside: under a new name next to what is there now. In place: what is there now gets another name and stays.")
+                text: T.tr("Chosen: %1").replace("%1", open.chosen.length); sub: T.tr("Beside: under a new name next to what is there now. In place: what is there now gets another name and stays. What the backup does not hold completely always goes beside.")
                 SetPill { text: T.tr("Bring back beside"); on: true; usable: !pg.busy && !pg.help.working; onHit: { pg.bring("beside", pg.inside.set, pg.inside.name, open.chosen); pg.picked = {} } }
                 SetSure { word: T.tr("Bring back in place"); usable: !pg.busy && !pg.help.working; onDone: { pg.bring("replace", pg.inside.set, pg.inside.name, open.chosen); pg.picked = {} } }
             }

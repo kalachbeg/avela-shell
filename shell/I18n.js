@@ -1019,7 +1019,7 @@ const table = {
     "Back up now": ["Sikkerhedskopiér nu", "Şimdi yedekle"],
     "Backup": ["Sikkerhedskopi", "Yedekleme"],
     "Begin a new backup here": ["Begynd en ny sikkerhedskopi her", "Burada yeni bir yedek başlat"],
-    "Beside: under a new name next to what is there now. In place: what is there now gets another name and stays.": ["Ved siden af: under et nyt navn ved siden af det, der er der nu. På plads: Det, der er der nu, får et andet navn og bliver liggende.", "Yanına: şimdikinin yanına yeni bir adla. Yerine: şimdiki başka bir ad alır ve kalır."],
+    "Beside: under a new name next to what is there now. In place: what is there now gets another name and stays. What the backup does not hold completely always goes beside.": ["Ved siden af: under et nyt navn ved siden af det, der er der nu. På plads: Det, der er der nu, får et andet navn og bliver liggende. Det, sikkerhedskopien ikke har helt, kommer altid ved siden af.", "Yanına: şimdikinin yanına yeni bir adla. Yerine: şimdiki başka bir ad alır ve kalır. Yedekte eksiği olanlar her zaman yanına konur."],
     "Bring back": ["Hent tilbage", "Geri getir"],
     "Bring back beside": ["Hent tilbage ved siden af", "Yanına geri getir"],
     "Bring back beside it": ["Hent tilbage ved siden af den", "Yanına geri getir"],
@@ -1178,7 +1178,10 @@ const table = {
     "You can go back to your own afterwards.": ["Du kan gå tilbage til dit eget bagefter.", "Sonra kendi görünümüne dönebilirsin."],
     "Your own look is back.": ["Dit eget udseende er tilbage.", "Kendi görünümün geri geldi."],
     "Your own settings could not be read.": ["Dine egne indstillinger kunne ikke læses.", "Kendi ayarların okunamadı."],
-    "Your own wallpaper stays": ["Dit eget baggrundsbillede bliver", "Kendi duvar kâğıdın kalır"]
+    "Your own wallpaper stays": ["Dit eget baggrundsbillede bliver", "Kendi duvar kâğıdın kalır"],
+    "Another computer or another installation went on with these backups. They stay as they are; begin your own beside them.": ["En anden computer eller installation er fortsat med disse sikkerhedskopier. De bliver, som de er. Begynd dine egne ved siden af.", "Bu yedeklere başka bir bilgisayar ya da başka bir kurulum devam etmiş. Oldukları gibi kalırlar, kendi yedeğini yanlarında başlat."],
+    "Not in the backup: %1": ["Ikke med i sikkerhedskopien: %1", "Yedekte olmayan: %1"],
+    "The backup does not hold everything from there, so it was put beside what you have now.": ["Sikkerhedskopien har ikke alt derfra, så det blev lagt ved siden af det, du har nu.", "Yedekte oradaki her şey yok, bu yüzden şimdikinin yanına konuldu."],
 }
 const column = columns[Qt.locale().name.slice(0, 2)]
 function tr(text) { return column === undefined ? text : (table[text]?.[column] ?? text) }

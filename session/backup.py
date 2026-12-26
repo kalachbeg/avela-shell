@@ -17,11 +17,11 @@ backup.py forget SET NAME           deletes one, in the background
 backup.py versions PATH             the backups that hold this file, and whether it was different then
 backup.py watch                     reminds, and starts by itself when that was chosen; runs along with the shell
 """
-import json, os, re, resource, signal, stat, subprocess, sys, time, hashlib
+import json, os, re, resource, signal, stat, subprocess, sys, time, hashlib, unicodedata, uuid
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); sys.dont_write_bytecode = True
 import backup_store as B
 from backup_store import Stop
-HOME = os.path.expanduser('~'); CONF = HOME + '/.config/avela/backup.json'; STATE = HOME + '/.local/state/avela/backup.json'; LOCK = HOME + '/.local/state/avela/backup.lock'
+HOME = os.path.expanduser('~'); CONF = HOME + '/.config/avela/backup.json'; STATE = HOME + '/.local/state/avela/backup.json'; LOCK = HOME + '/.local/state/avela/backup.lock'; OWN = HOME + '/.local/state/avela/backup-own.json'
 RUN = (os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}') + '/avela'; NOW = RUN + '/backup.json'; TODO = RUN + '/backup-todo.json'
 # what may stay out: [name, rules]; all of them do at first
 PARTS = {'cache': ['.cache', '.var/app/*/cache', '.local/share/baloo', '.config/*/Cache', '.config/*/Code Cache', '.config/*/GPUCache', '.config/*/*/Cache', '.config/*/*/Code Cache', '.config/*/*/GPUCache', '.npm', '.cargo/registry'],
@@ -49,11 +49,27 @@ def rules(c):
     r = list(ALWAYS)
     for x in c['out']: r += PARTS.get(x, [x[1:]] if x.startswith('/') else [])      # '/Downloads': a folder of your own choice, seen from the personal folder
     return r
+def own():
+    """a number of this installation alone, since copied systems may share the one of the computer, and the backups it has made"""
+    d = read(OWN)
+    if not re.fullmatch('[0-9a-f]{32}', str(d.get('install'))):
+        d = {'install': uuid.uuid4().hex, 'made': []}; t = f'{OWN}.{os.getpid()}'; put(t, d)
+        try: os.link(t, OWN)      # two of us may begin at the same moment: the first one counts
+        except FileExistsError:
+            e = read(OWN)
+            if e.get('install'): d = e
+            else: os.replace(t, OWN)      # it was broken
+        if os.path.exists(t): os.unlink(t)
+    if not isinstance(d.get('made'), list): d['made'] = []
+    return d
+def knows(s):
+    """a set is ours when we began it and its newest backup is one we made. After a whole disk was copied, two computers have the same number, but not the same newest backup"""
+    whole = s.all(); return B.read_mark(s.fd).get('owner') == owner() and (not whole or whole[-1].get('id') in own()['made'])
 def owner():
     try:
         with open('/etc/machine-id') as f: m = f.read().strip()
     except OSError: m = ''
-    return hashlib.sha256(f'avela {m} {os.getuid()}'.encode()).hexdigest()[:16]
+    return hashlib.sha256(f"avela {m} {os.getuid()} {own()['install']}".encode()).hexdigest()[:16]
 def plain(t): return re.sub(r'[^\w.-]+', '-', t).strip('.-')[:40] or 'computer'
 
 # ---- where things are
@@ -147,16 +163,18 @@ def set_name(b, c, new=False):
     p = c['place']; want = f"{plain(os.uname().nodename)}-{plain(os.path.basename(HOME))}"; box = os.path.join(b, B.FOLDER)
     try: names = sorted(os.listdir(box))
     except OSError: names = []
-    mine = []
+    mine = []; other = False
     for n in names:
         try: s = B.Set(b, n)
         except (Stop, OSError): continue
-        if s.mark.get('owner') == owner(): mine.append((s.mark.get('id') == p.get('set'), s.mark.get('made', 0), n))
+        if knows(s): mine.append((s.mark.get('id') == p.get('set'), s.mark.get('made', 0), n))
+        elif s.mark.get('id') == p.get('set'): other = True
         s.shut()
     if mine and not (p.get('set') and not max(mine)[0] and not new): return max(mine)[2], False
+    if other and not new: raise Stop('other')      # another computer went on with them
     if p.get('set') and not new: raise Stop('new')      # there were backups here, and now there are none
-    n, i = want, 1
-    while n in names: i += 1; n = f'{want}-{i}'
+    fold = lambda t: unicodedata.normalize('NFC', t).casefold(); taken = set(map(fold, names)); n, i = want, 1      # exFAT and NTFS take big and small letters for the same
+    while fold(n) in taken: i += 1; n = f'{want}-{i}'
     return n, True
 
 # ---- what is going on
@@ -214,10 +232,13 @@ def run_make(new):
         b = base(c, u, True); name, fresh = set_name(b, c, new)
         s = B.Set(b, name, {'owner': owner(), 'computer': os.uname().nodename, 'user': os.path.basename(HOME)} if fresh else None)
         if fresh: B.write_small(s.fd, 'READ ME.txt', README)
-        r = B.make(s, HOME, rules(c), job.tell, job.stop, c['full'])
+        s.lock(); o = own(); id = uuid.uuid4().hex
+        if not knows(s): raise Stop('other')      # somebody was faster
+        put(OWN, {**o, 'made': [*o['made'], id][-100:]})
+        r = B.make(s, HOME, rules(c), job.tell, job.stop, c['full'], ALWAYS, id)
         c = conf()
         if c['place']: c['place']['set'] = s.mark['id']; put(CONF, c)
-        if c['old'] == 'thin':
+        if c['old'] == 'thin' and knows(s) and s.all()[-1]['id'] == id:
             job.tell(phase='tidy')
             for n in B.thin(s.all(), time.time()):
                 try: s.remove(n, job.stop)
@@ -264,16 +285,18 @@ def run_other(what):
         if what == 'bring':
             words = [f"{t['word'][0]} {t['name']}", f"{t['word'][1]} {time.strftime('%Y-%m-%d %H.%M')}"]
             r = with_backup(t['name'], t['set'], lambda s, fd, m: B.restore(fd, m, HOME, t['paths'], t['replace'], words, job.tell, job.stop))
-            job.end(done=not r['bad'], places=r['done'][:50], count=len(r['done']), bad=r['bad'][:50], bad_count=len(r['bad']))
+            job.end(done=not r['bad'], places=r['done'][:50], count=len(r['done']), bad=r['bad'][:50], bad_count=len(r['bad']), left=r['left'][:50], left_count=r['left_count'], beside=t['replace'] and any(not p[2] and p[0] != p[1] for p in r['done']))
         elif what == 'check':
             def f(s, fd, m):
                 job.tell(phase='check', all_files=m['files'], all_bytes=m['bytes']); bad = B.check(fd, m, job.tell, job.stop, True)
-                s.lock(); m.update(bad=bad[:10000], checked=int(time.time())); B.write_small(fd, B.MARK, json.dumps(m)); job.end(done=not bad, bad=[[x, 'damaged'] for x in bad[:50]], bad_count=len(bad))
+                
+                if knows(s): s.lock(); B.write_hurt(fd, m, bad); m['checked'] = int(time.time()); B.write_mark(fd, m)
+                job.end(done=not bad, bad=[[x, 'damaged'] for x in bad[:50]], bad_count=len(bad))
             with_backup(t['name'], t['set'], f)
         elif what == 'forget':
             s = B.Set(base(conf(), Udisks(), True), t['set'])
             try:
-                if s.mark.get('owner') != owner(): raise Stop('unsafe', 'another computer made it')
+                if not knows(s): raise Stop('unsafe', 'another computer made it')
                 s.lock(); job.tell(phase='tidy'); s.remove(t['name'], job.stop); job.end(done=True)
             finally: s.shut()
     except (Stop, OSError) as e:
@@ -328,14 +351,14 @@ def sizes():
         elif len(path) > 1: tops[B.text(path[0])] = tops.get(B.text(path[0]), 0) + n
     return {'whole': whole, 'parts': got, 'own': own, 'tops': sorted(([k, v] for k, v in tops.items() if not k.startswith('.') or v > 1 << 30), key=lambda x: -x[1])[:12]}
 def backups():
-    b = base(conf(), Udisks(), True); r = []; me = owner()
+    b = base(conf(), Udisks(), True); r = []
     try: names = sorted(os.listdir(os.path.join(b, B.FOLDER)))
     except OSError: names = []
     for n in names:
         try: s = B.Set(b, n)
         except (Stop, OSError): continue
-        try: r.append({'set': n, 'mine': s.mark.get('owner') == me, 'computer': s.mark.get('computer', n), 'user': s.mark.get('user', ''), 'halves': len(s.parts()),
-                       'backups': [{**{k: m.get(k, 0) for k in ('name', 'when', 'files', 'bytes', 'fresh_bytes', 'unread', 'changed', 'checked')}, 'bad': len(m.get('bad') or [])} for m in reversed(s.all())]})
+        try: r.append({'set': n, 'mine': knows(s), 'computer': s.mark.get('computer', n), 'user': s.mark.get('user', ''), 'halves': len(s.parts()),
+                       'backups': [{**{k: m.get(k, 0) for k in ('name', 'when', 'files', 'bytes', 'fresh_bytes', 'unread', 'changed', 'checked')}, 'bad': m.get('bad') or 0} for m in reversed(s.all())]})
         except OSError: pass
         finally: s.shut()
     return {'sets': sorted(r, key=lambda s: not s['mine'])}

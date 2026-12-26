@@ -3,6 +3,7 @@
 On the disk:   Avela-Backup/COMPUTER-USER/                 one set, with our marker
                    2026-12-25 17.45/files/...              a complete backup, plain files
                    2026-12-25 17.45/avela-list.jsonl       every file with size, time, rights and check sum
+                   2026-12-25 17.45/avela-damaged.jsonl    what a full check found broken in it, if anything
                    2026-12-25 17.45/avela-backup.json      its marker: complete, how much, the check sum of the list
                    unfinished-1a2b3c4d/                    one that was interrupted; it never has a date
 A backup gets its date as the very last step, after everything was written out and looked at again.
@@ -11,10 +12,11 @@ Everything is reached step by step through open folders and never through a link
 """
 import base64, ctypes, errno, fcntl, hashlib, json, os, re, stat, time, unicodedata, uuid
 
-FOLDER, MARK, LIST, FILES = 'Avela-Backup', 'avela-backup.json', 'avela-list.jsonl', 'files'
+FOLDER, MARK, LIST, FILES, HURT = 'Avela-Backup', 'avela-backup.json', 'avela-list.jsonl', 'files', 'avela-damaged.jsonl'
 DATED = re.compile(r'\d{4}-\d\d-\d\d \d\d\.\d\d(?: \(\d+\))?'); PART = re.compile(r'unfinished-[0-9a-f]{8}'); GOING = re.compile(r'deleting-[0-9a-f]{8}'); PROBE = re.compile(r'probe-[0-9a-f]{8}')
 DIR = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 BLOCK = 1 << 20
+MOST = 1 << 20      # a marker is never larger, or it would not be read any more
 libc = ctypes.CDLL(None, use_errno=True)
 
 class Stop(Exception):
@@ -48,9 +50,27 @@ def read_mark(at):
     except OSError: return {}
     with os.fdopen(fd, 'rb') as f:
         if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): return {}
-        try: d = json.loads(f.read(1 << 20))
+        try: d = json.loads(f.read(MOST))
         except ValueError: return {}
     return d if isinstance(d, dict) and isinstance(d.get('avela'), str) else {}
+
+def write_mark(at, d):
+    """writes the marker; what does not fit is left out of the examples of missing files, their number stays"""
+    d = dict(d)
+    while len(t := json.dumps(d)) > MOST // 4 and d.get('missed'): d['missed'] = d['missed'][:len(d['missed']) // 2]
+    if len(t) >= MOST: raise Stop('trouble', 'the marker is too large')
+    write_small(at, MARK, t)
+def write_hurt(at, d, bad):
+    """the damaged files have a file of their own, because there may be very many; the marker has only their number"""
+    if bad or d.get('bad'): write_small(at, HURT, ''.join(json.dumps(p) + '\n' for p in bad))
+    d['bad'] = len(bad)
+def read_hurt(at):
+    try: fd = os.open(HURT, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=at)
+    except OSError: return set()
+    with os.fdopen(fd, encoding='utf-8') as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode): return set()
+        try: return {json.loads(l) for l in f}
+        except ValueError: return set()
 
 class Tree:
     """files below one open folder, by path; the last folder stays open, because the next file mostly lies there too"""
@@ -122,8 +142,9 @@ class Set:
             s.fd = fd; s.dev = os.fstat(fd).st_dev; s.mark = read_mark(fd)
             if not s.mark and new is not None:
                 if os.listdir(fd): raise Stop('strange', 'there are other files in ' + name)
-                s.mark = {'avela': 'set', 'v': 1, 'id': uuid.uuid4().hex, **new, 'made': int(time.time())}; write_small(fd, MARK, json.dumps(s.mark))
+                s.mark = {'avela': 'set', 'v': 1, 'id': uuid.uuid4().hex, **new, 'made': int(time.time())}; write_mark(fd, s.mark)
             if s.mark.get('avela') != 'set' or not re.fullmatch(r'[0-9a-f]{32}', str(s.mark.get('id'))): raise Stop('strange', 'no marker in ' + name)
+            if new is not None and s.mark.get('owner') != new.get('owner'): raise Stop('strange', name + ' belongs to another computer')
         except BaseException:
             os.close(top); raise
     def lock(s):
@@ -167,24 +188,36 @@ class Set:
             if DATED.fullmatch(name):
                 whole = s.all()
                 if m.get('state') == 'complete' and (not whole or whole[-1]['name'] == name): raise Stop('unsafe', 'the newest backup stays')
-            known = {MARK, MARK + '.new', LIST, FILES}
+            known = {MARK, MARK + '.new', LIST, FILES, HURT, HURT + '.new'}
             if set(os.listdir(fd)) - known: raise Stop('unsafe', 'other files in ' + name)
             n = s.look(fd)
             if DATED.fullmatch(name):      # what somebody else put in there is not ours to delete
-                try: mine = 1 + sum(d['t'] != '!' and not d.get('v') for d in entries(fd, m if m.get('state') == 'complete' else None))
+                try: mine = s.known(fd, m)
                 except (OSError, Stop): raise Stop('unsafe', 'the list of ' + name)
-                if n - len(os.listdir(fd)) + 1 > mine: raise Stop('unsafe', 'other files in ' + name)
+                if n - len(os.listdir(fd)) != mine: raise Stop('unsafe', 'other files in ' + name)
             ino = os.fstat(fd).st_ino
             if not GOING.fullmatch(name):
                 gone = 'deleting-' + uuid.uuid4().hex[:8]; os.rename(name, gone, src_dir_fd=s.fd, dst_dir_fd=s.fd); os.fsync(s.fd); name = gone
                 if os.stat(name, dir_fd=s.fd, follow_symlinks=False).st_ino != ino: raise Stop('unsafe', 'it was exchanged')
             if FILES in os.listdir(fd): wipe(fd, raw(FILES), s.dev, stop)
-            for n in (LIST, MARK + '.new'):
+            for n in (LIST, HURT, HURT + '.new', MARK + '.new'):
                 try: os.unlink(n, dir_fd=fd)
                 except FileNotFoundError: pass
             os.fsync(fd); os.unlink(MARK, dir_fd=fd)
         finally: os.close(fd)
         os.rmdir(name, dir_fd=s.fd); os.fsync(s.fd)
+    def known(s, fd, m):
+        """how many of the things in the list are there, as they were put there. Every path is in the list once: when there are as many things as this, all of them are ours"""
+        n = 0; t = Tree(os.open(FILES, DIR, dir_fd=fd))
+        try:
+            for d in entries(fd, m if m.get('state') == 'complete' else None):
+                if d['t'] == '!' or d.get('v'): continue
+                p = stored(d)
+                try: o = os.stat(p[-1], dir_fd=t.dir(p[:-1]), follow_symlinks=False)
+                except (FileNotFoundError, NotADirectoryError): continue
+                n += stat.S_ISDIR(o.st_mode) if d['t'] == 'd' else stat.S_ISLNK(o.st_mode) if d['t'] == 'l' else stat.S_ISREG(o.st_mode) and o.st_size == d['s']
+        finally: t.shut(); os.close(t.top)
+        return n
     def look(s, fd):
         """nothing in there may be another disk; returns how many things there are"""
         n = 0; stack = [(os.dup(fd), None)]
@@ -250,17 +283,18 @@ def walk(home, out, skip_dev=()):
             if names is None:
                 try: names = sorted(map(raw, os.listdir(fd)), reverse=True)
                 except OSError as e:
+                    if not at: raise Stop('trouble', 'the personal folder')
                     yield at, None, None, None, 'unread'; names = []
                 stack[-1] = (fd, at, names)
             if not names: stack.pop(); os.close(fd); continue
             n = names.pop(); path = at + (n,); joined = b'/'.join(path)
-            if out(joined): continue
+            if out(joined): yield path, fd, n, None, 'out'; continue
             try: st = os.stat(n, dir_fd=fd, follow_symlinks=False)
             except FileNotFoundError: continue
             except OSError: yield path, fd, n, None, 'unread'; continue
             if not stat.S_ISDIR(st.st_mode):
                 yield path, fd, n, st, '' if stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode) else 'special'; continue
-            if (st.st_dev, st.st_ino) in skip_dev: continue
+            if (st.st_dev, st.st_ino) in skip_dev: yield path, fd, n, st, 'out'; continue
             if base + b'/' + joined in other: yield path, fd, n, st, 'disk'; continue
             if n == b'.snapshots' and st.st_ino == 256: yield path, fd, n, st, 'disk'; continue
             try: sub = os.open(n, DIR, dir_fd=fd)
@@ -357,9 +391,10 @@ def extras(fd):
     except OSError: pass
     return r
 
-def make(sett, home, rules, tell, stop, full=False, room=lambda need, free: None):
-    """one backup from the first look to its date. tell(**progress), stop() raises Stop('stopped')"""
-    sett.lock(); able = probe(sett.fd); out = leaves_out(rules); mark = sett.mark
+def make(sett, home, rules, tell, stop, full=False, ours=(), id=None):
+    """one backup from the first look to its date. tell(**progress), stop() raises Stop('stopped').
+    rules: what stays out; ours: files of our own that nobody misses; id: the number of the new one"""
+    sett.lock(); able = probe(sett.fd); out = leaves_out(rules); ours = leaves_out(ours); mark = sett.mark
     for n in os.listdir(sett.fd):      # what an earlier clearing left half done
         if GOING.fullmatch(n):
             try: sett.remove(n, stop)
@@ -396,25 +431,25 @@ def make(sett, home, rules, tell, stop, full=False, room=lambda need, free: None
     if max(0, need - had) + (64 << 20) > v.f_bavail * v.f_frsize: raise Stop('full', str(max(0, need - had) + (64 << 20)))
     tell(phase='copy', files=0, bytes=0, all_files=files, all_bytes=size)
     # a new unfinished one; the older ones are read along, newest first, then the last complete one
-    name = 'unfinished-' + uuid.uuid4().hex[:8]; now = int(time.time()); me = {'avela': 'backup', 'v': 1, 'set': mark['id'], 'id': uuid.uuid4().hex, 'made': now, 'state': 'unfinished'}
+    name = 'unfinished-' + uuid.uuid4().hex[:8]; now = int(time.time()); me = {'avela': 'backup', 'v': 1, 'set': mark['id'], 'id': id or uuid.uuid4().hex, 'made': now, 'state': 'unfinished'}
     sources = []; bfd = None
     try:
         for n in [*olds, *([last['name']] if last else [])]:
             fd, m = sett.open(n); l = Listed(fd, m); l.part = n in olds; sources.append(l)
-            l.bad = set(m.get('bad') or [])
+            l.bad = read_hurt(fd)
         try:
-            os.mkdir(name, 0o700, dir_fd=sett.fd); bfd = os.open(name, DIR, dir_fd=sett.fd); write_small(bfd, MARK, json.dumps(me)); os.mkdir(FILES, 0o700, dir_fd=bfd); ffd = os.open(FILES, DIR, dir_fd=bfd)
+            os.mkdir(name, 0o700, dir_fd=sett.fd); bfd = os.open(name, DIR, dir_fd=sett.fd); write_mark(bfd, me); os.mkdir(FILES, 0o700, dir_fd=bfd); ffd = os.open(FILES, DIR, dir_fd=bfd)
         except OSError as e: raise problem(e)
-        count = copy(home, out, mine, ffd, bfd, able, sources, tell, stop)
+        count = copy(home, out, ours, mine, ffd, bfd, able, sources, tell, stop)
         tell(phase='check', files=0, bytes=0); flush(bfd)
         bad = check(bfd, None, tell, stop, full, count); os.close(ffd)
-        if bad: me['bad'] = bad[:10000]; write_small(bfd, MARK, json.dumps(me)); raise Stop('verify', bad[0])      # the next one must not take these again
+        if bad: write_hurt(bfd, me, bad); write_mark(bfd, me); raise Stop('verify', bad[0])      # the next one must not take these again
         h = hashlib.sha256()
         with os.fdopen(os.open(LIST, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=bfd), 'rb') as f:
             for b in iter(lambda: f.read(BLOCK), b''): h.update(b)
         stop(); when = int(time.time())
         me.update(state='complete', when=when, no=(last['no'] if last else 0) + 1, list=h.hexdigest(), able=able, checked=when if full else 0, home=text(raw(home)), **count)
-        write_small(bfd, MARK, json.dumps(me)); flush(bfd)
+        write_mark(bfd, me); flush(bfd)
         stamp = time.strftime('%Y-%m-%d %H.%M', time.localtime(when)); date, i = stamp, 1; there = set(os.listdir(sett.fd))
         while date in there: i += 1; date = f'{stamp} ({i})'
         os.rename(name, date, src_dir_fd=sett.fd, dst_dir_fd=sett.fd); os.fsync(sett.fd)
@@ -440,8 +475,9 @@ def clear_probe(sett, name):
         os.rmdir(name, dir_fd=sett.fd)
     except OSError: pass
 
-def copy(home, out, mine, ffd, bfd, able, sources, tell, stop):
-    c = dict(files=0, bytes=0, dirs=0, links=0, fresh=0, fresh_bytes=0, unread=0, special=0, disks=0, changed=0, big=0); missed = []
+YOUNG = 90 * 10**9      # a program that writes through memory changes a file again without a new stamp until the system has written it out, about half a minute
+def copy(home, out, ours, mine, ffd, bfd, able, sources, tell, stop):
+    c = dict(files=0, bytes=0, dirs=0, links=0, fresh=0, fresh_bytes=0, unread=0, special=0, disks=0, changed=0, big=0, out=0); missed = []
     dst = Tree(ffd); hard = {}; easy = able['names'] and able['case']; at_names = {(): set()}; at_dirs = {(): ()}; wait = [0, time.monotonic()]
     log = os.fdopen(os.open(LIST, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600, dir_fd=bfd), 'w', encoding='utf-8')
     def note(d): log.write(json.dumps(d, separators=(',', ':')) + '\n')
@@ -450,6 +486,9 @@ def copy(home, out, mine, ffd, bfd, able, sources, tell, stop):
         if not force and wait[0] < 512 << 20 and time.monotonic() - wait[1] < 20: return
         log.flush(); flush(bfd); log.write('{"ok":1}\n'); log.flush(); os.fsync(log.fileno()); wait[:] = [0, time.monotonic()]
     def miss(path, word):
+        if word == 'out':      # by the rules: in the list, so that it is known when files are brought back
+            if not ours(b'/'.join(path)): note({'p': text(b'/'.join(path)), 't': '!', 'e': word}); c['out'] += 1
+            return
         c[{'special': 'special', 'disk': 'disks', 'big': 'big'}.get(word, 'unread')] += 1; note({'p': text(b'/'.join(path)), 't': '!', 'e': word})
         if word != 'special' and len(missed) < 100: missed.append([text(b'/'.join(path)), word])
     try:
@@ -488,6 +527,7 @@ def copy(home, out, mine, ffd, bfd, able, sources, tell, stop):
                 if x.args[0] != 'away': miss(path, x.args[0])
                 continue
             if st.st_nlink > 1 and not twin: hard[(st.st_dev, st.st_ino)] = e
+            if max(e['n'], e['c']) > time.time_ns() - YOUNG: e['y'] = 1
             c['files'] += 1; c['bytes'] += e['s']; note(e); tell(files=c['files'], bytes=c['bytes'], fresh=c['fresh_bytes']); rest()
         rest(True)
     except OSError as x: raise problem(x)
@@ -525,7 +565,7 @@ def reuse(path, fd, n, st, e, sources, to, sn, able, stop):
             try:
                 if digest(p[-1], at, stop, True)[1] != d['h']: continue
             except Odd: continue
-        if d.get('c') != st.st_ctime_ns:      # moved, restored or touched: only the content tells
+        if d.get('c') != st.st_ctime_ns or d.get('y'):      # moved, restored, touched or still warm when it was copied: only the content tells
             size, h, still, x = digest(n, fd, stop)
             if not still or h != d['h']: continue
             d = {**d, 'x': x}
@@ -583,8 +623,14 @@ def check(bfd, mark, tell, stop, full, count=None):
     return bad
 
 def thin(whole, now):
-    """which ones go: all of the last week stay, then one a week for two months, then one a month. The last three always stay."""
+    """which ones go: all of the last week stay, then one a week for two months, then one a month. The last three always stay.
+    A date far after the one before is not believed until another backup, most of a day later, agrees"""
     if len(whole) < 4 or whole[-1]['when'] > now + 86400 or any(a['when'] > b['when'] for a, b in zip(whole, whole[1:])): return []      # a clock that was wrong decides nothing
+    t = [m['when'] for m in whole]; gaps = [b - a for a, b in zip(t, t[1:])]
+    for i in range(len(gaps) - 1, -1, -1):
+        if t[-1] - t[i + 1] >= 20 * 3600: break
+        usual = sorted(gaps[max(0, i - 10):i]) or [0]
+        if gaps[i] > max(8 * 86400, 3 * usual[len(usual) // 2]): return []
     stay = {m['name'] for m in whole[-3:]}; slot = {}
     for m in whole:
         age = now - m['when']; t = time.localtime(m['when'])
@@ -614,12 +660,16 @@ def free_name(at, name, words):
 
 def restore(bfd, mark, home, wanted, replace, words, tell, stop):
     """brings the wanted paths back into home. Beside what is there now, or in its place; then the present one gets another name and stays.
-    Each one is built under a temporary name and checked before it takes its place. Returns {'done': [[path, new place]], 'bad': [[path, why]]}"""
+    Each one is built under a temporary name and checked before it takes its place. What the backup does not hold is named, and what lacks something only goes beside.
+    Returns {'done': [[path, new place, name of the present one]], 'bad': [[path, why]], 'left': [[path, why]], 'left_count': n}"""
     wanted = sorted({tuple(parts(p)) for p in wanted}); wanted = [w for i, w in enumerate(wanted) if not any(w[:len(o)] == o for o in wanted[:i])]
-    total = [0, 0]; have = {}
+    total = [0, 0]; have = {}; left = []; lacks = {}
     for d in entries(bfd, mark):
         p = tuple(parts(d['p'])); w = next((w for w in wanted if p[:len(w)] == w), None)
-        if w and d['t'] != '!':
+        if w and d['t'] == '!':
+            lacks[w] = lacks.get(w, 0) + 1
+            if len(left) < 100: left.append([d['p'], d.get('e', '')])
+        elif w:
             have.setdefault(w, []).append(p == w)
             if d['t'] == 'f': total[0] += 1; total[1] += d['s']
     done, bad = [], [[text(b'/'.join(w)), 'missing'] for w in wanted if True not in have.get(w, [])]
@@ -684,7 +734,7 @@ def restore(bfd, mark, home, wanted, replace, words, tell, stop):
             if w in wrong: continue
             path = text(b'/'.join(w)); hurt = any(l[:len(w)] == w for l in lost)
             try:
-                if replace and not hurt:      # something is missing in it: then it only goes beside
+                if replace and not hurt and w not in lacks:      # something is missing in it: then it only goes beside
                     kept = None
                     try: os.stat(w[-1], dir_fd=fd, follow_symlinks=False); kept = free_name(fd, w[-1], words[1]); noreplace(fd, w[-1], kept)
                     except FileNotFoundError: pass
@@ -696,7 +746,7 @@ def restore(bfd, mark, home, wanted, replace, words, tell, stop):
                 else:
                     n = free_name(fd, w[-1], words[0]); noreplace(fd, tmp, n); done.append([path, text(b'/'.join(w[:-1] + (n,))), ''])
             except OSError: bad.append([path, 'place'])
-        flush(top); return {'done': done, 'bad': bad}
+        flush(top); return {'done': done, 'bad': bad, 'left': left, 'left_count': sum(lacks.values())}
     finally:
         for x, tmp in jobs.values():      # broken off: what was begun goes again
             try:
