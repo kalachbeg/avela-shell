@@ -14,7 +14,7 @@ Singleton {
     property var all: []
     function add(h) { all.push(h); if (bridge.running) send(h) }
     function remove(h) { all = all.filter(x => x !== h) }
-    function send(h) { bridge.write(JSON.stringify({ component: h.owner, action: h.name, keys: h.keys, title: h.text, group: h.owner === "avela" ? "Avela" : h.owner }) + "\n") }
+    function send(h) { bridge.write(JSON.stringify({ component: h.owner, action: h.name, keys: h.keys, title: h.text, group: h.owner === "avela" ? "Avela" : h.owner, from: h.from || undefined }) + "\n") }
     Process {
         id: bridge; running: root.on; stdinEnabled: true
         command: ["python3", "-I", Prefs.folder + "/session/bridge.py"]
