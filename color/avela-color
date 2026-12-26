@@ -11,6 +11,7 @@ avela-color reset          every part follows the main colour again
 avela-color style NAME     how the icons are drawn: matte, gloss or drawn
 avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
 avela-color look JSON      all of these at once, as session/look.py gives them
+avela-color again JOB...   paints these once more: terminal, scheme (title bars), folders, ...
 avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
@@ -46,7 +47,14 @@ def put(path,data,mode='w'):
     if os.path.exists(path): os.chmod(tmp,os.stat(path).st_mode&0o777)
     os.replace(tmp,path)
 def tpl(n):
-    u=H('~/.config/avela/'+n); return read(u if os.path.exists(u) else f'{D}/templates/{n}')      # your own version wins
+    u=H('~/.config/avela/'+n); return glassy(n,read(u if os.path.exists(u) else f'{D}/templates/{n}'))      # your own version wins
+def glassy(n,t):
+    """terminal and title bars let as much through as the windows; session/glass.sh notes how much"""
+    m=re.match(r'(\w+) (\d+)$',read(ST+'/glass.look').strip())
+    if not m or n not in ('konsole.colorscheme','AvelaMat.colors'): return t
+    a=1-.94*int(m[2])/100
+    if n[0]=='A': return re.sub(r'(?m)^(\w*[Bb]ackground\w*=\d+,\d+,\d+),185$',lambda m:m[1]+f',{a*255:.0f}'*(a<1),t)
+    return re.sub('(?m)^Blur=.*$','Blur='+('true' if a<1 else 'false'),re.sub('(?m)^Opacity=.*$',f'Opacity={a:.2f}',t))
 def in_avela():
     """is this login drawn by Avela's own shell? (session/shell.sh notes it with the first process of the login)"""
     if os.environ.get('AVELA_WINDOW'): return True
@@ -416,7 +424,7 @@ def surface():
     except ValueError: d={}
     if not isinstance(d,dict): d={}
     num=lambda k: str(round(min(1,max(0,d[k])),3)) if type(d.get(k)) in (int,float) else ''
-    return ('avelaSurface',d['surface'] if d.get('surface') in ('glass','noisy','plain') else ''),('avelaClear',num('clear')),('avelaGrain',num('grain'))
+    return ('avelaSurface',d['surface'] if d.get('surface') in ('glass','clear','noisy','plain') else ''),('avelaClear',num('clear')),('avelaGrain',num('grain'))
 def locker(f):
     """tells KDE's lock screen, when it wears Avela's face, which picture, sign and name to show; see lockscreen/"""
     data=[H('~/.local/share')]+(os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
@@ -465,6 +473,9 @@ def main():
     a=[x for x in sys.argv[1:] if x!='--force']; force='--force' in sys.argv; os.makedirs(ST,exist_ok=True)
     if a and a[0].startswith('#'): a=['custom',a[0]]
     if a==['wallpaper']: print(picture()); return
+    if a[:1]==['again']:      # what these jobs read has changed, though no choice of a colour
+        with Lock('apply.lock'): put(ST+'/applied',json.dumps({k:v for k,v in finished().items() if k not in a}))
+        a=[]
     if a[:1]==['login']: login(a[1] if len(a)>1 else ''); return
     if a and a[0] not in ('status','auto','palette','custom','part','set','reset','style','mark','look'): sys.exit(__doc__)
     if a[:1]==['status']:

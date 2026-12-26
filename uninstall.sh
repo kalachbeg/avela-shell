@@ -12,6 +12,7 @@ if [ -x "$app/bin/avela" ]; then "$app/bin/avela" weather off; fi
 systemctl --user disable --now avela-color.path avela-weather.service avela-sound@eq.service avela-sound@mic.service 2>/dev/null
 
 [ ! -e "$state/motion.tsv" ] || session/motion.sh off
+[ ! -e "$state/glass.tsv" ] || session/glass.sh off
 scheme=$(saved_value kdeglobals ColorScheme); icons=$(saved_value kdeglobals Theme); theme=$(saved_value plasmarc name)
 plasma-apply-colorscheme "${scheme:-BreezeLight}" >/dev/null; plasma-apply-desktoptheme "${theme:-default}" >/dev/null; set_icons "${icons:-breeze}"
 [ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" = Avela-cursors ] && { cursor=$(saved_value kcminputrc cursorTheme); plasma-apply-cursortheme "${cursor:-breeze_cursors}" >/dev/null; }

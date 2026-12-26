@@ -33,5 +33,6 @@ ShellRoot {
     TrayMenu {}
     DeskPopup {}
     BackupWatch {}
+    SystemGlass {}
     Moods {}
 }
