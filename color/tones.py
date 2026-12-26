@@ -28,6 +28,20 @@ def nearer(x,h,C,keep,most=180):
     if C0<.045: return tone(L0,min(.03,C*.3)*(1 if L0>.3 else .8),h)
     d=off(h0,h); return tone(L0,C0*max(.25,min(1.1,C/.085)),h0-math.copysign(min(most,abs(d)*(1-keep)),d))
 
+def slots(main,names):
+    """colours 1 to 6 of a terminal: red and yellow keep their meaning, the others are neighbours of the main colour, far enough apart to tell them from each other; 4, the names of folders, looks like the folders"""
+    _,C,h=lch(main); hf=lch(names)[2]; c=max(.055,min(.125,C)); k=max(.72,min(1.12,c/.09)); warm=35<h<95
+    red,gold=(22,95) if warm else (turn(25,h,5),turn(86,h,6)); others=[]      # copper needs its place between the two
+    def free(want,to,far=34):      # the nearest hue with room around it, looking first on the side of "to"
+        d=1 if off(to,want)>=0 else -1; room=lambda x: abs(off(x,red))>=far and abs(off(x,gold))>=24 and all(abs(off(x,o))>=33 for o in others)
+        x=next(x for i in range(181) for x in (want+d*i,want-d*i) if room(x))%360; others.append(x); return x
+    if warm: blue=free(hf,58); green=free(h,145,62)      # what is new never looks like an error
+    else: green=free(h,145,62); blue=free(hf,250)
+    past=lambda x: off(x,h)*off(red,h)>0 and abs(off(x,h))>abs(off(red,h))      # rather not on the other side of red
+    for _ in range(2): others.append(min((x for x in range(360) if all(abs(off(x,o))>=33 for o in others) and abs(off(x,red))>=34 and abs(off(x,gold))>=24),key=lambda x:abs(off(x,h))+20*past(x)))
+    rest=sorted(others[2:],key=lambda x:abs(off(x,195))-abs(off(x,325)))
+    return {'1':(.72,.125*k,red),'2':(.8,c,green),'3':(.85,.1*k,gold),'4':(.74,c,blue),'5':(.76,c*.95,rest[1]),'6':(.86,c*.75,rest[0])}
+
 # ---- what is in a picture
 def middle(some):
     """hue and strength of many points together"""

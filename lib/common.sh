@@ -25,6 +25,18 @@ restore_keys() {
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null; }
 set_icons() { kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; for g in 0 1 2 3 4 5; do dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:$g 2>/dev/null || true; done; }      # what plasma-changeicons does; its place is not the same everywhere
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
+# the colours of GTK programs and of the text editors
+forget_colours() {
+  local v g f
+  for v in 3 4; do
+    g=$HOME/.config/gtk-$v.0; rm -f "$g/avela.css"
+    if [ -f "$g/gtk.css" ]; then sed -i --follow-symlinks '/^@import url("avela.css");$/d' "$g/gtk.css"; [ -s "$g/gtk.css" ] || rm -f "$g/gtk.css"; fi
+  done
+  for f in kwriterc katerc; do
+    if [ "$(kreadconfig6 --file $f --group "KTextEditor Renderer" --key "Color Theme")" = Avela ]; then for g in "Color Theme" "Auto Color Theme Selection"; do kwriteconfig6 --file $f --group "KTextEditor Renderer" --key "$g" --delete; done; fi
+  done
+  rm -f "$data/org.kde.syntax-highlighting/themes/avela.theme"; rmdir -p --ignore-fail-on-non-empty "$data/org.kde.syntax-highlighting/themes" 2>/dev/null || true
+}
 # takes away what session/prepare and the colour engine gave this user, when Avela on Plasma is not installed
 drop_look() {
   local f kde=$HOME/.config/kdeglobals
@@ -43,7 +55,7 @@ P
   rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors" "${HOME:?}/.local/state/avela"
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg assets/wallpapers/*.png; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
-  forget_files
+  forget_files; forget_colours
 }
 # the entries that open our own kinds of files, and what the two lists of them are made into
 forget_files() {
