@@ -44,7 +44,7 @@ SetPage {
     Rectangle {
         Layout.fillWidth: true; implicitHeight: 128; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .22) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .26) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
-        SystemMascot { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 92; height: 92; mood: pg.open.length || pg.wrong ? "busy" : "calm"; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: T.tr("The mascot of Avela") }
+        SystemMascot { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 92; height: 92; mood: pg.open.length || pg.wrong ? "busy" : "calm"; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: title }
         Column {
             anchors { left: face.right; leftMargin: 20; right: every.left; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 3
             Text { width: parent.width; color: Theme.ink; font.pixelSize: 20; font.weight: Font.DemiBold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; Accessible.role: Accessible.AlertMessage; Accessible.name: text

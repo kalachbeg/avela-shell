@@ -1002,6 +1002,8 @@ const table = {
     "Something does not work?": ["Er der noget, der ikke virker?", "Çalışmayan bir şey mi var?"],
     "Source code": ["Kildekode", "Kaynak kodu"],
     "Write what happened, an idea is welcome too": ["Skriv, hvad der skete, en idé er også velkommen", "Ne olduğunu yaz, fikir de yazabilirsin"],
+    "In the system panel, the calendar and the settings": ["I systempanelet, kalenderen og indstillingerne", "Sistem panelinde, takvimde ve ayarlarda"],
+    "Your picture in her place": ["Dit billede på hendes plads", "Karakterin yerinde senin fotoğrafın"],
     "Made by users and built on your computer": ["Lavet af brugere og bygget på din computer", "Kullanıcılar yapar, bilgisayarında derlenir"],
     "Making a way back": ["Laver en vej tilbage", "Geri dönüş yolu hazırlanıyor"],
     "Check now": ["Tjek nu", "Şimdi denetle"],

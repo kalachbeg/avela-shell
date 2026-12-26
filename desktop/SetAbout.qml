@@ -29,7 +29,7 @@ SetPage {
     Rectangle {
         Layout.fillWidth: true; implicitHeight: 148; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .22) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .26) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
-        SystemMascot { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 112; height: 112; mood: pg.mood; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: T.tr("The mascot of Avela") }
+        SystemMascot { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 112; height: 112; mood: pg.mood; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: title }
         Column {
             anchors { left: face.right; leftMargin: 20; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } spacing: 2
             Text { width: parent.width; text: SetWho.host; color: Theme.dim; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }

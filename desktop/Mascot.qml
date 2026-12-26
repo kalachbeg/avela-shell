@@ -15,6 +15,7 @@ Singleton {
     property int eyes: 0
     readonly property bool watched: eyes > 0
     property alias lively: store.lively      // reacts to more than work and heat
+    property alias photo: store.photo        // your own picture in her place, if there is one
     property alias dock: store.dock          // the small avocado on the dock
     function set(key, value) { store[key] = value; file.writeAdapter() }
 
@@ -53,6 +54,6 @@ Singleton {
     readonly property bool reduced: Theme.pace === 0
     FileView {
         id: file; path: Quickshell.env("HOME") + "/.config/avela/mascot.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
-        JsonAdapter { id: store; property bool lively: true; property bool dock: false }
+        JsonAdapter { id: store; property bool lively: true; property bool photo: true; property bool dock: false }
     }
 }
