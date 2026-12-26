@@ -10,6 +10,7 @@
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Terminal font | OFL-1.1 |
 | [Conflux icon theme](https://github.com/MoshiurRahmanAdib/Conflux-Icon-Theme) | Not included. If you have it, Avela uses it for icons it lacks | see project |
 | [Simple Icons](https://github.com/simple-icons/simple-icons) 16.41.0 | Shapes of the signs of other Linux systems in `color/templates/marks`; Avela colours them, and draws small ones a little stronger | CC0-1.0 |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Big Shoulders](https://github.com/xotypeco/big_shoulders), [Unbounded](https://github.com/googlefonts/unbounded), [Doto](https://github.com/oliverlalan/Doto), [Caveat](https://github.com/googlefonts/caveat) | Lettering of the widgets, in `assets/fonts` | OFL-1.1 |
 | [Adwaita Sans](https://gitlab.gnome.org/GNOME/adwaita-fonts), based on [Inter](https://github.com/rsms/inter) | Lettering in the banner, as outlines | OFL-1.1 |
 | ["dark cottage" palette](https://www.color-hex.com/color-palette/37836) by leoreo | Starting point for the default colours | |
 

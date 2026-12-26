@@ -115,7 +115,7 @@ if [ ! -e "$state/installed" ] || [ -n "$keep" ]; then      # an update keeps wh
   if ! kept panels && [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" != avela ]; then set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; fi
 fi
 
-folder_pictures "$PWD"
+folder_pictures "$app"
 if ! kept terminal && command -v btop >/dev/null && [ ! -e "$HOME/.config/btop/btop.conf" ]; then
   mkdir -p "$HOME/.config/btop/themes"; printf 'color_theme = "%s"\ntheme_background = False\n' "$HOME/.config/btop/themes/avela.theme" > "$HOME/.config/btop/btop.conf"
 fi

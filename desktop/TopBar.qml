@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.SystemTray
+import Quickshell.Services.UPower
 import "I18n.js" as T
 
 PanelWindow {
@@ -43,7 +44,12 @@ PanelWindow {
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Edge {
         id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: 36; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim { room: 8; shade: m.shade * (1 - bar.fill); rind: m.rind * (1 - bar.fill); rim: m.rim * (1 - bar.fill); edge: Qt.alpha(m.edge, m.edge.a * (1 - bar.fill)) } readonly property var m: Theme.material; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
+        Loader {
+            active: Pets.bar.length > 0 && !Game.on && bar.screen === Quickshell.screens[0]; anchors.fill: parent
+            sourceComponent: PetYard { names: Pets.bar; k: 1; awake: !bar.away && !Ui.locked && Theme.pace > 0 && PowerProfiles.profile !== PowerProfile.PowerSaver; gaps: [[near.x + near.width + 14, middle.x - 10], [sky.x + sky.width + 14, far.x - 14]] }
+        }
         Row {
+            id: near
             anchors { left: parent.left; leftMargin: 15 - bar.side; top: parent.top; bottom: parent.bottom }
             MouseArea {
                 id: sign; width: 30; height: parent.height
@@ -91,9 +97,10 @@ PanelWindow {
             anchors.centerIn: parent; color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold
             text: Qt.locale().toString(clock.date, "ddd d. MMM  · ") + Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat))
         }
-        ForecastSign { anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen, middle) }
+        ForecastSign { id: sky; anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen, middle) }
 
         Row {
+            id: far
             anchors { right: parent.right; rightMargin: 14 - bar.side; verticalCenter: parent.verticalCenter }
             spacing: 16
             FocusRing { id: focusing; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen, focusing) }

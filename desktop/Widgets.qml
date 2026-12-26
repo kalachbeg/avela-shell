@@ -20,6 +20,8 @@ Singleton {
         { id: "focus", name: T.tr("Focus"), icon: Prefs.folder + "/assets/focus.svg", first: "s", sizes: { s: [2, 2], m: [3, 1] }, looks: [["dial", T.tr("Avocado")]] },
         { id: "photo", name: T.tr("Picture"), icon: "applications-graphics", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [4, 3] }, looks: [["plain", T.tr("Whole")], ["print", T.tr("Print"), { s: [2, 2], m: [3, 3], l: [4, 4] }], ["round", T.tr("Round"), { s: [2, 2], m: [3, 3], l: [4, 4] }]] }
     ]
+    readonly property var tones: [["accent", T.tr("Accent")], ["ink", T.tr("Quiet")], ["warm", T.tr("Warm")], ["cool", T.tr("Cool")], ["rose", T.tr("Rose")]]      // the colour of what stands out
+    readonly property var grounds: [["none", T.tr("None")], ["glass", T.tr("Glass")], ["solid", T.tr("Solid")], ["tint", T.tr("Coloured")]]
     readonly property var names: ({ s: T.tr("Small"), m: T.tr("Medium"), l: T.tr("Large") })
     function kind(id) { return kinds.find(k => k.id === id) ?? null }
     function look(e) { const k = kind(e.kind); return k.looks.find(l => l[0] === e.look) ?? k.looks[0] }
@@ -56,6 +58,9 @@ Singleton {
         const r = { id: text(e.id, 20), kind: k.id, look: (k.looks.find(l => l[0] === e.look) ?? k.looks[0])[0], size: e.size, screen: text(e.screen, 60), x: side(e.x), y: side(e.y) }
         const s = sizes(r); if (!s.includes(r.size)) r.size = s.includes(k.first) ? k.first : s[0]
         if (typeof e.plate === "boolean") r.plate = e.plate
+        if (Faces.find(e.face)) r.face = e.face      // its lettering, colour and ground, when they are not those of the design
+        if (tones.some(t => t[0] === e.tone)) r.tone = e.tone
+        if (grounds.some(g => g[0] === e.ground)) { r.ground = e.ground; r.plate = e.ground !== "none" }
         if (e.seconds === true) r.seconds = true
         if (text(e.file, 4000)) r.file = text(e.file, 4000)
         if (text(e.text, 1)) r.text = text(e.text, 20000)

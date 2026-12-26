@@ -5,6 +5,7 @@ The newest is on top. Numbers follow one simple rule: the middle one goes up whe
 ## Coming next
 
 - Folders show what is in them the way real ones do: up to three pictures or films stand inside, behind the front of the folder, instead of lying on top of it.
+- Little animals live on the dock and in the top bar: cats, a dog, a fox, a rabbit, a duck with her young, a penguin and a hedgehog. Each has something to play with, from a ball of wool to an apple. They sit down, sleep more at night, and like to be stroked. Off until you let one out, in the settings under Desktop.
 
 ## 0.1, 26 December 2026
 
