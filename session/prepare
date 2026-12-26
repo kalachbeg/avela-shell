@@ -14,6 +14,7 @@ if [ ! -e "$state/new-files" ]; then for f in gtk-3.0/noctalia.css gtk-4.0/nocta
 mkdir -p "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
 cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
 if [ -d "$HOME/.config/avela/hicolor" ]; then cp "$HOME"/.config/avela/hicolor/*.svg "$data/icons/hicolor/scalable/apps/" 2>/dev/null; fi
+[ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "drawn"}' > "$HOME/.config/avela-color.json"      # a new user starts with the hand-drawn icons
 for f in "$src"/assets/wallpapers/*.{png,jpg}; do [ -e "$data/wallpapers/${f##*/}" ] || cp "$f" "$data/wallpapers/"; done
 # the colour engine writes these later, so what is there stays
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp "$src/color/templates/AvelaMat.colors" "$data/color-schemes/"

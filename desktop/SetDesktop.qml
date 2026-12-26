@@ -73,5 +73,5 @@ SetPage {
     SetFocus {}
     SetGame {}
     SetMascot {}
-    SetCard { SetLine { icon: "avela-start"; text: T.tr("Welcome"); sub: T.tr("Colour, icons and wallpaper in a few steps"); SetPill { text: T.tr("Show it"); onHit: Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "toggle", "welcome"]) } } }
+    SetCard { SetLine { icon: "avela-start"; text: T.tr("Welcome"); sub: T.tr("The first steps once more: look, keyboard, desktop and programs"); SetPill { text: T.tr("Show it"); onHit: Quickshell.execDetached(["quickshell", "ipc", "-p", Prefs.folder + "/desktop/shell.qml", "call", "ui", "toggle", "welcome"]) } } }
 }
