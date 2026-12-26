@@ -313,7 +313,7 @@ def shine(one,two,light):
     if LIGHT: one,two=(seen(mix([40,30,60],v,.38)) for v in (one,two)); return (one,two),(one,two)
     return (one,two),(mix([255]*3,one,light),mix([255]*3,two,light))
 def thin(one,two): return (.2,.1) if one==two else (.46,.34)      # how much of its colour the inside keeps
-def stepped(svg,one,two,light,N=20,colour=''):
+def stepped(svg,one,two,light,N=20,colour='',solid=False):
     """a sign of one colour in small steps, like the big one in the terminal: a bright edge, and inside it you look through; or all of it in the one colour"""
     full=steps(svg,N); has=lambda x,y:(x,y) in full
     if not full: return ''
@@ -327,44 +327,47 @@ def stepped(svg,one,two,light,N=20,colour=''):
             out+=f'M{x} {y}h{w}v1h-{w}z'
         return out
     if colour: return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><path d="{way(sorted(full,key=lambda c:(c[1],c[0])))}" fill="{colour}"/></svg>'
+    if solid: kinds={'edge':sorted(full,key=lambda c:(c[1],c[0]))}      # one even piece in your colours
     edge,lit=shine(one,two,light); at=(1,1,N-1,N-1)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',at,one,two,*thin(one,two))+fade('edge',at,*edge)+fade('lit',at,*lit)+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
 def fade(n,at,a,b,o=1,q=1):
     c=lambda v:hx([x/255 for x in v]); x,y,x2,y2=at
     return f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="{x:g}" y1="{y:g}" x2="{x2:g}" y2="{y2:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
-def fitted(svg,how,bold,one,two,light,N,colour=''):
+def fitted(svg,how,bold,one,two,light,N,colour='',solid=False):
     """a sign with curves: its outer edges lie on whole pixels when it is N of them wide"""
-    x,y,w,h=map(float,re.search(r'viewBox="([^"]+)"',svg)[1].split()); d=re.search(r' d="([^"]+)"',svg)[1]; line=bold if colour or how=='lit' else 1
+    x,y,w,h=map(float,re.search(r'viewBox="([^"]+)"',svg)[1].split()); d=re.search(r' d="([^"]+)"',svg)[1]; line=bold if colour or solid or how=='lit' else 1
     W,Hh=(min(N,round((v*N/max(w,h)-N%2)/2)*2+N%2) for v in (w,h)); sx,sy=(W-line)/w,(Hh-line)/h
     way=lambda d,fill,edge='':f'<path d="{d}" fill="{fill}"'+(f' stroke="{edge}" stroke-width="{2*line/(sx+sy):.3f}" stroke-linejoin="round"' if edge and line else '')+'/>'
     if colour: defs,body='',way(d,colour,colour)
     else:
         edge,lit=shine(one,two,light); at=(x,y,x+w,y+h); defs='<defs>'+fade('pane',at,one,two,*thin(one,two))+fade('edge',at,lit[0],edge[1])+'</defs>'; first,_,rest=d.partition('z')
-        body=way(d,'url(#avela-edge)','url(#avela-edge)') if how=='lit' else way(first+'z','url(#avela-pane)','url(#avela-edge)')+way(rest,'url(#avela-edge)') if how=='badge' else way(d,'url(#avela-pane)','url(#avela-edge)')
+        body=way(d,'url(#avela-edge)','url(#avela-edge)') if solid or how=='lit' else way(first+'z','url(#avela-pane)','url(#avela-edge)')+way(rest,'url(#avela-edge)') if how=='badge' else way(d,'url(#avela-pane)','url(#avela-edge)')
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}">{defs}<g transform="translate({(N-W+line)/2-x*sx:.4f} {(N-Hh+line)/2-y*sy:.4f}) scale({sx:.5f} {sy:.5f})">{body}</g></svg>'
 def glassed(acc,coat):
     """the two colours a sign of glass or ice goes over between"""
     if coat=='clear': return [255]*3,[255]*3      # no colour at all, like the glass icons
     h,l,s=colorsys.rgb_to_hls(*rgb(acc)); near=.17 if .4<h<.95 else .06; two=colorsys.hls_to_rgb((h+max(-near,min(near,.58-h)))%1,max(.55,l),min(1,s*1.15)); two=[x*255 for x in two]; one=mix([255]*3,ints(acc),.12)
     return (mix([236,248,255],one,.62),mix([150,205,250],two,.6)) if coat=='ice' else (one,two)
-def start_sign(mark,acc,coat='plain',N=20):
-    """a sign as it is shown N pixels wide"""
+def start_sign(mark,acc,coat='plain',N=20,solid=False):
+    """a sign as it is shown N pixels wide; solid: of one colour it is an even piece in your colours, the drawn ones stay as they are"""
+    if solid: coat='glass'
     if mark=='system': mark=system() or 'avela'
     own=tpl(f'marks/{mark}-{N}.svg')      # a drawing for just this size, when the large one would blur
     svg=swap(mapper(acc)[0])(read(OWNMARK) if mark=='own' else own or tpl(f'marks/{mark}.svg'))
     if LIGHT and coat=='plain' and (mark in SYSTEMS or mark=='avela'): svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{hx([x/255 for x in seen(ints(m[1]))])}"',svg)      # a pale colour would be lost
-    if mark not in SYSTEMS: return coated(svg,acc,coat,N)
+    if solid and mark not in SYSTEMS and len(set(re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)))!=1: return svg
+    if mark not in SYSTEMS: return coated(svg,acc,coat,N,solid)
     how,bold=SYSTEMS[mark][1:3]; bold*=not own; one,two=glassed(acc,coat); light=.18 if coat=='glass' else .5; colour=re.search(r'fill="([^"]+)"',svg)[1] if coat=='plain' else ''
-    if how=='grid' or how=='steps' and not colour: return stepped(svg,one,two,light,N,colour) or svg
-    return fitted(svg,how,bold,one,two,light,N,colour)
-def coated(svg,acc,coat,px=20):
+    if how=='grid' or how=='steps' and not colour: return stepped(svg,one,two,light,N,colour,solid) or svg
+    return fitted(svg,how,bold,one,two,light,N,colour,solid)
+def coated(svg,acc,coat,px=20,solid=False):
     """a sign as a pane of glass or a piece of ice: a bright edge, thin inside, and it goes over into a colour close by"""
     if coat=='plain' or not (box:=re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg)): return svg
     one,two=glassed(acc,coat); svg=re.sub(r'<ellipse[^>]*opacity="\.2"/>','',svg)      # no shadow on the ground
     svg=re.sub(r'="#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"',r'="#\1\1\2\2\3\3"',svg); x,y,w,hh=map(float,box.groups()); c=lambda v:hx([q/255 for q in v]); edge=.55 if coat=='glass' else .8
     fade=lambda n,a,b,o,q:f'<linearGradient id="{n}" gradientUnits="userSpaceOnUse" x1="{x+w*.1:g}" y1="{y+hh*.1:g}" x2="{x+w*.9:g}" y2="{y+hh*.9:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
     defs='<defs>'+fade('avela-pane',one,two,.82,.62)+fade('avela-edge',mix([255]*3,one,edge),mix([255]*3,two,edge*.45),1,1)+'</defs>'; colours={v.lower() for v in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)}
-    if len(colours)==1 and (small:=stepped(svg,one,two,.18 if coat=='glass' else .5,px)): return small
+    if len(colours)==1 and (small:=stepped(svg,one,two,.18 if coat=='glass' else .5,px,solid=solid)): return small
     if len(colours)==1: svg=re.sub(r'fill="#[0-9a-fA-F]{3,6}"',f'fill="url(#avela-pane)" stroke="url(#avela-edge)" stroke-width="{w*.013:.2g}" stroke-linejoin="round"',svg)
     else:      # a drawing: its dark outline is the edge, and what is inside lets light through
         dark=min(colours,key=lambda v:sum(ints(v))) if colours else ''
@@ -374,7 +377,8 @@ def coated(svg,acc,coat,px=20):
 def paint_start(acc,mark,coat='plain',*_):
     for m in marks():      # the settings show them all
         for k in COATS: put(f'{ST}/marks/{m}'+('' if k=='plain' else '-'+k)+'.svg',start_sign(m,acc,k))
-    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),read(f'{ST}/marks/{mark}'+('' if coat=='plain' else '-'+coat)+'.svg'))
+    # in the bar it is small: there the one without colour is an even piece in your colours, a bare outline would be hard to make out
+    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),start_sign(mark,acc,coat,20,True) if coat=='clear' else read(f'{ST}/marks/{mark}'+('' if coat=='plain' else '-'+coat)+'.svg'))
     # the dock shows it at 30 px: a drawing of 20 steps would fall between the pixels
     put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start-dock.svg'),start_sign(mark,acc,coat,30))
 def sign(acc):
