@@ -1,11 +1,11 @@
 # What a distribution does not have: Darkly, Better Blur DX and Quickshell. Built as you, from one fixed release of the project itself, and handed
 # to the package manager as avela-NAME, so that it goes away like any other package. Needs lib/common.sh and lib/distro.sh.
 #   extras NAMES      asks, and gets those that are missing or were made for an older Plasma or Qt; says so when one cannot be had
-recipe() {      # sets: from, at (the exact state of the release), v, like (the package of others it stands for), about, opts, deps
+recipe() {      # sets: from, at (the exact state of the release), v, like (the package of others it stands for), copr (who has it for Fedora), about, opts, deps
   case $1 in
-    darkly) from=https://github.com/Bali10050/Darkly at=e5b0363d75bc2af4589cbc50e0a5b41cab526c50 v=0.6.3 like=darkly about="Darkly, the style of programs and window frames"; opts=(-DBUILD_QT5=OFF -DBUILD_QT6=ON) ;;
-    better-blur) from=https://github.com/xarblu/kwin-effects-better-blur-dx at=811bce88af12b15be01d1b388dc5174451450362 v=2.6.0 like=kwin-effects-better-blur-dx about="Better Blur DX, the glass behind windows"; opts=() ;;
-    quickshell) from=https://github.com/quickshell-mirror/quickshell at=4f508be500dea6e5732cc3d50382a0048b17e7b1 v=0.3.2 like=quickshell about="Quickshell, what Avela's own desktop is written with"
+    darkly) from=https://github.com/Bali10050/Darkly at=e5b0363d75bc2af4589cbc50e0a5b41cab526c50 v=0.6.3 like=darkly copr=deltacopy/darkly about="Darkly, the style of programs and window frames"; opts=(-DBUILD_QT5=OFF -DBUILD_QT6=ON) ;;
+    better-blur) from=https://github.com/xarblu/kwin-effects-better-blur-dx at=811bce88af12b15be01d1b388dc5174451450362 v=2.6.0 like=kwin-effects-better-blur-dx copr=infinality/kwin-effects-better-blur-dx about="Better Blur DX, the glass behind windows"; opts=() ;;
+    quickshell) from=https://github.com/quickshell-mirror/quickshell at=4f508be500dea6e5732cc3d50382a0048b17e7b1 v=0.3.2 like=quickshell copr=errornointernet/quickshell about="Quickshell, what Avela's own desktop is written with"
       opts=(-DDISTRIBUTOR=Avela -DCRASH_HANDLER=OFF -DX11=OFF -DHYPRLAND=OFF -DSCREENCOPY=OFF -DI3=OFF -DSERVICE_PAM=OFF -DSERVICE_POLKIT=OFF) ;;
   esac
   case $tool$1 in
@@ -59,9 +59,19 @@ make_package() {
   fi
 }
 extras() {
-  local n todo=(); for n in "$@"; do good "$n" || todo+=("$n"); done
+  local n left todo=(); for n in "$@"; do good "$n" || todo+=("$n"); done
   [ ${#todo[@]} -gt 0 ] || return 0
   say "Your system does not have these in a version that fits:"; for n in "${todo[@]}"; do recipe "$n"; note "$about ($v, $from)"; done
+  # ready-made ones for Fedora, kept up to date there. With --yes nobody could say no, so no repository is added
+  if [ $tool = dnf ] && [ $yes = 0 ]; then
+    note "Users of Fedora keep ready-made packages of them in these COPR repositories, which get their updates with your system:"
+    for n in "${todo[@]}"; do recipe "$n"; note "  $copr"; done
+    if ask "Add these repositories and install from there? With \"n\" Avela builds them here instead."; then
+      for n in "${todo[@]}"; do recipe "$n"; sudo dnf copr enable -y "$copr" < /dev/tty && sudo dnf install -y "$like" < /dev/tty || true; done
+      left=(); for n in "${todo[@]}"; do good "$n" || left+=("$n"); done; todo=("${left[@]}"); [ ${#todo[@]} -gt 0 ] || return 0
+      say "Not from there:"; for n in "${todo[@]}"; do recipe "$n"; note "$about"; done
+    fi
+  fi
   note "Avela can build them here, from exactly these releases. That takes about 5 to 15 minutes, and the tools for it stay installed."
   if ask "Build them?"; then for n in "${todo[@]}"; do build "$n" || note "${about%%,*} could not be built. The rest goes on without it."; done
   else note "Skipped."; fi
