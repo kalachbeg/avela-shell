@@ -10,7 +10,7 @@ The first numbered version. It is being tried on the branch `standalone`.
 
 - A desktop of its own, next to Plasma on the login screen: bar, dock, launchpad, control panel, notifications, settings and lock screen. KWin manages the windows.
 - Six packs of icons: in colour, light, dark, clear glass, paper and a fine outline, for nearly 300 programs and games. Small sizes have drawings of their own.
-- The start button shows the sign of your own distribution; 26 are in the box.
+- The start button shows the sign of your own distribution; 26 are in the box. It can look like the icons beside it, and then follows their pack.
 - A new logo.
 - "What is wrong?" looks after sound, internet and speed, and says in plain words what to do.
 - Updates, removing programs, backups and help with programs for Windows in the settings.

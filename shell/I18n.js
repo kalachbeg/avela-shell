@@ -199,6 +199,7 @@ const table = {
     "Light mode": ["Lys", "Açık"],
     "Light picture": ["Lyst billede", "Açık resim"],
     "Like the computer": ["Som computeren", "Bilgisayardaki gibi"],
+    "Like the icons": ["Som ikonerne", "Simgeler gibi"],
     "Link here": ["Lav genvej her", "Buraya kısayol koy"],
     "Living pictures": ["Levende billeder", "Canlı resimler"],
     "Lock": ["Lås", "Kilitle"],

@@ -29,7 +29,7 @@ SetCard {
     }
 
     SetLine { text: T.tr("Made of"); sub: T.tr("Glass and ice let what lies behind shine through")
-        Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"], ["clear", "See-through"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: card.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
+        Repeater { model: [["icons", "Like the icons"], ["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"], ["clear", "See-through"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: card.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
     Flow {
         Layout.fillWidth: true; spacing: 10
         Repeater { model: card.st.marks.filter(m => !(m in card.st.systems) || !card.all && m === card.st.mark); Sign {} }
