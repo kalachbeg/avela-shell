@@ -8,7 +8,7 @@ software.py leave PATH            leaves it where it is and does not show it aga
 """
 import fcntl, importlib.machinery, importlib.util, json, os, re, shlex, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.realpath(__file__)); sys.path.insert(0, HERE)
-import programs as P
+import programs as P, admin as A
 def load(path):
     l = importlib.machinery.SourceFileLoader('remove_work', path); m = importlib.util.module_from_spec(importlib.util.spec_from_loader('remove_work', l)); l.exec_module(m); return m
 R = load(HERE + '/remove/remove-work')      # its rules, the same as root goes by
@@ -21,10 +21,7 @@ COMMON = set('''app apps application bash bin browser cache calculator chat clie
 gio gnome gtk gtk-2.0 gtk-3.0 gtk-4.0 gui help home icons info java kde kitty launcher local mail main manager menu mime mono music net node notes npm open org perl photos plasma player plugins program python python3 qml qt
 run screen server service session settings sh shell sound spell start state steam studio system systemd systemsettings terminal test tools trash user utils video view viewer wallpapers web wine wrapper x11 xdg zsh avela applications'''.split())
 
-class Bad(Exception): pass
-def run(args, t=60):
-    try: return subprocess.run(args, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace', timeout=t)
-    except (OSError, subprocess.TimeoutExpired): return subprocess.CompletedProcess(args, 127, '', '')
+Bad, run = A.Bad, A.run
 
 def packages():
     """{package: (size, when)}, straight from pacman's own files"""
@@ -134,40 +131,50 @@ def show(all_=None):
     return {'programs': sorted(({k: x[k] for k in ('id', 'name', 'icon', 'from', 'size', 'at', 'keep')} for x in all_.values()), key=lambda x: x['name'].lower()), 'left': out}
 
 WHY = {'system': 'The computer needs this program.', 'needed': 'Another program needs this one.', 'lock': 'Another program is installing or removing something right now.', 'changed': 'Something has changed in the meantime. Look at the list again.',
-       'missing': 'This program is no longer there.', 'window': 'This program cannot be removed here.', 'other': 'This program did not come from a package. Remove it the way you installed it.'}
+       'missing': 'This program is no longer there.', 'pacman': 'The package manager could not remove it.', 'window': 'This program cannot be removed here.', 'other': 'This program did not come from a package. Remove it the way you installed it.'}
+# what the command for the terminal says, word by word
+ABOUT = {'-Rs': 'sudo means: with the rights of the administrator. pacman looks after the programs of the system. -Rs removes one, with the parts nothing else needs.', '-R': 'sudo means: with the rights of the administrator. pacman looks after the programs of the system. -R removes exactly what is named.',
+         'flatpak': 'flatpak looks after the programs that come from Flathub. uninstall removes the one that is named.', 'gio': 'gio trash moves what is named to the trash. You can bring it back from there.'}
+def ours(): return os.access(R.SELF, os.X_OK)
+def flat(x, *more): return ['flatpak', 'uninstall', {'user': '--user', 'system': '--system'}.get(x['where'], '--installation=' + x['where']), *more, '--app', x['ref']]
 def plan(n):
     all_, installed = everything(); x = all_.get(n)
     if not x: raise Bad(WHY['missing'])
-    r = {'id': n, 'names': [], 'programs': [], 'files': [], 'needed': [], 'why': '', 'command': '', 'ready': True}
+    r = {'id': n, 'names': [], 'programs': [], 'files': [], 'needed': [], 'why': '', 'command': '', 'about': '', 'ready': True, 'root': False}
     if x['keep']: r['why'] = WHY[x['keep']]
     elif x['from'] in ('pacman', 'aur'):
         try:
-            names, flag, named = R.plan(x['ref']); r['names'] = names; r['command'] = 'sudo pacman ' + ' '.join([flag, *named])
+            names, flag, named = R.plan(x['ref']); r['names'] = names; r['command'] = 'sudo pacman ' + ' '.join([flag, *named]); r['about'] = ABOUT[flag]; r['root'] = True
             r['programs'] = sorted({y['name'] for y in all_.values() if y['from'] in ('pacman', 'aur') and y['ref'] in names and y['name'] != x['name']}, key=str.lower)
-            r['ready'] = os.access(R.SELF, os.X_OK) and bool(shutil.which('pkexec'))
+            r['ready'] = bool(shutil.which('pkexec'))
         except R.Stop as s: r['why'] = WHY.get(s.kind, 'The package manager does not allow it.'); r['needed'] = s.detail if s.kind == 'needed' else []
-    elif x['from'] == 'appimage': r['files'] = [x['image']]
+    elif x['from'] == 'flatpak': r['command'] = shlex.join(flat(x)); r['about'] = ABOUT['flatpak']
+    else:
+        if x['from'] == 'appimage': r['files'] = [x['image']]
+        r['command'] = shlex.join(['gio', 'trash', x['ref'], *r['files']]); r['about'] = ABOUT['gio']
     gone = {y['id'] for y in all_.values() if y['from'] in ('pacman', 'aur') and y['ref'] in r['names']}
     r['left'] = [] if r['why'] else leavings(x, all_, installed, gone); return r, x, all_
 
 def trash(path):
     if run(['gio', 'trash', '--', path]).returncode or os.path.lexists(path): raise Bad('It could not be moved to the trash.')
+def pacman(names):
+    """without Avela's own part: pacman is given every package that was shown. -R takes nothing else along, and stops when something needs one of them"""
+    code, text = A.root(R.PACMAN, '-R', '--noconfirm', '--noprogressbar', '--color', 'never', '--', *names)
+    if code: raise Bad(WHY['lock' if 'unable to lock database' in text else 'changed' if 'breaks dependency' in text or 'target not found' in text else 'pacman'])
 def remove(n, names):
     p, x, all_ = plan(n)
     if p['why']: raise Bad(p['why'])
     if x['from'] in ('pacman', 'aur'):
         if names != p['names']: raise Bad(WHY['changed'])
-        if not p['ready']: raise Bad('The part of Avela that removes programs is not installed.')
-        o = run(['pkexec', R.SELF, *names], 1800)
-        if o.returncode == 126: raise Bad('Nothing was removed: the password was not given.')
-        if o.returncode == 127: raise Bad('Nothing was removed: the password was not accepted.')
-        try: d = json.loads(o.stdout.strip().split('\n')[-1])
-        except ValueError: d = {'error': ''}
-        if 'error' in d: raise Bad(WHY.get(d['error'], 'The package manager could not remove it.'))
+        if not ours(): pacman(names)
+        else:
+            o = A.root(R.SELF, *names)[1]
+            try: d = json.loads(o.strip().split('\n')[-1])
+            except ValueError: d = {'error': ''}
+            if 'error' in d: raise Bad(WHY.get(d['error'], WHY['pacman']))
     elif x['from'] == 'flatpak':
         if x['ref'] not in flatpaks(): raise Bad(WHY['missing'])
-        where = {'user': '--user', 'system': '--system'}.get(x['where'], '--installation=' + x['where'])
-        run(['flatpak', 'uninstall', where, '--noninteractive', '--app', x['ref']], 900)
+        A.follow(flat(x, '--noninteractive'))
         if flatpaks().get(x['ref'], ('', '', None))[2] == x['where']: raise Bad('Flatpak could not remove it.')
     else:
         for f in [x['ref'], *p['files']]: trash(f)
@@ -187,5 +194,5 @@ def main(a):
     sys.exit(__doc__)
 if __name__ == '__main__':
     try: r = main(sys.argv[1:])
-    except Bad as b: r = {'error': str(b)}
+    except Bad as b: r = {'error': str(b), 'page': b.page}
     print(json.dumps(r))
