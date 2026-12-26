@@ -129,6 +129,10 @@ Plasma'nın üstünde Avela böyle:
   <img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/images/pointers.png" alt="On iki fare imleci: ok, el ve bekleme imleci" width="100%">
+</p>
+
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
 <a id="session"></a>
@@ -266,7 +270,7 @@ Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsa
 | Komut | Ne yapar? |
 | :-- | :-- |
 | <code>avela settings</code> | ayarları açar |
-| <code>avela bar full&#124;hidden</code> | üst bar: hep görünür ya da gerekene kadar gizli |
+| <code>avela bar full&#124;away&#124;hidden</code> | üst bar: hep görünür, bir pencere ekranı doldurunca çekilir ya da gerekene kadar gizli |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | simge paketi |

@@ -129,6 +129,10 @@ This is Avela on your Plasma:
   <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/images/pointers.png" alt="The twelve mouse pointers: arrow, hand and the one that waits" width="100%">
+</p>
+
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
 <a id="session"></a>
@@ -266,7 +270,7 @@ You never need them, everything is in the settings window. If you prefer the ter
 | Command | Effect |
 | :-- | :-- |
 | <code>avela settings</code> | open the settings |
-| <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
+| <code>avela bar full&#124;away&#124;hidden</code> | top bar: always there, away while a window fills the screen, or hidden until needed |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | which pack of icons |

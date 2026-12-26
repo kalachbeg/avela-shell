@@ -23,6 +23,7 @@ The first numbered version. It is being tried on the branch `standalone`.
 - Text on dark accent colours can be read (#5).
 - The icons change on other distributions than Arch, too (#2).
 - Folders, files and devices in the packs Paper and Fine line were the ones of Glass; they have 199 drawings of their own now. Gears, clocks and about 140 other signs are made of true circles and straight lines.
+- `avela bar`, `avela dock`, `avela weather` and `avela status` only knew Plasma's panels; with Avela's own shell they did nothing. They work there now, and the bar has `away` too.
 - The frosted glass of the dock stayed on the screen for a while after the dock had slid away.
 - The hidden top bar trembled or left again at once when the pointer came to it.
 - Snow and rain fall on every screen (#6).

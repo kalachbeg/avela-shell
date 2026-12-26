@@ -129,6 +129,10 @@ Sådan er Avela på dit Plasma:
   <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/images/pointers.png" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%">
+</p>
+
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
 <a id="session"></a>
@@ -266,7 +270,7 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | Kommando | Virkning |
 | :-- | :-- |
 | <code>avela settings</code> | åbner indstillingerne |
-| <code>avela bar full&#124;hidden</code> | toplinje: altid synlig eller skjult, til du skal bruge den |
+| <code>avela bar full&#124;away&#124;hidden</code> | toplinje: altid synlig, væk mens et vindue fylder skærmen, eller skjult, til du skal bruge den |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
