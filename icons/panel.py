@@ -68,6 +68,7 @@ def gone(b):
 def mark(p,a,b,wa,wb):
     """a small sign in a corner of p, the pair (a, b) drawn into the room that the lines wa and wb clear for it"""
     return cut(p[0],*wa)+a,cut(p[1],*wb)+b
+news=lambda p: mark(p,C(17,5,3,K),C(12.5,3.5,2.5,K),('M17 5h.01',8.6),('M12.5 3.5h.01',7))      # something waits: a dot
 # sound
 SPK=s('M3 8h3.5l4.5-4v14l-4.5-4H3z'),z('M2.5 5.5H5l3.5-3v11L5 10.5H2.5z')
 w1=lambda a=1: (l('M13.83 7.79a5 5 0 0 1 0 6.42',a),m('M10.68 5.75a3.5 3.5 0 0 1 0 4.5',a)); w2=lambda a=1: (l('M16.89 5.21a9 9 0 0 1 0 11.58',a),m('M12.98 3.82a6.5 6.5 0 0 1 0 8.36',a))
@@ -104,7 +105,7 @@ STAR=P('M16.5 2q.35 3.15 3.5 3.5-3.15.35-3.5 3.5-.35-3.15-3.5-3.5 3.15-.35 3.5-3
 two('redshift-status-on',j(MOON,STAR)); two('redshift-status-off',off(j(MOON,STAR))); N['system-suspend-symbolic']=N['system-suspend-hibernate-symbolic']=N['system-hibernate-symbolic']=MOON[0]; S[MOON[0]]=MOON[1]
 BEL=s('M11 3a5 5 0 0 1 5 5v4l2 4H4l2-4V8a5 5 0 0 1 5-5z')+l('M9.5 19h3'),z('M8 1.5A3.5 3.5 0 0 1 11.5 5v3.5l1.5 3H3l1.5-3V5A3.5 3.5 0 0 1 8 1.5z')+m('M7 13.5h2')
 two('notification notifications notification-inactive notification-empty',BEL); N['preferences-desktop-notification-bell-symbolic']=N['preferences-desktop-notification-symbolic']=BEL[0]
-two('notification-active',mark(BEL,C(16,6,3,K),C(11.5,4,2.5,K),('M16 6h.01',8.6),('M11.5 4h.01',7))); two('notification-disabled notifications-disabled',off(BEL))
+two('notification-active',news(BEL)); two('notification-disabled notifications-disabled',off(BEL))
 # power
 for k,p in(('shutdown',(l('M11 2v8M6.07 5.7a8 8 0 1 0 9.86 0'),m('M8.5 1.5v6M5.06 3.59a6 6 0 1 0 6.88 0'))),('reboot',(l('M19 11a8 8 0 1 1-2.34-5.66M17 2v4h-4'),m('M13.5 8a5.5 5.5 0 1 1-1.61-3.89M12.5 1.5v3h-3'))),
   ('log-out',(l('M9 3H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M9 11h10M15 7l4 4-4 4'),m('M6.5 2.5H4A1.5 1.5 0 0 0 2.5 4v9A1.5 1.5 0 0 0 4 14.5h2.5M6.5 8.5h7.5M11 5.5l3 3-3 3')))): N[f'system-{k}-symbolic']=p[0]; S[p[0]]=p[1]

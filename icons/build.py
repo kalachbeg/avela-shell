@@ -1,7 +1,7 @@
 """Build the Avela icon theme. Optional: run logos.sh first to add the logos of installed programs."""
 import os,shutil,subprocess,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-import apps,sys_,pref,panel,actions,colour as c2
+import apps,sys_,pref,panel,tray,actions,colour as c2
 from fit16 import fit
 from lib import svg
 OWN=os.path.expanduser('~/.local/share/avela/icons')      # this user's part: toned logos, and the masters for the colour engine
