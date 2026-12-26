@@ -52,7 +52,8 @@ SetPage {
         Tiles { columns: 3; Repeater { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; SetTile {
             id: sky; required property var modelData
             group: T.tr("Weather on the desktop"); text: modelData[1]; on: Prefs.weather === modelData[0]; onHit: Prefs.set("weather", modelData[0])
-            SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; weather: sky.modelData[0]; bar: "hidden"; dock: "hidden" } } } } }
+            SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; weather: sky.modelData[0]; bar: "hidden"; dock: "hidden" } } } }
+        SetLine { visible: Prefs.weather !== "off"; text: T.tr("Strength"); SetChoice { model: [["light", T.tr("Light")], ["normal", T.tr("Medium")], ["heavy", T.tr("Strong")]]; value: Prefs.fall; onPick: v => Prefs.set("fall", v) } } }
     SetCard { icon: "redshift-status-on"; title: T.tr("Night light"); sub: T.tr("Easier on the eyes in the evening")
         corner: SetSwitch { name: T.tr("Night light"); on: Prefs.night; onHit: Prefs.set("night", !on) }
         Tiles { columns: 3; Repeater { model: [["light", T.tr("Light"), "#ff9a3c", .1], ["medium", T.tr("Medium"), "#ff9a3c", .2], ["strong", T.tr("Strong"), "#ff8a28", .32]]; SetTile {
