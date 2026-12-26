@@ -21,7 +21,7 @@ for k in sets['places']:       # small folder signs for every special folder
     if k.startswith('folder') and k+'-symbolic' not in panel.N: actions.A.setdefault(k+'-symbolic',actions.FOL)
 BOX={'emblems':22}         # drawn on this grid, the others on 48
 seen=set(); tot=0
-subprocess.run([sys.executable,'packs.py',OWN],check=True)      # the four packs of icons, ready beside the theme
+subprocess.run([sys.executable,'packs.py',OWN],check=True)      # the packs of icons, ready beside the theme
 first={}
 def put(d,k,t):            # the same drawing under another name is only a link
     global tot

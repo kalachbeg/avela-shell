@@ -267,7 +267,7 @@ You never need them, everything is in the settings window. If you prefer the ter
 | <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
-| <code>avela color style normal&#124;light&#124;dark&#124;clear</code> | which pack of icons |
+| <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;sharp&#124;line</code> | which pack of icons |
 | <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | the sign on the start button |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
