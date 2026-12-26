@@ -25,7 +25,7 @@ def poly(pts,r=0,closed=True):
         def toward(o): dx,dy=o[0]-p[0],o[1]-p[1]; L=math.hypot(dx,dy) or 1; t=min(q,L/2)/L; return p[0]+dx*t,p[1]+dy*t
         a,b=toward(pts[i-1]),toward(pts[(i+1)%n]); d+=('M' if i==0 else 'L')+f'{f(a[0])} {f(a[1])}Q{f(p[0])} {f(p[1])} {f(b[0])} {f(b[1])}'
     return d+('z' if closed else '')
-def ngon(x,y,r,n,a=90,q=0): return poly([at(x,y,r,a-i*360/n) for i in range(n)],q)
+def ngon(x,y,r,n,a=90,q=0,turn=1): return poly([at(x,y,r,a-turn*i*360/n) for i in range(n)],q)       # turn -1: as a hole
 def star(x,y,r,r2,n=5,a=90,q=0): return poly([at(x,y,r2 if i%2 else r,a-i*180/n) for i in range(2*n)],q)
 def smooth(pts,closed=True,k=1.0):
     n=len(pts); gp=(lambda i:pts[i%n]) if closed else (lambda i:pts[max(0,min(n-1,i))]); d=f'M{f(pts[0][0])} {f(pts[0][1])}'
@@ -39,7 +39,9 @@ def arc(x,y,r,a0,a1,move=True):
 def sector(x,y,r,a0,a1,r0=0):
     if not r0: return f'M{f(x)} {f(y)}L'+arc(x,y,r,a0,a1)[1:]+'z'
     q=at(x,y,r0,a1); return arc(x,y,r,a0,a1)+f'L{f(q[0])} {f(q[1])}'+arc(x,y,r0,a1,a0,False)+'z'
-def tri(x,y,r,a=0,q=0): return ngon(x,y,r,3,a,q)       # a: where it points
+def tri(x,y,r,a=0,q=0,turn=1): return ngon(x,y,r,3,a,q,turn)       # a: where it points
+def rot(pts,a,x=50,y=50):
+    c,s=math.cos(math.radians(a)),math.sin(math.radians(a)); return [(x+(p-x)*c+(q-y)*s,y-(p-x)*s+(q-y)*c) for p,q in pts]       # points turned anticlockwise round the middle
 def bubble(x,y,r,a=225,n=1.45,w=24):
     """a round speech bubble; its tail points along a"""
     p,q,z=at(x,y,r,a+w),at(x,y,r,a-w),at(x,y,r*n,a); return disc(x,y,r)+f'M{f(p[0])} {f(p[1])}L{f(z[0])} {f(z[1])}L{f(q[0])} {f(q[1])}z'

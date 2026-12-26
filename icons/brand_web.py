@@ -39,3 +39,12 @@ app('org.gnome.Epiphany epiphany gnome-web epiphany-browser org.gnome.Epiphany.D
     S(disc(50,50,30)+'M20 50H80M50 20C36 30 36 70 50 80M50 20C64 30 64 70 50 80',W,5))
 app('waterfox waterfox-current net.waterfox.waterfox waterfox-g waterfox-bin','1f6fe0 0c2f8a',F(disc(50,50,31),'/23d8f0 2a86f2 3a4fe0'),
     F('M19 50C28 40 40 40 50 50S72 60 81 50A31 31 0 0 1 19 50z',W,o=.92))
+app('telegram org.telegram.desktop telegram-desktop telegramdesktop TelegramDesktop io.github.kotatogram kotatogram-desktop com.github._64gram.desktop 64gram','40b3ea 1d93cf',F('M17 48L81 23L69 79L50 63L40 75L37.500 58z',W),F('M37.500 58L73 31L50 63L40 75z','c4d9ea',h=0))
+app('signal signal-desktop org.signal.Signal Signal signal-desktop-beta','4a84f5 2c5fd6',F(bubble(50,47,26,228,1.36,17),W),S(arc(50,47,33,100,-225),W,3.6,fine=1))
+app('element im.riot.Riot element-desktop io.element.Element Element riot element-desktop-nightly schildichat-desktop','12c794 0a9e75',S('M40 21.500a17 17 0 0 1 17 17M78.500 40a17 17 0 0 1-17 17M60 78.500a17 17 0 0 1-17-17M21.500 60a17 17 0 0 1 17-17',W,8))
+PILL=lambda x,y,w,h: rr(x,y,w,h,5.2)
+app('slack com.slack.Slack slack-desktop Slack','faf8f6 e7e3de',F(PILL(18,34,29,10.4)+disc(41.800,23.200,5.2),'36c5f0'),F(PILL(55.600,18,10.4,29)+disc(76.800,41.800,5.2),'2eb67d'),F(PILL(53,55.600,29,10.4)+disc(58.200,76.800,5.2),'ecb22e'),F(PILL(34,53,10.4,29)+disc(23.200,58.200,5.2),'e01e5a'))
+app('zoom us.zoom.Zoom Zoom zoom-client','3d96ff 1a6fe6',F(rr(19,33,43,34,9),W),F('M66 46l15-10v28l-15-10z',W))
+app('skype com.skype.Client skypeforlinux skype-desktop Skype','22b8f5 0a8fd4',letters('S',33.500,26,48,W))
+app('viber com.viber.Viber viber-desktop ViberPC','8370f5 5a45d6',F(bubble(50,46,28,242,1.34,18),W),F(PHONE,'6a55e0',h=0))
+app('caprine com.sindresorhus.Caprine messenger com.facebook.Messenger messenger-desktop Caprine','f8f7fc e4e1f1',F(bubble(50,47,30,232,1.3,17),'/0a7cff a033ff ff5c87'),F('M29 57l14-17 9 8.500 16-10.500-14 17-9-8.500z',W,h=0))

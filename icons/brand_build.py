@@ -4,7 +4,7 @@ import os,sys,shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 if len(sys.argv)<2: sys.exit(__doc__)
 import brand,brand_packs
-import brand_web,brand_dev,brand_media,brand_games,brand_tools
+import brand_web,brand_dev,brand_office,brand_media,brand_games,brand_tools
 OUT=os.path.abspath(sys.argv[1]); n=0
 for pack in brand_packs.PACKS:
     shutil.rmtree(f'{OUT}/{pack}',ignore_errors=True)
