@@ -22,7 +22,7 @@ Singleton {
     }
     function reset() { st = Object.assign({}, st, { parts: {}, set: "" }); add(["reset"], c => c[0] === "part" || c[0] === "reset") }
     function mark(name) { st = Object.assign({}, st, { mark: name }); add(["mark", name], c => c[0] === "mark") }      // the sign of the start button
-    function style(name) { st = Object.assign({}, st, { style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss or drawn
+    function style(name) { st = Object.assign({}, st, { style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss, drawn or glass
     function pickSet(s) { st = Object.assign({}, st, { parts: s.parts, accent: s.accent, mode: "palette", lastPalette: s.accent, follow: s.shown, set: s.name }); add(["set", s.name], c => c[0] !== "style" && c[0] !== "mark") }
 
     // a newer choice of the same kind takes the place of one that still waits
