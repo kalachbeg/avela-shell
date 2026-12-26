@@ -257,6 +257,7 @@ Avela is still young, so one person can make a real difference. This helps most:
 
 - [Report a problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Suggest something](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Guides in small steps, in the wiki](https://github.com/kalachbeg/avela-shell/wiki)
 - [Ask, or show your desktop](https://github.com/kalachbeg/avela-shell/discussions)
 - [Contribution guide](CONTRIBUTING.md)
 

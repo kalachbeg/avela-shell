@@ -257,6 +257,7 @@ Avela daha genç, yani tek bir kişi bile çok şey değiştirebilir. En çok bu
 
 - [Sorun bildir](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Adım adım anlatımlar wiki'de (İngilizce)](https://github.com/kalachbeg/avela-shell/wiki)
 - [Soru sor ya da masaüstünü göster](https://github.com/kalachbeg/avela-shell/discussions)
 - [Katkı rehberi (İngilizce)](CONTRIBUTING.md)
 

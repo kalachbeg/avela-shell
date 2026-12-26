@@ -257,6 +257,7 @@ Avela er stadig ungt, så én person kan gøre en stor forskel. Det her hjælper
 
 - [Meld et problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Foreslå noget](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Vejledninger i små trin, i wikien (på engelsk)](https://github.com/kalachbeg/avela-shell/wiki)
 - [Spørg, eller vis dit skrivebord](https://github.com/kalachbeg/avela-shell/discussions)
 - [Guide til bidrag (på engelsk)](CONTRIBUTING.md)
 
