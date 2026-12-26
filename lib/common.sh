@@ -118,10 +118,10 @@ restore_keys() {
   done < "$saved"
 }
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null || true; }      # nothing was noted: nothing was changed
-# the file manager shows what is in a folder: Avela's own pictures stand inside it (session/folder-picture). $1: where Avela lies
+# the file manager shows what is in a folder: Avela's own pictures stand inside it (color/folder-picture). $1: where Avela lies
 folder_pictures() {
-  local f=dolphinrc list new; [ -x "$1/session/folder-picture" ] && ! kept icons && [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || return 0
-  mkdir -p "$data/thumbnailers"; printf '[Thumbnailer Entry]\nExec="%s" %%i %%s %%o\nMimeType=inode/directory;\n' "$1/session/folder-picture" > "$data/thumbnailers/avela-folders.thumbnailer"
+  local f=dolphinrc list new; [ -x "$1/color/folder-picture" ] && ! kept icons && [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || return 0
+  mkdir -p "$data/thumbnailers"; printf '[Thumbnailer Entry]\nExec="%s" %%i %%s %%o\nMimeType=inode/directory;\n' "$1/color/folder-picture" > "$data/thumbnailers/avela-folders.thumbnailer"
   grep -qs '^Plugins=' "$HOME/.config/dolphinrc" || f=kdeglobals
   list=$(kreadconfig6 --file $f --group PreviewSettings --key Plugins)
   if [ -z "$list" ]; then      # nobody has chosen: all of them but text, as KDE does it
