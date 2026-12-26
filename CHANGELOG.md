@@ -17,6 +17,7 @@ The first numbered version. It is being tried on the branch `standalone`.
 - An installer that asks step by step in the terminal, in English, Danish and Turkish. It sees what you have made your own, asks what may change, and copies all of it to `~/Avela-backup` first.
 - "Back to my old desktop" in the settings: one click brings back how it was, with Avela kept or removed.
 - The top bar can make way for a window that fills the screen, as the dock does; at the top edge it comes back and the window moves down for it.
+- When the top bar stays and a window fills the screen, the bar fills the gaps around itself and runs from side to side.
 - Batteries of mouse, keyboard and headset in the bar.
 - Twelve mouse pointers of Avela's own: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. Each has shaded drawings and moves: the bee beats its wings, the butterfly folds them, the ladybird walks in a circle, the rocket's flame flickers. The settings show the arrow, the hand and the waiting one of each.
 
