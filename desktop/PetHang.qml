@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Wayland
@@ -45,17 +46,17 @@ PanelWindow {
         onTick: {
             win.beat++
             if (win.goal !== win.down) { const d = win.goal - win.down, s = win.k * (win.fast ? 5 : win.widow ? .9 : 1.4); win.down = Math.abs(d) <= s ? win.goal : win.down + (d < 0 ? -s : s) }
-            if (win.widow) body.at = Math.floor(win.beat / 3) % 2
+            if (win.widow) body.at = Math.floor(win.beat / 2) % 4
             else if (win.beat % 3 === 0) { body.at = (body.at + 1) % 8; if (win.swaying && --win.sway <= 0) win.swaying = false }
             if (win.goal === win.down && !win.swaying) { win.fast = false; wait.restart() }
         }
     }
     property bool fast: false
-    Rectangle { visible: win.widow && win.down > win.tall; x: 11.5 * win.k; width: Math.max(1, win.k / 2); height: win.down - win.tall + 3 * win.k; color: "#d8d6e4"; opacity: .75 }
+    Rectangle { visible: win.widow && win.down > win.tall; x: 12 * win.k - width / 2; width: win.k / 2; height: win.down - win.tall + 3 * win.k; color: "#d8d6e4"; opacity: .75 }
     Item {
         id: body; property int at: 0
         y: Math.round(win.down) - win.tall; width: win.width; height: win.tall; clip: true
-        Image { x: -body.at * win.width; width: win.width * (win.widow ? 2 : 8); height: win.tall; source: Animals.sheet(win.kind); smooth: false }
+        Image { x: -body.at * win.width; width: win.width * (win.widow ? 4 : 8); height: win.tall; source: Animals.sheet(win.kind); sourceSize: Animals.sharp(width, height, Screen.devicePixelRatio) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.swaying = false; win.fast = true; win.goal = 0; wait.stop() } }
     }
 }

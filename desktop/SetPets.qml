@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import "I18n.js" as T
 
 // Your pet: who walks where. A click lets one out, another one calls it back.
@@ -17,10 +18,10 @@ SetPage {
         Behavior on color { Tint {} }
         activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: text; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: hit()
         Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
-        Loader { active: !one.hanging; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 12; y: 6; sourceComponent: Pet { kind: one.kind; sample: true; k: 2 } }
+        Loader { active: !one.hanging; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 3; y: 6; sourceComponent: Pet { kind: one.kind; sample: true; k: 2 } }
         Item {
             visible: one.hanging; clip: true; anchors.horizontalCenter: parent.horizontalCenter; width: one.kind === "widow" ? 48 : 40; height: 60
-            Image { visible: one.hanging; y: one.kind === "widow" ? 14 : -4; width: one.kind === "widow" ? 96 : 320; height: one.kind === "widow" ? 40 : 64; source: one.hanging ? Animals.sheet(one.kind) : ""; smooth: false }
+            Image { visible: one.hanging; y: one.kind === "widow" ? 14 : -4; width: one.kind === "widow" ? 192 : 320; height: one.kind === "widow" ? 40 : 64; source: one.hanging ? Animals.sheet(one.kind) : ""; sourceSize: Animals.sharp(width, height, Screen.devicePixelRatio) }
             Rectangle { visible: one.kind === "widow"; x: 23; width: 1; height: 18; color: Theme.dim }
         }
         Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 7 } width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: one.text; color: Theme.ink; font.pixelSize: 11 }

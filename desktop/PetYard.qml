@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 
 // Where animals live: each with its toy, on one or more pieces of free ground.
 Item {
@@ -42,7 +43,7 @@ Item {
                     function step() { const d = goal() - x, s = (Math.abs(d) > 16 * yard.k ? 2.6 : 1.35) * yard.k; if (Math.abs(d) < s) { beat = 0; return false } turned = d < 0; x += d < 0 ? -s : s; beat++; return true }
                     transform: Scale { origin.x: chick.width / 2; xScale: chick.turned ? -1 : 1 }
                     Component.onCompleted: x = goal()
-                    Image { x: -(10 + Math.floor(chick.beat / 2) % 3) * chick.width; width: chick.width * 13; height: chick.height; source: Animals.sheet("toys"); smooth: false }
+                    Image { x: -(25 + chick.beat % 4) * chick.width + Math.round(chick.x) - chick.x; width: chick.width * 29; height: chick.height; source: Animals.sheet("toys"); sourceSize: Animals.sharp(width, height, Screen.devicePixelRatio) }
                 }
             }
             PetClock { running: home.behind && yard.awake && pet.mode !== "walk"; onTick: home.behind = home.follow() }

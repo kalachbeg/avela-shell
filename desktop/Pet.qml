@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 
 // One animal. It walks somewhere, plays with what it has, sits down, blinks, has a nap and goes on. Between its steps nothing happens, and while "awake" is false it stands still.
 Item {
@@ -22,20 +23,20 @@ Item {
     property real up: 0
     signal stepped()
     readonly property int side: turned ? -1 : 1
-    readonly property int frame: mode === "walk" ? Math.floor(beat / (game === "go" ? 1 : 2)) % 4 : mode === "sleep" ? 6 + beat % 2 : wink.running ? 5 : 4
+    readonly property int frame: mode === "walk" ? beat * (game === "go" ? 2 : 1) % 8 : mode === "sleep" ? 10 + beat % 2 : hop.running && game ? 14 : habit.running ? 12 + habit.at % 2 : wink.running ? 9 : 8
     readonly property bool roomy: to - from > width * 1.5
     width: 34 * k; height: 24 * k; visible: roomy || sample
 
     Item {
-        y: -pet.up; width: pet.width; height: pet.height; clip: true; transform: Scale { origin.x: pet.width / 2; xScale: pet.side }
-        Image { x: -pet.frame * pet.width; width: pet.width * 8; height: pet.height; source: Animals.sheet(pet.kind); smooth: false }
+        x: Math.round(pet.x) - pet.x; y: -pet.up; width: pet.width; height: pet.height; clip: true; transform: Scale { origin.x: pet.width / 2; xScale: pet.side }
+        Image { x: -pet.frame * pet.width; width: pet.width * 15; height: pet.height; source: Animals.sheet(pet.kind); sourceSize: Animals.sharp(width, height, Screen.devicePixelRatio) }
     }
 
     function late() { const h = Moment.date().getHours(); return h >= 23 || h < 6 }
     function any(a, b) { return a + Math.random() * (b - a) }
     function inside(v) { return Math.max(from, Math.min(v, to - width)) }
     function pause(a, b) { wait.interval = any(a, b); wait.restart() }
-    function rest() { game = ""; mode = "sit"; beat = 0; pause(2200, 8000) }
+    function rest() { habit.stop(); game = ""; mode = "sit"; beat = 0; pause(2200, 8000) }
     function away() { for (let i = 0; i < 12; i++) { const g = any(from, to - width); if (Math.abs(g - x) > width * .6 && clear(g + width / 2)) { goal = g; return true } } return false }      // a free place, if there is one
     function next() {
         if (sample || !awake || !roomy) { game = ""; mode = "sit"; pause(1800, 4200); return }
@@ -47,7 +48,7 @@ Item {
         else rest()
     }
     function play(n) { wait.stop(); if (toy.bites > 3) { toy.bites = 0; toy.put() } rounds = n; game = "go"; beat = 0; mode = "walk" }
-    readonly property real reach: 12 * k      // from its middle to a toy at its nose
+    readonly property real reach: 14 * k      // from its middle to a toy at its nose
     function step() {
         beat++
         if (game === "go") {
@@ -61,7 +62,7 @@ Item {
         if (game === "carry") bear()
         if (x === goal && game !== "go") { if (game === "carry") { toy.lift = 0; toy.x = Math.max(toy.from, Math.min(middle + side * reach - 6 * k, toy.to - toy.width)) } rest() }
     }
-    function bear() { toy.x = middle - 6 * k; toy.lift = (15 + Math.floor(beat / 2) % 2) * k }
+    function bear() { toy.x = middle - 6 * k - side * 2.5 * k; toy.lift = (12.5 + Math.floor(beat / 2) % 2) * k }
     // it has reached its toy; at the end of the ground it strikes it back
     function there() {
         beat = 0
@@ -84,11 +85,13 @@ Item {
         onTriggered: {
             if (pet.game === "go") { if (pet.rounds > 0) pet.mode = "walk"; else pet.rest() }
             else if (pet.game === "eat") { pet.toy.bites++; pet.hopping(1); if (pet.toy.bites > 3) pet.rest(); else pet.pause(700, 1500) }
-            else if (pet.mode === "sit" && !wink.running && Math.random() < .6) { wink.start(); pet.pause(900, 3200) }
+            else if (pet.mode === "sit" && !habit.running && Math.random() < .14) { habit.at = 0; habit.restart(); pet.pause(4200, 6500) }
+            else if (pet.mode === "sit" && !wink.running && !habit.running && Math.random() < .6) { wink.start(); pet.pause(900, 3200) }
             else pet.next()
         }
     }
     Timer { id: wink; interval: 170 }
+    Timer { id: habit; property int at: 0; interval: 340; repeat: true; onTriggered: if (++at > 9 || pet.mode !== "sit" || pet.game || !pet.visible) stop() }      // it washes, wags or flaps for a moment
     PetClock { running: pet.awake && pet.visible && pet.mode === "walk"; onTick: { pet.step(); pet.stepped() } }
     Timer { running: pet.awake && pet.visible && pet.mode === "sleep"; repeat: true; interval: 1300; onTriggered: pet.beat++ }
 
