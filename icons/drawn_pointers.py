@@ -236,7 +236,7 @@ def flown(x, y, high, a, i, of):
 def launched(i=0, of=1): return flown(4, 4, 18.5, -38, i, of)      # its nose is the tip
 def orbiting(i, of): x, y, a = ring(16, 16, 4.6, i, of); return flown(x + 7.4 * math.cos(math.radians(a)), y + 7.4 * math.sin(math.radians(a)), 14.8, a + 90, i, of)
 def folded(i=0, of=1): return art('plane', 4, 4, 18.5, sway(i, of, 3.5), by=(.012, .004))      # so is the plane's
-def looping(i, of): x, y, a = ring(16, 16, 5, i, of); return art('plane', x, y, 16, a + 43)
+def looping(i, of): x, y, a = ring(16, 16, 3.6, i, of); return art('plane', x, y, 16, a + 43)
 def turning(i, of):
     """two leaves around the stone"""
     a = 360 * i / of; return ''.join(art('leaf', 16 + 6.3 * math.cos(math.radians(a + t)), 16 + 6.3 * math.sin(math.radians(a + t)), 12.4, a + t + 45, how='leaf') for t in (0, 180)) + layer((dot(16, 16, 3), SEED)) + fill(dot(15, 15, .9), STONE[0])

@@ -28,13 +28,15 @@ PanelWindow {
     Appear on shown {}
     Glide { id: arrive; target: win; property: "rest"; to: 1; duration: Theme.ms(480) }
 
-    // sizes
-    readonly property int columns: Math.max(3, Math.min(7, Math.floor((width - 80) / 150)))
-    readonly property int rows: Math.max(2, Math.min(5, Math.floor((height - 290) / 132)))
+    // sizes, those of the screen: a window that is put away has none, and every icon would be read again for it
+    readonly property int wideness: screen?.width ?? 1920
+    readonly property int tallness: screen?.height ?? 1080
+    readonly property int columns: Math.max(3, Math.min(7, Math.floor((wideness - 80) / 150)))
+    readonly property int rows: Math.max(2, Math.min(5, Math.floor((tallness - 290) / 132)))
     readonly property int per: columns * rows
-    readonly property int cw: Math.min(200, Math.floor((width - 80) / columns))
-    readonly property int ch: Math.floor((height - 290) / rows)
-    readonly property int left: Math.round((width - cw * columns) / 2)
+    readonly property int cw: Math.min(200, Math.floor((wideness - 80) / columns))
+    readonly property int ch: Math.floor((tallness - 290) / rows)
+    readonly property int left: Math.round((wideness - cw * columns) / 2)
     readonly property int top: 138
     readonly property int ic: Math.max(48, Math.min(96, ch - 64))
 
