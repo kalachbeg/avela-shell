@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Widgets
 import "I18n.js" as T
 
@@ -35,7 +36,7 @@ ShellRoot {
     // what the search finds: [text, page]; the text is also the name of the line or card it leads to
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
         ...["Volume of each program", "Equaliser", "Quiet microphone"].map(t => [T.tr(t), "sound"]),
-        ...["Colours", "Surfaces", "Noisy glass", ...(Prefs.surface === "plain" ? [] : ["Transparency"]), ...(Prefs.surface === "noisy" ? ["Grain"] : []), "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper", "Moving wallpaper", "Living pictures", "Your own video"].map(t => [T.tr(t), "wallpaper"]),
+        ...["Colours", "Glass", ...(Prefs.surface === "plain" ? [] : ["See-through", "Transparency"]), "Icon style", "Start button", "Ready sets", "Colour of each part", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Colours from the wallpaper", "Moving wallpaper", "Living pictures", "Your own video"].map(t => [T.tr(t), "wallpaper"]),
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Icons on the desktop"), "desktop"], [T.tr("Copy text from the screen"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
         ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Mascot", "Reacts to the day", "Avocado on the dock"].map(t => [T.tr(t), "desktop"]),
@@ -103,8 +104,11 @@ ShellRoot {
 
     FloatingWindow {
         id: win
-        implicitWidth: Math.min(1100, (Quickshell.screens[0]?.width ?? 1920) - 80); implicitHeight: Math.min(760, (Quickshell.screens[0]?.height ?? 1080) - 180); minimumSize: Qt.size(760, 520); title: T.tr("Settings"); color: Qt.alpha(Theme.base, 1)
+        implicitWidth: Math.min(1100, (Quickshell.screens[0]?.width ?? 1920) - 80); implicitHeight: Math.min(760, (Quickshell.screens[0]?.height ?? 1080) - 180); minimumSize: Qt.size(760, 520); title: T.tr("Settings"); color: Theme.sheer ? "transparent" : Qt.alpha(Theme.base, 1); surfaceFormat.opaque: false
+        BackgroundEffect.blurRegion: Region { width: Theme.sheer ? win.width : 0; height: win.height }
         onClosed: root.leaving = true
+        Rectangle { visible: Theme.sheer; width: side.width; height: parent.height; color: Theme.surface }      // beside the page more shows through
+        Rectangle { visible: Theme.sheer; x: side.width; width: parent.width - x; height: parent.height; color: Qt.alpha(Theme.surface, (1 + Theme.surface.a) / 2) }
         Grain { anchors.fill: parent }
         Shortcut { sequences: ["Ctrl+F"]; onActivated: { q.input.forceActiveFocus(); q.input.selectAll() } }
 
