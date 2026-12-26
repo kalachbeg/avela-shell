@@ -23,8 +23,9 @@ IconImage {
     LazyLoader { active: icon.path && !icon.ordinary; Process { running: true; command: ["test", "-f", decodeURIComponent(icon.name.replace(/^file:\/\//, ""))]; onExited: code => icon.ordinary = code === 0 } }
     // icons by name only in the main thread: KDE's icon loader is not made for two, a change of the colours broke it and the shell with it
     readonly property bool file: path && ordinary
+    readonly property string own: path ? "" : IconFiles.at[name] ?? ""      // one of those Avela paints
     asynchronous: file
-    source: again || asynchronous !== file ? "" : name === "" || path && !file ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
+    source: again || asynchronous !== file ? "" : own ? "file://" + own : name === "" || path && !file ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
     readonly property bool thin: Theme.turned && /-symbolic$/.test(name)      // drawn in the dark colour of text, but the login screen is never light
     layer.enabled: dark || thin
     layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: icon.dark ? Theme.dark : Theme.ink }
