@@ -6,7 +6,8 @@ Runs as a service (root, because of /dev/hidraw*), started when such a receiver 
 The questions are fixed below and none of them changes a setting. How they look was learnt from G-Helper and OpenLinkHub."""
 import glob, json, os, select, sys, time
 
-EVERY, SOON, KEEP = 300, 20, 3600        # seconds between two questions; until the next look at what was plugged in, switched off or silent; a device that sleeps keeps its last answer this long
+EVERY, SOON, CABLE, KEEP = 60, 20, 3, 3600        # seconds between two questions; for one that is silent or switched off; on its cable, so that the end is seen at once; a device that sleeps keeps its last answer this long
+SELDOM = 300        # for a silent one that tells by itself when it is back
 def clock(): return time.clock_gettime(time.CLOCK_BOOTTIME)      # goes on while the computer sleeps, so everything is asked anew after that
 def packet(*b, n=64): return bytes(b) + bytes(n - len(b))
 def percent(n): return n if 0 < n <= 100 else None
@@ -43,31 +44,63 @@ def corsair(fd):
 KNOWN = {(0x0b05, 0x1b84, 3): [('headset', 'ROG Pelta', asus_headset)],
          (0x0b05, 0x1ace, 2): [('mouse', 'ROG', asus_mouse)],
          (0x1b1c, 0x2b07, 1): [('keyboard', 'Corsair K65 Plus', corsair)]}
+# where a device tells by itself, and how that begins: a new level, on or off its cable, back from sleep. Only these are looked at.
+TELLS = {(0x1b1c, 0x2b07, 2): ('keyboard', (b'\x01\x01\x0f', b'\x01\x01\x10', b'\x00\x01\x36\x00\x02'))}
 
-def receivers():
+def channels():
     for h in sorted(glob.glob('/sys/class/hidraw/hidraw*')):
         try:
             with open(h + '/device/uevent') as f: ident = next(l for l in f if l.startswith('HID_ID=')).strip()[7:].split(':')
             with open(os.path.realpath(h + '/device') + '/../bInterfaceNumber') as f: part = int(f.read(), 16)
             key = int(ident[1], 16), int(ident[2], 16), part
         except (OSError, StopIteration, ValueError, IndexError): continue
-        for d in KNOWN.get(key, []): yield '/dev/' + os.path.basename(h), d
+        yield '/dev/' + os.path.basename(h), key
+def receivers():
+    for node, key in channels():
+        for d in KNOWN.get(key, []): yield node, d
+
+class Ears:
+    """the channels on which devices tell by themselves"""
+    def __init__(self): self.open = {}
+    def find(self):
+        there = {node: TELLS[key] for node, key in channels() if key in TELLS}
+        for node in set(self.open) - set(there): os.close(self.open.pop(node)[0])
+        for node in set(there) - set(self.open):
+            try: self.open[node] = os.open(node, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC), *there[node]
+            except OSError: pass
+    def kinds(self): return {kind for _, kind, _ in self.open.values()}
+    def wait(self, seconds):
+        """the kinds that told something, at the latest after so many seconds"""
+        told = set(); ready = select.select([fd for fd, *_ in self.open.values()], [], [], seconds)[0]
+        for node, (fd, kind, signs) in list(self.open.items()):
+            if fd not in ready: continue
+            try:
+                while select.select([fd], [], [], 0)[0]:
+                    r = os.read(fd, 256)
+                    if not r: raise OSError
+                    if r.startswith(signs): told.add(kind)
+            except OSError: os.close(fd); del self.open[node]      # unplugged
+        return told
 
 def main():
-    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, none, text = {}, {}, {}, 0, None
+    folder = os.environ.get('RUNTIME_DIRECTORY') or '/run/avela-charge'; last, due, tries, none, text, ears = {}, {}, {}, 0, None, Ears()
     while none < 6:
-        there = {(node, d[0]): d for node, d in receivers()}; none = 0 if there else none + 1
+        there = {(node, d[0]): d for node, d in receivers()}; none = 0 if there else none + 1; ears.find()
         for d in (last, due, tries):
             for k in set(d) - set(there): del d[k]
         for k, (kind, name, how) in there.items():
             if clock() < due.get(k, 0): continue
             try: fd = os.open(k[0], os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
-            except OSError: continue
+            except OSError: due[k] = clock() + SOON; continue
             try: r = how(fd)
             finally: os.close(fd)
             tries[k] = 0 if r else tries.get(k, 0) + 1
             if r: last[k] = clock(), dict(kind=kind, name=name, charge=r[0], charging=r[1], off=r[0] == 0)
-            due[k] = clock() + (SOON if r and not r[0] or 0 < tries[k] < 4 else EVERY)      # one that stays silent is left in peace
+            own = kind in ears.kinds()
+            if r and r[1]: pause = CABLE
+            elif r and r[0]: pause = EVERY
+            else: pause = SELDOM if own and tries[k] > 3 else SOON
+            due[k] = clock() + pause
         last = {k: v for k, v in last.items() if clock() - v[0] < KEEP}
         new = json.dumps([v[1] for v in last.values()])
         if new != text:
@@ -75,5 +108,7 @@ def main():
             with open(at, 'w') as f: f.write(new)
             os.chmod(at, 0o644); os.replace(at, os.path.join(folder, 'state.json'))
         if '--once' in sys.argv: return
-        time.sleep(SOON if there else 5)
+        told = ears.wait(max(.1, min([5, *(d - clock() for d in due.values())])))      # new receivers are found within five seconds
+        for k in due:
+            if k[1] in told: due[k] = 0
 if __name__ == '__main__': main()
