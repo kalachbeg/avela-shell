@@ -8,5 +8,5 @@ Rectangle {
     property alias rim: light
     radius: Theme.radius; color: blurred ? Theme.glass(behind) : Qt.alpha(Theme.base, 1)
     Rim { id: light }
-    Grain { anchors { fill: parent; margins: 1 } radius: face.radius - 1; place: Qt.point(face.place.x + 1, face.place.y + 1) }
+    Grain { anchors { fill: parent; margins: 1 } radius: Math.max(0, face.radius - 1); place: Qt.point(face.place.x + 1, face.place.y + 1) }
 }

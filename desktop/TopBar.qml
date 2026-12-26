@@ -7,19 +7,26 @@ import "I18n.js" as T
 PanelWindow {
     id: bar
     WlrLayershell.namespace: "dock"
-    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius; bottomLeftRadius: Math.round(face.bottomLeftRadius); bottomRightRadius: Math.round(face.bottomRightRadius) }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Math.round(face.radius); bottomLeftRadius: Math.round(face.bottomLeftRadius); bottomRightRadius: Math.round(face.bottomRightRadius) }
     anchors { top: true; left: true; right: true }
     // hidden, or away while a window fills the screen: it waits above and comes when the pointer rests at the edge. A window that fills the screen makes room for it
     readonly property bool hides: Prefs.bar === "hidden" || Prefs.bar === "away" && Windows.filled(screen)
     readonly property bool away: hides && !held && (Ui.popup === "" || Ui.bare)
     property bool held: false      // the pointer is there, or was a moment ago
-    exclusiveZone: away ? 0 : 52
+    // above a window that fills the screen it lies at the edge and runs from side to side, without corners and no thicker than before; the window gets the rest
+    readonly property bool wide: Windows.filled(screen)
+    readonly property int takes: wide ? 36 : 52
+    property real fill: wide ? 1 : 0
+    Behavior on fill { Glide {} }
+    readonly property real side: 8 * (1 - fill)      // free on the left, on the right and above
+    readonly property real low: 36 + side        // where it ends, for the panels that hang from it
+    exclusiveZone: away ? 0 : takes
     implicitHeight: 52      // with room for the shadow; only the bar itself takes the pointer
     // the bar slides, what takes the pointer does not: at the very edge the pointer would lose the bar as soon as it comes down
-    mask: Region { x: bar.hides ? 0 : face.x; y: bar.hides ? 0 : face.y; width: bar.hides ? bar.width : face.width; height: bar.away ? 2 : bar.hides ? 52 : face.height }
+    mask: Region { x: bar.hides ? 0 : face.x; y: bar.hides ? 0 : face.y; width: bar.hides ? bar.width : face.width; height: bar.away ? 2 : bar.hides ? bar.takes : face.height }
     color: "transparent"
     // one glass for the bar and the panel that hangs from it: both have to be readable
-    readonly property color under: Behind.at(screen, face.x, 8, face.width, face.height)
+    readonly property color under: Behind.at(screen, 8, 8, width - 16, 36)
     property color tone: Theme.glass(hung ? Behind.harder(under, Ui.hung.behind) : under)
     Behavior on tone { Tint {} }
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -35,9 +42,9 @@ PanelWindow {
     Timer { id: late; interval: 700; onTriggered: bar.held = false }
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Edge {
-        id: face; x: 8; y: bar.away ? -34 : 8; width: bar.width - 16; height: 36; color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
+        id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: 36; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
         Row {
-            anchors { left: parent.left; leftMargin: 7; top: parent.top; bottom: parent.bottom }
+            anchors { left: parent.left; leftMargin: 15 - bar.side; top: parent.top; bottom: parent.bottom }
             MouseArea {
                 id: sign; width: 30; height: parent.height
                 Accessible.role: Accessible.Button; Accessible.name: T.tr("System"); Accessible.onPressAction: Ui.toggle("system", bar.screen)
@@ -87,7 +94,7 @@ PanelWindow {
         ForecastSign { anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen, middle) }
 
         Row {
-            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 14 - bar.side; verticalCenter: parent.verticalCenter }
             spacing: 16
             FocusRing { id: focusing; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.toggle("control", bar.screen, focusing) }
             Load { anchors.verticalCenter: parent.verticalCenter }
