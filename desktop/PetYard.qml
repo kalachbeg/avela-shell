@@ -18,6 +18,7 @@ Item {
             readonly property Item body: stroke
             readonly property Item toy: thing.item
             readonly property alias who: pet
+            onGapChanged: Qt.callLater(() => { for (let i = 0; i < little.count; i++) little.itemAt(i).x = little.itemAt(i).goal() })
             property bool behind: false      // the young still have a way to go
             function follow() { let more = false; for (let i = 0; i < little.count; i++) more = little.itemAt(i).step() || more; return more }
             anchors.fill: parent
@@ -37,7 +38,7 @@ Item {
                     property bool turned: false
                     width: 14 * yard.k; height: width; y: yard.height - height; clip: true; visible: pet.visible; x: goal()
                     function goal() { return Math.max(home.gap[0], Math.min(pet.middle - pet.side * (18 + 13 * index) * yard.k - width / 2, home.gap[1] - width)) }
-                    function step() { const d = goal() - x, s = 1.35 * yard.k; if (Math.abs(d) < s) { beat = 0; return false } turned = d < 0; x += d < 0 ? -s : s; beat++; return true }
+                    function step() { const d = goal() - x, s = (Math.abs(d) > 16 * yard.k ? 2.6 : 1.35) * yard.k; if (Math.abs(d) < s) { beat = 0; return false } turned = d < 0; x += d < 0 ? -s : s; beat++; return true }
                     transform: Scale { origin.x: chick.width / 2; xScale: chick.turned ? -1 : 1 }
                     Component.onCompleted: x = goal()
                     Image { x: -(10 + Math.floor(chick.beat / 2) % 3) * chick.width; width: chick.width * 13; height: chick.height; source: Pets.sheet("toys"); smooth: false }
