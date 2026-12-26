@@ -1,9 +1,12 @@
 #!/bin/sh
-# Konsole's Avela profile starts here: the Avela sign with a few facts, then your own shell.
-# Says nothing when your shell already takes care of fastfetch, or has been told not to.
+# Konsole's Avela profile starts here: the greeting you chose in the settings, then your own shell.
+# When nothing was chosen it is the Avela sign with a few facts, unless your shell already takes care of fastfetch or has been told not to.
 cat "$HOME/.local/state/avela/terminal-colours" 2>/dev/null      # a new tab in a window that is older than your colours
-shell=${SHELL:-/bin/sh}
-if command -v fastfetch >/dev/null; then
+shell=${SHELL:-/bin/sh} pid=$$ dir=
+if [ -r "$HOME/.local/state/avela/terminal/chosen" ]; then
+  . "$HOME/.local/state/avela/terminal/chosen"
+  case ${shell##*/} in fish) [ ! -r "$dir/greet.sh" ] || exec "$shell" -C 'function fish_greeting; end' ;; esac      # one greeting is enough; nothing in your files is changed for it
+elif command -v fastfetch >/dev/null; then
   grep -qs fastfetch "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile" "$HOME/.config/fish/config.fish" "$HOME"/.config/fish/conf.d/*.fish /etc/bash.bashrc /usr/share/cachyos-"${shell##*/}"-config/* || fastfetch
 fi
 exec "$shell"
