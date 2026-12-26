@@ -28,10 +28,10 @@
 <p align="center">
   <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
+  <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
   <a href="#colours"><kbd>&nbsp;Colours&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
-  <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
 </p>
 
@@ -42,14 +42,25 @@ config files that do not match. Avela Shell does it in one go: bar, dock, start 
 panel, settings, icons, wallpaper, terminal and the programs you need to get going, all drawn
 in one calm style.
 
-It is not a new system. It sits on top of KDE Plasma, so everything you know from KDE
-still works, and one command takes it off again. If you are new to Linux, this is for you.
+It is not a new system. It builds on KDE Plasma, so everything you know from KDE still
+works, and one command takes it off again. If you are new to Linux, this is for you.
+
+There are two ways to use it, and you can have both:
+
+| | On your Plasma | A desktop of its own |
+| :-- | :-- | :-- |
+| **What you see** | Plasma's panels, dressed as Avela | Avela's own bar, dock, launchpad, notifications and settings instead of Plasma's |
+| **Who looks after the windows** | KWin, as always | KWin, as always |
+| **How far it is** | the one to start with | experimental, and where the new things happen |
+| | [Install](#install) | [Have a look](#session) |
 
 ---
 
 <a id="install"></a>
 
 ## Install
+
+This puts Avela on the Plasma you have. The desktop of its own has [its own command](#session).
 
 You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as CachyOS, EndeavourOS, Manjaro and Arch itself, open Konsole and paste:
 
@@ -98,6 +109,8 @@ cd avela-shell
 
 ## A tour
 
+This is Avela on your Plasma:
+
 - **Start menu:** Pinned programs, search and the power buttons. Type and press Enter.
 - **Control panel:** Network, Bluetooth, sound, brightness, music, colours and power in one place.
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
@@ -107,64 +120,14 @@ cd avela-shell
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
-<a id="colours"></a>
-
-## One colour for everything
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="The same desktop changing between four colours" width="100%">
-</p>
-
-Pick a colour in the control panel and windows, panels, folders, file icons, Konsole and btop
-change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
-The default is, of course, avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
-</p>
-
-<a id="commands"></a>
-
-## Commands
-
-Everything is in the settings window. If you prefer the terminal:
-
-| Command | Effect |
-| :-- | :-- |
-| <code>avela settings</code> | open the settings |
-| <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
-| <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
-| <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
-| <code>avela color style drawn&#124;gloss&#124;matte</code> | how the icons are drawn |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | the sign on the start button |
-| <code>avela color auto</code> | take the colour from the wallpaper |
-| <code>avela color custom '#8fbad6'</code> | use your own colour |
-
-If the shell does not find `avela`, use `~/.local/bin/avela`.
-
-<a id="safety"></a>
-
-## What it changes, and how to undo it
-
-- **It asks first.** Packages and panels change only after you say yes, unless you use `--yes`.
-- **It stays in your home folder.** Only the package manager asks for your password. The optional [session and login screen](#session) also copy files to the system.
-- **It keeps to itself.** No account, no tracking. After the installation, Avela does not go online, except for the weather in the session's calendar once you pick a town.
-- **It can be undone.** The uninstaller brings back your old panels, wallpaper and look. Installed packages stay until you remove them.
-
-To **update**, run the install command again. To **remove** Avela:
-
-```sh
-~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your own clone
-```
-
 <a id="session"></a>
 
 ## A desktop of its own
 
-Avela can also be a desktop that you choose on the login screen. KDE's own parts still handle windows, shortcuts, screens and sound, with the settings you already have. The bar, dock, launchpad, settings, notifications and the face of the lock screen are Avela's instead of Plasma's. Plasma stays on the login screen as it was.
+Choose **Avela** on the login screen and you get a shell written for it: the bar, dock, launchpad, control panel, notifications, settings and the face of the lock screen are Avela's. The rest is the KDE you know. KWin manages the windows, KDE's services look after shortcuts, screens and sound, and all of them keep the settings you already have. Plasma stays on the login screen as it was.
 
 > [!WARNING]
-> This part is **experimental**. It has passed automatic tests on a virtual screen, and the shell has been switched on inside a running Plasma session on one real computer. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
+> This part is **experimental**. It has passed automatic tests on a virtual screen, and one real computer uses the shell, switched on inside a running Plasma session. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
 
 <table>
 <tr>
@@ -186,13 +149,27 @@ The first start asks for your colour, icons and wallpaper.
 </tr>
 </table>
 
-Also in the session:
+**Every day**
 
 - **Dock previews:** live pictures of a program's windows above its icon. The programs you pinned in Plasma come along.
-- **Your phone:** battery, notifications and files through KDE Connect, in the control panel.
+- **Control panel:** network, Bluetooth, the volume of each program, brightness, music, a focus timer and game mode.
+- **Batteries:** mouse, keyboard and headset show in the bar how full they are, if they tell your computer.
+- **Clipboard:** Super+V brings back what you copied before. It is forgotten when you log out.
+- **Your phone:** battery, notifications and files through KDE Connect.
+
+**Looking after the computer**
+
+- **What is wrong?** No sound, no internet, a slow computer: pick what does not work. Avela has a look and tells you in plain words what to do next.
+- **Updates:** what is waiting, one button for it, and the way back if your system makes snapshots.
+- **Programs:** what is installed, what goes along when you remove it, and what it leaves behind.
+- **Programs for Windows:** open an .exe and Avela tells you if there is a version for Linux, or what can run it.
 - **Backups:** copies of your personal folder on another disk, with older versions to bring back. This is new, so keep a second copy of important files for now.
+
+**Your look**
+
+- **Surfaces:** glass, noisy glass or plain, and you decide how much shows through.
 - **Moving wallpapers:** water, mist, rain and light in Avela's own pictures, or a video of yours. They rest behind windows that fill the screen, in games and on battery.
-- **Share your look:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
+- **Share it:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
 
 > [!NOTE]
 > The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there.
@@ -213,7 +190,23 @@ Then log out and choose **Avela**. Or look at it first:
 
 Run the install command again to update. A running session keeps its version until you log in again. To remove only this part, run `~/.local/share/avela-source/uninstall.sh --session`.
 
-Not there yet, compared with Plasma's own panels: Plasma widgets, several panels, and activities. The calendar fetches weather from Open-Meteo, but only after you pick a town.
+Not there yet, compared with Plasma's own panels: Plasma widgets, several panels, and activities. The calendar gets its weather from Open-Meteo.
+
+<details>
+<summary><b>What needs your password once</b></summary>
+<br>
+
+Some things only the administrator of a computer may do. Avela has a small part for each, and none of them is installed until you do it. The settings show you the command when you need one of the first two.
+
+| Part | What it is for |
+| :-- | :-- |
+| `sudo /usr/share/avela/session/root/setup` | install updates from the settings |
+| `sudo /usr/share/avela/session/remove/setup` | remove programs from the settings |
+| `sudo /usr/share/avela/session/charge/setup` | read the battery of a few wireless receivers that Linux does not know |
+
+The first two ask for your password every time they do something. Add `--remove` to take a part away again, and do that before you remove the desktop itself.
+
+</details>
 
 <details>
 <summary><b>Login screen and lock screen</b></summary>
@@ -236,6 +229,56 @@ If you cannot log in at all: press Ctrl+Alt+F3, log in there, run `sudo /var/lib
 
 </details>
 
+<a id="colours"></a>
+
+## One colour for everything
+
+<p align="center">
+  <img src="docs/images/colours.gif" alt="The same desktop changing between four colours" width="100%">
+</p>
+
+Pick a colour in the settings and windows, panels, folders, file icons, Konsole and btop
+change together. Take one from the palette, mix your own, or let Avela follow your wallpaper.
+The default is, of course, avocado 🥑
+
+<p align="center">
+  <img src="docs/palette.svg" alt="The palette: Avocado, Meadow, Butter, Coffee, Terracotta, Rose, Lavender, Sky, Sea and Stone" width="640">
+</p>
+
+<a id="commands"></a>
+
+## Commands
+
+You never need them, everything is in the settings window. If you prefer the terminal, or want to get to know it:
+
+| Command | Effect |
+| :-- | :-- |
+| <code>avela settings</code> | open the settings |
+| <code>avela bar full&#124;hidden</code> | top bar: always there, or hidden until needed |
+| <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
+| <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
+| <code>avela color style drawn&#124;gloss&#124;matte</code> | how the icons are drawn |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | the sign on the start button |
+| <code>avela color auto</code> | take the colour from the wallpaper |
+| <code>avela color custom '#8fbad6'</code> | use your own colour |
+
+The ones for bar, dock and weather are for Avela on your Plasma; its own desktop has them in the settings only. If the terminal does not find `avela`, use `~/.local/bin/avela`.
+
+<a id="safety"></a>
+
+## What it changes, and how to undo it
+
+- **It asks first.** Packages and panels change only after you say yes, unless you use `--yes`.
+- **It stays in your home folder.** Only the package manager asks for your password. The [desktop of its own](#session) and its login screen also copy files to the system, and only if you install them.
+- **It keeps to itself.** No account, no tracking. On your Plasma it does not go online after the installation. Its own desktop does so for three things, and only when you want them: the weather once you pick a town, looking for updates, and the internet check on the page "What is wrong?".
+- **It can be undone.** The uninstaller brings back your old panels, wallpaper and look. Installed packages stay until you remove them.
+
+To **update**, run the install command again. To **remove** Avela:
+
+```sh
+~/.local/share/avela-source/uninstall.sh     # or ./uninstall.sh in your own clone
+```
+
 <a id="questions"></a>
 
 ## Questions
@@ -243,13 +286,19 @@ If you cannot log in at all: press Ctrl+Alt+F3, log in there, run `sudo /var/lib
 <details>
 <summary><b>Is this a Linux distribution?</b></summary>
 <br>
-No. It is a layer for the KDE Plasma you already have.
+No. It goes on the KDE Plasma you already have, or beside it as a second desktop.
+</details>
+
+<details>
+<summary><b>Does it have a window manager of its own?</b></summary>
+<br>
+No. KDE's KWin manages the windows, on your Plasma and in Avela's own desktop. Title bars, tiling, window rules and shortcuts stay the way you set them.
 </details>
 
 <details>
 <summary><b>Can I still use normal KDE themes and widgets?</b></summary>
 <br>
-Yes. It is still Plasma: add widgets, move panels or switch themes as usual.
+On your Plasma, yes: add widgets, move panels or switch themes as usual. Avela's own desktop has no place for Plasma widgets yet.
 </details>
 
 <details>
@@ -286,6 +335,7 @@ Avela stands on the work of others. Thank you to everyone behind these projects:
 | Project | Used for |
 | :-- | :-- |
 | [KDE Plasma and Breeze](https://kde.org/plasma-desktop/) | the desktop itself, and icons that fill the gaps |
+| [Quickshell](https://quickshell.org) | what Avela's own desktop is written with |
 | [Darkly](https://github.com/Bali10050/Darkly) | application style and window frames |
 | [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx) | blur behind windows |
 | [btop](https://github.com/aristocratos/btop) | system monitor |
