@@ -270,7 +270,7 @@ const table = {
     "Mouse, keyboard, headset and others": ["Mus, tastatur, headset og andre", "Fare, klavye, kulaklık ve diğerleri"],
     "Move them with the mouse, right click for more.": ["Flyt dem med musen, højreklik for mere.", "Fareyle taşı, fazlası için sağ tıkla."],
     "Move to trash": ["Læg i papirkurven", "Çöpe taşı"],
-    "Move, resize and change them right on the desktop.": ["Flyt dem, og ændr størrelse og udseende direkte på skrivebordet.", "Onları doğrudan masaüstünde taşı, boyutlandır ve değiştir."],
+    "Move, resize and change them right on the desktop.": ["Flyt og tilpas dem på skrivebordet.", "Onları masaüstünde taşı ve düzenle."],
     "Moving wallpaper": ["Levende baggrund", "Hareketli duvar kâğıdı"],
     "Music": ["Musik", "Müzik"],
     "Muted": ["Lyden er slået fra", "Sessiz"],
