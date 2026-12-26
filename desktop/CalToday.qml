@@ -9,7 +9,7 @@ Rectangle {
     readonly property var here: Qt.locale()
     // what is over is no longer next
     readonly property var next: { const t = Cal.iso(now) + "T" + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"); return Cal.soon.find(e => !e.done && (e.allday ? e.last >= t.slice(0, 10) : e.end >= t)) ?? null }
-    radius: 16; color: Theme.fill
+    radius: 16; color: Theme.solid
     Text { x: 18; y: 14; text: Cal.big(card.here.dayName(card.now.getDay())); color: Theme.dark; font.pixelSize: 15; font.weight: Font.DemiBold }
     Text { id: num; x: 15; y: 26; text: card.now.getDate(); color: Theme.dark; font.pixelSize: 68; font.weight: Font.Light; font.letterSpacing: -2; font.features: { "tnum": 0 } }
     Text { x: 18; anchors { bottom: parent.bottom; bottomMargin: 14 } text: Cal.big(card.here.standaloneMonthName(card.now.getMonth())) + " " + card.now.getFullYear(); color: Theme.dark; opacity: .8; font.pixelSize: 13 }

@@ -14,6 +14,6 @@
 
 These programs are installed from your distribution or the AUR; their code is not in this repository. The Avela session also builds on KWin and the services of KDE Plasma, on Quickshell and on greetd.
 
-Product names and logos belong to their owners. `./install.sh --logos` only processes logos that are already on your computer, and the result stays there.
+Product names and logos belong to their owners. The marks of well-known programs in the icon styles are drawn anew for Avela, so that they suit its look. Programs without one keep their own icon on a plate: that is made from the icons already on your computer, and the result stays there.
 
 Something missing or wrong here? Please [open an issue](https://github.com/kalachbeg/avela-shell/issues).

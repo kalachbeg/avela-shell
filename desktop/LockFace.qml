@@ -88,7 +88,7 @@ Item {
         readonly property bool near: area.containsMouse
         signal hit()
         height: face.px(36); width: height; radius: height / 2
-        color: armed ? Theme.fill : Qt.alpha(Theme.ink, near ? Math.max(.16, rest + .08) : rest)
+        color: armed ? Theme.solid : Qt.alpha(Theme.ink, near ? Math.max(.16, rest + .08) : rest)
         activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: label; Accessible.focusable: true; Accessible.onPressAction: hit()
         Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit(); Keys.onSpacePressed: hit()
         Behavior on color { Tint {} }

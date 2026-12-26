@@ -91,7 +91,7 @@ Widget {
                 readonly property bool here: day.getMonth() === me.now.getMonth()
                 readonly property bool now: key === me.today
                 x: index % 7 * sheet.cw; y: sheet.head + Math.floor(index / 7) * sheet.ch; width: sheet.cw; height: sheet.ch
-                Rectangle { visible: cell.now; anchors.centerIn: parent; width: Math.min(parent.width, parent.height, 34) - 1; height: width; radius: width / 2; color: Theme.fill }
+                Rectangle { visible: cell.now; anchors.centerIn: parent; width: Math.min(parent.width, parent.height, 34) - 1; height: width; radius: width / 2; color: Theme.solid }
                 Text { visible: cell.here; anchors.centerIn: parent; text: cell.day.getDate(); color: cell.now ? Theme.dark : me.ink; opacity: cell.now || cell.key > me.today ? 1 : .55; font.pixelSize: me.wide ? 14 : 11; font.weight: cell.now ? Font.Bold : Font.Medium; font.features: { "tnum": 1 } }
                 Rectangle { visible: cell.here && cell.key in sheet.marks && !cell.now; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: me.wide ? 3 : 0 } width: me.wide ? 5 : 3; height: width; radius: width / 2; color: Cal.shade(sheet.marks[cell.key] ?? "") }
             }

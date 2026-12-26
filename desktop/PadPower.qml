@@ -15,7 +15,7 @@ Glass {
     Row {
         id: row; anchors.centerIn: parent; spacing: 6
         Rectangle {
-            width: 36; height: 36; radius: 18; color: Theme.fill
+            width: 36; height: 36; radius: 18; color: Theme.fill; border { width: Theme.glassy ? 1 : 0; color: Theme.shine }
             Text { anchors.centerIn: parent; visible: photo.status !== Image.Ready; text: who.name.charAt(0).toUpperCase(); color: Theme.dark; font.pixelSize: 15; font.weight: Font.DemiBold }
             Image { id: photo; anchors.fill: parent; visible: false; source: Login.avatar === "" ? "" : Login.avatar[0] === "/" ? "file://" + Login.avatar : Login.avatar; asynchronous: true; sourceSize: Qt.size(72, 72); fillMode: Image.PreserveAspectCrop; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: 18; visible: false; layer.enabled: true }

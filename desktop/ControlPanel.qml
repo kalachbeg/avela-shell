@@ -37,7 +37,7 @@ PanelWindow {
         signal toggled()
         signal more()
         Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; opacity: usable ? 1 : .45
-        color: on ? Theme.fill : Qt.alpha(Theme.ink, .12)
+        color: on ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: on && Theme.glassy ? 1 : 0; color: Theme.shine }
         Behavior on color { Tint {} }
         Accessible.role: Accessible.CheckBox; Accessible.name: title; Accessible.checked: on
         Rectangle { anchors.fill: parent; radius: 16; color: Theme.ink; opacity: area.containsMouse && tile.usable ? .06 : 0 }

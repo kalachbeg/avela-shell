@@ -93,7 +93,7 @@ Item {
                             }
                         }
                         Rectangle { anchors { fill: parent; margins: cell.on || cell.here ? -3 : 0 } radius: cell.on || cell.here ? 15 : 12; color: "transparent"; border { width: cell.on || cell.here ? 2 : 1; color: cell.here ? Theme.ink : cell.on ? Theme.accent : Theme.line } }
-                        Rectangle { visible: cell.on; anchors { right: parent.right; bottom: parent.bottom; margins: 8 } width: 22; height: 22; radius: 11; color: Theme.fill; Icon { anchors.centerIn: parent; implicitSize: 13; name: "checkmark-symbolic"; dark: true } }
+                        Rectangle { visible: cell.on; anchors { right: parent.right; bottom: parent.bottom; margins: 8 } width: 22; height: 22; radius: 11; color: Theme.solid; Icon { anchors.centerIn: parent; implicitSize: 13; name: "checkmark-symbolic"; dark: true } }
                     }
                 }
             }

@@ -56,7 +56,7 @@ MouseArea {
     }
     Rectangle {
         visible: b.waits > 0; opacity: b.there; x: b.width / 2 + 15 * pic.grown - width / 2 - 1; y: b.height / 2 + pic.anchors.verticalCenterOffset - 15 * pic.grown - 5
-        width: Math.max(17, number.implicitWidth + 9); height: 17; radius: 8.5; color: Theme.fill; border { width: 1.5; color: Theme.base }
+        width: Math.max(17, number.implicitWidth + 9); height: 17; radius: 8.5; color: Theme.solid; border { width: 1.5; color: Theme.base }
         Text { id: number; anchors.centerIn: parent; text: b.waits > 99 ? "99+" : b.waits; color: Theme.dark; font { pixelSize: 10; weight: Font.Bold; features: ({ "tnum": 1 }) } }
     }
     Row {

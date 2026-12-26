@@ -54,7 +54,7 @@ PanelWindow {
                         Rectangle {
                             id: dot; anchors.centerIn: parent; width: cell.on ? 26 : 8; height: 8; radius: 4
                             color: cell.on ? Qt.alpha(Theme.accent, Theme.glassy ? .42 : 1) : cell.containsMouse ? Theme.ink : Theme.glassy ? Qt.alpha(Theme.ink, .16) : Theme.soft
-                            border { width: Theme.glassy ? 1 : 0; color: cell.on ? Qt.lighter(Theme.accent, 1.25) : Qt.alpha(Theme.ink, .5) }
+                            border { width: Theme.glassy ? 1 : 0; color: cell.on ? Theme.shine : Qt.alpha(Theme.ink, .5) }
                             Behavior on width { Glide {} }
                             Behavior on color { Tint {} }
                         }

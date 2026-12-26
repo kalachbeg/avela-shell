@@ -36,7 +36,7 @@ ColumnLayout {
             Text { width: parent.width; text: one.modelData[1]; color: one.usable ? Theme.ink : Theme.dim; font.pixelSize: 13; font.weight: one.on ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
             Text { id: say; visible: text !== ""; width: parent.width; text: one.there ? T.tr("Is there") : one.coming ? T.tr("Is coming") : one.modelData[2]; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight }
         }
-        Rectangle { visible: one.on; anchors { right: parent.right; top: parent.top; margins: -4 } width: 20; height: 20; radius: 10; color: Theme.fill; Icon { anchors.centerIn: parent; implicitSize: 12; name: "checkmark-symbolic"; dark: true } }
+        Rectangle { visible: one.on; anchors { right: parent.right; top: parent.top; margins: -4 } width: 20; height: 20; radius: 10; color: Theme.solid; Icon { anchors.centerIn: parent; implicitSize: 12; name: "checkmark-symbolic"; dark: true } }
         MouseArea { id: over; anchors.fill: parent; enabled: one.usable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: one.hit() }
     }
     Flow {      // one press for several

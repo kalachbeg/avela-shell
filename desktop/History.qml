@@ -84,7 +84,7 @@ PanelWindow {
                                 required property int index
                                 width: list.width; height: body.implicitHeight + 24; radius: 12; color: Qt.alpha(Theme.ink, over.hovered ? .11 : .07)
                                 Accessible.role: Accessible.ListItem; Accessible.name: [modelData.app, modelData.title, modelData.text].filter(t => t).join(", "); Accessible.focusable: true
-                                activeFocusOnTab: true; border { width: activeFocus ? 2 : 0; color: Theme.ink } onActiveFocusChanged: if (activeFocus) list.positionViewAtIndex(index, ListView.Contain)
+                                activeFocusOnTab: true; border { width: activeFocus ? 2 : on && Theme.glassy ? 1 : 0; color: activeFocus ? Theme.ink : Theme.shine } onActiveFocusChanged: if (activeFocus) list.positionViewAtIndex(index, ListView.Contain)
                                 Keys.onDeletePressed: HistoryLog.remove(modelData.key)
                                 HoverHandler { id: over }
                                 Icon { id: pic; x: 12; y: 12; implicitSize: 32; name: card.modelData.icon; fallback: "dialog-information" }
@@ -107,7 +107,7 @@ PanelWindow {
                         id: quiet
                         readonly property bool on: Prefs.quiet
                         function press() { Prefs.set("quiet", !on) }
-                        anchors.bottom: parent.bottom; width: parent.width; height: 58; radius: 16; color: on ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : 0; color: Theme.ink }
+                        anchors.bottom: parent.bottom; width: parent.width; height: 58; radius: 16; color: on ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : on && Theme.glassy ? 1 : 0; color: activeFocus ? Theme.ink : Theme.shine }
                         Behavior on color { Tint {} }
                         activeFocusOnTab: true; Keys.onSpacePressed: press(); Keys.onReturnPressed: press()
                         Accessible.role: Accessible.CheckBox; Accessible.name: T.tr("Do not disturb"); Accessible.focusable: true; Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: press()

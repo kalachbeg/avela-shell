@@ -44,7 +44,7 @@ Singleton {
     readonly property bool still: Game.on || reduced
     readonly property bool reduced: Theme.pace === 0
     FileView {
-        id: file; path: Quickshell.env("HOME") + "/.config/avela/mascot.json"; watchChanges: true      // the name is from before, what was chosen there stays; printErrors: false; onFileChanged: reload()
+        id: file; path: Quickshell.env("HOME") + "/.config/avela/mascot.json"; watchChanges: true; printErrors: false; onFileChanged: reload()      // the name is from before: what was chosen there stays
         JsonAdapter { id: store; property bool lively: true; property bool photo: true; property bool dock: false }
     }
 }

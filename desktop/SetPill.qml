@@ -6,7 +6,7 @@ Rectangle {
     property bool choice: false      // one of several
     property bool usable: true
     signal hit()
-    implicitWidth: label.implicitWidth + 28; implicitHeight: 32; radius: 16; opacity: usable ? 1 : .4; border { width: activeFocus ? 2 : 0; color: Theme.ink }
+    implicitWidth: label.implicitWidth + 28; implicitHeight: 32; radius: 16; opacity: usable ? 1 : .4; border { width: activeFocus ? 2 : on && Theme.glassy ? 1 : 0; color: activeFocus ? Theme.ink : Theme.shine }
     color: on ? Theme.fill : area.containsMouse ? Qt.alpha(Theme.ink, .18) : Qt.alpha(Theme.ink, .1)
     Behavior on color { Tint {} }
     activeFocusOnTab: usable; Accessible.role: choice ? Accessible.RadioButton : Accessible.Button; Accessible.name: text; Accessible.checkable: choice; Accessible.checked: choice && on; Accessible.focusable: usable

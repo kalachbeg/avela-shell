@@ -37,7 +37,7 @@ Singleton {
     function mark(name) { patch({ mark: name }); add(["mark", name], c => c[0] === "mark") }      // the sign of the start button
     function coat(name) { patch({ coat: name }); add(["coat", name], c => c[0] === "coat") }      // what the sign is made of: plain, glass, ice
     function ground(name) { patch({ ground: name }); add(["ground", name], c => c[0] === "ground") }      // dark or light
-    function style(name) { patch({ style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss or drawn
+    function style(name) { patch({ style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss, drawn or glass
 
     // A newer choice of the same kind takes the place of one that still waits. The engine notes it at once, tells how it looks and
     // only then paints; a second one may start meanwhile, the first then stops where it is.

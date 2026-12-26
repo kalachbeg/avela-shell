@@ -228,7 +228,7 @@ PanelWindow {
                 Icon { x: 17; anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: "search-symbolic" }
                 TextInput {
                     id: field; anchors { left: parent.left; right: parent.right; leftMargin: 46; rightMargin: 44; verticalCenter: parent.verticalCenter }
-                    color: Theme.ink; font.pixelSize: 15; clip: true; focus: true; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.dark; maximumLength: 200
+                    color: Theme.ink; font.pixelSize: 15; clip: true; focus: true; selectByMouse: true; selectionColor: Theme.fill; selectedTextColor: Theme.dark; maximumLength: 200
                     Accessible.role: Accessible.EditableText; Accessible.name: T.tr("Search applications, files and settings")
                     onTextChanged: { results.at = 0; win.chosen = -1; if (text) { folder.key = ""; menu.shut(); power.sure = "" } }
                     Text { visible: !field.text; width: parent.width; elide: Text.ElideRight; text: T.tr("Search applications, files and settings"); color: Theme.soft; font: field.font }
