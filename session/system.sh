@@ -28,7 +28,12 @@ files() {
 # does a program run from this folder?
 in_use() { cat /proc/[0-9]*/environ 2>/dev/null | tr '\0' '\n' | grep -qE "^AVELA_DIR=($1|$2)$"; }
 # does it draw a desktop? The programs that were opened in it go on without it
-draws() { cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n' | grep -qE "^($1|$2)/(desktop/[A-Za-z]+\.qml|session/avela-session)$"; }
+draws() {
+  local p; for p in /proc/[0-9]*; do
+    case $(cat "$p/comm" 2>/dev/null) in sddm-helper|plasmalogin-hel*) continue ;; esac      # the login remembers what it started, also when that is Plasma again by now
+    if tr '\0' '\n' 2>/dev/null < "$p/cmdline" | grep -qE "^($1|$2)/(desktop/[A-Za-z]+\.qml|session/avela-session)$"; then return 0; fi
+  done 2>/dev/null; return 1
+}
 ours() { grep -qsE "^(Exec=$to/|X-Avela=installed)" "$R$entry"; }
 session() {
   if [ -e "$R$entry" ] && ! ours && [ "${1:-}" = --replace-session ]; then mkdir -p "$R$kept"; mv "$R$entry" "$R$kept/avela.desktop"; fi
