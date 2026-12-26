@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom and a file window in between" width="100%">
-  <br><sub>The name, files and devices in these pictures are made up.</sub>
+  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom, a terminal and snow in front of the wallpaper" width="100%">
+  <br><sub>A real desktop, as it is used every day.</sub>
 </p>
 
 <p align="center">
@@ -129,6 +129,10 @@ This is Avela on your Plasma:
 
 **Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. There are also five wallpapers, from a pane of glass to dunes at sunrise.
 
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
+</p>
+
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
 <a id="session"></a>
@@ -139,6 +143,10 @@ Choose **Avela** on the login screen and you get a shell written for it: the bar
 
 > [!WARNING]
 > This part is **experimental**. It has passed automatic tests on a virtual screen, and one real computer uses the shell, switched on inside a running Plasma session. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The launchpad opens over the desktop and closes again" width="100%">
+</p>
 
 <table>
 <tr>
@@ -153,9 +161,9 @@ Click the clock for the weather, your plans, notes and notifications.
 Press Super for every program and one search field.
 </td>
 <td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Welcome window" width="100%"><br>
-<b>Welcome</b><br>
-The first start asks for your colour, icons and wallpaper.
+<img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
+<b>Settings</b><br>
+Colours, icons, devices and the rest of the computer in one window, with a search field.
 </td>
 </tr>
 </table>

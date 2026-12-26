@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, ortada dosya penceresi" width="100%">
-  <br><sub>Bu resimlerdeki isim, dosyalar ve aygıtlar uydurmadır.</sub>
+  <img src="docs/images/desktop.png" alt="Avela masaüstü: üstte ince bir bar, altta dock, duvar kâğıdının önünde terminal ve kar" width="100%">
+  <br><sub>Her gün kullanılan gerçek bir masaüstü.</sub>
 </p>
 
 <p align="center">
@@ -129,6 +129,10 @@ Plasma'nın üstünde Avela böyle:
 
 **Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
 
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%">
+</p>
+
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
 <a id="session"></a>
@@ -139,6 +143,10 @@ Giriş ekranında **Avela**'yı seçersen ona özel yazılmış bir kabuk açıl
 
 > [!WARNING]
 > Bu bölüm **deneme aşamasında**. Sanal ekranda otomatik testlerden geçti ve kabuk, tek bir gerçek bilgisayarda açık bir Plasma oturumunun içinde kullanılıyor. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Başlat ekranı masaüstünün üstünde açılıp kapanıyor" width="100%">
+</p>
 
 <table>
 <tr>
@@ -153,9 +161,9 @@ Saate tıkla: hava durumu, planların, notların ve bildirimler.
 Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </td>
 <td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Karşılama penceresi" width="100%"><br>
-<b>Karşılama</b><br>
-İlk açılışta rengini, simgelerini ve duvar kâğıdını sorar.
+<img src="docs/images/session-settings.png" alt="Ayarlar, renk ve simge sayfası" width="100%"><br>
+<b>Ayarlar</b><br>
+Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama kutusuyla.
 </td>
 </tr>
 </table>

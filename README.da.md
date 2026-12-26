@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst og et filvindue imellem" width="100%">
-  <br><sub>Navnet, filerne og enhederne på billederne er opdigtede.</sub>
+  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst, en terminal og sne foran baggrunden" width="100%">
+  <br><sub>Et rigtigt skrivebord, som det bruges hver dag.</sub>
 </p>
 
 <p align="center">
@@ -129,6 +129,10 @@ Sådan er Avela på dit Plasma:
 
 **Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
 
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
+</p>
+
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
 <a id="session"></a>
@@ -139,6 +143,10 @@ Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: 
 
 > [!WARNING]
 > Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen er i brug på én rigtig computer, slået til i en kørende Plasma-session. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Launchpad åbner over skrivebordet og lukker igen" width="100%">
+</p>
 
 <table>
 <tr>
@@ -153,9 +161,9 @@ Klik på uret, og se vejret, dine planer, noter og notifikationer.
 Tryk på Super, og få alle programmer og ét søgefelt.
 </td>
 <td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Velkomstvindue" width="100%"><br>
-<b>Velkomst</b><br>
-Første start spørger om din farve, dine ikoner og din baggrund.
+<img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
+<b>Indstillinger</b><br>
+Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 </td>
 </tr>
 </table>
