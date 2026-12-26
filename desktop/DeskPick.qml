@@ -19,7 +19,7 @@ FocusScope {
     readonly property Item face: board
     Surface {
         id: board; readonly property point p: Desk.data.point
-        width: 340; height: 440; blurred: pick.blurred; x: Math.max(8, Math.min(pick.width - width - 8, p.x - width / 2)); y: Math.max(52, Math.min(pick.height - height - 72, p.y - height / 2))
+        width: 340; height: Math.min(440, 160 + 52 * Math.max(2, pick.all.length, pick.chosen.length)); blurred: pick.blurred; x: Math.max(8, Math.min(pick.width - width - 8, p.x - width / 2)); y: Math.max(52, Math.min(pick.height - height - 72, p.y - height / 2))
         Accessible.role: Accessible.Dialog; Accessible.name: Desk.data.title
         MouseArea { anchors.fill: parent }
         Text { x: 18; y: 16; text: Desk.data.title; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold }

@@ -15,7 +15,8 @@ Widget {
     Reads { id: read; seen: me.seen && !me.sample; every: 60; watch: me.folders.slice(0, me.most).reduce((a, p) => [...a, p + "/.git/index", p + "/.git/logs/HEAD"], []); command: me.folders.length ? ["projects.py", "state", ...me.folders.slice(0, me.most)] : [] }
     function choose() { if (!sample) Projects.pick(me, 5, l => change({ folders: l })) }
     function show(p) { if (!sample && p?.path) Start.go(["xdg-open", p.path]) }
-    function hit() { if (!list.length) choose(); else if (look === "open") show(list[0]) }
+    function hit() { if (!list.length) choose(); else show(under ?? list[0]) }
+    property var under: null      // the folder the pointer is on
     WidgetAsk { visible: !me.list.length; of: me; icon: "folder"; text: T.tr("Choose folders") }
 
     // arrows with how many
@@ -38,8 +39,7 @@ Widget {
                 Text { id: branch; visible: me.size !== "s" && text !== "" && parts.has("branch"); anchors { right: parent.right; rightMargin: 12; baseline: name.baseline } width: Math.min(implicitWidth, 120); text: one.modelData.branch ?? ""; color: me.dim; font.family: me.face("mono"); font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
                 Text { x: 30; y: name.y + name.height; width: parent.width - x - 14 - (way.visible ? way.width + 6 : 0); text: me.status(one.modelData); color: me.dim; font.pixelSize: 13; elide: Text.ElideRight }
                 Way { id: way; anchors { right: parent.right; rightMargin: 12 } y: name.y + name.height; up: one.modelData.ahead ?? 0; down: one.modelData.behind ?? 0 }
-                HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor }
-                TapHandler { enabled: !me.sample; onTapped: me.show(one.modelData) }
+                HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) me.under = one.modelData; else if (me.under === one.modelData) me.under = null }
             }
         }
     }

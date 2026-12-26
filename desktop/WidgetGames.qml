@@ -20,7 +20,8 @@ Widget {
     function note(g, day) { return [parts.has("time") ? hours(g) : "", day && parts.has("day") ? when(g) : ""].filter(t => t).join("  ·  ") }
     function play(g) { if (!sample && g?.run) { Start.go(g.run); later.restart() } }
     Timer { id: later; interval: 120000; onTriggered: read.again() }      // now it was played last
-    function hit() { if (!list.length) { choose(); return } if (look === "last" || look === "shelf" && size === "s") play(list[0]) }
+    property var under: null      // the game the pointer is on
+    function hit() { if (!list.length) choose(); else play(under ?? list[0]) }
     WidgetAsk { visible: !me.list.length; of: me; icon: "applications-games"; text: T.tr(!me.from.length ? "Choose where your games are" : read.got ? "No games found here" : "One moment") }
 
     // the cover, or the name on a coloured ground when there is none
@@ -51,8 +52,8 @@ Widget {
                 Cover { id: art; width: parent.width; height: board.tall; game: one.modelData; scale: over.hovered ? 1.03 : 1; Behavior on scale { Glide { duration: Theme.quick } } }
                 Text { visible: !board.small; y: board.tall + 7; width: parent.width; text: one.modelData.name; color: me.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
                 Text { visible: !board.small; y: board.tall + 23; width: parent.width; text: me.note(one.modelData, false); color: me.dim; font.pixelSize: 12; elide: Text.ElideRight }
-                HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor }
-                TapHandler { enabled: !me.sample && !board.small; onTapped: me.play(one.modelData) } } } }
+                HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) me.under = one.modelData; else if (me.under === one.modelData) me.under = null }
+                } } }
     } }
     Component { id: rows; Column {
         id: col; anchors { fill: parent; margins: 8 }
@@ -63,8 +64,8 @@ Widget {
             Column { x: art.x + art.width + 13; width: parent.width - x - 10; anchors.verticalCenter: parent.verticalCenter; spacing: 1
                 Text { width: parent.width; text: one.modelData.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
                 Text { width: parent.width; text: me.note(one.modelData, me.size !== "s"); color: me.dim; font.pixelSize: 13; elide: Text.ElideRight } }
-            HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor }
-            TapHandler { enabled: !me.sample; onTapped: me.play(one.modelData) } } }
+            HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) me.under = one.modelData; else if (me.under === one.modelData) me.under = null }
+        } }
     } }
     // the last one large
     Component { id: last; Item {
