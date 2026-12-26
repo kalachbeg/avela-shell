@@ -84,10 +84,15 @@ def drawing(n,src,tmp):
             if z=='scalable' or p!='clear' and int(z) in SHARE: continue
             r[p][z]=f'{tmp}/{n}.{p}.{z}.png'
             if on(f'{BRANDS}/clear/{z}/plate.png',r[p][z],px) if p=='clear' else run(o,'-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+r[p][z]).returncode: return None
-    r['sharp']={}; r['line']={}
-    for z,px in PIXELS.items():       # in steps: every one full or empty, then made larger without mixing
-        N=48 if z=='scalable' else int(z); o=r['sharp'][z]=f'{tmp}/{n}.sharp.{z}.png'
-        if run('(',f'{BRANDS}/sharp/{N}/plate.png','-filter','Point','-resize',f'{px}x{px}',')','(',sign,'-filter','Box','-resize',f'{N}x{N}','-channel','A','-threshold','57%','+channel','-filter','Point','-resize',f'{px}x{px}',')','-compose','over','-composite','-strip','PNG32:'+o).returncode: return None
+    r['paper']={}; r['line']={}
+    card=f'{tmp}/{n}.card.png'      # the shape in white card on a grey sheet, which shows at its edge and through its holes
+    if run('-size','192x192','(',sign,'-alpha','extract','-trim','+repage','-resize','168x168','-background','black','-gravity','center','-extent','192x192','-level','35%,65%','-write','mpr:t','+delete',')',
+        '(','mpr:t','-morphology','Dilate','Disk:6','-threshold','50%','-fill','#888','-draw','color 0,0 floodfill','-fill','white','+opaque','#888','-fill','black','-opaque','#888','-blur','0x.9','-write','mpr:b','+delete',')',
+        '(','gradient:#999-#808080','(','mpr:t','-blur','0x4','-roll','+0+5','-negate','-level','0,100%','+level','58%,100%',')','-compose','Multiply','-composite',')','(','gradient:#f6f6f6-#d2d2d2',')','mpr:t','-compose','Over','-composite',
+        '(','mpr:b','(','mpr:b','-blur','0x4','-roll','+0+4','-evaluate','multiply','.34',')','-compose','Lighten','-composite',')','-alpha','off','-compose','CopyOpacity','-composite','-strip','PNG32:'+card).returncode: return None
+    for z,px in PIXELS.items():
+        o=r['paper'][z]=f'{tmp}/{n}.paper.{z}.png'
+        if run(card,'-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
     wide=f'{tmp}/{n}.wide.png'      # only the drawing: a bright outline, thin inside
     if run(sign,'-alpha','extract','-trim','+repage','-resize','165x165','-background','black','-gravity','center','-extent','192x192','-threshold','57%','-write','mpr:m','(','+clone','-morphology','EdgeIn','Disk:5.5',')','(','mpr:m','-evaluate','multiply','.28',')','-delete','0','-compose','Lighten','-composite','-blur','0x.6',wide).returncode: return None
     for z,px in PIXELS.items():

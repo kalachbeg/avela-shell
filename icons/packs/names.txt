@@ -7,7 +7,7 @@ programs chromium chromium-browser org.chromium.Chromium chromium-freeworld ungo
 programs brave brave-browser brave-desktop com.brave.Browser brave-browser-beta brave-browser-nightly Brave-browser brave-bin
 programs microsoft-edge com.microsoft.Edge microsoft-edge-stable microsoft-edge-beta microsoft-edge-dev msedge Microsoft-edge edge
 programs vivaldi vivaldi-stable com.vivaldi.Vivaldi vivaldi-snapshot Vivaldi-stable
-programs opera opera-stable com.opera.Opera opera-beta opera-developer opera-gx Opera
+programs opera opera-stable com.opera.Opera opera-beta opera-developer Opera
 programs zen zen-browser app.zen_browser.zen zen-alpha zen-beta zen-twilight io.github.zen_browser.zen zen-browser-bin
 programs librewolf io.gitlab.librewolf-community librewolf-bin LibreWolf
 programs torbrowser tor-browser org.torproject.torbrowser-launcher torbrowser-launcher tor-browser-en Tor-browser start-tor-browser
@@ -23,7 +23,7 @@ programs viber com.viber.Viber viber-desktop ViberPC
 programs caprine com.sindresorhus.Caprine messenger com.facebook.Messenger messenger-desktop Caprine
 programs vscode code visual-studio-code com.visualstudio.code com.microsoft.VSCode code-oss Code code-url-handler visual-studio-code-bin
 programs rider jetbrains-rider rider-eap com.jetbrains.Rider jetbrains-rider-eap
-programs unity unity-editor unity-editor-icon Unity com.unity.UnityEditor
+programs unity unity-editor unity-editor-icon Unity com.unity.UnityEditor unityhub-unity-editor
 programs blender org.blender.Blender blender-4 blender-bin Blender
 programs idea intellij-idea-ultimate-edition jetbrains-idea com.jetbrains.IntelliJ-IDEA-Ultimate intellij-idea idea-ultimate jetbrains-idea-ce intellij-idea-community-edition com.jetbrains.IntelliJ-IDEA-Community idea-community intellij-idea-ce
 programs pycharm pycharm-professional jetbrains-pycharm com.jetbrains.PyCharm-Professional pycharm-community jetbrains-pycharm-ce com.jetbrains.PyCharm-Community pycharm-community-edition
@@ -36,7 +36,7 @@ programs rubymine jetbrains-rubymine com.jetbrains.RubyMine
 programs rustrover jetbrains-rustrover com.jetbrains.RustRover
 programs dataspell jetbrains-dataspell com.jetbrains.DataSpell
 programs fleet jetbrains-fleet
-programs jetbrains-toolbox toolbox jetbrains-toolbox-app
+programs jetbrains-toolbox toolbox jetbrains-toolbox-app jetbrains
 programs aqua jetbrains-aqua
 programs android-studio com.google.AndroidStudio android-studio-beta android-studio-canary jetbrains-studio studio
 programs unityhub unity-hub com.unity.UnityHub UnityHub
@@ -198,6 +198,94 @@ programs avela-settings applications-system gnome-control-center org.gnome.Setti
 programs org.pulseaudio.pavucontrol
 programs btrfs-assistant
 programs kleopatra
+programs helium helium-browser net.imput.helium helium-browser-bin
+programs claude-desktop claude com.anthropic.Claude claude-code
+programs org.cachyos.hello cachyos-hello
+programs plasma-welcome org.kde.plasma-welcome org.kde.plasma.welcome start-here-kde-plasma manjaro-hello eos-welcome garuda-welcome org.gnome.Tour
+programs steam_icon_431960 wallpaper-engine wallpaperengine
+programs steam_icon_730 cs2 csgo counter-strike
+programs steam_icon_570 dota2 dota
+programs steam_icon_440 tf2 team-fortress-2
+programs steam_icon_550 left4dead2 steam_icon_500
+programs steam_icon_620 portal2 steam_icon_400
+programs steam_icon_4000 gmod garrysmod
+programs steam_icon_271590 gta5 steam_icon_3240220
+programs steam_icon_1174180 rdr2
+programs steam_icon_1091500 cyberpunk2077
+programs steam_icon_413150 stardewvalley stardew-valley
+programs steam_icon_105600 terraria
+programs steam_icon_252490
+programs steam_icon_1245620 eldenring
+programs steam_icon_1086940 baldursgate3
+programs steam_icon_292030 witcher3
+programs steam_icon_427520 factorio
+programs steam_icon_892970 valheim
+programs steam_icon_367520 hollowknight
+programs supertuxkart net.supertuxkart.SuperTuxKart
+programs luanti minetest net.minetest.minetest org.luanti.luanti
+programs CMakeSetup cmake-gui cmake
+programs LimineSnapperSync limine-snapper-restore limine-snapper-sync
+programs assistant assistant-qt6 org.qt.assistant
+programs cachyos-pi
+programs designer designer-qt6 org.qt.designer
+programs hwloc lstopo
+programs kmenuedit org.kde.kmenuedit
+programs linguist linguist-qt6 org.qt.linguist
+programs micro
+programs org.cachyos.KernelManager cachyos-kernel-manager
+programs org.cachyos.scx-manager scx-manager
+programs org.gnome.Meld meld
+programs preferences-desktop-emoticons org.kde.plasma.emojier
+programs qdbusviewer qdbusviewer-qt6
+programs qv4l2
+programs qvidcap
+programs ski
+programs tools-report-bug drkonqi org.kde.drkonqi
+programs org.quickshell quickshell
+programs vkcube vkcubepp vulkan
+programs satty com.gabm.satty
+programs kfontview org.kde.kfontview
+programs klipper org.kde.klipper
+programs krfb org.kde.krfb org.kde.krdpserver
+programs openusd usdview materialx
+programs nodejs node node-js org.nodejs.node
+programs python python3 idle idle3 org.python.IDLE python-idle python3.13 python3.14
+programs java openjdk java-openjdk java-21-openjdk java-25-openjdk java-26-openjdk jconsole
+programs php
+programs golang go
+programs rust-lang cargo rustup
+programs npm
+programs yarn
+programs pnpm
+programs deno
+programs bun
+programs typescript
+programs mysql mysql-workbench com.mysql.Workbench
+programs postgresql pgadmin4 pgadmin postgres
+programs redis redisinsight valkey
+programs mongodb mongodb-compass com.mongodb.Compass
+programs gnu-bash bash
+programs git git-gui gitk git-cola
+programs kubernetes openlens lens
+programs nginx
+programs lua
+programs ruby
+programs dotnet
+programs flutter
+programs kotlin
+programs swift
+programs podman podman-desktop io.podman_desktop.PodmanDesktop
+programs mariadb
+programs sqlite sqlitebrowser org.sqlitebrowser.sqlitebrowser
+programs opera-gx com.opera.opera-gx operagx
+programs floorp one.ablaze.floorp
+programs mullvad-browser net.mullvad.MullvadBrowser mullvad-vpn mullvadbrowser
+programs duckduckgo com.duckduckgo.DuckDuckGo
+programs jetbrains-gateway gateway
+programs mps jetbrains-mps
+programs writerside jetbrains-writerside
+programs dottrace jetbrains-dottrace
+programs dotmemory jetbrains-dotmemory
 places folder default-folder folder-activities folder-brown folder-important inode-directory stock_folder
 places desktop folder-desktop folder-mac user-desktop
 places folder-deb folder-3dmodel folder-appimage folder-blender folder-flatpak folder-rpm folder-snap folder-unity
