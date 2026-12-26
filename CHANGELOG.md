@@ -2,6 +2,20 @@
 
 The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
 
+## Coming next
+
+**New**
+
+- Widgets can be arranged right on the desktop: "Edit widgets" in the right-click menu or in the settings, a long press, or the small handle on a widget. Drag to move, pull the corner for the size, and choose design, lettering, colour and ground in the panel beside it. With duplicate, remove and undo, and all of it with the keyboard too.
+- Many new designs for the widgets: a poster clock, a sign of dots, capsules, cut and sliced letters, square dials, the weather through the day, the week, a tall panel for the system with curves, a record, a wide player and more.
+- Eight letterings and eight colours for widgets, also soft ones; a widget can stand on nothing, on glass, on a solid or on a coloured ground.
+- The gallery is larger, can be searched, and shows every design as it will look.
+- A new desktop starts without widgets: what is there is what you put there. The ones you already have keep their design, place and size.
+
+**Better**
+
+- The widgets that were there are set more carefully. A widget moves after a shorter drag, and pulls less towards the lines around it.
+
 ## 0.1, 26 December 2026
 
 The first numbered version.
