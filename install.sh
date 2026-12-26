@@ -52,6 +52,7 @@ elif [ $packages = 1 ] && [ -n "$tool" ]; then
     say "These packages are missing:"; note "${missing[*]}"
     if ask "Install them?"; then fetch "${missing[@]}" || note "Packages were not installed. Continuing with what is there."; fi
   fi
+  . lib/build.sh; extras darkly better-blur
 elif [ $packages = 1 ]; then
   note "Avela does not know the package manager of this system. Checking what you have instead."
 fi

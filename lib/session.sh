@@ -65,6 +65,7 @@ elif [ $packages = 1 ] && [ -n "$tool" ]; then
   fi
   if [ ${#extra[@]} -gt 0 ]; then say "These are useful with it, but not needed:"; note "${extra[*]}"; if ask "Install them too?"; then get+=("${extra[@]}"); fi; fi
   [ ${#get[@]} = 0 ] || fetch "${get[@]}" || note "The packages were not installed. Checking what you have instead."
+  . lib/build.sh; extras quickshell
 elif [ $packages = 1 ]; then note "Avela does not know the package manager of this system. Checking what you have instead."; fi
 lack=(); for c in python3 magick rsvg-convert quickshell kwin_wayland startplasma-wayland plasmashell kwriteconfig6 kreadconfig6 pgrep systemctl; do command -v "$c" >/dev/null || lack+=("$c"); done
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
