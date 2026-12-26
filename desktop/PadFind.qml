@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "I18n.js" as T
+import "Everyday.js" as Everyday
 
 // What the launchpad finds: programs, pages of the settings, and files by name.
 // Files are looked up only while you type: names in the home folder, five levels deep, nothing hidden, nothing kept.
@@ -10,7 +11,11 @@ Item {
     property string text
     readonly property string q: text.trim()
     readonly property var programs: Search.find(q).slice(0, 14)
-    readonly property var pages: q ? places.filter(p => fold(p[0]).includes(fold(q))).sort((a, b) => fold(b[0]).startsWith(fold(q)) - fold(a[0]).startsWith(fold(q))).slice(0, 5) : []
+    readonly property var pages: {
+        const t = Everyday.tight(q), name = p => Everyday.tight(p[0]); if (!t) return []
+        const hit = places.filter(p => name(p).includes(t)).sort((a, b) => name(b).startsWith(t) - name(a).startsWith(t))
+        return [...hit, ...Everyday.pages(q).map(n => places.find(p => p[1] === n)).filter(p => p && !hit.includes(p))].slice(0, 5)
+    }
     property var files: []        // [path, isFolder]
     readonly property bool busy: wait.running || look.running || show.running
     function fold(t) { return t.toLowerCase().replace(/\u0307/g, "").replace(/ı/g, "i") }
@@ -18,7 +23,7 @@ Item {
     // [text, page, icon, a word on it, what to run instead of the page], the same pages as in settings.qml
     readonly property var places: {
         const look = "preferences-desktop-theme", desk = "preferences-desktop-plasma", scr = "video-display", snd = "audio-card", net = "network-wireless", bt = "preferences-system-bluetooth", inp = "input-mouse", pow = "preferences-system-power-management"
-        return [["Appearance", "look", look], ["Colours", "look", look], ["Surfaces", "look", look], ["Animations", "look", look], ["Wallpaper image", "wallpaper", "preferences-desktop-wallpaper"], ["Desktop", "desktop", desk], ["Top bar", "desktop", desk], ["Dock", "desktop", desk], ["Weather on the desktop", "desktop", desk],
+        return [["Appearance", "look", look], ["Colours", "look", look], ["Surfaces", "look", look], ["Animations", "look", look], ["Wallpaper image", "wallpaper", "preferences-desktop-wallpaper"], ["Desktop", "desktop", desk], ["Default programs", "programs", "preferences-desktop-default-applications"], ["Programs", "software", "applications-other"], ["Your account", "account", "preferences-system-users"], ["Password", "account", "preferences-system-users"], ["Language", "account", "preferences-system-users"], ["Updates", "updates", "system-software-update"], ["Backup", "backup", "preferences-system-backup"], ["Printers", "printers", "printer"], ["Top bar", "desktop", desk], ["Dock", "desktop", desk], ["Weather on the desktop", "desktop", desk],
             ["Night light", "desktop", desk], ["Do not disturb", "desktop", desk], ["Notifications", "desktop", desk], ["Display", "screen", scr], ["Resolution", "screen", scr], ["Brightness", "screen", scr], ["Sound", "sound", snd], ["Microphone", "sound", snd],
             ["Network", "network", net], ["Wi-Fi", "network", net], ["Bluetooth", "bluetooth", bt], ["Phone", "phone", "smartphone"], ["Mouse and keyboard", "input", inp], ["Natural scrolling", "input", inp], ["Keyboard", "input", "input-keyboard"], ["Power and sleep", "power", pow], ["Lock the screen", "power", "system-lock-screen"], ["Go to sleep", "power", pow], ["Start by themselves", "power", "system-run"], ["System", "about", "hwinfo"], ["Remove programs", "software", "applications-other"], ["Ready to use", "ready", "emblem-checked"],
             ...["What is wrong?", "No sound", "No internet", "Bluetooth does not work", "The picture is wrong", "The printer does not print", "The disk is full", "The computer is slow", "A program closes by itself", "Help"].map(t => [t, "doctor", "help-browser"]),
