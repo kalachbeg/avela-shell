@@ -67,9 +67,11 @@ for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
     if d[-3:] in('/16','/18','/20'): o+=f'\n[{d}]\nContext={c}\nSize={d[-2:]}\nType=Fixed\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
+if os.path.isdir(T+'/Style'): shutil.copytree(T+'/Style',N+'/Style',symlinks=True,dirs_exist_ok=True)      # until the colour engine paints them anew: a program that looks in between would remember that they are missing
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); full=re.compile(r'/(places|mimes|devices|apps|preferences)/')      # every colour in these can follow
-for r,_,fs in os.walk(T):
+for r,ds,fs in os.walk(T):
+    if r==T and 'Style' in ds: ds.remove('Style')
     for f in fs:
         p=os.path.join(r,f)
         if os.path.islink(p): continue
