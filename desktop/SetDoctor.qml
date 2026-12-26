@@ -70,7 +70,7 @@ SetPage {
     // ---- what was found
     component Sign: Rectangle {
         property string state
-        implicitWidth: 24; implicitHeight: 24; radius: 12; color: state === "bad" ? "#ff8a7a" : state === "warn" ? "#ff9a3c" : state === "ok" ? Theme.fill : Qt.alpha(Theme.ink, .16)
+        implicitWidth: 24; implicitHeight: 24; radius: 12; color: state === "bad" ? Theme.bad : state === "warn" ? "#ff9a3c" : state === "ok" ? Theme.fill : Qt.alpha(Theme.ink, .16)
         Icon { visible: parent.state === "ok"; anchors.centerIn: parent; implicitSize: 13; name: "checkmark-symbolic"; dark: true }
         Text { visible: parent.state !== "ok"; anchors.centerIn: parent; text: parent.state === "info" ? "i" : parent.state === "unknown" ? "?" : "!"; color: parent.state === "bad" || parent.state === "warn" ? Theme.dark : Theme.ink; font.pixelSize: 14; font.weight: Font.Bold }
         Accessible.role: Accessible.StaticText; Accessible.name: T.tr({ ok: "Fine", info: "Good to know", warn: "Look at this", bad: "This is wrong" }[state] ?? "Not checked")

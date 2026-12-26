@@ -33,11 +33,11 @@ Row {
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: pill.forceActiveFocus() }
     }
     Rectangle {
-        visible: w.timed; width: 76; height: 30; radius: 10; color: Qt.alpha(Theme.ink, .1); border { width: input.activeFocus ? 2 : 0; color: input.wrong ? "#ff8a7a" : Theme.accent }
+        visible: w.timed; width: 76; height: 30; radius: 10; color: Qt.alpha(Theme.ink, .1); border { width: input.activeFocus ? 2 : 0; color: input.wrong ? Theme.bad : Theme.accent }
         TextInput {
             id: input
             readonly property bool wrong: w.parse(text) < 0
-            anchors.fill: parent; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter; color: wrong ? "#ff8a7a" : Theme.ink; selectionColor: Theme.fill; selectByMouse: true; activeFocusOnTab: true; maximumLength: 12; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+            anchors.fill: parent; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter; color: wrong ? Theme.bad : Theme.ink; selectionColor: Theme.fill; selectByMouse: true; activeFocusOnTab: true; maximumLength: 12; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
             Accessible.name: w.name + ", " + T.tr("Time")
             readonly property string shown: Cal.clock(w.minutes)
             onShownChanged: if (parse_() !== w.minutes) text = shown

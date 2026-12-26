@@ -92,7 +92,7 @@ PanelWindow {
         property string title; property string text; property bool hot: false
         spacing: 6
         Text { text: parent.title; color: Theme.dim; font.pixelSize: 12 }
-        Text { text: parent.text; color: parent.hot ? "#ff8a7a" : Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+        Text { text: parent.text; color: parent.hot ? Theme.bad : Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
     }
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
@@ -119,7 +119,7 @@ PanelWindow {
                     anchors { left: face.right; leftMargin: 16; right: parent.right; verticalCenter: parent.verticalCenter } spacing: 1
                     Text { width: parent.width; text: T.tr(win.hour >= 5 && win.hour < 11 ? "Good morning" : win.hour >= 11 && win.hour < 18 ? "Good afternoon" : "Good evening"); color: Theme.dim; font.pixelSize: 13; elide: Text.ElideRight }
                     Text { width: parent.width; text: win.who.user || Quickshell.env("USER"); color: Theme.ink; font.pixelSize: 21; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
-                    Text { width: parent.width; topPadding: 4; elide: Text.ElideRight; font.pixelSize: 12; color: ["hot", "low"].includes(face.mood) ? "#ff8a7a" : Theme.accent; text: Mascot.words(face.mood) }
+                    Text { width: parent.width; topPadding: 4; elide: Text.ElideRight; font.pixelSize: 12; color: ["hot", "low"].includes(face.mood) ? Theme.bad : Theme.accent; text: Mascot.words(face.mood) }
                 }
                 Column {
                     anchors { right: parent.right; rightMargin: 4; bottom: parent.bottom; bottomMargin: 9 } visible: win.info.up !== undefined

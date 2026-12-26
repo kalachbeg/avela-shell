@@ -18,7 +18,7 @@ GridLayout {
                 anchors { left: ic.right; leftMargin: 9; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 Row {
                     spacing: 3
-                    Text { text: one.modelData.charge + "%"; color: one.empty ? "#ff8a7a" : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+                    Text { text: one.modelData.charge + "%"; color: one.empty ? Theme.bad : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
                     Icon { visible: one.modelData.charging; anchors.verticalCenter: parent.verticalCenter; implicitSize: 14; name: "battery-full-charging-symbolic" }
                 }
                 Text { width: parent.width; text: one.modelData.title; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }

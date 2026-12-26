@@ -28,7 +28,7 @@ GridLayout {
                     Rectangle { x: 41 * pic.u; y: 10 * pic.u; width: 19 * pic.u; height: 19 * pic.u; radius: 5 * pic.u; color: way.c?.icons ?? "#888" }
                     Rectangle { anchors { right: parent.right; rightMargin: 9 * pic.u } y: 11 * pic.u; width: 24 * pic.u; height: 10 * pic.u; radius: height / 2; color: way.c?.accent ?? "#888" }
                     Rectangle {
-                        x: 9 * pic.u; y: 35 * pic.u; width: parent.width - 18 * pic.u; height: 40 * pic.u; radius: 4 * pic.u; color: Qt.darker(way.ground, 1.45)
+                        x: 9 * pic.u; y: 35 * pic.u; width: parent.width - 18 * pic.u; height: 40 * pic.u; radius: 4 * pic.u; color: Theme.deep(way.ground, 1.45)
                         Text { x: 6 * pic.u; y: 3 * pic.u; text: "› _"; color: way.c?.terminal ?? "#fff"; font.pixelSize: Math.max(8, 11 * pic.u); font.weight: Font.Bold }
                         Rectangle { x: 27 * pic.u; y: 9 * pic.u; width: 40 * pic.u; height: 3 * pic.u; radius: height / 2; color: way.c?.text ?? "#fff"; opacity: .55 }
                     }

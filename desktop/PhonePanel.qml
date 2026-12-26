@@ -39,7 +39,7 @@ PanelWindow {
         Behavior on color { Tint {} }
         activeFocusOnTab: usable; Accessible.role: Accessible.Button; Accessible.name: title; Accessible.focusable: usable; Accessible.onPressAction: press()
         Keys.onSpacePressed: press(); Keys.onReturnPressed: press(); Keys.onEnterPressed: press()
-        Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: over.containsMouse && deed.usable ? .06 : 0 }
+        Rectangle { anchors.fill: parent; radius: 16; color: Theme.ink; opacity: over.containsMouse && deed.usable ? .06 : 0 }
         Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; name: deed.did ? "checkmark-symbolic" : deed.icon; dark: deed.did }
         Text { anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: deed.title; color: deed.did ? Theme.dark : Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
         MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; onClicked: deed.press() }

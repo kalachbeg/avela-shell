@@ -56,7 +56,7 @@ Item {
     Pane {      // a terminal over its corner
         id: term
         readonly property color line: Colours.st.parts?.terminal || Colours.st.follow?.terminal || desk.tint
-        visible: desk.window && desk.fine; radius: 6 * desk.u; x: 296 * desk.u; y: 132 * desk.u; width: 136 * desk.u; height: 82 * desk.u; color: Qt.darker(Theme.base, 1.35)
+        visible: desk.window && desk.fine; radius: 6 * desk.u; x: 296 * desk.u; y: 132 * desk.u; width: 136 * desk.u; height: 82 * desk.u; color: Theme.deep(Theme.base, 1.35)
         Row { anchors { right: parent.right; rightMargin: 6 * desk.u } y: 6 * desk.u; spacing: 4 * desk.u; Repeater { model: 3; Rectangle { required property int index; width: 4 * desk.u; height: width; radius: width / 2; color: index === 2 ? desk.tint : Qt.alpha(Theme.ink, .35) } } }
         Column {
             x: 9 * desk.u; y: 18 * desk.u; spacing: 6 * desk.u

@@ -8,5 +8,5 @@ Row {
     Icon { visible: r.near && r.d.bars >= 0; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: visible ? Phone.signal(r.d) : "" }
     Text { visible: text !== ""; anchors.verticalCenter: parent.verticalCenter; text: r.near ? r.d.net : ""; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 11; rightPadding: 5 }
     Icon { visible: r.near && r.d.charge >= 0; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: visible ? Phone.battery(r.d) : "" }
-    Text { visible: r.near && r.d.charge >= 0; anchors.verticalCenter: parent.verticalCenter; text: visible ? r.d.charge + "%" : ""; color: r.near && r.d.charge <= 15 && !r.d.charging ? "#ff8a7a" : Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+    Text { visible: r.near && r.d.charge >= 0; anchors.verticalCenter: parent.verticalCenter; text: visible ? r.d.charge + "%" : ""; color: r.near && r.d.charge <= 15 && !r.d.charging ? Theme.bad : Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
 }

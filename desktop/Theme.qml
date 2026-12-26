@@ -8,7 +8,10 @@ Singleton {
     id: theme
     readonly property string home: Quickshell.env("HOME")
     readonly property color accent: store.accent
-    readonly property color ink: { if (store.shell?.ink) return store.shell.ink; const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#f7f5f1" }
+    readonly property color ink: { if (store.shell?.ink) return store.shell.ink; const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : light ? "#262420" : "#f7f5f1" }
+    readonly property bool light: bright(base) > .4      // a light ground, text is dark on it
+    readonly property color bad: light ? "#b23a2c" : "#ff8a7a"       // something is wrong or full
+    readonly property color warn: light ? "#8f5400" : "#ffb86b"
     readonly property bool oneClick: /^\[KDE\]\n(?:(?!\[).*\n)*?SingleClick=true/m.test(scheme.text())      // files open with one click
     signal painted()      // new colours are in place, the icons too
     signal chosen()       // someone made a choice, here or in another program
@@ -19,7 +22,7 @@ Singleton {
     readonly property color fill: Qt.darker(accent, 1.12)
     readonly property color soft: material.hushed
     // the engine notes what the shell shows at once; the programs get it a moment later through the scheme
-    readonly property color base: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && Math.max(m[1], m[2], m[3]) < 90 ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }      // text is light, so never a light scheme
+    readonly property color base: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && (store.ground === "light" || Math.max(m[1], m[2], m[3]) < 90) ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : store.ground === "light" ? "#f0efea" : "#1a1915" }      // a light scheme only when it was chosen here
     readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: theme.base; ink: theme.ink; soft: Qt.tint(theme.base, Qt.alpha(theme.ink, .69)) }
     readonly property color surface: material.surface
     readonly property color edge: material.edge      // the line around a surface
@@ -27,6 +30,7 @@ Singleton {
     readonly property bool sheer: material.sheer     // whether to ask for blur
     function over(a) { return material.over(a) }     // how solid something is that was drawn with "a"
     readonly property color line: Qt.alpha(ink, .13)
+    function deep(c, n) { return Qt.darker(c, light ? 1 + (n - 1) * .12 : n) }      // lies lower than c, as the page of a terminal does
     readonly property int radius: 14
     // movement: KDE's own speed of animations, 0 is off. Durations go through ms(), "glide" is the common curve: a quick start and a long soft end
     readonly property real pace: { const m = scheme.text().match(/^\[KDE\]\n(?:(?!\[).*\n)*?AnimationDurationFactor=([\d.]+)/m); return m && isFinite(m[1]) ? Number(m[1]) : 1 }
@@ -43,7 +47,7 @@ Singleton {
         watchChanges: true; printErrors: false
         onFileChanged: reload()
         onLoaded: theme.chosen()
-        JsonAdapter { id: store; property string accent: "#c6c452"; property var parts: ({}); property var shell: ({}) }
+        JsonAdapter { id: store; property string accent: "#c6c452"; property var parts: ({}); property var shell: ({}); property string ground: "dark" }
     }
     FileView { id: scheme; onTextChanged: { painted(); const m = text().match(/\[Colors:Selection\][^\[]*?DecorationFocus=(\d+),(\d+),(\d+)/); if (m && !Qt.colorEqual(Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1), accent)) foreign() } path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }
