@@ -48,7 +48,8 @@ void main() {
     if (d > -1. && shade > 0.) {
         float drop = pad * .2, s = max(dist(p - vec2(0., drop), h - drop * .4, corner(p) + drop * .4, w2), 0.) / (pad - drop);
         float fall = shade * pow(max(1. - s, 0.), 3.) * mix(1., smoothstep(-h.y, -h.y + 34., p.y), below);
-        float dark = (1. - in0) * max(fall, rind * exp(-max(d - .5, 0.) * 1.3) * (1. - below)) * (p.y > h.y ? 1. - open : 1.);
+        float hole = gap.y > gap.x && p.y > h.y && below == 0. ? smoothstep(-16., 0., x - gap.x) * smoothstep(-16., 0., gap.y - x) : 0.;      // the shadow of a bar runs out before the neck
+        float dark = (1. - in0) * max(fall, rind * exp(-max(d - .5, 0.) * 1.3) * (1. - below)) * (1. - hole);
         a += dark; c += gloom.rgb * dark;
     }
     fragColor = vec4(c, a) * qt_Opacity;

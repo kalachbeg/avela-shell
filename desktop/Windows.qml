@@ -26,8 +26,8 @@ Singleton {
     // a window fills this screen, on the desktop you see; the frame for taking a picture of the screen is not one
     function filled(screen) { return list.some(w => w.filled && !/spectacle$/i.test(w.appId) && !w.minimized && w.here && on(w.area) === screen) }
 
-    // whether a window you can see lies in this part of a screen
-    function below(screen, x, y, w, h) { const l = screen.x + x, t = screen.y + y; return cells.some(c => c.place.width > 0 && c.place.x < l + w && c.place.x + c.place.width > l && c.place.y < t + h && c.place.y + c.place.height > t) }
+    // the windows you can see in this part of a screen
+    function below(screen, x, y, w, h) { const l = screen.x + x, t = screen.y + y; return cells.filter(c => c.place.width > 0 && c.place.x < l + w && c.place.x + c.place.width > l && c.place.y < t + h && c.place.y + c.place.height > t) }
 
     Kde.ActivityInfo { id: act }
     Kde.TasksModel {

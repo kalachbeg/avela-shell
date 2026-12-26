@@ -51,7 +51,7 @@ Singleton {
             property string wallpaper: ""        // a picture file; empty: the one from before
             property string surface: "glass"     // glass, clear, noisy, plain
             property string pane: "glass"        // the kind of glass there was before it was switched off
-            property real clear: .85             // how much shows through, 0 to 1: a share of what text allows
+            property real clear: 1               // how much shows through, 0 to 1: a share of what text allows
             property real grain: .5              // of noisy glass, 0 to 1
             property bool mixer: false           // the sound of each program is unfolded in the control panel
         }

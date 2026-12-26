@@ -17,7 +17,7 @@ Item {
     }
     Component.onCompleted: wake()
     Binding { target: Theme.material; property: "kind"; value: config.avelaSurface || "glass" }
-    Binding { target: Theme.material; property: "wish"; value: Number(config.avelaClear || .85) }
+    Binding { target: Theme.material; property: "wish"; value: Number(config.avelaClear || 1) }
     Binding { target: Theme.material; property: "rough"; value: Number(config.avelaGrain || .5) }
 
     // the check is done: the face goes, then the screen opens. Locking waits for nothing.

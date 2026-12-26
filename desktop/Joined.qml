@@ -68,8 +68,8 @@ Item {
     }
     Shape {
         visible: form.shown; width: form.width; height: form.height; preferredRendererType: Shape.CurveRenderer
-        // as a Rectangle does it: the line does not lie on the colour but beside it
-        ShapePath { strokeWidth: -1; fillColor: form.color; PathSvg { path: form.shown ? form.outline(1) + "Z" : "" } }
+        // the line lies on the colour, as Rim.qml does it on the bar
+        ShapePath { strokeWidth: -1; fillColor: form.color; PathSvg { path: form.shown ? form.outline(0) + "Z" : "" } }
         ShapePath { strokeWidth: 1; strokeColor: form.line; fillColor: "transparent"; capStyle: ShapePath.FlatCap; PathSvg { path: form.shown ? form.outline(.5) : "" } }
         ShapePath { strokeWidth: 1; strokeColor: Qt.alpha(Theme.material.gloom, Theme.material.rind); fillColor: "transparent"; capStyle: ShapePath.FlatCap; PathSvg { path: form.shown && Theme.material.rind > 0 ? form.outline(-.5) : "" } }
     }
