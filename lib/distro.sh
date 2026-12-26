@@ -40,5 +40,9 @@ fetch() {
   mapfile -t there < <(offered "$@"); for p in "$@"; do [[ " ${there[*]} " = *" $p "* ]] || none+=("$p"); done
   [ ${#none[@]} = 0 ] || note "Your system does not have these, so they are left out: ${none[*]}"
   [ ${#there[@]} -gt 0 ] || return 1
-  sudo $tool install "${quiet[@]}" "${there[@]}" < /dev/tty
+  sudo $tool install "${quiet[@]}" "${there[@]}" < /dev/tty && return 0
+  [ $? = 100 ] && [ $tool = apt-get ] || return 1
+  note "They do not go together at the moment, as happens in Debian testing and sid. One by one:"
+  for p in "${there[@]}"; do sudo apt-get install -y "$p" < /dev/tty > /dev/null 2>&1 || none+=("$p"); done
+  [ ${#none[@]} = 0 ] || { note "These could not be installed: ${none[*]}"; return 1; }
 }
