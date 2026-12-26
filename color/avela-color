@@ -111,14 +111,11 @@ def follows(acc):
     """the colour each part has while it follows the main one"""
     warm=CREAM if acc==AVO else acc
     return {'folders':warm,'icons':warm,'text':INK,'terminal':acc,'surface':BARK if acc==AVO else acc}
-def solid(bright):
-    """how much of the terminal's ground stays over the wallpaper: on a light one more, or nothing on it can be read"""
-    return .93 if LIGHT else .7 if bright<.62 else .8 if bright<.76 else .88 if bright<.88 else .93
 def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
     c=conf(); acc=c['accent']; t=toned(c); g=lambda k,d='':c['parts'].get(k) or t and 'tone '+t[k] or d; f=lambda k:g(k,'follow '+acc)
     day_=['light']*LIGHT      # unchanged entries stay as they were noted
-    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],solid(c['scene'].get('bright',0))]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
+    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],c['scene'].get('deep',0) if LIGHT else c['scene'].get('bright',0)]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -309,8 +306,8 @@ def tell_terminals(ground,ink):
                 try: os.write(n,code.encode())
                 finally: os.close(n)
     except (OSError,IndexError,subprocess.TimeoutExpired): pass
-def paint_terminal(own,surface,main='',names='',opaque=.7,*_):
-    acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme').replace('Opacity=0.7\n',f'Opacity={opaque}\n')
+def paint_terminal(own,surface,main='',names='',behind=0,*_):
+    acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme')
     colour=re.compile(r'(?m)^\[(\w+)\]\nColor=(\d+),(\d+),(\d+)'); new={}; ink=written(acc)
     for m in colour.finditer(t):
         n=m[1]; v=day([int(m[i]) for i in (2,3,4)])
@@ -325,7 +322,11 @@ def paint_terminal(own,surface,main='',names='',opaque=.7,*_):
     ground=new.get('Background',day([28,27,26])); far=[0]*3 if LIGHT else [255]*3
     if mine: new.update(Foreground=ink,ForegroundFaint=mix(ink,ground,.75),ForegroundIntense=mix(ink,far,.6),Color7=mix(ink,ground,.9),Color7Faint=mix(ink,ground,.9),Color7Intense=mix(ink,far,.6))
     for n in new:
-        if not n.startswith('Background') and n not in ('Color0','Color0Faint'): new[n]=fit(new[n],[ground])      # colour 0 is black, a ground itself
+        if not n.startswith('Background') and n not in ('Color0','Color0Faint'): new[n]=fit(new[n],[ground],5.6 if LIGHT and n[:6]!='Color0' else 4.5)      # colour 0 is black, a ground itself
+    # as much of the picture shows through as was wished for, but no more than leaves the colours readable on it
+    wish=re.search(r'(?m)^Opacity=([\d.]+)',t); words=[v for n,v in new.items() if not n.startswith(('Background','Color0'))]; far=ints(tones.tone(behind,0,0))
+    n=next(n for n in range(round(100-100*float(wish[1])),-1,-1) if n==0 or min(contrast(v,mix(far,ground,n/100)) for v in words)>=4.5) if wish and words else 0
+    if wish: t=t.replace(wish[0],f'Opacity={1-n/100:.2f}')
     if t: put(H('~/.local/share/konsole/AvelaMat.colorscheme'),colour.sub(lambda m:f'[{m[1]}]\nColor='+','.join(map(str,new[m[1]])),t)); tell_terminals(ground,new['Foreground'])
     if os.path.isdir(H('~/.config/btop')):
         L,C,h=tones.lch(main or acc); b=ALLOF.sub(lambda m:hx([x/255 for x in day(ints(M.get(m[0]) or (m[0] if m[0] in ('ff4d6d','ffffff') else tones.nearer(m[0],h,C,.25)[1:])))])[1:],tpl('avela.theme')); chosen=re.search(r'\[selected_bg\]="(#\w{6})"',b)
