@@ -661,7 +661,12 @@ def bins(c,style):
     b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
     if all(r.values()): return r
     d=f'{b}/{style}'
-    if style=='normal': return {n:framed(smaller(p,60)) for n,p in on_plate(d,conf()['accent'],**{'avela-trash':'bin','avela-trash-full':'bin-full'}).items()}
+    if style=='normal':
+        r={n:framed(smaller(p,60)) for n,p in on_plate(d,conf()['accent'],**{'avela-trash':'bin','avela-trash-full':'bin-full'}).items()}
+        for n in ('avela-trash','avela-trash-full'):      # a bin of your own, beside your own pictures of programs
+            try: r[n]=framed(smaller(open(H(f'~/.config/avela/icons/{n}.png'),'rb').read(),60))
+            except OSError: pass
+        return r
     h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
     # white on a tile: bright in this colour, dark on the same dark one as the programs
     tile=[d+'/plate.png']
