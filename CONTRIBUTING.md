@@ -41,7 +41,7 @@ journalctl --user -u avela-shell -f             # messages from the shell
 
 It is young. Save your work before the second way, and say in the pull request which of them you used.
 
-Before you send it, let the check run. It takes a few seconds, and GitHub does the same with every pull request:
+Before you send it, let the check run. It takes a few seconds:
 
 ```sh
 python3 .github/check.py

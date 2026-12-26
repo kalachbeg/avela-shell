@@ -18,8 +18,8 @@ def first(f):
 
 
 def tool(f, *cmd):
-    r = subprocess.run([*cmd, f], capture_output=True, text=True)
-    if r.returncode: wrong.append('\n'.join(l for l in (r.stderr + r.stdout).split('\n') if 'rror: ' in l or 'line ' in l) or f'{f}: {cmd[0]} is not happy with it')
+    r = subprocess.run([*cmd, f], capture_output=True, text=True, env={**os.environ, 'LC_ALL': 'C'})
+    if r.returncode: wrong.append('\n'.join(l for l in (r.stderr + r.stdout).split('\n') if 'rror: ' in l or '[syntax]' in l or 'line ' in l) or f'{f}: {cmd[0]} is not happy with it')
 
 
 def chunks(b, webp):
