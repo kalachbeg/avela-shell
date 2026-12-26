@@ -7,13 +7,13 @@ import Quickshell.Io
 Singleton {
     id: root
     property var at: ({})      // name: path
-    property var small: ({})   // the same for 8 to 24 px, where a program has a picture of its own for that
+    property var near: ({ small: {}, dock: {}, mid: {} })      // the same for up to 24, 32 and 48 px: programs, settings and the bin have pictures of their own there
     readonly property string folder: Theme.home + "/.local/share/icons/"
     function look() { if (list.running) list.again = true; else list.running = true }
     Process {
         id: list; property bool again: false
-        running: true; command: ["find", ...["hicolor/scalable/apps", "Avela/Plate/scalable/", "Avela/Style", "Avela/Brand/scalable/", "Avela/Brand/small/"].map(f => root.folder + f), "-name", "*.svg", "(", "-path", "*/Avela/*", "-o", "-name", "avela-*", ")"]
-        stdout: StdioCollector { onStreamFinished: { const r = {}, s = {}; for (const l of text.split("\n")) if (l) (l.includes("/Brand/small/") ? s : r)[l.slice(l.lastIndexOf("/") + 1, -4)] = l; root.small = s; root.at = r } }
+        running: true; command: ["find", ...["hicolor/scalable/apps", "Avela/Style", ...["Plate/scalable", "Plate/small", "Plate/dock", "Plate/mid", "Brand/scalable", "Brand/small", "Brand/dock", "Brand/mid"].map(d => "Avela/" + d + "/")].map(f => root.folder + f), "-name", "*.svg", "(", "-path", "*/Avela/*", "-o", "-name", "avela-*", ")"]
+        stdout: StdioCollector { onStreamFinished: { const r = {}, n = { small: {}, dock: {}, mid: {} }; for (const l of text.split("\n")) if (l) (n[l.match(/\/(?:Brand|Plate)\/(\w+)\//)?.[1]] ?? r)[l.slice(l.lastIndexOf("/") + 1, -4)] = l; root.near = n; root.at = r } }
         onExited: if (again) { again = false; running = true }
     }
     Connections { target: Theme; function onPainted() { root.look() } }
