@@ -3,7 +3,7 @@
 // Used in place of KWin's "scale", "maximize" and "fullscreen" while Avela's shell runs, see session/motion.sh. Minimising is KWin's own "magiclamp".
 
 let slow, quick, glide;      // all 0 when animations are off
-function times() { slow = animationTime(300); quick = animationTime(140); glide = animationTime(340); }
+function times() { slow = animationTime(190); quick = animationTime(110); glide = animationTime(220); }
 
 // drawn by others at that moment, or with a movement of their own
 const others = /^(ksmserver|ksplashqml|kscreenlocker_greet|plasmashell|spectacle)/;

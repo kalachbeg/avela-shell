@@ -35,7 +35,8 @@ fi
 mkdir -p "${link%/*}"; ln -sfn "$here/kwin" "$link"
 for e in "${off[@]}"; do ! enabled "$e" "$(by_default "$e")" || set_key kwinrc Plugins "${e}Enabled" false; done
 for e in "${on[@]}"; do enabled "$e" false || set_key kwinrc Plugins "${e}Enabled" true; done
-[ -n "$(kreadconfig6 --file kwinrc --group Effect-magiclamp --key AnimationDuration)" ] || set_key kwinrc Effect-magiclamp AnimationDuration 420
+case $(kreadconfig6 --file kwinrc --group Effect-magiclamp --key AnimationDuration) in ''|420) set_key kwinrc Effect-magiclamp AnimationDuration 230 ;; esac      # 420 was ours before, and too slow
+! kwin isEffectLoaded avela_motion || kwin unloadEffect avela_motion      # it may be an older one
 follow
 # KWin reads its list of effects only once in its first 20 seconds: right after a login ours comes a little later
 for ((i = 0; i < 10 && late; i++)); do
