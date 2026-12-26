@@ -6,7 +6,7 @@
 set -eu
 from=$(dirname "$(readlink -f "$0")"); to=${DESTDIR:-}
 own="-o root -g root"; [ -z "$to" ] || own=""
-[ -n "$to" ] || [ "$(id -u)" = 0 ] || { echo "This needs root: sudo $0" >&2; exit 1; }
+[ -n "$to" ] || [ "$(id -u)" = 0 ] || { echo "This needs root. session/part.sh add remove does it for you, session/part.sh drop remove takes it away." >&2; exit 1; }
 lib=$to/usr/local/lib/avela rule=$to/usr/share/polkit-1/actions/local.avela.remove.policy
 case ${1:-} in
   "") install -d $own -m 755 "$lib" "$(dirname "$rule")"

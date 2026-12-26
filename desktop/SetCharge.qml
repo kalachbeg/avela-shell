@@ -48,7 +48,7 @@ SetCard {
     SetLine { visible: card.part === "old" && !card.busy; text: T.tr("The service is from an older Avela"); sub: T.tr("The new one notices sooner when something is switched on.") }
     SetWays {
         visible: (card.part === "no" || card.part === "old") && !card.busy; usable: !card.admin.working; word: card.part === "old" ? T.tr("Renew it") : T.tr("Set it up"); onDone: card.act("add")
-        command: "sudo " + Prefs.folder + "/session/charge/setup"; about: T.tr("sudo means: with the rights of the administrator. setup copies three files to where only the administrator can change them, and starts the service.")
+        command: Prefs.folder + "/session/part.sh add charge"; about: T.tr("part.sh gives the administrator a copy of three files, puts them where nobody else can change them and starts the service. sudo asks for your password first.")
     }
     SetLine {
         visible: (card.part === "yes" || card.part === "old") && !card.busy; text: T.tr("Service for USB receivers"); sub: T.tr("Asks them every five minutes. Without it, only Bluetooth devices and a few others are shown.")

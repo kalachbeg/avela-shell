@@ -124,7 +124,7 @@ PanelWindow {
                 name: entry?.name || modelData.windows[0]?.title || modelData.id; tip: modelData.windows.length && Prefs.previews ? "" : name
                 place: 1 + dock.shown.slice(0, index).filter(a => !a.gone).length
                 gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
-                icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
+                icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active); waits: Unread.inApp(modelData.id)
                 readonly property string where: place + " " + dock.count + " " + dock.width + modelData.windows.map(w => w.id)
                 readonly property Item nest: Item { parent: nests; x: it.place * 60; width: 60; height: 52 }
                 onWhereChanged: Qt.callLater(dock.homes)
