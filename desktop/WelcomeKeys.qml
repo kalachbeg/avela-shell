@@ -14,8 +14,8 @@ ColumnLayout {
     readonly property string now: SetKde.boards[0] ?? ""
     readonly property string second: SetKde.boards[1] ?? ""
     function name(id) { return layouts.find(l => l[0] === id)?.[1] ?? id.toUpperCase() }
-    // the one in use, the one of your country, English
-    readonly property var likely: { const land = Qt.locale().name.split("_")[1]?.toLowerCase() ?? ""; return first.of.concat([land === "gb" ? "gb" : land, "us"]).filter((l, i, all) => all.indexOf(l) === i && layouts.some(x => x[0] === l)).slice(0, 3) }
+    // the one in use, then that of your country or English; there is no room for more
+    readonly property var likely: { const land = Qt.locale().name.split("_")[1]?.toLowerCase() ?? ""; return first.of.concat([land === "gb" ? "gb" : land, "us"]).filter((l, i, all) => all.indexOf(l) === i && layouts.some(x => x[0] === l)).slice(0, 2) }
     QtObject { id: first; property var of: [] }      // stays in its place when another one is chosen
     onNowChanged: if (now && !likely.includes(now)) first.of = [now, ...first.of].slice(0, 2)
     Component.onCompleted: { if (now) first.of = [now]; SetHelp.account.run(["info"]) }

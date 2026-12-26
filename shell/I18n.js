@@ -663,7 +663,7 @@ const table = {
     "Drawing": ["Tegning", "Çizim"],
     "Smooth glass": ["Blødt glas", "Oval cam"],
     "Sharp glass": ["Skarpt glas", "Keskin cam"],
-    "Clear with round edges": ["Klart med runde kanter", "Saydam, yumuşak kenarlı"],
+    "Clear with round edges": ["Klart med runde kanter", "Saydam, oval kenar"],
     "Clear in small steps": ["Klart, pixel for pixel", "Saydam, piksel piksel"],
     "Clear without a tile": ["Klart, uden flise", "Saydam, plakasız"],
     "Go to sleep": ["Gå i slumre", "Uykuya geç"],
