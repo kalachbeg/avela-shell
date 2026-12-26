@@ -18,6 +18,7 @@
   <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
 </p>
 
 <p align="center">
@@ -265,6 +266,8 @@ Avela daha genç, yani tek bir kişi bile çok şey değiştirebilir. En çok bu
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
 - [Soru sor ya da masaüstünü göster](https://github.com/kalachbeg/avela-shell/discussions)
 - [Katkı rehberi (İngilizce)](CONTRIBUTING.md)
+
+Avela ücretsiz ve öyle kalacak. Gününü biraz güzelleştiriyorsa [bana bir kahve ısmarlayabilirsin](https://buymeacoffee.com/kalach) ☕
 
 ## Teşekkürler
 
