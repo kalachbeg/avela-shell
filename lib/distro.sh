@@ -5,12 +5,12 @@
 tool=; for a in apt-get dnf zypper; do if [ -z "$tool" ] && ! command -v pacman >/dev/null && command -v $a >/dev/null; then tool=$a; fi; done
 case $tool in
   apt-get)
-    on_plasma=(python3 python3-gi imagemagick webp librsvg2-bin qml-qt6 qdbus-qt6 libkf6config-bin qml6-module-org-kde-layershell qml6-module-org-kde-kirigami qml6-module-org-kde-bluezqt qml6-module-org-kde-ksysguard
+    on_plasma=(python3 python3-gi pkexec imagemagick webp librsvg2-bin qml-qt6 qdbus-qt6 libkf6config-bin qml6-module-org-kde-layershell qml6-module-org-kde-kirigami qml6-module-org-kde-bluezqt qml6-module-org-kde-ksysguard
       qml6-module-org-kde-plasma-plasma5support qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtmultimedia qt6-image-formats-plugins qt6-svg-plugins
       plasma-workspace plasma-desktop plasma-pa plasma-nm bluedevil powerdevil systemsettings kscreen ffmpeg)
     apps=(dolphin konsole kate ark gwenview okular kde-spectacle plasma-discover btop fastfetch fonts-jetbrains-mono)
     on_its_own=(quickshell kwin-wayland plasma-workspace plasma-desktop plasma-integration systemsettings kscreen powerdevil polkit-kde-agent-1 libpam-kwallet5 xdg-desktop-portal-kde xdg-desktop-portal-gtk
-      python3 python3-gi imagemagick webp librsvg2-bin x11-apps qml-qt6 qdbus-qt6 libkf6config-bin qml6-module-org-kde-layershell qml6-module-org-kde-kirigami qml6-module-org-kde-pipewire qml6-module-org-kde-taskmanager
+      python3 python3-gi pkexec imagemagick webp librsvg2-bin x11-apps qml-qt6 qdbus-qt6 libkf6config-bin qml6-module-org-kde-layershell qml6-module-org-kde-kirigami qml6-module-org-kde-pipewire qml6-module-org-kde-taskmanager
       qml6-module-qt-labs-folderlistmodel qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtmultimedia qt6-image-formats-plugins qt6-svg-plugins qt6-wayland
       libnotify-bin kde-cli-tools libglib2.0-bin wl-clipboard xdg-utils procps pipewire pipewire-pulse wireplumber fonts-noto-core)
     nice=(network-manager plasma-nm bluez bluedevil upower power-profiles-daemon brightnessctl ddcutil bubblewrap kde-spectacle dolphin konsole kate ark gwenview) ;;
