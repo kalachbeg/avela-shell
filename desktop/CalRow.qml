@@ -11,7 +11,7 @@ Rectangle {
     signal opened()
     readonly property color shade: Cal.shade(e.colour)
     height: 46; radius: 12; color: Qt.alpha(Theme.ink, over.hovered ? .12 : .07); border { width: activeFocus ? 2 : 0; color: Theme.ink }
-    Behavior on color { ColorAnimation { duration: 110 } }
+    Behavior on color { Tint {} }
     activeFocusOnTab: true; onActiveFocusChanged: if (!activeFocus) asking = false
     Accessible.role: Accessible.ListItem; Accessible.focusable: true; Accessible.name: [e.title || T.tr("Untitled"), Cal.time(e, day), e.done ? T.tr("Done") : ""].filter(t => t).join(", "); Accessible.onPressAction: opened()
     function drop() { if (e.series) { forceActiveFocus(); asking = true } else Cal.remove(e, false) }
@@ -29,7 +29,7 @@ Rectangle {
     MouseArea {
         id: ring; visible: row.e.todo; x: 2; width: 34; height: parent.height; onClicked: Cal.tick(row.e)
         Accessible.role: Accessible.CheckBox; Accessible.name: T.tr("Done") + ": " + row.e.title; Accessible.checkable: true; Accessible.checked: row.e.done; Accessible.onPressAction: Cal.tick(row.e)
-        Rectangle { anchors.centerIn: parent; width: 18; height: 18; radius: 9; color: row.e.done ? row.shade : "transparent"; border { width: 2; color: row.shade } Behavior on color { ColorAnimation { duration: 140 } }
+        Rectangle { anchors.centerIn: parent; width: 18; height: 18; radius: 9; color: row.e.done ? row.shade : "transparent"; border { width: 2; color: row.shade } Behavior on color { Tint {} }
             Icon { anchors.centerIn: parent; implicitSize: 12; name: "checkmark"; dark: true; visible: row.e.done } }
     }
     Column {

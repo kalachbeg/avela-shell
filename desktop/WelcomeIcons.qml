@@ -24,12 +24,12 @@ Row {
             readonly property bool on: f.st.style === modelData[0]
             width: (f.width - f.spacing * (f.st.styles.length - 1)) / f.st.styles.length; height: Math.min(f.height - 4, 270); radius: 22
             color: Qt.alpha(on ? Theme.accent : Theme.ink, on ? .15 : over.containsMouse ? .09 : .05); border { width: activeFocus || on ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
-            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on color { Tint {} }
             activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1] + ", " + modelData[2]; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
             Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
             function pick() { if (!on) Colours.style(modelData[0]) }
             Grid {
-                anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 50 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 50 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
                     model: ["places/scalable/folder", "apps/scalable/utilities-terminal", "mimes/scalable/image-x-generic", "places/scalable/user-trash"]
                     Image {

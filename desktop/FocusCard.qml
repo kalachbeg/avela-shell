@@ -7,11 +7,16 @@ Rectangle {
     id: card
     readonly property bool open: Focus.asked || Focus.on
     property bool counted: false
-    function count() { const on = visible && Focus.on; if (on !== counted) { counted = on; Focus.near += on ? 1 : -1 } }
-    onVisibleChanged: count()
+    property bool shown: visible      // the panel is there
+    property bool moves: false        // changes unfold instead of just being there
+    readonly property real whole: (Focus.on ? run.implicitHeight : pick.implicitHeight) + 24
+    function count() { const on = shown && open && Focus.on; if (on !== counted) { counted = on; Focus.near += on ? 1 : -1 } }
+    onShownChanged: count()
     Component.onDestruction: if (counted) Focus.near--
     Connections { target: Focus; function onOnChanged() { card.count() } }
-    visible: open; Layout.fillWidth: true; implicitHeight: (Focus.on ? run.implicitHeight : pick.implicitHeight) + 24; radius: 16; color: Qt.alpha(Theme.ink, .12)
+    visible: implicitHeight > 0; Layout.fillWidth: true; Layout.topMargin: -10 * (1 - Math.min(1, implicitHeight / whole)); implicitHeight: open ? whole : 0; opacity: open ? 1 : 0; clip: true; radius: 16; color: Qt.alpha(Theme.ink, .12)
+    Behavior on implicitHeight { enabled: card.moves; Glide {} }
+    Behavior on opacity { enabled: card.moves; Glide { duration: Theme.quick } }
     component Key: SetPill { implicitHeight: 28; radius: 14 }
 
     RowLayout {

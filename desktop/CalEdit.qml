@@ -127,7 +127,7 @@ CalCard {
                             readonly property int n: (card.here.firstDayOfWeek + 6 + index) % 7      // Monday is 0
                             readonly property bool on: card.days.includes(n)
                             width: 34; height: 30; radius: 10; color: on ? Theme.fill : Qt.alpha(Theme.ink, wa.containsMouse ? .2 : .12); border { width: activeFocus ? 2 : 0; color: Theme.ink }
-                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Behavior on color { Tint {} }
                             activeFocusOnTab: visible; Accessible.role: Accessible.CheckBox; Accessible.focusable: true; Accessible.checkable: true; Accessible.checked: on; Accessible.name: card.here.dayName((n + 1) % 7); Accessible.onPressAction: card.setDay(n)
                             Keys.onSpacePressed: card.setDay(n); Keys.onReturnPressed: card.setDay(n)
                             Text { anchors.centerIn: parent; text: card.here.dayName((wd.n + 1) % 7, Locale.ShortFormat).slice(0, 2); color: wd.on ? Theme.dark : Theme.ink; font.pixelSize: 11; font.weight: Font.DemiBold }
@@ -161,7 +161,7 @@ CalCard {
                             width: 28; height: 28; radius: 14; color: "transparent"; border { width: on || activeFocus ? 2 : 0; color: activeFocus ? Theme.ink : Cal.shade(modelData[0]) }
                             activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.focusable: true; Accessible.checkable: true; Accessible.checked: on; Accessible.name: T.tr(modelData[1]); Accessible.onPressAction: card.colour = modelData[0]
                             Keys.onSpacePressed: card.colour = modelData[0]; Keys.onReturnPressed: card.colour = modelData[0]
-                            Rectangle { anchors.centerIn: parent; width: dot.on ? 18 : 22; height: width; radius: width / 2; color: Cal.shade(dot.modelData[0]); scale: ca.containsMouse && !dot.on ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 90 } } Behavior on width { NumberAnimation { duration: 120 } } }
+                            Rectangle { anchors.centerIn: parent; width: dot.on ? 18 : 22; height: width; radius: width / 2; color: Cal.shade(dot.modelData[0]); scale: ca.containsMouse && !dot.on ? 1.1 : 1; Behavior on scale { Glide { duration: Theme.quick } } Behavior on width { Glide { duration: Theme.quick } } }
                             MouseArea { id: ca; anchors.fill: parent; hoverEnabled: true; onClicked: card.colour = dot.modelData[0] }
                         }
                     }

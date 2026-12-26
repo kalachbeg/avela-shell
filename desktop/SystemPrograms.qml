@@ -46,7 +46,7 @@ Column {
     Column {
         width: parent.width
         HoverHandler { id: over }
-        move: Transition { NumberAnimation { property: "y"; duration: 220; easing.type: Easing.OutCubic } }
+        move: Transition { Glide { property: "y" } }
         Repeater {
             model: ScriptModel { values: root.order }
             Item {
@@ -59,9 +59,9 @@ Column {
                 readonly property bool sure: root.sure === modelData
                 width: parent?.width ?? 0; height: 40
                 opacity: how === "asked" || how === "gone" ? .5 : 1
-                Behavior on opacity { NumberAnimation { duration: 160 } }
+                Behavior on opacity { Glide { duration: Theme.quick } }
                 Accessible.role: Accessible.ListItem; Accessible.name: title + ", " + amount.text
-                Rectangle { anchors { fill: parent; leftMargin: -8; rightMargin: -8 } radius: 12; color: Theme.ink; opacity: row.sure ? .1 : on.hovered ? .06 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                Rectangle { anchors { fill: parent; leftMargin: -8; rightMargin: -8 } radius: 12; color: Theme.ink; opacity: row.sure ? .1 : on.hovered ? .06 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
                 HoverHandler { id: on }
                 Icon { id: pic; anchors.verticalCenter: parent.verticalCenter; implicitSize: 26; name: row.entry?.icon || row.me.name || "application-x-executable" }
                 Item {
@@ -76,7 +76,7 @@ Column {
                     }
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 4; radius: 2; color: Qt.alpha(Theme.ink, .08)
-                        Rectangle { height: 4; radius: 2; color: Theme.fill; width: root.by === "cpu" && row.me.cpu < .05 ? 0 : Math.max(4, parent.width * Math.min(1, row.me[root.by] / (root.by === "cpu" ? Math.max(20, root.most) : root.most))); Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } } }
+                        Rectangle { height: 4; radius: 2; color: Theme.fill; width: root.by === "cpu" && row.me.cpu < .05 ? 0 : Math.max(4, parent.width * Math.min(1, row.me[root.by] / (root.by === "cpu" ? Math.max(20, root.most) : root.most))); Behavior on width { Glide { duration: Theme.slow } } }
                     }
                 }
                 Text { anchors { left: pic.right; leftMargin: 11; right: stop.left; rightMargin: 10; verticalCenter: parent.verticalCenter } visible: row.sure; text: T.tr("End") + " " + row.title + "?"; color: Theme.accent; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
@@ -85,8 +85,8 @@ Column {
                     anchors { right: parent.right; rightMargin: row.sure ? 0 : -6; verticalCenter: parent.verticalCenter } width: row.sure ? label.implicitWidth + 26 : 26; height: 26; hoverEnabled: true; activeFocusOnTab: true
                     onClicked: root.press(row.modelData); Keys.onReturnPressed: root.press(row.modelData); Keys.onSpacePressed: root.press(row.modelData)
                     Accessible.role: Accessible.Button; Accessible.name: T.tr("End") + " " + row.title + (row.sure ? "?" : ""); Accessible.onPressAction: root.press(row.modelData)
-                    Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                    Rectangle { anchors.fill: parent; radius: 13; color: row.sure ? Theme.fill : Qt.alpha(Theme.ink, stop.containsMouse ? .16 : 0); border { width: stop.activeFocus ? 1 : 0; color: Theme.accent } Behavior on color { ColorAnimation { duration: 120 } } }
+                    Behavior on width { Glide {} }
+                    Rectangle { anchors.fill: parent; radius: 13; color: row.sure ? Theme.fill : Qt.alpha(Theme.ink, stop.containsMouse ? .16 : 0); border { width: stop.activeFocus ? 1 : 0; color: Theme.accent } Behavior on color { Tint {} } }
                     Icon { anchors.centerIn: parent; visible: !row.sure; implicitSize: 14; name: "window-close-symbolic"; opacity: stop.containsMouse ? 1 : on.hovered ? .75 : .4 }
                     Text { id: label; anchors.centerIn: parent; visible: row.sure; text: T.tr("End"); color: Theme.dark; font.pixelSize: 11; font.weight: Font.DemiBold }
                 }

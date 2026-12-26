@@ -33,7 +33,7 @@ Glass {
             Round {
                 required property var modelData
                 icon: modelData[0]; tip: modelData[1]; armed: bar.sure === tip; activeFocusOnTab: true; Accessible.focusable: true; Accessible.onPressAction: hit()
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { Tint {} }
                 Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit(); Keys.onSpacePressed: hit(); Keys.onEscapePressed: { bar.sure = ""; bar.done() }
                 onHit: { if (modelData[3] || armed) { bar.sure = ""; Ui.close(); modelData[2]() } else bar.sure = tip }
                 Rectangle { anchors { fill: parent; margins: -3 } radius: height / 2; color: "transparent"; border { width: 1; color: Theme.accent } visible: parent.activeFocus }

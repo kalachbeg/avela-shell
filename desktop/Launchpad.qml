@@ -8,7 +8,8 @@ PanelWindow {
     id: win
     readonly property bool open: Ui.popup === "launchpad"
     property real shown: 0
-    visible: open || shown > 0
+    property real rest: 0      // the icons settle a moment after the rest
+    visible: open || shown > 0 || swell.active
     WlrLayershell.namespace: "utility"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -18,12 +19,14 @@ PanelWindow {
     mask: Region { width: win.open ? win.width : 0; height: win.open ? win.height : 0 }      // while it fades away, clicks go to what is below
     onOpenChanged: {
         if (open) {
-            if (shown === 0) screen = Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
-            field.text = ""; chosen = -1; power.sure = ""; folder.key = ""; menu.shut(); page = 0; glide.stop(); view = 0; moving = false; field.forceActiveFocus()
+            const to = Ui.screen ?? Windows.screen ?? Quickshell.screens[0]; if (screen !== to) screen = to
+            field.text = ""; chosen = -1; power.sure = ""; folder.key = ""; menu.shut(); page = 0; glide.stop(); view = 0; swell.stop(); moving = false; field.forceActiveFocus()
         } else { menu.shut(); release() }
-        fade.duration = open ? 260 : 170; shown = open ? 1 : 0
     }
-    Behavior on shown { NumberAnimation { id: fade; easing.type: Easing.OutCubic } }
+    readonly property bool up: open && (backingWindowVisible || Theme.pace === 0)      // on the screen: now it can move
+    onUpChanged: { if (up && shown === 0) { arrive.stop(); rest = 0 } shown = up ? 1 : 0; if (up) arrive.restart() }
+    Appear on shown {}
+    Glide { id: arrive; target: win; property: "rest"; to: 1; duration: Theme.ms(480) }
 
     // sizes
     readonly property int columns: Math.max(3, Math.min(7, Math.floor((width - 80) / 150)))
@@ -42,9 +45,10 @@ PanelWindow {
     property real view: 0       // where we are, in pages
     property int chosen: -1     // the tile the keys are on
     onPagesChanged: if (page >= pages) turn(pages - 1)
-    NumberAnimation { id: glide; target: win; property: "view"; duration: 380; easing.type: Easing.OutCubic }
-    function turn(to) { page = Math.max(0, Math.min(pages - 1, to)); glide.stop(); glide.from = view; glide.to = page; glide.start() }
-    function swipe(d) { glide.stop(); const v = page - d / width; view = v < 0 ? v / 3 : v > pages - 1 ? pages - 1 + (v - pages + 1) / 3 : v }
+    Glide { id: glide; target: win; property: "view"; duration: Theme.ms(440) }
+    function turn(to) { grip0 = NaN; page = Math.max(0, Math.min(pages - 1, to)); glide.stop(); glide.from = view; glide.to = page; glide.start() }
+    property real grip0: NaN      // where the page was when a hand took it, also in the middle of a glide
+    function swipe(d) { glide.stop(); if (isNaN(grip0)) grip0 = view; const v = grip0 - d / width; view = v < 0 ? v / 3 : v > pages - 1 ? pages - 1 + (v - pages + 1) / 3 : v }
     function swiped(d, speed) { turn(page + (Math.abs(d) > width * .18 || Math.abs(speed) > .5 && Math.abs(d) > 20 ? (d < 0 ? 1 : -1) : 0)) }
 
     // what is in the hand
@@ -90,8 +94,8 @@ PanelWindow {
     function show(key) {
         const i = slots[key] ?? 0; folder.origin = Qt.point(left + (i % columns + .5) * cw, top + (Math.floor(i % per / columns) + .5) * ch - 15); power.sure = ""; folder.key = key
     }
-    function hit(key) { if (PadStore.folders[key]) show(key); else run(key) }
-    function run(id) { const a = PadStore.byId[id]; if (!a) return; Ui.close(); a.execute() }
+    function hit(key, art) { if (PadStore.folders[key]) show(key); else run(key, art) }
+    function run(id, art) { const a = PadStore.byId[id]; if (!a) return; if (art && Theme.pace > 0) swell.from(id, art); Ui.close(); a.execute() }
 
     function menuFor(id, p, inside, byKey) {
         power.sure = ""
@@ -154,7 +158,7 @@ PanelWindow {
 
     PadBack { id: back; anchors.fill: parent; opacity: win.shown }
     Item {
-        id: scene; anchors.fill: parent; opacity: win.shown; Accessible.role: Accessible.Pane; Accessible.name: T.tr("Applications")
+        id: scene; anchors.fill: parent; opacity: Math.min(1, win.shown * 1.4); Accessible.role: Accessible.Pane; Accessible.name: T.tr("Applications")
         transform: Scale { origin { x: Ui.padX || win.width / 2; y: win.height - 30 } xScale: .86 + .14 * win.shown; yScale: xScale }
 
         Item {
@@ -172,19 +176,23 @@ PanelWindow {
                 onCanceled: if (moved) win.turn(win.page)
                 onClicked: e => { if (moved) return; if (e.button === Qt.RightButton) { if (!win.searching) win.menuHere(Qt.point(e.x, e.y)) } else if (power.sure) power.sure = ""; else Ui.close() }
                 property int sum: 0
-                property bool once: false     // a touchpad sends many small steps: one page for each movement of the fingers
-                Timer { id: quiet; interval: 160; onTriggered: { ground.sum = 0; ground.once = false } }
+                // a touchpad sends many small steps: one page for each movement of the fingers
+                Timer { id: quiet; interval: 120; onTriggered: ground.rest() }
+                property real way: 0          // the page follows the fingers and glides to rest behind them
+                function rest() { quiet.stop(); const s = sum, w = way; sum = 0; way = 0; if (s) win.turn(win.page + (Math.abs(s) >= 60 || Math.abs(w) > win.width * .18 ? (s < 0 ? 1 : -1) : 0)) }
                 onWheel: e => {
                     const d = Math.abs(e.angleDelta.x) > Math.abs(e.angleDelta.y) ? e.angleDelta.x : e.angleDelta.y
+                    if (e.phase === Qt.ScrollEnd && sum) { rest(); return }
                     if (win.searching || !d || win.held) return
                     win.chosen = -1
-                    if (d % 120 === 0) { win.turn(win.page - Math.sign(d)); return }
-                    quiet.restart(); sum += d; if (!once && Math.abs(sum) >= 60) { once = true; win.turn(win.page - Math.sign(sum)) }
+                    if (d % 120 === 0 && !sum) { win.turn(win.page - Math.sign(d)); return }
+                    quiet.restart(); sum += d; way = Math.max(-win.width, Math.min(win.width, sum * win.width / 900)); win.swipe(way)
                 }
             }
             Item {
                 id: track; x: -win.view * win.width; width: win.width; height: win.height
-                opacity: win.searching ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: 130 } }
+                transform: Scale { origin { x: win.view * win.width + win.width / 2; y: win.height * .45 } xScale: .93 + .07 * win.rest; yScale: xScale }
+                opacity: win.searching ? 0 : 1; visible: opacity > 0; Behavior on opacity { Glide { duration: Theme.quick } }
                 readonly property int first: Math.floor(win.view)
                 readonly property int last: Math.ceil(win.view)
                 Repeater {
@@ -199,9 +207,9 @@ PanelWindow {
                         key: modelData; ic: win.ic; width: win.cw; height: win.ch; x: pos.x; y: pos.y; z: held ? 2 : 0
                         visible: held || sheet >= track.first && sheet <= track.last || win.moving
                         held: win.held === modelData; target: win.onto === modelData; lit: win.chosen >= 0 && slot === win.chosen
-                        Behavior on x { enabled: win.moving && !tile.held; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        Behavior on y { enabled: win.moving && !tile.held; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        onHit: win.hit(modelData); onMenu: p => win.menuFor(modelData, p, "")
+                        Behavior on x { enabled: win.moving && !tile.held; Glide {} }
+                        Behavior on y { enabled: win.moving && !tile.held; Glide {} }
+                        onHit: win.hit(modelData, art); onMenu: p => win.menuFor(modelData, p, "")
                         onLifted: (p, grip) => win.lift(modelData, p, grip); onCarried: p => { if (win.held) win.carry(p) } onDropped: win.drop(); onLost: win.release()
                         onSwiping: d => win.swipe(d); onSwiped: d => win.swiped(d, 0)
                     }
@@ -209,13 +217,13 @@ PanelWindow {
             }
             PadResults {
                 id: results; anchors { left: parent.left; right: parent.right; leftMargin: 40; rightMargin: 40 } y: win.top; height: win.height - 290; ic: Math.min(80, win.ic)
-                opacity: win.searching ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: 130 } }
+                opacity: win.searching ? 1 : 0; visible: opacity > 0; Behavior on opacity { Glide { duration: Theme.quick } }
                 find: PadFind { text: field.text } onMenu: (id, p) => win.menuFor(id, p, "")
             }
             Text { anchors.centerIn: parent; visible: PadStore.keys.length === 0 && !win.searching; text: T.tr("No results"); color: Theme.soft; font.pixelSize: 16 }
             Glass {
                 id: box; anchors.horizontalCenter: parent.horizontalCenter; y: 60; width: 400; height: 46; radius: 23; shadow: false; backdrop: back; tint: Qt.alpha(Theme.base, .42)
-                Rectangle { anchors.fill: parent; radius: 23; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.accent, win.searching ? .8 : .4) } Behavior on border.color { ColorAnimation { duration: 160 } } }
+                Rectangle { anchors.fill: parent; radius: 23; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.accent, win.searching ? .8 : .4) } Behavior on border.color { Tint {} } }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: field.forceActiveFocus() }
                 Icon { x: 17; anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: "search-symbolic" }
                 TextInput {
@@ -251,12 +259,28 @@ PanelWindow {
         }
         PadFolder {
             id: folder; anchors.fill: parent; backdrop: back; ic: Math.min(80, win.ic)
-            onRun: id => win.run(id); onMenu: (id, p) => win.menuFor(id, p, key); onDone: field.forceActiveFocus()
+            onRun: (id, art) => win.run(id, art); onMenu: (id, p) => win.menuFor(id, p, key); onDone: field.forceActiveFocus()
             onOut: (id, p) => { win.from = last; win.lift(id, p, Qt.point(win.cw / 2, win.ch / 2 - 15)); win.carry(p) }
             onCarriedOut: p => { if (win.held) win.carry(p) }
             onDroppedOut: { key = ""; win.drop() }
             onLost: { key = ""; win.release() }
         }
         PadMenu { id: menu }
+    }
+    // the icon of the program that starts comes towards you and is gone; made only for that moment
+    LazyLoader {
+        id: swell
+        property string key
+        property rect at
+        function stop() { active = false }
+        function from(id, art) { stop(); at = art.mapToItem(null, 0, 0, art.width, art.height); key = id; active = true }
+        Icon {
+            id: big; parent: win.contentItem; name: PadStore.byId[swell.key]?.icon ?? ""; x: swell.at.x; y: swell.at.y; implicitSize: swell.at.width
+            ParallelAnimation {
+                running: true; onFinished: swell.active = false
+                Glide { target: big; property: "scale"; from: 1; to: 1.7; duration: Theme.come }
+                NumberAnimation { target: big; property: "opacity"; from: 1; to: 0; duration: Theme.come; easing.type: Easing.InOutQuad }
+            }
+        }
     }
 }

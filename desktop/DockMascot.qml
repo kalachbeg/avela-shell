@@ -15,7 +15,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors.bottom: true
     margins.bottom: 60
-    implicitWidth: below.width; implicitHeight: 74
+    implicitWidth: 60 * below.count + 20; implicitHeight: 74
     color: "transparent"
     mask: Region {}
     Component.onCompleted: Mascot.eyes++

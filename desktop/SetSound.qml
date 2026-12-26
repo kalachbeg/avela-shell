@@ -66,7 +66,7 @@ SetPage {
             Text { text: T.tr("It hears"); color: Theme.dim; font.pixelSize: 13 }
             Row {
                 id: lamps; Layout.fillWidth: true; Layout.preferredHeight: 8; spacing: 4; Accessible.role: Accessible.ProgressBar; Accessible.name: T.tr("It hears") + " " + Math.round(hears.level * 100) + "%"
-                Repeater { model: 24; Rectangle { required property int index; width: (lamps.width - 23 * 4) / 24; height: 8; radius: 4; color: hears.level * 24 > index + .3 ? index > 20 ? "#ff8a7a" : Theme.fill : Qt.alpha(Theme.ink, .1); Behavior on color { ColorAnimation { duration: 90 } } } }
+                Repeater { model: 24; Rectangle { required property int index; width: (lamps.width - 23 * 4) / 24; height: 8; radius: 4; color: hears.level * 24 > index + .3 ? index > 20 ? "#ff8a7a" : Theme.fill : Qt.alpha(Theme.ink, .1); Behavior on color { Tint {} } } }
             }
         }
         SetEmpty { visible: ins.count === 0; icon: "audio-input-microphone"; title: T.tr("No microphone"); text: T.tr("Plug one in, or connect a headset. It appears here by itself.") }

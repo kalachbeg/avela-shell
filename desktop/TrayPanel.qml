@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 
 // One level of a tray menu. A submenu is another one of these beside it.
-Surface {
+Item {
     id: panel
     property var handle: null
     property string name
@@ -39,6 +39,7 @@ Surface {
         else if ((e.key === Qt.Key_Left || e.key === Qt.Key_Escape) && parentPanel) parentPanel.shut()
     }
 
+    Surface { anchors.fill: parent; visible: !!panel.parentPanel }      // the first level hangs from the bar, see TrayMenu.qml
     QsMenuOpener { id: opener; menu: panel.handle }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
     Flickable {
@@ -67,7 +68,7 @@ Surface {
                     Accessible.ignored: line
                     Accessible.role: checkable ? Accessible.CheckBox : Accessible.MenuItem; Accessible.name: modelData.text; Accessible.checkable: checkable; Accessible.checked: sign.on; Accessible.onPressAction: panel.run(index, true)
                     Rectangle { visible: row.line; anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter } height: 1; color: Theme.line }
-                    Rectangle { visible: !row.line; anchors.fill: parent; radius: 10; color: Theme.ink; opacity: row.lit ? .12 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                    Rectangle { visible: !row.line; anchors.fill: parent; radius: 10; color: Theme.ink; opacity: row.lit ? .12 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
                     Item {
                         id: sign; x: 10; width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter; visible: !row.line; opacity: row.usable ? 1 : .4
                         readonly property bool on: row.modelData.checkState === Qt.Checked
@@ -88,6 +89,7 @@ Surface {
     }
     Loader {
         id: next
+        opacity: 0; onLoaded: { opacity = 0; unfold.restart() } Glide { id: unfold; target: next; property: "opacity"; from: 0; to: 1; duration: Theme.quick }
         // to the right when there is room, otherwise to the left
         readonly property real w: item?.width ?? 0
         x: { panel.x; panel.width; const l = panel.mapToItem(null, 0, 0).x; return l + panel.width + 4 + w + 8 <= (panel.Window.width || 9999) ? panel.width + 4 : -w - 4 }

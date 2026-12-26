@@ -14,9 +14,10 @@ Item {
     Timer { id: settle; interval: 400; onTriggered: more.still = true }
     readonly property real whole: Math.min(col.implicitHeight, Math.max(110, Math.min(330, most)))
     implicitHeight: open ? whole : 0; visible: implicitHeight > 0; clip: true
-    Behavior on implicitHeight { enabled: more.still; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    readonly property real part: whole > 0 ? Math.min(1, implicitHeight / whole) : 0
+    Behavior on implicitHeight { enabled: more.still; Glide {} }
     Flickable {
-        id: view; width: parent.width; height: more.whole; contentHeight: col.implicitHeight; boundsBehavior: Flickable.StopAtBounds; interactive: contentHeight > height + 1; opacity: more.open ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 160 } }
+        id: view; width: parent.width; height: more.whole; contentHeight: col.implicitHeight; boundsBehavior: Flickable.StopAtBounds; interactive: contentHeight > height + 1; opacity: more.open ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
         readonly property bool long: interactive
         ColumnLayout {
             id: col; width: view.width - (view.long ? 14 : 0); spacing: 8

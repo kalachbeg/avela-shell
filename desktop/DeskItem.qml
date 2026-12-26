@@ -19,7 +19,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent; radius: Theme.radius; color: tile.chosen || tile.target ? Qt.alpha(Theme.fill, .42) : Qt.alpha(Theme.base, .28); border { width: tile.target || tile.lit ? 2 : 1; color: tile.lit ? Theme.ink : tile.chosen || tile.target ? Qt.alpha(Theme.accent, .8) : Theme.line }
-        opacity: tile.chosen || tile.target || tile.lit || tile.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 120 } }
+        opacity: tile.chosen || tile.target || tile.lit || tile.containsMouse ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
     }
     Item {
         id: art; width: 56; height: 56; y: 8; anchors.horizontalCenter: parent.horizontalCenter
