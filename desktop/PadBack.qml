@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 
-// The wallpaper, blurred at a low resolution, stretched and softly darkened. A bright picture is darkened more.
+// The wallpaper, blurred at a low resolution, stretched and softly darkened, a bright one more. On a light ground it is made lighter, a dark one more, until dark text can be read on it.
 Item {
     id: back
     readonly property color tint: mean.colors[0] ?? "#666666"
@@ -17,7 +17,7 @@ Item {
     }
     Rectangle {
         id: veil; anchors.fill: parent; visible: Theme.sheer
-        readonly property real a: .34 + .4 * back.light
+        readonly property real a: Theme.light ? .82 - .2 * back.light : .34 + .4 * back.light
         gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.base, veil.a + .1) } GradientStop { position: .45; color: Qt.alpha(Theme.base, veil.a) } GradientStop { position: 1; color: Qt.alpha(Theme.base, veil.a + .14) } }
     }
     Grain { anchors.fill: parent }

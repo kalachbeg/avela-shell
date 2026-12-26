@@ -29,8 +29,8 @@ Item {
     readonly property var ground: Ground.under(place, board.width, board.height)
     readonly property var free: Ground.ink(ground)
     Component.onDestruction: board.drop(it.id)
-    // the plate is as solid as the wallpaper needs for the quieter text on it
-    readonly property real solid: { const m = Theme.material, g = ground; if (!g) return .7; const v = Qt.rgba(g.high ** .45, g.high ** .45, g.high ** .45, 1); let a = .66; while (a < .94 && (Ground.apart(m.light(m.mix(m.mix(v, Theme.base, a), Theme.ink, .68)), m.light(m.mix(v, Theme.base, a)))) < 5.4) a += .02; return a }
+    // the plate is as solid as the wallpaper needs for the quieter text on it: its bright places for light text, its dark ones for dark
+    readonly property real solid: { const m = Theme.material, g = ground; if (!g) return .7; const e = (m.night ? g.high : g.low) ** .45, v = Qt.rgba(e, e, e, 1); let a = .66; while (a < .94 && (Ground.apart(m.light(m.mix(m.mix(v, Theme.base, a), Theme.ink, .68)), m.light(m.mix(v, Theme.base, a)))) < 5.4) a += .02; return a }
     Glass {
         visible: frame.plate; anchors.centerIn: parent; width: frame.round ? Math.min(parent.width, parent.height) : parent.width; height: frame.round ? width : parent.height
         backdrop: frame.board.picture; follow: Qt.point(frame.x, frame.y); radius: frame.round ? width / 2 : Theme.radius + 6; tint: Qt.alpha(Theme.base, frame.solid)

@@ -16,7 +16,7 @@ MouseArea {
                 required property var modelData
                 spacing: 5
                 Icon { anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: one.modelData.sign; fallback: one.modelData.icon }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: one.modelData.charge + "%"; color: one.modelData.charge <= 15 && !one.modelData.charging ? "#ff8a7a" : Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: one.modelData.charge + "%"; color: one.modelData.charge <= 15 && !one.modelData.charging ? Theme.bad : Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
                 Icon { visible: one.modelData.charging; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; name: Charge.sign("avela-charge-bolt", "battery-full-charging") }
             }
         }

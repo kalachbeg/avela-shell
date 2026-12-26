@@ -6,7 +6,7 @@ Widget {
     id: me
     readonly property bool paper: look === "paper"
     readonly property color sheet: Theme.material.mix(Theme.fill, Theme.material.light(Theme.ink) > .5 ? Theme.ink : Theme.base, .42)
-    readonly property color pen: paper ? Theme.dark : ink
+    readonly property color pen: paper ? Theme.textOn(sheet) : ink
     words: (sample ? "" : it.text ?? "").slice(0, 200) || T.tr("Write something")
     busy: edit.activeFocus
     function hit() { if (!sample) edit.forceActiveFocus() }
@@ -19,7 +19,7 @@ Widget {
         function show(r) { if (r.y < contentY) contentY = r.y; else if (r.y + r.height > contentY + height) contentY = r.y + r.height - height }
         TextEdit {
             id: edit
-            width: view.width; height: Math.max(implicitHeight, view.height); wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: me.pen; selectionColor: Theme.dark; selectedTextColor: me.sheet; font.pixelSize: me.size === "s" ? 14 : 15; selectByMouse: activeFocus; enabled: !me.sample; activeFocusOnTab: false
+            width: view.width; height: Math.max(implicitHeight, view.height); wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: me.pen; selectionColor: me.pen; selectedTextColor: me.sheet; font.pixelSize: me.size === "s" ? 14 : 15; selectByMouse: activeFocus; enabled: !me.sample; activeFocusOnTab: false
             readOnly: !activeFocus; Accessible.name: T.tr("Notes")
             property string given: me.sample ? T.tr("Milk, bread, avocados\n\nCall grandma on Sunday") : me.it.text ?? ""
             onGivenChanged: if (text !== given && !activeFocus) text = given

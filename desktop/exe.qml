@@ -68,7 +68,7 @@ ShellRoot {
                 }
                 SetCard {
                     visible: root.windows && !root.error; icon: "application-x-ms-dos-executable"; title: T.tr("Open it all the same"); sub: T.tr("Not every program works this way")
-                    Say { color: "#ffb86b"; text: T.tr("Programs from the internet can harm your files. Open it only if you know where it comes from.") }
+                    Say { color: Theme.warn; text: T.tr("Programs from the internet can harm your files. Open it only if you know where it comes from.") }
                     Repeater {
                         model: root.d?.with ?? []
                         SetLine { id: way; required property var modelData; icon: modelData.icon || "wine"; text: modelData.name; SetPill { text: T.tr("Open with it"); Accessible.name: text + ": " + way.text; usable: !SetHelp.exe.working; onHit: { root.error = ""; SetHelp.exe.run(["run", root.file, way.modelData.id]) } } }

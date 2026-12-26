@@ -9,7 +9,7 @@ MouseArea {
     property real value: -1      // in percent; below zero: not known yet
     property bool hot: false
     readonly property bool warm: hot || value > 85
-    readonly property color tint: warm ? "#ff8a7a" : Theme.accent
+    readonly property color tint: warm ? Theme.bad : Theme.accent
     property real shown: Math.max(0, Math.min(100, value))
     Behavior on shown { Glide { duration: Theme.slow } }
     implicitHeight: 134; hoverEnabled: true; activeFocusOnTab: true

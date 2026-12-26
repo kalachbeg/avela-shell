@@ -40,7 +40,7 @@ PanelWindow {
         color: on ? Theme.fill : Qt.alpha(Theme.ink, .12)
         Behavior on color { Tint {} }
         Accessible.role: Accessible.CheckBox; Accessible.name: title; Accessible.checked: on
-        Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: area.containsMouse && tile.usable ? .06 : 0 }
+        Rectangle { anchors.fill: parent; radius: 16; color: Theme.ink; opacity: area.containsMouse && tile.usable ? .06 : 0 }
         Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; name: tile.icon; dark: tile.on }
         Column {
             anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }

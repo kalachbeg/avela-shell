@@ -33,7 +33,7 @@ PanelWindow {
         Sign { visible: win.sleeping; x: 27; y: -9; form: "M-24 -26H24L-24 26H24"; size: .17 }
         Sign { visible: win.sleeping; x: 36; y: -20; form: "M-24 -26H24L-24 26H24"; size: .12 }
         Sign { visible: Mascot.mood === "happy"; x: 36; y: -8; form: "M-12 30V-26l40-10v48M-12 31a12 9 0 1 1-.1-1M28 13a12 9 0 1 1-.1-1"; size: .22 }
-        Rectangle { visible: Mascot.mood === "low"; x: 26; y: -2; width: 18; height: 18; radius: 9; color: Theme.base; border { width: 1.5; color: "#ff8a7a" } Icon { anchors.centerIn: parent; implicitSize: 10; name: Mascot.battery?.iconName ?? ""; fallback: "battery-low" } }
+        Rectangle { visible: Mascot.mood === "low"; x: 26; y: -2; width: 18; height: 18; radius: 9; color: Theme.base; border { width: 1.5; color: Theme.bad } Icon { anchors.centerIn: parent; implicitSize: 10; name: Mascot.battery?.iconName ?? ""; fallback: "battery-low" } }
     }
     component Sign: Shape {
         property string form; property real size

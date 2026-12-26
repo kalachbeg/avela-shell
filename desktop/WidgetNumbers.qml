@@ -9,7 +9,7 @@ Item {
     readonly property bool wide: of.size !== "s"
     readonly property int count: values.length
     anchors.fill: parent
-    function tone(v) { return v.hot ? "#ff8a7a" : of.tint }
+    function tone(v) { return v.hot ? Theme.alarm(of.back) : of.tint }
 
     component Bolt: Icon { implicitSize: 14; name: "battery-full-charging-symbolic" }
 
@@ -55,7 +55,7 @@ Item {
                     Text { id: title; width: Math.min(implicitWidth, parent.width - number.width - 8); text: b.modelData.name; color: it.of.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
                     Text { visible: it.wide; anchors { left: title.right; leftMargin: 8; right: number.left; rightMargin: 8; baseline: title.baseline } text: b.modelData.note ?? ""; color: it.of.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
                     Bolt { id: bolt; visible: b.modelData.charging === true; anchors { right: parent.right; verticalCenter: title.verticalCenter } }
-                    Text { id: number; anchors { right: bolt.visible ? bolt.left : parent.right; rightMargin: bolt.visible ? 2 : 0; baseline: title.baseline } text: b.modelData.text; color: b.modelData.hot ? "#ff8a7a" : it.of.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+                    Text { id: number; anchors { right: bolt.visible ? bolt.left : parent.right; rightMargin: bolt.visible ? 2 : 0; baseline: title.baseline } text: b.modelData.text; color: b.modelData.hot ? Theme.alarm(of.back) : it.of.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
                     Rectangle {
                         id: track; anchors { bottom: parent.bottom; bottomMargin: 2 } width: parent.width; height: 7; radius: 3.5; color: Qt.alpha(it.of.ink, .13)
                         Rectangle { height: 7; radius: 3.5; width: Math.max(7, parent.width * Math.min(100, b.modelData.value) / 100); color: it.tone(b.modelData); Behavior on width { Glide { duration: Theme.slow } } }

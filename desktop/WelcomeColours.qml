@@ -6,6 +6,7 @@ import "I18n.js" as T
 ColumnLayout {
     spacing: 16
     Component.onCompleted: Colours.refresh()
+    SetGround { Layout.fillWidth: true }
     SetMatch { Layout.fillWidth: true }
     SetColours { Layout.fillWidth: true; brief: true }
     SetSets { Layout.fillWidth: true; brief: true }

@@ -112,7 +112,7 @@ SetPage {
         spacing: 10
         SetNote { text: T.tr(pg.error) }
         Say { visible: !pg.plan; text: T.tr("Looking what goes along") }
-        Say { color: "#ff8a7a"; text: ex.d.why ? T.tr(ex.d.why) + (ex.d.needed.length ? " (" + ex.d.needed.join(", ") + ")" : "") : "" }
+        Say { color: Theme.bad; text: ex.d.why ? T.tr(ex.d.why) + (ex.d.needed.length ? " (" + ex.d.needed.join(", ") + ")" : "") : "" }
         Say { color: Theme.ink; text: ex.may && ex.d.programs.length ? T.tr("These programs go too, they belong together:") + " " + ex.d.programs.join(", ") : "" }
         Say { text: ex.may && ex.d.names.length > 1 ? T.tr("These parts go along, nothing else needs them:") + " " + ex.d.names.slice(1).join(", ") : "" }
         Say { text: !ex.may ? "" : ex.p.from === "steam" ? T.tr("Only the entry in the menu goes. Remove the game itself in Steam.") : ex.p.from === "entry" ? T.tr("Only the entry in the menu goes, to the trash. What it starts stays where it is.") : ex.p.from === "appimage" ? T.tr("The program and its entry go to the trash:") + " " + pg.short(ex.d.files[0] ?? "") : T.tr("Your own files stay.") }

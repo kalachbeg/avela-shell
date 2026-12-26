@@ -108,6 +108,7 @@ def check(d):
     for k in ('style', 'mark', 'tones'):
         if k in d: r[k] = word(d[k])
     if 'colour' in d: r['colour'] = colour(d['colour'])
+    if d.get('ground') in ('dark', 'light'): r['ground'] = d['ground']
     if type(d.get('match')) is int and 0 <= d['match'] <= 4: r['match'] = d['match']
     for k, known in SHELL.items():
         if k in d and word(d[k]) in known: r[k] = d[k]      # a word of a later version is left out
@@ -146,7 +147,7 @@ def shell(changes):
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
     st = status(); p = mine(PREFS); w = mine(WIDGETS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'tones')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'tones', 'ground')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
 def wear(look):
     shell(look['shell'])
     if look.get('widgets'): lay(look['widgets'])
@@ -161,6 +162,7 @@ def save(path, replace=False):
     if not replace and os.path.lexists(path): raise Bad('There is already a file with this name.')
     look, st = now(); d = {'avela-look': 1, 'name': clean(os.path.basename(path)[:-11]), 'accent': st['accent'], 'parts': st['parts'], 'style': st['style'], **{k: look['shell'][k] for k in (*SHELL, *SHARES)}}
     if st['tones']: d.update({'tones': st['tones']}, **({'match': st['pick']} if st['mode'] == 'auto' else {'colour': st['custom'] if st['mode'] == 'custom' else st['lastPalette']}))      # what the accent was mixed from
+    if st['ground'] == 'light': d['ground'] = 'light'
     if look['widgets']['on'] and look['widgets']['list']: d['widgets'] = [{k: v for k, v in e.items() if k != 'screen'} for e in look['widgets']['list']]
     if st['mark'] != 'own': d['mark'] = st['mark']      # an own sign is a drawing that could hold anything: it stays here
     try:
@@ -177,7 +179,7 @@ def save(path, replace=False):
 def wearing(path, seen):
     d, i = load(path)
     if i != seen: raise Bad('The file has changed. Open it again.')
-    old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in (*SHELL, *SHARES) if k in d}), 'widgets': {'on': True, 'list': d['widgets']} if 'widgets' in d else old['widgets']}; c = new['colour']
+    old, st = now(); new = {'colour': dict(old['colour'], parts=d['parts']), 'shell': dict(old['shell'], **{k: d[k] for k in (*SHELL, *SHARES) if k in d}), 'widgets': {'on': True, 'list': d['widgets']} if 'widgets' in d else old['widgets']}; c = new['colour']; c['ground'] = d.get('ground', 'dark')
     c['tones'] = d['tones'] if d.get('tones') in st['looks'][st['mode']] else ''; main = c['tones'] and d.get('colour') or d['accent']      # a look without them is one colour for everything
     known = main in [x[0] for x in st['palette']]; c['mode'] = 'palette' if known else 'custom'; c['lastPalette' if known else 'custom'] = main
     if c['tones'] and 'match' in d and 'picture' in d: c['mode'] = 'auto'; c['pick'] = d['match']
