@@ -722,6 +722,11 @@ def switch_icons():
     if t and t[1].strip()=='breeze-dark' and os.path.exists(mark): run('kwriteconfig6','--notify','--file','kdeglobals','--group','Icons','--key','Theme','Avela')      # an older version was broken off in between
     elif not t or t[1].strip()!='Avela': return
     if os.path.exists(mark): os.remove(mark)
+    try: kept=read(H('~/.cache/avela-folders')).split(); os.remove(H('~/.cache/avela-folders'))      # folders with pictures in them were kept in the old colour
+    except OSError: kept=[]
+    for f in kept:
+        for d in ('normal','large','x-large','xx-large'):
+            if re.fullmatch('[0-9a-f]{32}',f) and os.path.exists(H(f'~/.cache/thumbnails/{d}/{f}.png')): os.remove(H(f'~/.cache/thumbnails/{d}/{f}.png'))
     for g in ('0','2'): run('dbus-send','--session','--type=signal','/KIconLoader','org.kde.KIconLoader.iconChanged','int32:'+g)      # the desktop's and the toolbars'
     put(ST+'/painted',str(time.time()))      # Avela's shell reads its icons again
     for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):

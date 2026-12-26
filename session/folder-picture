@@ -1,0 +1,111 @@
+#!/usr/bin/python3 -IS
+"""A folder with what is in it: the pictures stand where the white paper is, behind the front of the folder. KDE's file manager asks for it (avela-folders.thumbnailer) and keeps the result.
+
+usage: folder-picture <folder> <size> <file.png>      ends with 1 when there is nothing to show; then the plain folder stays
+"""
+import os,re,sys,base64,subprocess
+from hashlib import md5
+from urllib.parse import quote
+HOME=os.path.expanduser('~'); CACHE=os.environ.get('XDG_CACHE_HOME') or HOME+'/.cache'; CONFIG=os.environ.get('XDG_CONFIG_HOME') or HOME+'/.config'; DATA=os.environ.get('XDG_DATA_HOME') or HOME+'/.local/share'
+PICTURE=('.jpg','.jpeg','.png','.webp','.gif','.bmp','.avif','.heic','.jxl','.tif','.tiff'); FILM=('.mp4','.mkv','.webm','.mov','.avi','.m4v','.ogv','.wmv','.mpg','.mpeg','.ts','.flv')
+OWN={'DESKTOP':'user-desktop','DOCUMENTS':'folder-documents','DOWNLOAD':'folder-downloads','MUSIC':'folder-music','PICTURES':'folder-pictures','PUBLICSHARE':'folder-public','TEMPLATES':'folder-templates','VIDEOS':'folder-videos'}
+BACK,FRONT,END=.337,.43,.86      # where the front of the drawn folder begins, where it begins here, and where the folder ends
+def read(f):
+    try:
+        with open(f,encoding='utf-8',errors='replace') as h: return h.read()
+    except OSError: return ''
+def sign(d):
+    """the name of the folder's icon, as KDE finds it"""
+    m=re.search(r'(?ms)^\[Desktop Entry\].*?^Icon=([^\n]+)',read(d+'/.directory'))
+    if m: return m[1].strip()
+    for k,p in re.findall(r'(?m)^XDG_(\w+)_DIR="([^"\n]*)"',read(CONFIG+'/user-dirs.dirs')):
+        p=p.replace('$HOME',HOME).rstrip('/')
+        if k in OWN and p!=HOME and os.path.realpath(p)==d: return OWN[k]
+    return 'folder'
+def drawing(name):
+    """the folder itself: the picture, its kind, and whether it is one of ours, with a back and a front"""
+    names=([name] if re.fullmatch(r'[\w.+-]+',name) else [])+['folder']; m=re.search(r'(?m)^\[Icons\]\n(?:(?!\[).*\n)*?Theme=(.+)',read(CONFIG+'/kdeglobals')); todo=[m[1].strip() if m else 'Avela']; seen=set()
+    while todo:
+        t=todo.pop(0)
+        if t in seen or '/' in t or len(seen)>8: continue
+        seen.add(t)
+        for root in (DATA+'/icons/',HOME+'/.icons/','/usr/local/share/icons/','/usr/share/icons/'):
+            if not os.path.isdir(root+t): continue
+            for n in names:
+                for at in ('places/scalable','scalable/places','places/64','64x64/places','places/96','96x96/places','places/48','48x48/places','places/symbolic'):
+                    s=read(f'{root}{t}/{at}/{n}.svg')
+                    if not s: continue
+                    m=re.search(r'data:image/png;base64,([A-Za-z0-9+/=\s]+)',s)
+                    if t=='Avela' and m: return base64.b64decode(m[1]),'png',True
+                    return s.encode(),'svg',False
+            m=re.search(r'(?m)^Inherits=(.*)',read(f'{root}{t}/index.theme')); todo+=[x.strip() for x in m[1].split(',')] if m else []
+    return None,'',False
+def label(f): return md5(('file://'+quote(f,safe="/!$&'()*+,;=:@~")).encode()).hexdigest()
+def kept(f):
+    """a small picture of the file that somebody has made before"""
+    n=label(f)+'.png'
+    for d in ('large','x-large','normal','xx-large'):
+        p=f'{CACHE}/thumbnails/{d}/{n}'
+        try:
+            if os.path.getmtime(p)>=os.path.getmtime(f)-1: return p
+        except OSError: pass
+def inside(d):
+    r=[]; n=0
+    with os.scandir(d) as l:
+        for e in l:
+            n+=1
+            if n>600: break
+            if e.name.startswith('.') or not e.name.lower().endswith(PICTURE+FILM) or not e.is_file(follow_symlinks=False): continue
+            s=e.stat(follow_symlinks=False)
+            if 0<s.st_size: r.append((s.st_mtime,e.path,s.st_size))
+    return [(p,s) for _,p,s in sorted(r,reverse=True)[:12]]      # the newest ones
+def small(f,size,tmp,i):
+    """something magick can read, or None"""
+    k=kept(f)
+    if k: return k
+    if f.lower().endswith(FILM):
+        to=f'{tmp}.{i}.jpg'
+        for at in ('8','0'):
+            try: subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-ss',at,'-i','file:'+f,'-frames:v','1','-vf','scale=320:-2',to],timeout=6,stdin=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            except (OSError,subprocess.TimeoutExpired): return None
+            if os.path.exists(to) and os.path.getsize(to): return to
+        return None
+    return f if size<40e6 else None
+def readable(f):
+    try: return subprocess.run(['magick','identify','-ping','-format','%w',f+'[0]'],capture_output=True,timeout=6).stdout.strip().isdigit()
+    except (OSError,subprocess.TimeoutExpired): return False
+def main(d,size,out):
+    d=os.path.realpath(d); N=max(32,min(1024,int(size))); files=inside(d)
+    if not files: return 1
+    icon,kind,ours=drawing(sign(d))
+    if not icon: return 1
+    tmp=f'{out}.part'; made=[]
+    try:
+        show=[]
+        for i,(f,s) in enumerate(files):
+            p=small(f,s,tmp,i)
+            if p and p.startswith(tmp): made.append(p)
+            if p and readable(p): show.append(p)
+            if len(show)==3: break
+        if not show: return 1
+        px=lambda v: str(round(v*N)); y0,y1,y2=round(BACK*N),round(FRONT*N),round(END*N); line=max(1,round(N/90))
+        # middle, top, width, height, turn; the last one lies in front
+        places={1:[(.5,.115,.66,.44,-2)],2:[(.335,.13,.42,.42,-7),(.655,.105,.42,.42,5)],3:[(.3,.15,.36,.4,-9),(.7,.15,.36,.4,8),(.5,.085,.4,.42,-1)]}[len(show)]
+        a=['magick','-background','none','(',kind+':-','-colorspace','sRGB','-type','TrueColorAlpha','-resize',f'{N}x{N}!','+repage',')',
+           '(','-clone','0','-crop',f'{N}x{y0}+0+0','+repage','-extent',f'{N}x{N}',')',
+           '(','-clone','0','-crop',f'{N}x1+0+{y0-1}','+repage','-resize',f'{N}x{y1-y0+round(.05*N)}!','-repage',f'{N}x{N}+0+{y0}','-coalesce','+repage',')']
+        for f,(x,y,w,h,turn) in zip(show,places):
+            if not ours: y+=.26; h*=.9      # a folder we do not know has no front of its own: they lie on it
+            w,h=round(w*N),round(h*N); a+=['(',f+'[0]','-auto-orient','-resize',f'{w}x{h}^','-gravity','north' if len(show)>1 else 'center','-extent',f'{w}x{h}','-bordercolor','white','-border',str(line),
+               '-bordercolor','#00000050','-border','1','-background','none','-rotate',str(turn),'+repage','-gravity','none','-set','page',f'{N}x{N}+%[fx:round({x}*{N}-w/2)]+{round(y*N)}',')']
+        if ours: a+=['(','-clone','0','-crop',f'{N}x{y2-y0}+0+{y0}','+repage','-resize',f'{N}x{y2-y1}!','-set','page',f'{N}x{N}+0+{y1}',')']
+        a+=['-delete','0' if ours else '1,2','-layers','flatten','-crop',f'{N}x{N}+0+0','+repage','-strip','png:'+out]
+        r=subprocess.run(a,input=icon,stderr=subprocess.PIPE,timeout=15)
+        if r.returncode or not os.path.exists(out): sys.stderr.write(r.stderr.decode(errors='replace')); return 1
+        with open(HOME+'/.cache/avela-folders','a') as h: h.write(label(d)+'\n')      # KDE keeps it under this name; the colour engine throws it away when the folders change
+        return 0
+    finally:
+        for p in made:
+            try: os.remove(p)
+            except OSError: pass
+if __name__=='__main__': sys.exit(main(*sys.argv[1:4]))

@@ -61,6 +61,7 @@ if str({x:dict(k[x]) for x in k})!=before:
 P
 fi
 AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
+(. "$src/lib/common.sh"; folder_pictures "$src")      # only with our icons
 # our pointer, once, and only where you have not chosen one
 if [ ! -e "$state/pointer" ] && [ -e "$data/icons/Avela-cursors/index.theme" ]; then
   [ -n "${AVELA_KEEP_LOOK:-}" ] || grep -qs '^cursorTheme=' "$HOME/.config/kcminputrc" || { printf 'kcminputrc\tMouse\tcursorTheme\t\n' >> "$state/before.tsv"; kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Avela-cursors; }
