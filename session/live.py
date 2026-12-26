@@ -11,12 +11,15 @@ def run(*a):
 def film(f, out):
     """the first picture; a file that names others is not followed out of the computer"""
     safe = ('-protocol_whitelist', 'file')
-    p = run('ffprobe', '-v', 'error', *safe, '-select_streams', 'V:0', '-show_entries', 'stream=codec_name:format=duration,format_name', '-of', 'json', f)
+    p = run('ffprobe', '-v', 'error', *safe, '-select_streams', 'V:0', '-show_entries', 'stream=codec_name,height,color_space:format=duration,format_name', '-of', 'json', f)
     try: d = json.loads(p.stdout); assert d['streams']
     except (AttributeError, ValueError, KeyError, AssertionError): return 'unreadable'
     names = d['format'].get('format_name', '')
     if names.startswith(('image2', 'png_pipe', 'jpeg_pipe')) or names.endswith('_pipe'): return 'single'
-    r = run('ffmpeg', '-nostdin', '-v', 'error', *safe, '-i', f, '-map', '0:V:0', '-frames:v', '1', '-q:v', '2', '-update', '1', '-y', out)
+    # a video that does not say how its colours are meant is taken as the player takes it: large ones as BT.709. A JPEG is always BT.601
+    v = d['streams'][0]; space = v.get('color_space') or 'unknown'
+    fix = ('-vf', 'scale=in_color_matrix=%s:out_color_matrix=bt601:out_range=pc' % ('bt709' if v.get('height', 0) > 576 else 'bt601')) if space in ('unknown', 'unspecified', 'reserved') else ()
+    r = run('ffmpeg', '-nostdin', '-v', 'error', *safe, '-i', f, '-map', '0:V:0', '-frames:v', '1', *fix, '-q:v', '2', '-update', '1', '-y', out)
     return '' if r and r.returncode == 0 and os.path.isfile(out) and os.path.getsize(out) else 'unreadable'
 def webp(f, out):
     with open(f, 'rb') as x: head = x.read(64)
