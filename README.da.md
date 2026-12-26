@@ -3,10 +3,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-dark.png" alt="Avela Shell, et roligt skrivebordslag til KDE Plasma" width="100%">
-  </picture>
+  <img src="assets/banner.png" alt="Avela Shell. Linux, gjort enkelt og smukt." width="100%">
 </p>
 
 <p align="center">
@@ -30,7 +27,6 @@
   <a href="#install"><kbd>&nbsp;Installation&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Rundtur&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
-  <a href="#colours"><kbd>&nbsp;Farver&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
@@ -145,7 +141,7 @@ Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: 
 > Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen er i brug på én rigtig computer, slået til i en kørende Plasma-session. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="Launchpad åbner over skrivebordet og lukker igen" width="100%">
+  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
 </p>
 
 <table>
@@ -253,22 +249,6 @@ Kan du slet ikke logge ind: Tryk Ctrl+Alt+F3, log ind der, kør `sudo /var/lib/a
 **Låseskærm.** Avela-sessionen bruger KDE's egen lås med Avelas udseende. I Plasma er den slået fra. `/usr/share/avela/session/lock-screen on` slår den til fra næste login, `off` slår den fra igen.
 
 </details>
-
-<a id="colours"></a>
-
-## Én farve til det hele
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Det samme skrivebord skifter mellem fire farver" width="100%">
-</p>
-
-Vælg en farve i indstillingerne, så skifter vinduer, paneler, mapper, filikoner, Konsole og btop
-sammen. Tag en fra paletten, bland din egen, eller lad Avela følge din baggrund.
-Standardfarven er selvfølgelig avocado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Paletten: Avocado, Eng, Smør, Kaffe, Terrakotta, Rose, Lavendel, Himmel, Hav og Sten" width="640">
-</p>
 
 <a id="commands"></a>
 
