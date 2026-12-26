@@ -18,7 +18,16 @@ Singleton {
         { id: "battery", name: T.tr("Batteries"), icon: "battery", first: "m", sizes: { s: [2, 2], m: [3, 1] }, looks: [["rings", T.tr("Rings")], ["bars", T.tr("Bars"), { s: [2, 2], m: [3, 2] }]] },
         { id: "notes", name: T.tr("Notes"), icon: "knotes", first: "s", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["paper", T.tr("Paper")], ["glass", T.tr("Card")]] },
         { id: "focus", name: T.tr("Focus"), icon: Prefs.folder + "/assets/focus.svg", first: "s", sizes: { s: [2, 2], m: [3, 1] }, looks: [["dial", T.tr("Avocado")]] },
-        { id: "photo", name: T.tr("Picture"), icon: "applications-graphics", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [4, 3] }, looks: [["plain", T.tr("Whole")], ["print", T.tr("Print"), { s: [2, 2], m: [3, 3], l: [4, 4] }], ["round", T.tr("Round"), { s: [2, 2], m: [3, 3], l: [4, 4] }]] }
+        { id: "photo", name: T.tr("Picture"), icon: "applications-graphics", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [4, 3] }, looks: [["plain", T.tr("Whole")], ["print", T.tr("Print"), { s: [2, 2], m: [3, 3], l: [4, 4] }], ["round", T.tr("Round"), { s: [2, 2], m: [3, 3], l: [4, 4] }]] },
+        { id: "date", name: T.tr("Date"), icon: "gnome-calendar", first: "s", sizes: { s: [2, 2], m: [3, 2] }, looks: [["number", T.tr("Large number")], ["leaf", T.tr("Tear-off"), { s: [2, 2], m: [3, 3] }], ["week", T.tr("Week"), { m: [4, 1], l: [6, 1] }], ["open", T.tr("In letters"), { s: [3, 1], m: [4, 2], l: [6, 2] }]] },
+        { id: "greeting", name: T.tr("Greeting"), icon: "user-info", bare: true, first: "m", sizes: { s: [3, 1], m: [4, 2], l: [6, 3] }, looks: [["fine", T.tr("Elegant")], ["loud", T.tr("Loud")], ["hand", T.tr("Handwriting")]] },
+        { id: "countdown", name: T.tr("Countdown"), icon: "ktimer", first: "s", sizes: { s: [2, 2], m: [3, 2] }, looks: [["number", T.tr("Large number")], ["line", T.tr("Line"), { s: [3, 1], m: [4, 1] }], ["open", T.tr("Without a card"), { m: [4, 2], l: [6, 3] }]] },
+        { id: "year", name: T.tr("Year"), icon: "merkuro-calendar", first: "m", sizes: { s: [2, 2], m: [4, 2] }, looks: [["dots", T.tr("Dots"), { s: [2, 2], m: [4, 2], l: [6, 2] }], ["bars", T.tr("Bars"), { s: [2, 2], m: [3, 2] }], ["percent", T.tr("Percent"), { s: [2, 2], m: [4, 1] }]] },
+        { id: "world", name: T.tr("World clock"), icon: "marble", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["rows", T.tr("List")], ["dials", T.tr("Dials"), { s: [2, 2], m: [3, 1], l: [4, 2] }], ["open", T.tr("One town"), { s: [2, 1], m: [4, 2] }]] },
+        { id: "todo", name: T.tr("To do"), icon: "kalarm", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["list", T.tr("Card")], ["count", T.tr("With a count"), { m: [4, 2], l: [4, 3] }], ["paper", T.tr("Paper")]] },
+        { id: "sun", name: T.tr("Sun and moon"), icon: "kweather", first: "m", sizes: { s: [2, 2], m: [3, 2] }, looks: [["arc", T.tr("Path of the sun")], ["moon", T.tr("Moon"), { s: [2, 2], m: [3, 1] }], ["open", T.tr("Large moon"), { s: [2, 2], m: [3, 3] }]] },
+        { id: "text", name: T.tr("Own words"), icon: "preferences-desktop-font", bare: true, first: "m", sizes: { s: [3, 1], m: [4, 2], l: [6, 3] }, looks: [["large", T.tr("Large")], ["quote", T.tr("Quote")], ["hand", T.tr("Handwriting")]] },
+        { id: "apps", name: T.tr("Programs"), icon: "kmenuedit", first: "m", sizes: { s: [2, 2], m: [4, 1], l: [4, 2] }, looks: [["names", T.tr("With names")], ["icons", T.tr("Only icons"), { s: [2, 2], m: [3, 1], l: [4, 1] }], ["open", T.tr("Without a card"), { s: [2, 2], m: [4, 1], l: [6, 1] }]] }
     ]
     readonly property var tones: [["accent", T.tr("Accent")], ["ink", T.tr("Quiet")], ["warm", T.tr("Warm")], ["cool", T.tr("Cool")], ["rose", T.tr("Rose")]]      // the colour of what stands out
     readonly property var grounds: [["none", T.tr("None")], ["glass", T.tr("Glass")], ["solid", T.tr("Solid")], ["tint", T.tr("Coloured")]]
@@ -51,6 +60,7 @@ Singleton {
         const p = place ?? room(e, screen ?? Quickshell.screens[0]); e.x = p[0]; e.y = p[1]; on = true; list = [...list, e]; save(); return e.id
     }
 
+    function known(d) { return typeof d === "string" && /^[12]\d{3}-\d\d-\d\d$/.test(d) && Cal.iso(Cal.day(d)) === d }      // a day that there is
     // only what is known and can be; the file may have been changed by hand or cut short
     function tidy(e) {
         const k = e && typeof e === "object" ? kind(e.kind) : null; if (!k) return null
@@ -64,6 +74,16 @@ Singleton {
         if (e.seconds === true) r.seconds = true
         if (text(e.file, 4000)) r.file = text(e.file, 4000)
         if (text(e.text, 1)) r.text = text(e.text, 20000)
+        // what one kind alone has: a name and a day to count to, a list of things to do, towns, programs, folders with git in them
+        const line = (t, n) => text(t, n).replace(/[\x00-\x1f\x7f]+/g, " "), some = (l, n, fit) => (Array.isArray(l) ? l : []).filter((v, i, a) => typeof v === "string" && fit.test(v) && a.indexOf(v) === i).slice(0, n)
+        if (k.id === "countdown") { if (line(e.title, 1)) r.title = line(e.title, 60); for (const d of ["day", "from"]) if (known(e[d])) r[d] = e[d] }
+        if (k.id === "todo") { const l = (Array.isArray(e.items) ? e.items : []).filter(i => i && line(i.t, 1).trim()).slice(0, 30).map(i => ({ t: line(i.t, 120), d: i.d === true })); if (l.length) r.items = l }
+        if (k.id === "world") { const l = some(e.zones, 4, /^[A-Za-z0-9_+-]{1,30}(\/[A-Za-z0-9_+-]{1,30}){0,2}$/); if (l.length) r.zones = l }
+        if (k.id === "commits" && typeof e.user === "string" && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(e.user)) r.user = e.user
+        if (k.id === "commits" || k.id === "code") { const l = some(e.folders, 20, /^\/[^\x00-\x1f]{1,1000}$/); if (l.length) r.folders = l }
+        if (k.id === "games") { const l = some(e.from, 2, /^(steam|lutris)$/); if (l.length) r.from = l }
+        if (Array.isArray(e.parts)) r.parts = some(e.parts, 8, /^[a-z]{1,12}$/)      // what it shows
+        if (k.id === "apps") { const l = some(e.apps, 8, /^[^\/\x00-\x1f]{1,200}$/); if (l.length) r.apps = l }
         return r
     }
     property string last: ""      // as it is on the disk

@@ -17,7 +17,7 @@ OWN = HERE + '/assets/wallpapers/avela-glass-dark.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
 SHELL = {'bar': ('full', 'away', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'clear', 'noisy', 'plain')}
 SHARES = {'clear': 1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
-OWNED = ('notes', 'photo')      # widgets with something of one's own in them: they never go into a file, and stay whatever look is put on
+OWNED = ('notes', 'photo', 'countdown', 'todo', 'world', 'text', 'apps', 'commits', 'code', 'games')      # widgets with something of one's own in them: they never go into a file, and stay whatever look is put on
 PARTS = ('folders', 'icons', 'text', 'terminal', 'surface'); HEX = r'#[0-9a-f]{6}'
 class Bad(Exception): pass
 BROKEN = 'This is not a look of Avela, or it is broken.'
