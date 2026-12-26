@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The games on this computer that were played last, from the files that Steam and Lutris keep here. Only read, nothing is asked on the net,
+"""games.py [steam] [lutris]: the games on this computer that were played last, from the files that Steam and Lutris keep here. Only read, nothing is asked on the net,
 and nothing about an account leaves this script. Answers [{id, name, picture, minutes, last, run}], the last played first."""
-import glob, json, os, re, sqlite3, urllib.parse
+import glob, json, os, re, sqlite3, sys, urllib.parse
 HOME = os.path.expanduser('~'); MOST = 8 << 20
 STEAM = [(HOME + '/.local/share/Steam', ['steam']), (HOME + '/.steam/steam', ['steam']), (HOME + '/.var/app/com.valvesoftware.Steam/.local/share/Steam', ['flatpak', 'run', 'com.valvesoftware.Steam'])]
 LUTRIS = [(HOME + '/.local/share/lutris', HOME + '/.cache/lutris', ['lutris']), (HOME + '/.var/app/net.lutris.Lutris/data/lutris', HOME + '/.var/app/net.lutris.Lutris/cache/lutris', ['flatpak', 'run', 'net.lutris.Lutris'])]
@@ -66,6 +66,7 @@ def lutris():
             except (TypeError, ValueError): hours = 0
             yield dict(id=f"lutris-{number(r.get('id'))}", name=said(r['name']), minutes=round(min(hours, 1e6) * 60), last=number(r.get('lastplayed')), run=run + [f"lutris:rungameid/{number(r.get('id'))}"],
                 picture=picture(*[glob.escape(d) + f'/coverart/{slug}.*' for d in (data, cache)]) if slug else '')
+READ = {'steam': steam, 'lutris': lutris}
 if __name__ == '__main__':
-    l = {g['id']: g for g in [*steam(), *lutris()]}
+    l = {g['id']: g for how in dict.fromkeys(sys.argv[1:]) if how in READ for g in READ[how]()}
     print(json.dumps(sorted(l.values(), key=lambda g: (-g['last'], -g['minutes'], g['name'].lower()))[:12], ensure_ascii=False))
