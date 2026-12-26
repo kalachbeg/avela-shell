@@ -22,6 +22,11 @@ def off(a,b): return (a-b+180)%360-180
 def turn(h,to,d):
     """d degrees the short way towards another hue, and never past it"""
     o=off(to,h); return (h+max(-d,min(d,o)))%360
+def nearer(x,h,C,keep,most=180):
+    """a colour of a drawing beside a family: only its hue comes closer (keep: how much of the distance stays) and its strength fits; greys, paper and ink take a breath of it"""
+    L0,C0,h0=lch(x)
+    if C0<.045: return tone(L0,min(.03,C*.3)*(1 if L0>.3 else .8),h)
+    d=off(h0,h); return tone(L0,C0*max(.25,min(1.1,C/.085)),h0-math.copysign(min(most,abs(d)*(1-keep)),d))
 
 # ---- what is in a picture
 def middle(some):

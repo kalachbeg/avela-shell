@@ -23,7 +23,7 @@ restore_keys() {
   done < "$saved"
 }
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null; }
-set_icons() { if [ -x /usr/lib/plasma-changeicons ]; then /usr/lib/plasma-changeicons "$1" || true; else kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; fi; }
+set_icons() { kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; for g in 0 1 2 3 4 5; do dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:$g 2>/dev/null || true; done; }      # what plasma-changeicons does; its place is not the same everywhere
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
 # takes away what session/prepare and the colour engine gave this user, when Avela on Plasma is not installed
 drop_look() {

@@ -1,5 +1,5 @@
 """Build the Avela icon theme. Optional: run logos.sh first to add the logos of installed programs."""
-import os,shutil,subprocess,sys
+import os,re,shutil,subprocess,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import apps,sys_,pref,panel,actions,colour as c2
 from fit16 import fit
@@ -67,11 +67,11 @@ for d,c in dirs:
     if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
-K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()
+K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); full=re.compile(r'/(places|mimes|devices|apps|preferences)/')      # every colour in these can follow
 for r,_,fs in os.walk(T):
     for f in fs:
         p=os.path.join(r,f)
         if os.path.islink(p): continue
-        if (f.endswith('.svg') and any(x in open(p).read() for x in (fam+paper if '/mimes/' in p else fam))) or f in('plasmadiscover.png','org.kde.dolphin.png'):
+        if (f.endswith('.svg') and (full.search(p[len(T):]) or any(x in open(p).read() for x in fam))) or f in('plasmadiscover.png','org.kde.dolphin.png'):
             q=os.path.join(K,os.path.relpath(p,T)); os.makedirs(os.path.dirname(q),exist_ok=True); shutil.copy(p,q)
 if not os.environ.get('AVELA_NO_APPLY'): subprocess.run(['../color/avela-color','--force'])
