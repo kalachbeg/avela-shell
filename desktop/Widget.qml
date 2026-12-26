@@ -14,6 +14,9 @@ Item {
     property color dim: Theme.dim
     property color tint: Theme.accent
     property color back: Theme.base  // the colour below
+    // the lettering: what the user chose, or what the design wants. face("serif") in a design says its own wish
+    function face(wish) { return Faces.family(it.face ?? wish ?? "plain") }
+    function weight(wish) { return Faces.weight(it.face ?? wish ?? "plain") }
     property string words            // what a screen reader says
     property var more: []            // its own lines in the menu
     property bool busy: false        // has the keyboard for itself
