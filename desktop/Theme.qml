@@ -18,6 +18,7 @@ Singleton {
     readonly property color bad: alarm(base)       // something is wrong or full
     readonly property color warn: light ? "#8f5400" : "#ffb86b"
     readonly property bool oneClick: /^\[KDE\]\n(?:(?!\[).*\n)*?SingleClick=true/m.test(scheme.text())      // files open with one click
+    readonly property bool glassy: ["glass", "ice"].includes(store.coat)      // the sign is of glass, and the small things that stand beside it
     signal painted()      // new colours are in place, the icons too
     signal chosen()       // someone made a choice, here or in another program
     signal foreign()      // KDE's settings gave the programs another accent than ours
@@ -54,7 +55,7 @@ Singleton {
         watchChanges: true; printErrors: false
         onFileChanged: reload()
         onLoaded: theme.chosen()
-        JsonAdapter { id: store; property string accent: "#c6c452"; property var parts: ({}); property var shell: ({}); property string ground: "dark" }
+        JsonAdapter { id: store; property string accent: "#c6c452"; property string coat: "plain"; property var parts: ({}); property var shell: ({}); property string ground: "dark" }
     }
     FileView { id: scheme; onTextChanged: { painted(); const m = text().match(/\[Colors:Selection\][^\[]*?DecorationFocus=(\d+),(\d+),(\d+)/); if (m && !Qt.colorEqual(Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1), accent)) foreign() } path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }

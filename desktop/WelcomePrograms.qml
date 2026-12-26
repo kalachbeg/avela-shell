@@ -19,7 +19,7 @@ ColumnLayout {
         readonly property bool coming: Get.s.todo.includes(app)
         readonly property bool on: Get.wanted.includes(app)
         readonly property bool usable: !there && !coming && !Get.why
-        readonly property string pic: [app, modelData[1].toLowerCase()].find(i => Quickshell.iconPath(i, true) !== "") ?? ""
+        readonly property string pic: [app, modelData[1].toLowerCase()].find(i => i !== "zoom" && Quickshell.iconPath(i, true) !== "") ?? ""      // "zoom" is a magnifier everywhere
         Layout.fillWidth: true; Layout.preferredWidth: 100; implicitHeight: 54; radius: 16
         color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse && usable ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
         Behavior on color { Tint {} }
@@ -39,15 +39,30 @@ ColumnLayout {
         Rectangle { visible: one.on; anchors { right: parent.right; top: parent.top; margins: -4 } width: 20; height: 20; radius: 10; color: Theme.fill; Icon { anchors.centerIn: parent; implicitSize: 12; name: "checkmark-symbolic"; dark: true } }
         MouseArea { id: over; anchors.fill: parent; enabled: one.usable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: one.hit() }
     }
-    Repeater {
-        model: Get.groups
-        RowLayout {
-            id: row
-            required property var modelData
-            spacing: 8
-            Text { Layout.preferredWidth: 92; Layout.maximumWidth: 92; text: row.modelData[0]; color: Theme.dim; font.pixelSize: 13; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
-            Repeater { model: row.modelData.slice(1); Pick {} }
+    Flow {      // one press for several
+        Layout.fillWidth: true; spacing: 8
+        Repeater { model: Get.sets; SetPill { required property var modelData; choice: false; usable: !Get.why && Get.open(modelData).length > 0; text: modelData[0]; on: Get.whole(modelData); onHit: Get.take(modelData) } }
+    }
+    Item { Layout.fillWidth: true; Layout.fillHeight: true; Layout.topMargin: 4
+    Flickable {
+        id: list; anchors.fill: parent; contentHeight: rows.implicitHeight + 8; clip: true; boundsBehavior: Flickable.StopAtBounds
+        function show(i) { const y = i.mapToItem(rows, 0, 0).y; if (y < contentY + 30) contentY = Math.max(0, y - 30); else if (y + i.height > contentY + height - 8) contentY = Math.min(contentHeight - height, y + i.height - height + 16) }
+        Behavior on contentY { enabled: !list.moving; Glide {} }
+        ColumnLayout {
+            id: rows; width: list.width - 12; y: 4; spacing: 8
+            Repeater {
+                model: Get.groups
+                ColumnLayout {
+                    id: row
+                    required property var modelData
+                    Layout.fillWidth: true; spacing: 8
+                    Text { Layout.topMargin: 6; text: row.modelData[0]; color: Theme.dim; font.pixelSize: 13; font.weight: Font.DemiBold; Accessible.role: Accessible.Heading; Accessible.name: text }
+                    GridLayout { Layout.fillWidth: true; columns: 3; columnSpacing: 8; rowSpacing: 8; uniformCellWidths: true; Repeater { model: row.modelData.slice(1); Pick { onActiveFocusChanged: if (activeFocus) list.show(this) } } }
+                }
+            }
         }
+    }
+    SetScroll { view: list }
     }
     Text {
         Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 12; lineHeight: 1.15; Accessible.role: Accessible.StaticText; Accessible.name: text
@@ -55,5 +70,4 @@ ColumnLayout {
             : f.n ? T.tr("About %1 to fetch.").replace("%1", Qt.locale().formattedDataSize(Get.size * 1e6, Get.size < 1000 ? 0 : 1, Locale.DataSizeSIFormat)) + " " + T.tr("No password is needed.") : T.tr("None is fine too: there are thousands more in the store.")
     }
     Loader { active: Get.why === "flatpak"; visible: active; Layout.fillWidth: true; sourceComponent: SetGet { packages: "flatpak"; onHere: Get.look() } }
-    Item { Layout.fillHeight: true }
 }

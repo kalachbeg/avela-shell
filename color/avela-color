@@ -282,6 +282,22 @@ def mapper1(x,acc):
     return hx(colorsys.hls_to_rgb((h+h1-h0)%1,l,min(1,s*min(1.35,s1/s0))))
 rx=re.compile('|'.join(FAMILY),re.I)
 def swap(M): return lambda t:rx.sub(lambda m:M[m[0].lower()],t)
+def stepped(svg,one,two,light):
+    """a sign of one colour in small steps, like the big one in the terminal: a bright edge, and inside it you look through"""
+    N=20; r=subprocess.run(['magick','-background','none','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
+    if len(r)!=N*N or max(r)<128: return ''
+    full={(x,y) for y in range(N) for x in range(N) if r[y*N+x]>=128}; has=lambda x,y:(x,y) in full
+    kinds={'pane':[],'edge':[],'lit':[]}
+    for x,y in sorted(full,key=lambda c:(c[1],c[0])): kinds['lit' if not has(x,y-1) or not has(x-1,y) else 'edge' if not all(has(x+a,y+b) for a,b in ((1,0),(0,1),(1,1),(-1,-1),(1,-1),(-1,1))) else 'pane'].append((x,y))
+    def way(cells):
+        out=''; cells=list(cells)
+        while cells:
+            x,y=cells.pop(0); w=1
+            while cells and cells[0]==(x+w,y): cells.pop(0); w+=1
+            out+=f'M{x} {y}h{w}v1h-{w}z'
+        return out
+    c=lambda v:hx([q/255 for q in v]); fade=lambda n,a,b,o,q:f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="1" y1="1" x2="{N-1}" y2="{N-1}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',one,two,.46,.34)+fade('edge',one,two,1,1)+fade('lit',mix([255]*3,one,light),mix([255]*3,two,light),1,1)+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
 def coated(svg,acc,coat):
     """a sign as a pane of glass or a piece of ice: a bright edge, thin inside, and it goes over into a colour close by"""
     if coat=='plain' or not (box:=re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg)): return svg
@@ -291,6 +307,7 @@ def coated(svg,acc,coat):
     svg=re.sub(r'="#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"',r'="#\1\1\2\2\3\3"',svg); x,y,w,hh=map(float,box.groups()); c=lambda v:hx([q/255 for q in v]); edge=.55 if coat=='glass' else .8
     fade=lambda n,a,b,o,q:f'<linearGradient id="{n}" gradientUnits="userSpaceOnUse" x1="{x+w*.1:g}" y1="{y+hh*.1:g}" x2="{x+w*.9:g}" y2="{y+hh*.9:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
     defs='<defs>'+fade('avela-pane',one,two,.82,.62)+fade('avela-edge',mix([255]*3,one,edge),mix([255]*3,two,edge*.45),1,1)+'</defs>'; colours={v.lower() for v in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)}
+    if len(colours)==1 and (small:=stepped(svg,one,two,.18 if coat=='glass' else .5)): return small
     if len(colours)==1: svg=re.sub(r'fill="#[0-9a-fA-F]{3,6}"',f'fill="url(#avela-pane)" stroke="url(#avela-edge)" stroke-width="{w*.013:.2g}" stroke-linejoin="round"',svg)
     else:      # a drawing: its dark outline is the edge, and what is inside lets light through
         dark=min(colours,key=lambda v:sum(ints(v))) if colours else ''

@@ -12,7 +12,11 @@ ENV = {**os.environ, 'LC_ALL': 'C.UTF-8', 'TERM': 'xterm'}; EMPTY = {'todo': [],
 # what may be asked for, and the names the same program has when it came from somewhere else
 KNOWN = {'org.mozilla.firefox': ['firefox'], 'com.google.Chrome': ['google-chrome'], 'com.brave.Browser': ['brave-browser', 'brave-desktop'], 'com.rtosta.zapzap': ['zapzap'], 'com.discordapp.Discord': ['discord'],
          'com.github.IsmaelMartinez.teams_for_linux': ['teams-for-linux'], 'com.spotify.Client': ['spotify', 'spotify-launcher'], 'org.videolan.VLC': ['vlc'], 'org.gimp.GIMP': ['gimp'], 'org.libreoffice.LibreOffice': ['libreoffice-startcenter'],
-         'org.onlyoffice.desktopeditors': ['onlyoffice-desktopeditors'], 'org.mozilla.thunderbird': ['thunderbird', 'org.mozilla.Thunderbird'], 'com.valvesoftware.Steam': ['steam'], 'com.heroicgameslauncher.hgl': ['heroic'], 'com.usebottles.bottles': ['bottles']}
+         'org.onlyoffice.desktopeditors': ['onlyoffice-desktopeditors'], 'org.mozilla.thunderbird': ['thunderbird', 'org.mozilla.Thunderbird'], 'com.valvesoftware.Steam': ['steam'], 'com.heroicgameslauncher.hgl': ['heroic'], 'com.usebottles.bottles': ['bottles'],
+         'org.telegram.desktop': ['telegram-desktop'], 'org.signal.Signal': ['signal-desktop', 'signal'], 'us.zoom.Zoom': ['zoom'], 'com.slack.Slack': ['slack'], 'net.lutris.Lutris': ['lutris'], 'org.prismlauncher.PrismLauncher': ['prismlauncher'], 'org.vinegarhq.Sober': [],
+         'com.microsoft.Edge': ['microsoft-edge'], 'com.opera.Opera': ['opera'], 'com.vivaldi.Vivaldi': ['vivaldi-stable', 'vivaldi'], 'com.obsproject.Studio': ['obs'], 'org.kde.krita': ['krita'], 'org.kde.kdenlive': ['kdenlive'],
+         'md.obsidian.Obsidian': ['obsidian'], 'com.visualstudio.code': ['code', 'visual-studio-code', 'code-oss'], 'org.localsend.localsend_app': ['localsend', 'localsend_app'], 'org.qbittorrent.qBittorrent': ['qbittorrent'], 'com.anydesk.Anydesk': ['anydesk'],
+         'org.keepassxc.KeePassXC': ['keepassxc'], 'com.bitwarden.desktop': ['bitwarden'], 'com.dropbox.Client': ['dropbox']}
 
 def state():
     try:

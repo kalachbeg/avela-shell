@@ -9,11 +9,27 @@ Singleton {
     id: root
     // [what for, [id, name, with what if it goes by another name, megabytes to fetch] ...]
     readonly property var groups: [
-        [T.tr("Browser"), ["org.mozilla.firefox", "Firefox", "", 135], ["com.google.Chrome", "Chrome", "", 160], ["com.brave.Browser", "Brave", "", 240]],
-        [T.tr("Messages"), ["com.rtosta.zapzap", "WhatsApp", "ZapZap", 145], ["com.discordapp.Discord", "Discord", "", 255], ["com.github.IsmaelMartinez.teams_for_linux", "Teams", "Teams for Linux", 145]],
-        [T.tr("Music and pictures"), ["com.spotify.Client", "Spotify", "", 160], ["org.videolan.VLC", "VLC", "", 60], ["org.gimp.GIMP", "GIMP", "", 105]],
-        [T.tr("Office"), ["org.libreoffice.LibreOffice", "LibreOffice", "", 335], ["org.onlyoffice.desktopeditors", "OnlyOffice", "", 440], ["org.mozilla.thunderbird", "Thunderbird", "", 135]],
-        [T.tr("Games"), ["com.valvesoftware.Steam", "Steam", "", 40], ["com.heroicgameslauncher.hgl", "Epic Games", "Heroic", 325], ["com.usebottles.bottles", "Bottles", T.tr("For .exe files"), 195]]]
+        [T.tr("Messages"), ["com.rtosta.zapzap", "WhatsApp", "ZapZap", 146], ["org.telegram.desktop", "Telegram", "", 128], ["com.discordapp.Discord", "Discord", "", 253],
+            ["com.github.IsmaelMartinez.teams_for_linux", "Teams", "Teams for Linux", 147], ["org.signal.Signal", "Signal", "", 158], ["us.zoom.Zoom", "Zoom", "", 311]],
+        [T.tr("Games"), ["com.valvesoftware.Steam", "Steam", "", 36], ["com.usebottles.bottles", "Wine", T.tr("Bottles, for .exe files"), 195], ["com.heroicgameslauncher.hgl", "Epic Games", "Heroic", 324],
+            ["net.lutris.Lutris", "Lutris", T.tr("Games from everywhere"), 334], ["org.prismlauncher.PrismLauncher", "Minecraft", "Prism Launcher", 42], ["org.vinegarhq.Sober", "Roblox", "Sober", 15]],
+        [T.tr("Browser"), ["org.mozilla.firefox", "Firefox", "", 133], ["com.google.Chrome", "Chrome", "", 162], ["com.brave.Browser", "Brave", "", 237],
+            ["com.microsoft.Edge", "Edge", "", 217], ["com.opera.Opera", "Opera", "", 204], ["com.vivaldi.Vivaldi", "Vivaldi", "", 219]],
+        [T.tr("Music and pictures"), ["com.spotify.Client", "Spotify", "", 161], ["org.videolan.VLC", "VLC", T.tr("Plays every film"), 58], ["com.obsproject.Studio", "OBS Studio", T.tr("Records the screen"), 225],
+            ["org.gimp.GIMP", "GIMP", T.tr("Edits pictures"), 103], ["org.kde.krita", "Krita", T.tr("For drawing"), 269], ["org.kde.kdenlive", "Kdenlive", T.tr("Cuts films"), 110]],
+        [T.tr("Office"), ["org.libreoffice.LibreOffice", "LibreOffice", T.tr("Letters and tables"), 335], ["org.onlyoffice.desktopeditors", "OnlyOffice", T.tr("Like Word and Excel"), 439], ["org.mozilla.thunderbird", "Thunderbird", T.tr("E-mail"), 135],
+            ["md.obsidian.Obsidian", "Obsidian", T.tr("Notes"), 238], ["com.slack.Slack", "Slack", "", 239], ["com.visualstudio.code", "VS Code", T.tr("For writing code"), 271]],
+        [T.tr("Tools"), ["org.localsend.localsend_app", "LocalSend", T.tr("Files to your phone"), 23], ["org.qbittorrent.qBittorrent", "qBittorrent", "", 16], ["com.anydesk.Anydesk", "AnyDesk", T.tr("Help from afar"), 19],
+            ["org.keepassxc.KeePassXC", "KeePassXC", T.tr("Keeps passwords"), 23], ["com.bitwarden.desktop", "Bitwarden", T.tr("Keeps passwords"), 215], ["com.dropbox.Client", "Dropbox", "", 90]]]
+    // several at once with one press: [name, icon, ids]
+    readonly property var sets: [
+        [T.tr("Everyday"), "go-home", ["com.rtosta.zapzap", "org.telegram.desktop", "com.spotify.Client", "org.videolan.VLC"]],
+        [T.tr("Playing"), "applications-games", ["com.discordapp.Discord", "com.valvesoftware.Steam", "com.usebottles.bottles", "com.heroicgameslauncher.hgl"]],
+        [T.tr("School and work"), "applications-office", ["com.github.IsmaelMartinez.teams_for_linux", "us.zoom.Zoom", "org.libreoffice.LibreOffice", "org.mozilla.thunderbird"]],
+        [T.tr("Creating"), "applications-graphics", ["com.obsproject.Studio", "org.gimp.GIMP", "org.kde.krita", "org.kde.kdenlive"]]]
+    function open(set) { return set[2].filter(id => !there.includes(id) && !s.todo.includes(id) && !s.done.includes(id)) }      // what of it is still missing
+    function whole(set) { const o = open(set); return o.length > 0 && o.every(id => wanted.includes(id)) }
+    function take(set) { const o = open(set); wanted = whole(set) ? wanted.filter(id => !o.includes(id)) : [...wanted, ...o.filter(id => !wanted.includes(id))] }
     readonly property var all: [].concat(...groups.map(g => g.slice(1)))
     function name(id) { return all.find(a => a[0] === id)?.[1] ?? id }
 
