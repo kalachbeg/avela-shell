@@ -16,6 +16,7 @@ MouseArea {
     readonly property string name: folder ? folder.name : entry?.name ?? ""
     readonly property bool faint: PadStore.hidden.includes(key)
     signal hit()
+    readonly property Item art: art
     signal menu(point p)
     signal lifted(point p, point grip)
     signal carried(point p)
@@ -48,18 +49,18 @@ MouseArea {
 
     Rectangle {
         anchors { fill: parent; margins: 5 } radius: 24; color: Qt.alpha(Theme.ink, tile.lit ? .13 : .07); border { width: tile.lit ? 1 : 0; color: Qt.alpha(Theme.accent, .7) }
-        opacity: tile.lit || (tile.containsMouse && !tile.held && !tile.target) ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 120 } }
+        opacity: tile.lit || (tile.containsMouse && !tile.held && !tile.target) ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
     }
     Rectangle {     // here a folder will be
         anchors.centerIn: art; width: tile.ic * 1.12; height: width; radius: width * .25; color: Qt.alpha(Theme.accent, .16); border { width: 2; color: Theme.accent }
         opacity: tile.target ? 1 : 0; scale: tile.target ? 1 : .85
-        Behavior on opacity { NumberAnimation { duration: 120 } }
-        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+        Behavior on opacity { Glide { duration: Theme.quick } }
+        Behavior on scale { Bounce {} }
     }
     Item {
         id: art; width: tile.ic; height: tile.ic; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((tile.height - tile.ic - 30) / 2)
         opacity: tile.faint ? .4 : 1
-        scale: tile.held ? 1.14 : tile.target ? .8 : tile.pressed && !tile.moved ? .92 : 1; Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        scale: tile.held ? 1.14 : tile.target ? .8 : tile.pressed && !tile.moved ? .92 : 1; Behavior on scale { Bounce {} }
         Icon { visible: !tile.folder; anchors.fill: parent; name: tile.folder ? "" : tile.entry?.icon ?? "" }
         Rectangle {
             visible: tile.folder !== null; anchors { fill: parent; margins: tile.ic * .03 } radius: width * .25; border { width: 1; color: Qt.alpha(Theme.ink, .2) }

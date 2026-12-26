@@ -32,7 +32,7 @@ GridView {
         Accessible.role: Accessible.RadioButton; Accessible.name: grid.title(modelData); Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: grid.pick(modelData)
         ClippingRectangle {
             anchors { fill: parent; margins: 5 } radius: 14; color: Qt.alpha(Theme.ink, .06)
-            Image { anchors.fill: parent; source: Picture.link(cell.modelData); sourceSize: Qt.size(400, 226); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; scale: cell.containsMouse ? 1.05 : 1; Behavior on opacity { NumberAnimation { duration: 180 } } Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } } }
+            Image { anchors.fill: parent; source: Picture.link(cell.modelData); sourceSize: Qt.size(400, 226); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; scale: cell.containsMouse ? 1.05 : 1; Behavior on opacity { Glide { duration: Theme.quick } } Behavior on scale { Glide {} } }
         }
         Rectangle { anchors { fill: parent; margins: cell.on || cell.here ? 2 : 5 } radius: cell.on || cell.here ? 17 : 14; color: "transparent"; border { width: cell.on || cell.here ? 2 : 1; color: cell.here ? Theme.ink : cell.on ? Theme.accent : Theme.line } }
         Rectangle { visible: cell.on; anchors { right: parent.right; bottom: parent.bottom; margins: 12 } width: 22; height: 22; radius: 11; color: Theme.fill; Icon { anchors.centerIn: parent; implicitSize: 13; name: "checkmark-symbolic"; dark: true } }

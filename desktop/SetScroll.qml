@@ -9,7 +9,7 @@ Item {
     Rectangle {
         id: thumb; anchors.right: parent.right; width: area.containsMouse || area.pressed ? 6 : 3; radius: width / 2; color: Theme.ink; opacity: area.containsMouse || area.pressed ? .5 : bar.view.moving ? .4 : .18
         height: Math.max(36, bar.height * bar.height / (bar.height + bar.room)); y: (bar.height - height) * Math.max(0, Math.min(1, (bar.view.contentY - bar.start) / bar.room))
-        Behavior on opacity { NumberAnimation { duration: 200 } } Behavior on width { NumberAnimation { duration: 120 } }
+        Behavior on opacity { Glide {} } Behavior on width { Glide { duration: Theme.quick } }
     }
     MouseArea {
         id: area; anchors.fill: parent; hoverEnabled: true; preventStealing: true

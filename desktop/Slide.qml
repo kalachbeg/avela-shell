@@ -12,8 +12,10 @@ Rectangle {
     signal moved(real v)
     signal iconClicked()
     readonly property real shown: drag.pressed && !drag.onIcon ? drag.v : value
+    property real eased: shown      // where the bar stands: at the finger at once, else it glides
+    Behavior on eased { enabled: !drag.pressed; Glide { duration: Theme.quick } }
     implicitHeight: 36; radius: 12; color: Qt.alpha(Theme.ink, .12)
-    Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? "#5c5148" : bar.soft ? Qt.alpha(Theme.fill, .45) : Theme.fill }
+    Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.eased)); color: bar.muted ? "#5c5148" : bar.soft ? Qt.alpha(Theme.fill, .45) : Theme.fill }
     Icon { visible: bar.icon !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; implicitSize: 18; name: bar.icon; dark: !bar.muted && !bar.soft }
     Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: bar.label; color: bar.shown > .88 && !bar.muted && !bar.soft ? Theme.dark : Theme.ink; font.pixelSize: 12; font.features: { "tnum": 1 } }
     MouseArea {

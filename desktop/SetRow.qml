@@ -11,7 +11,7 @@ Rectangle {
     property bool link: false      // leads somewhere, is never "chosen"
     signal hit()
     Layout.fillWidth: true; implicitHeight: sub ? 52 : 42; radius: 12; color: on ? Qt.alpha(Theme.fill, .32) : area.containsMouse ? Qt.alpha(Theme.ink, .08) : Qt.alpha(Theme.ink, .04); border { width: activeFocus ? 2 : 0; color: Theme.ink }
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { Tint {} }
     activeFocusOnTab: true; Accessible.role: link ? Accessible.Link : Accessible.RadioButton; Accessible.name: text; Accessible.description: sub; Accessible.checkable: !link; Accessible.checked: on; Accessible.focusable: true
     Accessible.onPressAction: press()
     function press() { if (!on || link) hit() }

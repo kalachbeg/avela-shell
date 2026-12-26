@@ -11,7 +11,7 @@ Rectangle {
     property bool lit: false      // the search led here
     readonly property real above: title ? 62 : 16
     Layout.fillWidth: true; implicitHeight: inside.implicitHeight + above + 18; radius: 18; color: Qt.alpha(Theme.ink, .055); border { width: 1; color: Qt.alpha(Theme.ink, .05) }
-    Rectangle { anchors.fill: parent; radius: 18; color: Theme.accent; opacity: card.lit ? .16 : 0; Behavior on opacity { NumberAnimation { duration: 260 } } }
+    Rectangle { anchors.fill: parent; radius: 18; color: Theme.accent; opacity: card.lit ? .16 : 0; Behavior on opacity { Glide {} } }
     Icon { id: pic; visible: card.icon !== "" && card.title !== ""; x: 16; y: 16; implicitSize: 28; name: card.icon }
     Column {
         visible: card.title !== ""; x: card.icon ? 56 : 18; y: 30 - height / 2; width: parent.width - x - 18 - (corner.width ? corner.width + 12 : 0)

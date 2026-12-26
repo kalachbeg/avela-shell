@@ -20,7 +20,7 @@ Rectangle {
         Accessible.role: card.next ? Accessible.Button : Accessible.StaticText; Accessible.name: card.next ? T.tr("Next") + ": " + card.next.title + ", " + when.text : none.text; Accessible.onPressAction: go()
         function go() { if (card.next) card.opened(card.next.first < Cal.iso(card.now) ? Cal.iso(card.now) : card.next.first) }
         Keys.onSpacePressed: go(); Keys.onReturnPressed: go(); Keys.onEnterPressed: go()
-        Rectangle { anchors.fill: parent; radius: 12; color: Theme.ink; opacity: area.containsMouse && card.next ? .08 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+        Rectangle { anchors.fill: parent; radius: 12; color: Theme.ink; opacity: area.containsMouse && card.next ? .08 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
         Column {
             visible: !!card.next; x: 12; y: 11; width: parent.width - 24; spacing: 3
             Row { spacing: 6
