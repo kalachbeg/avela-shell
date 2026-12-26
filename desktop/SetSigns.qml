@@ -10,7 +10,7 @@ SetCard {
     property bool all: false
     icon: "avela-start"; title: T.tr("Start button"); sub: T.tr("The sign in the bar, the dock and the terminal"); visible: st.marks.length > 1
     function drawn(m, coat) { return Theme.home + "/.local/state/avela/marks/" + m + (coat && coat !== "plain" ? "-" + coat : "") + ".svg" }
-    function called(m) { return st.systems[m === "system" ? st.system : m] ?? "" }
+    function called(m) { return m === "avela" ? "Avela" : m === "own" ? T.tr("Your picture") : st.systems[m === "system" ? st.system : m] ?? "" }
 
     component Sign: Rectangle {
         id: mk
