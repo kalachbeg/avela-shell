@@ -7,23 +7,19 @@
 </p>
 
 <p align="center">
-  <b>🥑 A finished KDE Plasma desktop from one command, in the colour you like.</b>
+  <b>A finished desktop from one command, in the colour you like.</b>
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=for-the-badge&amp;labelColor=1b1a26">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=for-the-badge&amp;labelColor=1b1a26">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=for-the-badge&amp;labelColor=1b1a26">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-1f9d55?style=for-the-badge&amp;labelColor=1b1a26"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=for-the-badge&amp;labelColor=1b1a26"></a>
+  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-1d99f3?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-e8590c?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-8a4fe0?style=flat-square&amp;labelColor=1b1a26">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-1f9d55?style=flat-square&amp;labelColor=1b1a26"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-d6336c?style=flat-square&amp;labelColor=1b1a26"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom, a terminal and snow in front of the wallpaper" width="100%">
-  <br><sub>A real desktop, as it is used every day.</sub>
-</p>
-
-<p align="center">
+  <a href="#look"><kbd>&nbsp;Look&nbsp;</kbd></a>&nbsp;
   <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
   <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
@@ -32,7 +28,55 @@
   <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
 </p>
 
-<br>
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
+  <br><sub>The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
+</p>
+
+<a id="look"></a>
+
+## Have a look
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-system.png" alt="The menu of the bar with graphs, temperatures and programs" width="100%"><br>
+<b>The menu behind the logo</b><br>
+Click the logo in the bar to see how the computer is doing, with graphs, temperatures and programs.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
+<b>Calendar</b><br>
+Click the clock for the weather, your plans, notes and notifications.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
+<b>Launchpad</b><br>
+Press Super for every program and one search field.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
+<b>Settings</b><br>
+Colours, icons, devices and the rest of the computer in one window, with a search field.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%"><br>
+<b>Six icon packs</b><br>
+Colourful, bright, dark, glass, paper and fine line, with nearly 300 programs and games drawn for them.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/pointers.png" alt="The twelve mouse pointers: arrow, hand and the one that waits" width="100%"><br>
+<b>Twelve mouse pointers</b><br>
+From plain black and white to a bee, a ladybird and a rocket.
+</td>
+</tr>
+</table>
+
+## What Avela is
 
 Setting up a good-looking Linux desktop usually means a week of themes, icon packs and
 config files that do not match. Avela Shell does it in one go: bar, dock, start menu, control
@@ -50,19 +94,6 @@ There are two ways to use it, and you can have both:
 | **Who looks after the windows** | KWin, as always | KWin, as always |
 | **How far it is** | the one to start with | experimental, and where the new things happen |
 | | [Install](#install) | [Have a look](#session) |
-
-## Where Avela is going
-
-Avela is on its way to being a desktop of its own, one you know by its own name. Two things matter most:
-
-- **Linux made simple.** Everything can be done with a button in the settings, in plain words. Where a command does the same, it stands beside it, for those who want to learn.
-- **An easy move from Windows or another system.** Installing should be a few clear questions, and on the first day you should find your way without looking anything up.
-
-Today it stands on KDE Plasma. KWin, KDE's window manager, stays: it is mature, good with games and screens, and there is no reason to build it again. What people see and touch around it becomes Avela's own, piece by piece. Much of that is there already, some of it is still on its way.
-
-**Come and build it with us.** [This is where help is needed most](#contributing).
-
----
 
 <a id="install"></a>
 
@@ -125,14 +156,6 @@ This is Avela on your Plasma:
 
 **Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. The mouse pointer comes in twelve kinds: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. There are also five wallpapers, from a pane of glass to dunes at sunrise.
 
-<p align="center">
-  <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
-</p>
-
-<p align="center">
-  <img src="docs/images/pointers.png" alt="The twelve mouse pointers: arrow, hand and the one that waits" width="100%">
-</p>
-
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
 <a id="session"></a>
@@ -144,36 +167,7 @@ Choose **Avela** on the login screen and you get a shell written for it: the bar
 > [!WARNING]
 > This part is **experimental**. It has passed automatic tests on a virtual screen, and one real computer uses the shell, switched on inside a running Plasma session. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
 
-<p align="center">
-  <img src="docs/images/tour.webp" alt="The panel of the bar opens, then the launchpad, then the settings" width="100%">
-</p>
-
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-system.png" alt="The menu of the bar with graphs, temperatures and programs" width="100%"><br>
-<b>The menu behind the logo</b><br>
-Click the logo in the bar to see how the computer is doing, with graphs, temperatures and programs.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-calendar.png" alt="Calendar with weather, notes and notifications" width="100%"><br>
-<b>Calendar</b><br>
-Click the clock for the weather, your plans, notes and notifications.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/images/session-launchpad.png" alt="Launchpad of the Avela session" width="100%"><br>
-<b>Launchpad</b><br>
-Press Super for every program and one search field.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
-<b>Settings</b><br>
-Colours, icons, devices and the rest of the computer in one window, with a search field.
-</td>
-</tr>
-</table>
+The pictures are [at the top of this page](#look).
 
 **Every day**
 
@@ -279,7 +273,7 @@ You never need them, everything is in the settings window. If you prefer the ter
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 
-The ones for bar, dock and weather are for Avela on your Plasma; its own desktop has them in the settings only. If the terminal does not find `avela`, use `~/.local/bin/avela`.
+If the terminal does not find `avela`, use `~/.local/bin/avela`.
 
 <a id="safety"></a>
 
@@ -336,6 +330,17 @@ Better Blur DX has to be rebuilt for each new Plasma version. Reinstall it with 
 English, Danish and Turkish. A new language is one more column in <code>shell/I18n.js</code>.
 </details>
 
+## Where Avela is going
+
+Avela is on its way to being a desktop of its own, one you know by its own name. Two things matter most:
+
+- **Linux made simple.** Everything can be done with a button in the settings, in plain words. Where a command does the same, it stands beside it, for those who want to learn.
+- **An easy move from Windows or another system.** Installing should be a few clear questions, and on the first day you should find your way without looking anything up.
+
+Today it stands on KDE Plasma. KWin, KDE's window manager, stays: it is mature, good with games and screens, and there is no reason to build it again. What people see and touch around it becomes Avela's own, piece by piece. Much of that is there already, some of it is still on its way.
+
+**Come and build it with us.** [This is where help is needed most](#contributing).
+
 <a id="contributing"></a>
 
 ## Contributing
@@ -349,6 +354,8 @@ Avela is still young, so one person can make a real difference. This helps most:
 - **You speak another language:** a translation is one column of words.
 - **You draw or design:** icons, wallpapers and ideas for making something simpler.
 - **You write QML, Python or shell:** pick an open issue, or bring your own idea.
+
+**Where to go**
 
 - [Report a problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Suggest something](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
