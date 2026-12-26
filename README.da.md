@@ -173,7 +173,7 @@ Kør installationskommandoen igen for at **opdatere**. Sådan **fjerner** du Ave
 
 ## På vej: et selvstændigt skrivebord
 
-Avela er også ved at blive en skal, der ikke behøver Plasma, med egen toplinje, dock, launchpad, indstillinger, notifikationer, låseskærm og titellinjer, oven på Hyprland og Quickshell.
+Avela er også ved at blive en skal, der ikke behøver Plasma, med egen toplinje, dock, launchpad, indstillinger, notifikationer og låseskærm, skrevet med Quickshell. KDE's KWin styrer vinduerne.
 
 > [!WARNING]
 > Denne del er **på forsøgsstadiet**. Installationskommandoen ovenfor sætter den ikke op, og den er kun brugt lidt på rigtige skærme. Behold Plasma som dit daglige skrivebord.
@@ -205,14 +205,7 @@ Første start spørger om din farve, dine ikoner og din baggrund.
 </tr>
 </table>
 
-Har du `hyprland`, `quickshell`, `make` og `gcc`, kan du se den i et vindue uden at forlade dit skrivebord:
-
-```sh
-git clone https://github.com/kalachbeg/avela-shell.git
-avela-shell/session/avela-session
-```
-
-Første start gør ikoner og farver klar i din hjemmemappe. Kalenderen henter vejret fra Open-Meteo, men først når du har valgt en by.
+Den bliver bygget på grenen [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) og kommer hertil, når den er klar til alle. I README'en dér står, hvordan du prøver den.
 
 <a id="questions"></a>
 

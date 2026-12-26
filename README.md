@@ -173,7 +173,7 @@ To **update**, run the install command again. To **remove** Avela:
 
 ## Next: a desktop of its own
 
-Avela is also growing into a shell that does not need Plasma, with its own bar, dock, launchpad, settings, notifications, lock screen and window title bars, on top of Hyprland and Quickshell.
+Avela is also growing into a shell that does not need Plasma, with its own bar, dock, launchpad, settings, notifications and lock screen, written with Quickshell. KDE's KWin manages the windows.
 
 > [!WARNING]
 > This part is **experimental**. The install command above does not set it up, and it has had little use on real screens so far. Keep Plasma as your daily desktop.
@@ -205,14 +205,7 @@ The first start asks for your colour, icons and wallpaper.
 </tr>
 </table>
 
-With `hyprland`, `quickshell`, `make` and `gcc` installed, you can look at it in a window, without leaving your desktop:
-
-```sh
-git clone https://github.com/kalachbeg/avela-shell.git
-avela-shell/session/avela-session
-```
-
-The first start prepares icons and colours in your home folder. The calendar fetches weather from Open-Meteo, but only after you pick a town.
+It is being built on the branch [`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) and comes here once it is ready for everyone. How to try it stands in the README there.
 
 <a id="questions"></a>
 

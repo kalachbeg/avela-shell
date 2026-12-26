@@ -173,7 +173,7 @@ Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
 
 ## Sırada: kendi başına bir masaüstü
 
-Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi barı, dock'u, launchpad'i, ayarları, bildirimleri, kilit ekranı ve pencere başlıkları var; Hyprland ve Quickshell üzerinde çalışıyor.
+Avela bir yandan da Plasma'ya ihtiyaç duymayan bir kabuğa dönüşüyor. Kendi barı, dock'u, launchpad'i, ayarları, bildirimleri ve kilit ekranı var; Quickshell ile yazılıyor, pencereleri KDE'nin KWin'i yönetiyor.
 
 > [!WARNING]
 > Bu bölüm **deneme aşamasında**. Yukarıdaki kurulum komutu bunu kurmaz ve gerçek ekranlarda henüz çok az kullanıldı. Günlük masaüstün Plasma olarak kalsın.
@@ -205,14 +205,7 @@ Her değişikliği canlı önizlemede görürsün.
 </tr>
 </table>
 
-`hyprland`, `quickshell`, `make` ve `gcc` kuruluysa masaüstünden çıkmadan, bir pencerede bakabilirsin:
-
-```sh
-git clone https://github.com/kalachbeg/avela-shell.git
-avela-shell/session/avela-session
-```
-
-İlk açılış simgeleri ve renkleri ev klasöründe hazırlar. Takvim hava durumunu Open-Meteo'dan alır, ama yalnızca sen bir şehir seçtikten sonra.
+[`standalone`](https://github.com/kalachbeg/avela-shell/tree/standalone) dalında geliştiriliyor ve herkes için hazır olunca buraya geliyor. Nasıl deneneceği oradaki README'de yazıyor.
 
 <a id="questions"></a>
 
