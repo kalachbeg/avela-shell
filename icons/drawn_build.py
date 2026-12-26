@@ -3,14 +3,15 @@ usage: drawn_build.py <output folder>"""
 import os, re, sys, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from drawn import svg, retint, GREEN_ACCENT
-import importlib
+import importlib, brand_set
 if len(sys.argv) < 2: sys.exit(__doc__)
 OUT = os.path.abspath(sys.argv[1])
 SETS = (('places', 'Places', 'drawn_places', 'PL', 'PLA'), ('mimes', 'MimeTypes', 'drawn_mimes', 'M', 'MA'), ('devices', 'Devices', 'drawn_devices', 'DV', 'DVA'),
-        ('apps', 'Applications', 'drawn_apps', 'AP', 'APA'))
+        ('apps', 'Applications', 'drawn_apps', 'AP', 'APA'), ('preferences', 'Categories', 'brand_set', 'DRAWN', 'DRAWN_AS'))
 T, MS = OUT + '/Avela-Drawn', OUT + '/masters'
 for p in (T, MS): shutil.rmtree(p, ignore_errors=True)
 n = 0; dirs = []
+SIGNS = {x for k, v in brand_set.ALSO.items() for x in [k] + v}      # the signs of the settings: only they have these names
 PAIRS = {'user-trash': 'user-trash-full'}      # one size for both, or the icon jumps when it changes
 def fitted(icons):
     """Frames cut close around the drawings, so that all of them look as large as other programs' icons."""
@@ -32,11 +33,14 @@ for d, ctx, mod, name, alias in SETS:
     try: m = importlib.import_module(mod)
     except ModuleNotFoundError: continue
     icons, al = getattr(m, name), getattr(m, alias, {})
+    for k in [k for k in icons if k in SIGNS and d != 'preferences']:       # a drawing that had such a name keeps its other ones
+        rest = [x for x in al.get(k, '').split() if x not in SIGNS]; v = icons.pop(k)
+        if rest: icons[rest[0]] = v; al[rest[0]] = ' '.join(rest[1:])
     os.makedirs(f'{T}/{d}/scalable'); os.makedirs(f'{MS}/{d}/scalable'); dirs.append((d, ctx))
     for k, t in fitted(icons).items():
         open(f'{MS}/{d}/scalable/{k}.svg', 'w').write(t); open(f'{T}/{d}/scalable/{k}.svg', 'w').write(retint(t, GREEN_ACCENT)); n += 1
         for x in al.get(k, '').split():
-            if x.endswith('-x') or x in icons: continue
+            if x.endswith('-x') or x in icons or x in SIGNS and d != 'preferences': continue
             for root in (T, MS):
                 q = f'{root}/{d}/scalable/{x}.svg'
                 if not os.path.lexists(q): os.symlink(k + '.svg', q); n += root == T

@@ -792,6 +792,7 @@ const table = {
     "Every style takes on your colour.": ["Alle stilarter får din farve.", "Her stil senin rengini alır."],
     "With light and shadow": ["Med lys og skygge", "Işık ve gölgeyle"],
     "Like in a picture book": ["Som i en billedbog", "Resimli kitap gibi"],
+    "Like frosted glass": ["Som matteret glas", "Buzlu cam gibi"],
     "Lock the screen": ["Lås skærmen", "Ekranı kilitle"],
     "Quiet and simple": ["Rolig og enkel", "Sakin ve sade"],
     "Choose a wallpaper": ["Vælg en baggrund", "Duvar kâğıdı seç"],

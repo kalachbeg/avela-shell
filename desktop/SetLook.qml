@@ -36,7 +36,7 @@ SetPage {
             visible: !pg.narrow; anchors { left: shot.right; leftMargin: 24; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 14
             Text { text: T.tr("This is how it looks"); color: Theme.ink; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.Wrap; Layout.bottomMargin: 2 }
             Fact { name: T.tr("Colours"); text: pg.colourName; Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: pg.tint; Behavior on color { Tint { duration: Theme.settle } } } }
-            Fact { name: T.tr("Icon style"); text: T.tr({ gloss: "Glossy", drawn: "Hand-drawn" }[pg.st.style] ?? "Matte"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
+            Fact { name: T.tr("Icon style"); text: T.tr({ gloss: "Glossy", drawn: "Hand-drawn", glass: "Glass" }[pg.st.style] ?? "Matte"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
             Fact { name: T.tr("Wallpaper image"); text: Picture.title(Picture.file); ClippingRectangle { anchors.centerIn: parent; width: 30; height: 30; radius: 8; color: "transparent"; Image { anchors.fill: parent; source: Picture.source; sourceSize: Qt.size(480, 0); asynchronous: true; fillMode: Image.PreserveAspectCrop } } }
         }
     }
@@ -50,7 +50,7 @@ SetPage {
     SetSurfaces {}
     SetCard {
         icon: "preferences-desktop-icons"; title: T.tr("Icon style"); sub: T.tr("Every style takes on your colour."); visible: pg.st.styles.length > 1
-        WelcomeIcons { Layout.fillWidth: true; Layout.preferredHeight: pg.narrow ? 188 : 150; across: pg.narrow ? 2 : 4; size: pg.narrow ? 44 : 36; spacing: 10 }
+        WelcomeIcons { Layout.fillWidth: true; Layout.preferredHeight: pg.narrow ? 386 : 150; lines: pg.narrow ? 2 : 1; across: pg.narrow ? 2 : 4; size: pg.narrow ? 44 : 36; spacing: 10 }
     }
     SetCard { icon: "avela-start"; title: T.tr("Start button"); sub: T.tr("The sign in the bar and in the dock"); visible: pg.st.marks.length > 1
         SetLine { text: T.tr("Made of"); sub: T.tr("Glass and ice let what lies behind shine through")

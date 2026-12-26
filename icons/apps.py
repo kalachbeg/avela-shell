@@ -1,5 +1,4 @@
 from lib import *
-import os
 import math
 CR='#efe6da'; DK='#35302c'; BR='~a88560'; BL='#c4a27c'; BD='#5f4a37'
 def rays(n,r0,r1,w,c1,c2): return ''.join(T(R(24-w/2,24-r1,w,r1-r0,w/2,c1 if i%2 else c2),f'rotate({i*360/n} 24 24)') for i in range(n))
@@ -10,7 +9,7 @@ def pencil(c,t='#efe6da'): return T(R(-3.5,-14,7,21,1,c)+R(-3.5,-17,7,5,2,'#d98f
 def picture(sky,h1,h2,sun='#f0d9a0'): return R(4,8,40,32,4,CR)+R(7,11,34,26,2,sky)+C(33,18,3.5,sun)+P('M7 32l10-12 9 11 4-4 11 9v-1a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z',h1)+P('M22 37l8-10 11 9a2 2 0 0 1-2 1z',h2)
 def cube(a,b,c): return P('M24 4l17 9.5-17 9.5L7 13.500z',a)+P('M6 16l16.500 9.300V44L6 34.500z',b)+P('M42 16l-16.500 9.300V44L42 34.500z',c)
 def chip(c,core,leg='#b8ab9a'): return ''.join(R(12+i*7,4,3,40,1.5,leg)+R(4,12+i*7,40,3,1.5,leg) for i in range(4))+R(9,9,30,30,4,c)+R(16,16,16,16,2.5,core)
-def folder(c='~a88560',tab='#86694d',front='#c4a27c'): return P('M4 12a3 3 0 0 1 3-3h11l5 5h18a3 3 0 0 1 3 3v6H4z',tab)+R(8,15,32,12,2,CR)+P('M4 21a2.500 2.500 0 0 1 2.500-2.500h35A2.500 2.500 0 0 1 44 21v17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z',c)+R(4,18.5,40,4,2,front)
+def folder(c='~a88560',tab='#86694d',front='#c4a27c'): return P('M4 12a3 3 0 0 1 3-3h11l5 5h18a3 3 0 0 1 3 3v6H4z',tab)+L('M7 9.900h10.600l4.800 5H41',front,1.6,.55)+R(8,15,32,12,2,CR)+P('M4 21a2.500 2.500 0 0 1 2.500-2.500h35A2.500 2.500 0 0 1 44 21v17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z',c)+R(4,18.5,40,4,2,front)
 def screen(c,b='~55504b'): return R(3,6,42,29,4,b)+R(6,9,36,23,2,c)+R(20,35,8,5,0,'#8b8177')+R(13,39,22,4,2,'#b8ab9a')
 def cam(c,lens): return P('M16 12l3-5h10l3 5z','#8b8177')+R(3,11,42,29,5,c)+R(3,11,42,6,3,'#b8ab9a')+C(24,27,9,CR)+C(24,27,6.500,lens)+C(26,25,2,'#ffffff',.6)
 def disk(c,led): return R(7,5,34,38,5,c)+C(24,20,11,CR)+C(24,20,3.500,'#8b8177')+R(12,36,15,3,1.5,'#00000055'.replace('00000055','4a4038'))+C(34,37.500,2,led)
@@ -18,7 +17,7 @@ def calc(b,k): return R(9,4,30,40,5,b)+R(13,8,22,9,2,CR)+''.join(R(13+i*8,21+j*7
 A={}
 A['btop']=P('M8 5h22a9 9 0 0 1 6 15.500A10 10 0 0 1 31 43H8z','~c9483f')+R(17,12,12,7,2.5,CR)+R(17,26,13,9,2.5,CR)+R(8,5,5,38,2,'#e3776c')
 A['plasmadiscover']=L('M16 17v-5a8 8 0 0 1 16 0v5','#efe6da',3.5)+P('M7 14h34l-2 26a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z',BR)+R(5,13,38,6,3,BL)+L('M17 27a7 7 0 0 0 14 0',BD,3)
-A['avela-settings']=gear('~6b9136','#e6e08c')+C(24,24,5,'#8f5b32')
+A['avela-settings']=gear(BR,'#d3b492')+C(24,24,5,BD)      # in the chosen colour, as the other styles draw it
 A['preferences-system']=gear('~9b9189','#c4a27c')+C(24,24,3,DK)
 A['utilities-terminal']=R(4,7,40,34,5,'~4a4541')+R(4,7,40,8,4,'#8b8177')+C(10,11,1.500,CR)+C(15,11,1.500,CR)+L('M12 22l6 5.500-6 5.500',BL,3.2)+R(22,31,12,3.200,1.500,CR)
 A['org.kde.dolphin']=folder()+P('M14 35c1-7 7-10 13-9 1-2 3-3 5-3-1 2-1 3 0 5 3 2 4 5 4 7-3-2-5-3-8-2-1 2-3 3-5 3 1-1 1-2 1-3-4 0-7 0-10 2z',CR)
@@ -51,10 +50,3 @@ A['kmenuedit']=R(4,5,32,38,4,BR)+R(4,5,32,8,4,BL)+lines(CR,18,4,9,20)+pencil('#7
 A['preferences-desktop-emoticons']=C(24,24,20,'~e2b04e')+R(15,16,4.500,8,2.200,'#5f4a2a')+R(28.500,16,4.500,8,2.200,'#5f4a2a')+P('M13 28h22a11 11 0 0 1-22 0z','#5f4a2a')+P('M18 36a8 8 0 0 1 12 0 11 11 0 0 1-12 0z','#d9776c')
 A['preferences-desktop-theme']=P('M24 5C12 5 4 13 4 24s8 19 18 19c4 0 5-3 4-6s1-5 5-5h5c5 0 8-4 8-9C44 12 35 5 24 5z','~b98a5a')+C(14,22,3.500,'#c9584f')+C(20,13,3.500,'#e2b04e')+C(30,13,3.500,'#6fa564')+C(37,21,3.500,'#6f9cc0')
 ALIAS={'com.discordapp.Discord':['discord'],'com.spotify.Client':['spotify','spotify-client'],'org.videolan.VLC':['vlc'],'org.kde.dolphin':['system-file-manager','file-manager'],'utilities-terminal':['konsole','org.kde.konsole','terminal'],'preferences-system':['systemsettings','org.kde.systemsettings','applications-system'],'vscode':['com.microsoft.VSCode','com.visualstudio.code','visual-studio-code','code'],'unityhub':['unity','unity-editor','unity-editor-icon'],'plasmadiscover':['org.kde.discover','system-software-install'],'spectacle':['org.kde.spectacle','applets-screenshooter'],'gwenview':['org.kde.gwenview'],'kate':['org.kde.kate'],'kwrite':['org.kde.kwrite','accessories-text-editor'],'okular':['org.kde.okular'],'ark':['org.kde.ark'],'accessories-calculator':['kcalc','org.kde.kcalc'],'utilities-system-monitor':['org.kde.plasma-systemmonitor','ksysguard'],'hwinfo':['org.kde.kinfocenter'],'rider':['jetbrains-rider'],'gvim':['vim'],'org.pulseaudio.pavucontrol':['multimedia-volume-control'],'kdeconnect':['org.kde.kdeconnect'],'preferences-desktop-theme':['preferences-desktop-theme-global','qt6ct'],'preferences-desktop-emoticons':['face-smile'],'steam':['com.valvesoftware.Steam']}
-# Well-known programs whose own logo is used when logos.sh finds it on this computer. Nothing is drawn for them here.
-# Others go in ~/.config/avela/logos, one per line: icon-name alias alias
-LOGOS=['firefox','google-chrome','chromium','brave-desktop','vivaldi','steam','com.discordapp.Discord','com.spotify.Client','org.videolan.VLC','org.telegram.desktop','signal-desktop','com.obsproject.Studio','audacity','blender','org.inkscape.Inkscape','qbittorrent','virtualbox','libreoffice-startcenter','libreoffice-writer','libreoffice-calc','libreoffice-impress','vscode','rider','unityhub','github-desktop','gvim','CMakeSetup','nvidia-settings','nvtop']
-_own=os.path.expanduser('~/.config/avela/logos')
-if os.path.exists(_own):       # your own additions, one per line: icon-name alias alias
-    for l in open(_own):
-        if l.split(): LOGOS.append(l.split()[0]); ALIAS[l.split()[0]]=l.split()[1:]

@@ -11,7 +11,7 @@ avela-color set NAME       a ready set: main colour and parts at once
 avela-color ground NAME    dark or light: the same tones for a dark or a light ground
 avela-color reset          every part follows again
 avela-color mine           the parts get their own colours from before back
-avela-color style NAME     how the icons are drawn: matte, gloss or drawn
+avela-color style NAME     how the icons are drawn: matte, gloss, drawn or glass
 avela-color mark NAME      the sign of the start button: pear, fold, block, leaf, or own (~/.config/avela/hicolor/avela-start.svg)
 avela-color coat NAME      what it is made of: plain, glass or ice
 avela-color look JSON      all of these at once, as session/look.py gives them
@@ -93,7 +93,7 @@ def conf():
     if r['coat'] not in COATS: r['coat']='plain'
     for p in ('parts','own'): r[p]={k:v.lower() for k,v in r[p].items() if k in PARTS and isinstance(v,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',v)}
     return r
-def styles(): return ['matte']+[n for n in ('gloss','drawn') if os.path.isdir(f'{STYLES}/{n}/masters')]
+def styles(): return ['matte']+[n for n in ('gloss','drawn','glass') if os.path.isdir(f'{STYLES}/{n}/masters')]
 OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
 def marks(): return ['own']*os.path.exists(OWNMARK)+['pear','fold','block','leaf']      # the first one is used until another is chosen
 COATS=('plain','glass','ice')      # what the sign is made of
@@ -479,6 +479,11 @@ def paint_style(folders,own,style):
         if t!=read(p): put(p,t)
         q=f'{ICON}/{kind}/scalable/{name}.svg'      # GTK does not look into the first folders
         if style in by and os.path.isfile(q) and not os.path.islink(q) and t!=read(q): put(q,t)
+def brands(style):
+    """the marks of programs keep their colours and lie ready in every style: the theme's first folder only has to point at the right set"""
+    for link,d in (('Brand','brands'),('Plate','plates')):
+        p=f'{ICON}/{link}'; to=f'{os.path.dirname(STYLES)}/{d}/{style}'
+        if os.path.isdir(os.path.dirname(to)) and os.path.islink(p) and os.readlink(p)!=to: os.symlink(to,p+'.new'); os.replace(p+'.new',p)
 def paint_icons(folders,own,style):
     """the folders, or everything else that is drawn"""
     M,dh,k,light=drawn(own); c,mine=hue(own); sub=swap(M); stone=c==BASE and not mine      # the masters are drawn in this colour
@@ -501,6 +506,9 @@ def paint_icons(folders,own,style):
             else: png.append(subprocess.Popen(['magick',src,'-modulate',f'{light*100:.0f},{k*100:.0f},{100+((dh+180)%360-180)/1.8:.1f}','-strip',dst]))
     for p in png: p.wait()
     paint_style(folders,own,style)
+    if not folders:
+        brands(style); t=read(f'{ICON}/Style/apps/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
+        if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
         for f in ('avela-trash.svg','avela-trash-full.svg'): put(H('~/.local/share/icons/hicolor/scalable/apps/')+f,style!='matte' and read(f'{ICON}/Style/places/scalable/user{f[5:]}') or sub(tpl('hicolor/'+f)))
 def paint_signs(text):
@@ -546,6 +554,7 @@ def switch_icons():
     elif not t or t[1].strip()!='Avela': return
     if os.path.exists(mark): os.remove(mark)
     for g in ('0','2'): run('dbus-send','--session','--type=signal','/KIconLoader','org.kde.KIconLoader.iconChanged','int32:'+g)      # the desktop's and the toolbars'
+    put(ST+'/painted',str(time.time()))      # Avela's shell reads its icons again
     for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):
         o=read(H(f)); n=re.sub(r'(?m)^gtk-icon-theme-name=.*','gtk-icon-theme-name=Avela',o)
         if n!=o: put(H(f),n)

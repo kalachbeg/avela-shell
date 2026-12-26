@@ -3,11 +3,13 @@ import Quickshell.Io
 import "I18n.js" as T
 
 // The styles of icons, each with a few of its own icons in the colour that was chosen.
-Row {
+Item {
     id: f
     readonly property var st: Colours.st
-    spacing: 14
-    property int across: 2      // pictures side by side, and their size
+    property real spacing: 14
+    property int lines: 1       // the styles in so many rows; a grid of its own, the ready one never came to rest with pictures that follow its width
+    readonly property int columns: Math.max(1, Math.ceil(st.styles.length / lines))
+    property int across: 2      // pictures side by side, and their size where there is room for it
     property int size: 62
     // The drawings wait in shades of brown, the colour engine turns them. This does the same for the pictures here.
     readonly property color tone: st.parts?.folders ?? (Qt.colorEqual(st.accent || "#c6c452", "#c6c452") ? "#9cb44a" : st.follow?.folders ?? st.accent)
@@ -17,12 +19,15 @@ Row {
         return svg.replace(browns, m => { const c = Qt.color(m); return Qt.hsla((c.hslHue + tone.hslHue - from.hslHue + 1) % 1, Math.min(1, c.hslSaturation * k), Math.max(.06, Math.min(.94, c.hslLightness + l)), 1).toString() })
     }
     Repeater {
-        model: [["gloss", T.tr("Glossy"), T.tr("With light and shadow")], ["drawn", T.tr("Hand-drawn"), T.tr("Like in a picture book")], ["matte", T.tr("Matte"), T.tr("Quiet and simple")]].filter(s => f.st.styles.includes(s[0]))
+        model: [["gloss", T.tr("Glossy"), T.tr("With light and shadow")], ["glass", T.tr("Glass"), T.tr("Like frosted glass")], ["drawn", T.tr("Hand-drawn"), T.tr("Like in a picture book")], ["matte", T.tr("Matte"), T.tr("Quiet and simple")]].filter(s => f.st.styles.includes(s[0]))
         Rectangle {
             id: one
             required property var modelData
+            required property int index
             readonly property bool on: f.st.style === modelData[0]
-            width: (f.width - f.spacing * (f.st.styles.length - 1)) / f.st.styles.length; height: Math.min(f.height - 4, 270); radius: 22
+            x: index % f.columns * (width + f.spacing); y: Math.floor(index / f.columns) * (height + f.spacing)
+            width: (f.width - f.spacing * (f.columns - 1)) / f.columns; height: Math.min((f.height - f.spacing * (f.lines - 1)) / f.lines - 4, 270); radius: 22
+            readonly property int fit: Math.min(f.size, (width - 24 - (f.size > 50 ? 14 : 9) * (f.across - 1)) / f.across)
             color: Qt.alpha(on ? Theme.accent : Theme.ink, on ? .15 : over.containsMouse ? .09 : .05); border { width: activeFocus || on ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
             Behavior on color { Tint {} }
             activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1] + ", " + modelData[2]; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
@@ -35,7 +40,7 @@ Row {
                     Image {
                         id: pic
                         required property string modelData
-                        width: f.size; height: f.size; sourceSize: Qt.size(124, 124); mipmap: true; asynchronous: true; retainWhileLoading: true
+                        width: one.fit; height: one.fit; sourceSize: Qt.size(124, 124); mipmap: true; asynchronous: true; retainWhileLoading: true
                         source: { const t = file.text(); return t ? "data:image/svg+xml;utf8," + encodeURIComponent(f.toned(t)) : "" }
                         FileView { id: file; printErrors: false; path: `${Theme.home}/.local/share/avela/icons/${one.modelData[0] === "matte" ? "" : `styles/${one.modelData[0]}/`}masters/${pic.modelData}.svg` }
                     }

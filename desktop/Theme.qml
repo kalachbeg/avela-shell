@@ -59,5 +59,7 @@ Singleton {
         onLoaded: theme.chosen()
         JsonAdapter { id: store; property string accent: "#c6c452"; property string coat: "plain"; property var parts: ({}); property var shell: ({}); property string ground: "dark" }
     }
+    FileView { path: home + "/.local/state/avela/painted"; watchChanges: true; printErrors: false; onFileChanged: { reload(); fresh.restart() } }
+    Timer { id: fresh; interval: 400; onTriggered: painted() }      // KDE's icon loader has heard of it by then
     FileView { id: scheme; onTextChanged: { painted(); const m = text().match(/\[Colors:Selection\][^\[]*?DecorationFocus=(\d+),(\d+),(\d+)/); if (m && !Qt.colorEqual(Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1), accent)) foreign() } path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }
