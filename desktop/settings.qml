@@ -152,7 +152,7 @@ ShellRoot {
                                 Accessible.onPressAction: root.open(entry.modelData[0])
                                 onActiveFocusChanged: if (activeFocus) { const y = mapToItem(names.contentItem, 0, 0).y; if (y < names.contentY + 30) names.contentY = Math.max(0, y - 30); else if (y + 46 > names.contentY + names.height) names.contentY = y + 46 - names.height }
                                 Keys.onSpacePressed: root.open(entry.modelData[0]); Keys.onReturnPressed: root.open(entry.modelData[0]); Keys.onDownPressed: nextItemInFocusChain().forceActiveFocus(); Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus(); Keys.onRightPressed: root.seek(place.item, c => c.activeFocusOnTab)?.forceActiveFocus()
-                                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 24; name: entry.modelData[1] }
+                                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; implicitSize: 24; name: "avela-set-" + entry.modelData[0]; fallback: entry.modelData[1] }
                                 Text { x: 46; width: parent.width - 54; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData[2]; color: Theme.ink; font.pixelSize: 14; font.weight: nav.on ? Font.DemiBold : Font.Normal }
                                 MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; onClicked: root.open(entry.modelData[0]) }
                             }
@@ -176,6 +176,6 @@ ShellRoot {
             required property var modelData
             required property int index
             readonly property var where: root.pages.find(p => p[0] === modelData[1])
-            link: true; on: root.at === index; icon: where[1]; text: modelData[0]; note: where[2] === modelData[0] ? "" : where[2]; onHit: root.open(modelData[1], modelData[0]) } }
+            link: true; on: root.at === index; icon: Quickshell.iconPath("avela-set-" + where[0], true) ? "avela-set-" + where[0] : where[1]; text: modelData[0]; note: where[2] === modelData[0] ? "" : where[2]; onHit: root.open(modelData[1], modelData[0]) } }
         SetEmpty { visible: root.found.length === 0; icon: "edit-find"; title: T.tr("No results"); text: T.tr("Try another word, such as colour, sound or mouse.") } } }
 }
