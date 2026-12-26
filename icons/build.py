@@ -50,7 +50,7 @@ for d in sets:
     os.makedirs(f'{N}/{d}/scalable')
     for k,v in sets[d].items():
         if k not in seen: put(f'{d}/scalable',k,svg(v,BOX.get(d,48)))
-TINT=lambda v:v.replace('="currentColor"','="currentColor" class="ColorScheme-Text"')
+TINT=lambda v:re.sub(r'(<[^>]*fill="none"[^>]*stroke="currentColor") class="ColorScheme-Text',r'\1 class="ColorScheme-Text stroke foreground-stroke transparent-fill',v.replace('="currentColor"','="currentColor" class="ColorScheme-Text"'))      # the last three tell GTK that these are lines, or it fills them
 def line(v,n): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n} {n}" width="{n}" height="{n}"><style id="current-color-scheme" type="text/css">.ColorScheme-Text {{ color: #f0eae2; }}</style><g class="ColorScheme-Text" color="#f0eae2">{TINT(v)}</g></svg>'
 for d,s in(('status',panel.N),('actions',actions.A)):
     for n in(16,22): os.makedirs(f'{N}/{d}/{n}')
