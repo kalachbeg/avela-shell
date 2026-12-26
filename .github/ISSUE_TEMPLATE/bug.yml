@@ -3,10 +3,15 @@ description: Something does not work or looks wrong
 labels: [bug]
 body:
   - type: textarea
-    attributes: { label: "What happens?", description: "What did you do, and what did you expect? A picture helps." }
+    attributes: { label: "What happens?", description: "What did you do, what did you expect, and what happened instead? A picture helps. Look first that nothing private is on it." }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: "Which Avela?", options: ["On my Plasma (the install command)", "The desktop of its own (--session)", "The login screen (--login)", "I am not sure"] }
     validations: { required: true }
   - type: input
     attributes: { label: "Distribution and Plasma version", placeholder: "EndeavourOS, Plasma 6.8.4" }
     validations: { required: true }
+  - type: input
+    attributes: { label: "Graphics card and screens", placeholder: "AMD Radeon 780M, laptop screen at 125 % and one monitor", description: "Helps when something looks wrong or flickers." }
   - type: textarea
-    attributes: { label: "Messages", description: "Output of: journalctl --user -u plasma-plasmashell -b | grep -i avela. Remove private details first.", render: text }
+    attributes: { label: "Messages", description: "On Plasma: journalctl --user -u plasma-plasmashell -b | grep -i avela. In the desktop of its own: journalctl --user -u avela-shell -b. Remove private details first.", render: text }
