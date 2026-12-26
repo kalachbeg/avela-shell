@@ -13,15 +13,17 @@ PanelWindow {
     readonly property bool hides: Prefs.bar === "hidden" || Prefs.bar === "away" && Windows.filled(screen)
     readonly property bool away: hides && !held && (Ui.popup === "" || Ui.bare)
     property bool held: false      // the pointer is there, or was a moment ago
-    // above a window that fills the screen it runs from side to side and down to the window, without corners; what is in it stays where it is
-    property real fill: Windows.filled(screen) ? 1 : 0
+    // above a window that fills the screen it lies at the edge and runs from side to side, without corners and no thicker than before; the window gets the rest
+    readonly property bool wide: Windows.filled(screen)
+    readonly property int takes: wide ? 36 : 52
+    property real fill: wide ? 1 : 0
     Behavior on fill { Glide {} }
     readonly property real side: 8 * (1 - fill)      // free on the left, on the right and above
-    readonly property real low: 44 + 8 * fill        // where it ends, for the panels that hang from it
-    exclusiveZone: away ? 0 : 52
+    readonly property real low: 36 + side        // where it ends, for the panels that hang from it
+    exclusiveZone: away ? 0 : takes
     implicitHeight: 52      // with room for the shadow; only the bar itself takes the pointer
     // the bar slides, what takes the pointer does not: at the very edge the pointer would lose the bar as soon as it comes down
-    mask: Region { x: bar.hides ? 0 : face.x; y: bar.hides ? 0 : face.y; width: bar.hides ? bar.width : face.width; height: bar.away ? 2 : bar.hides ? 52 : face.height }
+    mask: Region { x: bar.hides ? 0 : face.x; y: bar.hides ? 0 : face.y; width: bar.hides ? bar.width : face.width; height: bar.away ? 2 : bar.hides ? bar.takes : face.height }
     color: "transparent"
     // one glass for the bar and the panel that hangs from it: both have to be readable
     readonly property color under: Behind.at(screen, 8, 8, width - 16, 36)
@@ -40,7 +42,7 @@ PanelWindow {
     Timer { id: late; interval: 700; onTriggered: bar.held = false }
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Edge {
-        id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: bar.low - bar.side; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
+        id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: 36; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
         Row {
             anchors { left: parent.left; leftMargin: 15 - bar.side; top: parent.top; bottom: parent.bottom }
             MouseArea {
