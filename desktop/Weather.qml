@@ -1,32 +1,35 @@
 import QtQuick
-import QtQuick.Particles
 import Quickshell
+import Quickshell.Services.UPower
 import Quickshell.Wayland
+import "fall"
 
-// Quiet snow or rain between the wallpaper and the windows. Never takes input.
-PanelWindow {
-    id: win
-    readonly property bool rain: Prefs.weather === "rain"
-    visible: Prefs.weather !== "off" && !Game.on
-    WlrLayershell.namespace: "dock"
-    WlrLayershell.layer: WlrLayer.Bottom
-    exclusionMode: ExclusionMode.Ignore
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-    mask: Region {}
-    ParticleSystem { id: sys; running: win.visible; paused: Live.resting || Windows.filled(win.screen) }      // nobody sees it, or the battery is worth more
-    onRainChanged: sys.reset()
-    ImageParticle { system: sys; groups: ["snow"]; source: "assets/flake.png"; color: "#f4f6f8"; alpha: .5; alphaVariation: .22; entryEffect: ImageParticle.Fade }
-    Emitter {
-        system: sys; group: "snow"; enabled: !win.rain; x: -60; y: -20; width: win.width + 120; height: 1
-        emitRate: 7; lifeSpan: 32000; lifeSpanVariation: 5000; size: 6; sizeVariation: 4
-        velocity: PointDirection { x: 5; xVariation: 8; y: 36; yVariation: 10 }
-    }
-    Wander { system: sys; groups: ["snow"]; anchors.fill: parent; xVariance: 22; pace: 14; affectedParameter: Wander.Velocity }
-    ImageParticle { system: sys; groups: ["rain"]; source: "assets/drop.png"; color: "#dfe8ee"; alpha: .17; alphaVariation: .07; rotation: 4; entryEffect: ImageParticle.None; autoRotation: false }
-    Emitter {
-        system: sys; group: "rain"; enabled: win.rain; x: 0; y: -40; width: win.width + 100; height: 1
-        emitRate: 15; lifeSpan: Math.round(win.height / 135 * 1000) + 600; size: 26; sizeVariation: 8
-        velocity: PointDirection { x: -9; y: 150; yVariation: 15 }
+// Quiet snow or rain between the wallpaper and the windows, drawn together with the wallpaper. Never takes input.
+// Behind a window that fills the screen and on a locked one it stands still; game mode, the power saver and nobody being there end it until later.
+Item {
+    id: sky
+    required property var screen
+    property url picture
+    property rect ledge
+    readonly property bool wanted: Prefs.weather !== "off" && !Game.on && PowerProfiles.profile !== PowerProfile.PowerSaver && !away.isIdle
+    readonly property bool going: !Ui.locked && !Windows.filled(screen)
+    readonly property real amount: ({ light: .3, heavy: 1 })[Prefs.fall] ?? .55
+    IdleMonitor { id: away; enabled: Prefs.weather !== "off"; timeout: Number(Quickshell.env("AVELA_AWAY")) || 300 }
+    property bool up: false      // the last ones may melt away first, if somebody sees it
+    function look() { if (wanted) up = true; else if (!going) up = false }
+    onWantedChanged: look()
+    onGoingChanged: look()
+    Component.onCompleted: look()
+    Loader {
+        anchors.fill: parent; active: sky.up
+        sourceComponent: Fall { id: fall
+            onGoneChanged: if (gone && !sky.wanted) sky.up = false
+            rain: Prefs.weather === "off" ? wet : Prefs.weather === "rain"; amount: sky.wanted ? sky.amount : 0; picture: sky.picture; ledge: sky.ledge
+            Connections { target: Beat; enabled: sky.going; function onBeat(s) { fall.step(s) } }
+            readonly property bool moves: sky.going
+            onMovesChanged: Beat.ears += moves ? 1 : -1
+            Component.onCompleted: if (moves) Beat.ears++
+            Component.onDestruction: if (moves) Beat.ears--
+        }
     }
 }

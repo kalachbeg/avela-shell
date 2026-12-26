@@ -52,7 +52,8 @@ SetPage {
         Tiles { columns: 3; Repeater { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; SetTile {
             id: sky; required property var modelData
             group: T.tr("Weather on the desktop"); text: modelData[1]; on: Prefs.weather === modelData[0]; onHit: Prefs.set("weather", modelData[0])
-            SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; weather: sky.modelData[0]; bar: "hidden"; dock: "hidden" } } } } }
+            SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; weather: sky.modelData[0]; bar: "hidden"; dock: "hidden" } } } }
+        SetLine { visible: Prefs.weather !== "off"; text: T.tr("Strength"); SetChoice { model: [["light", T.tr("Light")], ["normal", T.tr("Medium")], ["heavy", T.tr("Strong")]]; value: Prefs.fall; onPick: v => Prefs.set("fall", v) } } }
     SetCard { icon: "redshift-status-on"; title: T.tr("Night light"); sub: Night.evening ? T.tr("Warmer colours from dusk to dawn") : T.tr("Warmer colours, all day")
         corner: SetSwitch { name: T.tr("Night light"); on: Prefs.night; onHit: Prefs.set("night", !on) }
         SetLine { text: T.tr("When"); SetPill { text: T.tr("In the evening"); on: Night.evening; onHit: Night.set("evening", true) } SetPill { text: T.tr("Always"); on: !Night.evening; onHit: Night.set("evening", false) } }

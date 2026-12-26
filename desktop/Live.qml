@@ -21,7 +21,7 @@ Singleton {
 
     property bool paused: false      // for whoever needs the computer
     readonly property bool resting: paused || Mascot.still || Ui.locked || UPower.onBattery || away.isIdle
-    IdleMonitor { id: away; enabled: root.film || root.scene !== "" || Prefs.weather !== "off"; timeout: Number(Quickshell.env("AVELA_AWAY")) || 300 }
+    IdleMonitor { id: away; enabled: root.film || root.scene !== ""; timeout: Number(Quickshell.env("AVELA_AWAY")) || 300 }
 
     FileView {
         id: file; path: Quickshell.env("HOME") + "/.config/avela/live.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
