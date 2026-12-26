@@ -127,7 +127,7 @@ This is Avela on your Plasma:
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
 - **Launchpad:** Every program, full screen, one click from the dock.
 
-**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. There are also five wallpapers, from a pane of glass to dunes at sunrise.
+**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. The mouse pointer comes in twelve kinds: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. There are also five wallpapers, from a pane of glass to dunes at sunrise.
 
 <p align="center">
   <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
@@ -284,6 +284,7 @@ You never need them, everything is in the settings window. If you prefer the ter
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | which pack of icons |
 | <code>avela color mark system&#124;avela&#124;own</code> | the sign on the start button; `system` is the one of your distribution |
+| <code>avela color pointer black</code> | the mouse pointer: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow or plane |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 
