@@ -422,6 +422,10 @@ Flere detaljer og licenser står i [CREDITS.md](CREDITS.md).
 
 [GPL-3.0-or-later](LICENSE). Brug det, ret i det, del det, og hold det åbent.
 
+## Stjernernes historie
+
+<a href="https://github.com/kalachbeg/avela-shell/stargazers"><img src="docs/images/stars.svg" alt="Sådan er Avela Shells stjerner vokset" width="100%"></a>
+
 <p align="center">
   <sub>Lavet med 🥑 til rolige skriveborde. Kan du lide det, hjælper en ⭐ andre med at finde det.</sub>
 </p>
