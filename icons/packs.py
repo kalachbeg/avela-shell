@@ -75,7 +75,7 @@ def pack(p,out,known):
         if p=='clear': shutil.copy(small+'/plate.png',f'{br}/{s}/plate.png')
     shutil.rmtree(tmp)
     pictures([f'{SRC}/{look}/plate.webp'],br,BIG)
-    if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp'],br,BIG)      # white, for the colour engine
+    if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp',*([f'{SRC}/normal/bin-ground.webp'] if p=='normal' else [])],br,BIG)      # white, for the colour engine; the colourful one has a ground of its own
     for d in (st,br):
         to=d[:-4]; shutil.rmtree(to+'.old',ignore_errors=True)
         if os.path.exists(to): os.rename(to,to+'.old')
