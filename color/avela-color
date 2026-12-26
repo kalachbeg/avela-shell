@@ -291,6 +291,31 @@ def sign(acc):
             out+=c(38,f)+c(48,b)+'▀\x1b[0m' if f and b else c(38,f or b)+('▀' if f else '▄')+'\x1b[0m' if f or b else ' '
         out+='\n'
     return out
+def pane(svg,one,two,ground):
+    """an own start sign for the terminal, as a pane of glass: its edge is bright, what lies inside is thinner, and it goes from one colour to the other"""
+    W,Hh=30,28; r=subprocess.run(['magick','-background','none',svg,'-resize',f'{W}x{Hh}','-gravity','center','-extent',f'{W}x{Hh}','-alpha','extract','-depth','8','gray:-'],capture_output=True).stdout
+    if len(r)!=W*Hh or max(r)<128: return ''
+    full=lambda x,y: 0<=x<W and 0<=y<Hh and r[y*W+x]>=128
+    def dot(x,y):
+        if not full(x,y): return None
+        c=mix(ints(two),ints(one),(x/W+y/Hh)/2); edge=not all(full(x+a,y+b) for a,b in ((1,0),(-1,0),(0,1),(0,-1)))
+        return [round(v) for v in (mix([255]*3,c,.18) if not full(x,y-1) or not full(x-1,y) else c if edge else mix(c,ground,.52+.16*(1-y/Hh)))]
+    c=lambda n,v:f'\x1b[{n};2;'+';'.join(map(str,v))+'m'; out=''
+    for y in range(0,Hh,2):
+        for x in range(W):
+            f,b=dot(x,y),dot(x,y+1); out+=c(38,f)+c(48,b)+'▀\x1b[0m' if f and b else c(38,f or b)+('▀' if f else '▄')+'\x1b[0m' if f or b else ' '
+        out+='\n'
+    return out
+def facts(t,one,two):
+    """the names beside the sign go from one colour to the other, unless they have colours of their own"""
+    try: d=json.loads(t); rows=[i for i,m in enumerate(d['modules']) if (m if isinstance(m,str) else m['type']) not in ('title','separator','break','colors')]
+    except (ValueError,KeyError,TypeError): return t
+    if 'keys' in d.get('display',{}).get('color',{}): return t
+    for n,i in enumerate(rows):
+        m=d['modules'][i]; m={'type':m} if isinstance(m,str) else m
+        if 'keyColor' not in m: d['modules'][i]={**m,'keyColor':'38;2;'+';'.join(str(round(v)) for v in mix(two,one,n/max(1,len(rows)-1)))}
+    d.setdefault('display',{}).setdefault('color',{}).setdefault('title','38;2;'+';'.join(str(round(v)) for v in one))
+    return json.dumps(d,indent=2,ensure_ascii=False)+'\n'
 def tell_terminals(ground,ink):
     """Konsole reads its colours only once: gives open windows that use Avela's profile the new ground and text; the rest comes with the next window"""
     code='\x1b]11;%s\a\x1b]10;%s\a'%tuple(hx([x/255 for x in v]) for v in (ground,ink)); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
@@ -337,8 +362,9 @@ def paint_terminal(own,surface,main='',names='',behind=0,*_):
     tri=re.compile(r'(?<=38;2;)(\d+);(\d+);(\d+)')
     def subrgb(m):
         x='%02x%02x%02x'%tuple(map(int,m.groups())); return ';'.join(map(str,fit(ints(M[x]),[ground]))) if x in M else m[0]
-    put(ST+'/terminal-sign',sign(acc))
-    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign')
+    one,two=[fit(new.get(n,ints(acc)),[ground]) for n in ('Color2','Color5')]
+    put(ST+'/terminal-sign',conf().get('mark')=='own' and os.path.isfile(OWNMARK) and pane(OWNMARK,hx([x/255 for x in one]),hx([x/255 for x in two]),ground) or sign(acc))
+    ff=H('~/.config/fastfetch/config.jsonc'); mem=ST+'/fastfetch.last'; new=tri.sub(subrgb,sub(tpl('config.jsonc'))).replace('AVELA_SIGN',ST+'/terminal-sign'); new=facts(new,one,two)
     if new and read(ff) in ('',read(mem)): put(ff,new); put(mem,new)          # leave it alone once edited by hand
 def paint_editor(ansi,page):
     """the page of KWrite and Kate, in the colours of the terminal"""
