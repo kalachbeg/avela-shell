@@ -36,12 +36,13 @@ Item {
     function inside(v) { return Math.max(from, Math.min(v, to - width)) }
     function pause(a, b) { wait.interval = any(a, b); wait.restart() }
     function rest() { game = ""; mode = "sit"; beat = 0; pause(2200, 8000) }
-    function away() { for (let i = 0; i < 8; i++) { goal = any(from, to - width); if (Math.abs(goal - x) > width && clear(goal + width / 2)) break } }
+    function away() { for (let i = 0; i < 12; i++) { const g = any(from, to - width); if (Math.abs(g - x) > width * .6 && clear(g + width / 2)) { goal = g; return true } } return false }      // a free place, if there is one
     function next() {
         if (sample || !awake || !roomy) { game = ""; mode = "sit"; pause(1800, 4200); return }
+        if (mode !== "sleep" && !clear(middle) && away()) { beat = 0; mode = "walk"; return }      // somebody is here already
         const luck = Math.random(), night = late()
         if (mode !== "sleep" && toy && luck < (night ? .1 : .5)) play(Math.round(any(3, 6)))
-        else if (mode !== "sleep" && luck < (night ? .3 : .85)) { away(); beat = 0; mode = "walk" }
+        else if (mode !== "sleep" && luck < (night ? .3 : .85) && away()) { beat = 0; mode = "walk" }
         else if (mode === "sleep" && luck > .6 || mode === "sit" && luck > (night ? .3 : .9)) { beat = 0; mode = "sleep"; pause(14000, 40000) }
         else rest()
     }
@@ -61,11 +62,12 @@ Item {
         if (x === goal && game !== "go") { if (game === "carry") { toy.lift = 0; toy.x = Math.max(toy.from, Math.min(middle + side * reach - 6 * k, toy.to - toy.width)) } rest() }
     }
     function bear() { toy.x = middle - 6 * k; toy.lift = (15 + Math.floor(beat / 2) % 2) * k }
-    // it has reached its toy
+    // it has reached its toy; at the end of the ground it strikes it back
     function there() {
         beat = 0
+        const side = (turned ? toy.x - toy.from : toy.to - toy.width - toy.x) < 14 * k ? -pet.side : pet.side
         if (toy.kind === "snow") { game = "push"; goal = turned ? from : to - width; if (Math.abs(goal - x) < width) { toy.hit(-side, 3.5); hopping(3); rest() } return }
-        if (toy.kind === "apple") { away(); game = "carry"; bear(); return }
+        if (toy.kind === "apple") { if (away()) { game = "carry"; bear() } else rest(); return }
         mode = "sit"
         if (toy.kind === "carrot") { game = "eat"; pause(700, 1200); return }
         if (toy.kind === "wings") { hopping(9); toy.lift = any(9, 15) * k; toy.hit(Math.random() < .25 ? -side : side, any(3, 5)) } else { hopping(2); toy.hit(side, any(2.5, 5)) }
