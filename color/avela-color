@@ -55,7 +55,7 @@ def glassy(n,t):
     """terminal and title bars let as much through as the windows; session/glass.sh notes how much"""
     m=re.match(r'(\w+) (\d+)$',read(ST+'/glass.look').strip())
     if not m or n not in ('konsole.colorscheme','AvelaMat.colors'): return t
-    a=1-.94*int(m[2])/100
+    a=1-int(m[2])/100
     if n[0]=='A': return re.sub(r'(?m)^(\w*[Bb]ackground\w*=\d+,\d+,\d+),185$',lambda m:m[1]+f',{a*255:.0f}'*(a<1),t)
     return re.sub('(?m)^Blur=.*$','Blur='+('true' if a<1 else 'false'),re.sub('(?m)^Opacity=.*$',f'Opacity={a:.2f}',t))
 def in_avela():
