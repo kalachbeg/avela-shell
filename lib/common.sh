@@ -107,6 +107,24 @@ restore_keys() {
   done < "$saved"
 }
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null || true; }      # nothing was noted: nothing was changed
+# the file manager shows what is in a folder: Avela's own pictures stand inside it (session/folder-picture). $1: where Avela lies
+folder_pictures() {
+  local f=dolphinrc list new; [ -x "$1/session/folder-picture" ] && ! kept icons && [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || return 0
+  mkdir -p "$data/thumbnailers"; printf '[Thumbnailer Entry]\nExec="%s" %%i %%s %%o\nMimeType=inode/directory;\n' "$1/session/folder-picture" > "$data/thumbnailers/avela-folders.thumbnailer"
+  grep -qs '^Plugins=' "$HOME/.config/dolphinrc" || f=kdeglobals
+  list=$(kreadconfig6 --file $f --group PreviewSettings --key Plugins)
+  if [ -z "$list" ]; then      # nobody has chosen: all of them but text, as KDE does it
+    list=$({ for d in /usr/lib/qt6/plugins /usr/lib64/qt6/plugins "$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null)"; do ls "$d"/kf6/thumbcreator/*.so 2>/dev/null; done; ls /usr/share/thumbnailers/*.thumbnailer 2>/dev/null; } | sed 's#.*/##; s#\.[^.]*$##' | grep -vx textthumbnail | sort -u | paste -sd,)
+  fi
+  case ,$list, in *,avela-folders,*|,,) return 0 ;; *,directorythumbnail,*) ;; *) return 0 ;; esac      # who wants no pictures on folders gets none
+  new=,$list,; new=${new/,directorythumbnail,/,avela-folders,}; new=${new#,}; set_key $f PreviewSettings Plugins "${new%,}"
+}
+drop_folder_pictures() {
+  local f v; rm -f "$data/thumbnailers/avela-folders.thumbnailer"; rmdir "$data/thumbnailers" 2>/dev/null || true
+  for f in dolphinrc kdeglobals; do      # chosen again in the file manager since then
+    [ ! -f "$HOME/.config/$f" ] || sed -i --follow-symlinks '/^Plugins=/s/\bavela-folders\b/directorythumbnail/' "$HOME/.config/$f"
+  done
+}
 set_icons() { kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; for g in 0 1 2 3 4 5; do dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:$g 2>/dev/null || true; done; }      # what plasma-changeicons does; its place is not the same everywhere
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
 # Avela's own mouse pointers: the first one, and each of the others that was chosen once
@@ -159,7 +177,7 @@ P
   if [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Avela'" ]; then gsettings reset org.gnome.desktop.interface icon-theme || true; fi
   forget_colours; forget_names      # first, or the folders below are not empty yet
   forget_new
-  drop_pointers
+  drop_pointers; drop_folder_pictures
   rm -rf "${data:?}/avela" "${data:?}/icons/Avela"
   if [ -e "$state/shortcuts.json" ]; then find "$state" -mindepth 1 -maxdepth 1 ! -name shortcuts.json -exec rm -rf {} +; else rm -rf "${HOME:?}/.local/state/avela"; fi      # the keys from before could not be given back yet
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,start-dock,trash,trash-full}.svg
