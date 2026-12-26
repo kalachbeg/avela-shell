@@ -107,7 +107,7 @@ ColumnLayout {
     RowLayout {
         visible: f.big && (f.st.marks ?? []).length > 1; Layout.fillWidth: true; spacing: 6
         Text { text: T.tr("Start button"); color: f.dim; font.pixelSize: 14; Layout.fillWidth: true }
-        Repeater { model: f.big ? f.st.marks ?? [] : []
+        Repeater { model: f.big ? (f.st.marks ?? []).filter(m => !(f.st.systems ?? {})[m] || m === f.st.mark) : []
             Rectangle {
                 id: mk
                 required property string modelData; required property int index

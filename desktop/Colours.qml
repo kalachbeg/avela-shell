@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string engine: Prefs.folder + "/color/avela-color"
-    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, own: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "normal", styles: ["normal"], mark: "", coat: "plain", marks: [], ground: "dark" })
+    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, own: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "normal", styles: ["normal"], mark: "", coat: "plain", marks: [], system: "", systems: ({}), ground: "dark" })
     property var queue: []      // choices that wait for a free hand
     readonly property var next: queue[0] ?? null
     readonly property bool busy: next !== null || one.running || two.running
