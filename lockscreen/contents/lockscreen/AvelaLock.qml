@@ -16,6 +16,9 @@ Item {
         if (authenticator.inPasswordDelay) waiting = password; else authenticator.respond(password)
     }
     Component.onCompleted: wake()
+    Binding { target: Theme.material; property: "kind"; value: config.avelaSurface || "glass" }
+    Binding { target: Theme.material; property: "wish"; value: Number(config.avelaClear || .1) }
+    Binding { target: Theme.material; property: "rough"; value: Number(config.avelaGrain || .5) }
 
     Timer { id: rest; interval: 15000; onTriggered: { if (face.busy || face.typing) restart(); else { lock.awake = false; authenticator.stopAuthenticating() } } }
     Timer { interval: 1000; repeat: true; running: lock.awake && !authenticator.unlocked; onTriggered: authenticator.startAuthenticating() }      // it may have ended by itself

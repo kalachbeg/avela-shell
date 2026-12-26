@@ -5,6 +5,9 @@
     <entry name="avelaPicture" type="String"><label>The wallpaper; empty: the night forest.</label><default></default></entry>
     <entry name="avelaSign" type="String"><label>File with the sign of the start button.</label><default></default></entry>
     <entry name="avelaName" type="String"><label>The full name of the user.</label><default></default></entry>
+    <entry name="avelaSurface" type="String"><label>What surfaces are made of: glass, noisy or plain.</label><default></default></entry>
+    <entry name="avelaClear" type="String"><label>How much shows through, 0 to 1.</label><default></default></entry>
+    <entry name="avelaGrain" type="String"><label>How strong the grain of noisy glass is, 0 to 1.</label><default></default></entry>
     <!-- Plasma's own face asks for these when it has to stand in -->
     <entry name="alwaysShowClock" type="Bool"><default>true</default></entry>
     <entry name="hideClockWhenIdle" type="Bool"><default>false</default></entry>

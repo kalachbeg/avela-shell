@@ -11,7 +11,7 @@ PanelWindow {
     visible: Ui.popup === "phone"
     screen: Ui.screen ?? Quickshell.screens[0]
     WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: box; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? box : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore

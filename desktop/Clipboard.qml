@@ -9,15 +9,15 @@ PanelWindow {
     visible: Ui.popup === "clipboard"
     screen: Ui.screen ?? Windows.screen ?? Quickshell.screens[0]
     WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: board; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? board : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
-    Component.onCompleted: Clip.look()      // Clip starts with the session, not with the first look
-    onVisibleChanged: if (visible) { find.text = ""; rest(); fresh = true; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() }
+    readonly property bool known: Clip.known      // Clip starts with the session, not with the first look
+    onVisibleChanged: if (visible) { find.text = ""; rest(); fresh = true; Clip.look(); list.currentIndex = 0; list.positionViewAtBeginning(); find.input.forceActiveFocus(); come.restart() } else Clip.leave()
     readonly property var shown: { const q = find.text.trim().toLocaleLowerCase(); return q ? Clip.list.filter(e => (e.kind === "picture" ? T.tr("Picture") : e.text).toLocaleLowerCase().includes(q)) : Clip.list }
     onShownChanged: Qt.callLater(settle)
     property bool fresh: true      // nothing chosen yet: the newest is, also when the list changes just after opening
@@ -46,7 +46,7 @@ PanelWindow {
             input.Keys.onDeletePressed: e => { if (find.text || !win.shown.length) e.accepted = false; else { win.rest(); win.fresh = false; Clip.remove(win.shown[list.currentIndex]) } }
         }
         Column {
-            anchors { centerIn: parent; verticalCenterOffset: 30 } visible: win.shown.length === 0; spacing: 8; width: parent.width - 80
+            anchors { centerIn: parent; verticalCenterOffset: 30 } visible: win.known && win.shown.length === 0; spacing: 8; width: parent.width - 80
             Icon { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: 30; name: "edit-paste-symbolic"; fallback: "edit-paste"; opacity: .3 }
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: find.text ? T.tr("No results") : T.tr("What you copy shows up here until you log out."); color: Theme.soft; font.pixelSize: 13 }
         }

@@ -11,7 +11,7 @@ PanelWindow {
     readonly property real part: what === "light" ? Screens.level : what === "mic" ? Sound.mic?.volume ?? 0 : Sound.volume
     visible: false
     WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors.bottom: true

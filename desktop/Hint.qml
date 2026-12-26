@@ -11,7 +11,7 @@ PanelWindow {
     property real part: -1      // 0 to 1: a bar as well
     visible: false
     WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors.bottom: true

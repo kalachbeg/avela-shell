@@ -6,7 +6,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: dock
     WlrLayershell.namespace: "dock"
-    BackgroundEffect.blurRegion: Region { item: face; radius: Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius }
     anchors.bottom: true
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
     readonly property bool full: Windows.filled(screen)

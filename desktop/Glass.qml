@@ -20,11 +20,12 @@ Item {
         layer.effect: MultiEffect { maskEnabled: true; maskSource: shape; maskThresholdMin: .5; maskSpreadAtMin: 1 }
         Item {      // blurred at a quarter of the size: cheap, and softer than the effect gets alone
             width: Math.ceil(parent.width / 4); height: Math.ceil(parent.height / 4); scale: 4; transformOrigin: Item.TopLeft
-            ShaderEffectSource { id: behind; anchors.fill: parent; visible: false; sourceItem: glass.backdrop; sourceRect: glass.area; textureSize: Qt.size(width, height) }
-            MultiEffect { anchors.fill: parent; visible: glass.backdrop !== null; source: behind; blurEnabled: true; blur: glass.blur; blurMax: 24; saturation: .12; autoPaddingEnabled: false }
+            ShaderEffectSource { id: behind; anchors.fill: parent; visible: false; sourceItem: Theme.sheer ? glass.backdrop : null; sourceRect: glass.area; textureSize: Qt.size(width, height) }
+            MultiEffect { anchors.fill: parent; visible: Theme.sheer && glass.backdrop !== null; source: behind; blurEnabled: true; blur: glass.blur; blurMax: 24; saturation: .12; autoPaddingEnabled: false }
         }
-        Rectangle { anchors.fill: parent; color: glass.tint }
+        Rectangle { anchors.fill: parent; color: Qt.alpha(glass.tint, Theme.over(glass.tint.a)) }
     }
+    Grain { anchors.fill: parent; radius: glass.radius }
     Rectangle { id: shape; anchors.fill: parent; radius: glass.radius; visible: false; layer.enabled: true }
     Rectangle {     // the edge, a little brighter at the top
         anchors.fill: parent
