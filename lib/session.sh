@@ -40,9 +40,11 @@ fi
 
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$conf}" = "$conf" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
+new_enough || exit 1
 need=(quickshell plasma-workspace kwin layer-shell-qt plasma-desktop plasma-integration systemsettings kscreen powerdevil polkit-kde-agent kwallet kwallet-pam xdg-desktop-portal-kde xdg-desktop-portal-gtk
   python python-gobject imagemagick libwebp librsvg xorg-xcursorgen qt6-declarative qt6-svg qt6-wayland qt6-tools kconfig libnotify kde-cli-tools glib2 wl-clipboard xdg-utils procps-ng pipewire pipewire-pulse wireplumber noto-fonts)
 nice=(networkmanager plasma-nm bluez bluedevil upower power-profiles-daemon brightnessctl ddcutil bubblewrap spectacle dolphin konsole kate ark gwenview)
+. lib/distro.sh      # outside Arch these packages have other names
 if [ $packages = 1 ] && command -v pacman >/dev/null; then
   mapfile -t missing < <(pacman -T "${need[@]}" || true); mapfile -t extra < <(pacman -T "${nice[@]}" || true); get=()
   if [ ${#missing[@]} -gt 0 ]; then
@@ -55,7 +57,15 @@ if [ $packages = 1 ] && command -v pacman >/dev/null; then
     [ ${#missing[@]} = 0 ] || { echo "The packages were not installed. Nothing else was changed." >&2; exit 1; }
     note "Going on without the useful ones."
   fi
-elif [ $packages = 1 ]; then note "Automatic packages work on Arch-based systems only. Checking what you have instead."; fi
+elif [ $packages = 1 ] && [ -n "$tool" ]; then
+  mapfile -t missing < <(lacking "${on_its_own[@]}"); mapfile -t extra < <(lacking "${nice[@]}"); get=()
+  if [ ${#missing[@]} -gt 0 ]; then
+    say "Avela needs these packages:"; note "${missing[*]}"
+    ask "Install them?" || { echo "Nothing was changed." >&2; exit 1; }; get=("${missing[@]}")
+  fi
+  if [ ${#extra[@]} -gt 0 ]; then say "These are useful with it, but not needed:"; note "${extra[*]}"; if ask "Install them too?"; then get+=("${extra[@]}"); fi; fi
+  [ ${#get[@]} = 0 ] || fetch "${get[@]}" || note "The packages were not installed. Checking what you have instead."
+elif [ $packages = 1 ]; then note "Avela does not know the package manager of this system. Checking what you have instead."; fi
 lack=(); for c in python3 magick rsvg-convert quickshell kwin_wayland startplasma-wayland plasmashell kwriteconfig6 kreadconfig6 pgrep systemctl; do command -v "$c" >/dev/null || lack+=("$c"); done
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
 v=$(quickshell --version | grep -oE '[0-9]+\.[0-9]+' | head -1); [ "$(printf '%s\n' 0.3 "$v" | sort -V | head -1)" = 0.3 ] || { echo "Avela needs Quickshell 0.3 or newer, this is $v." >&2; exit 1; }

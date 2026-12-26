@@ -1,0 +1,44 @@
+# The packages Avela needs outside Arch, by their names there. install.sh and lib/session.sh share this file.
+#   lacking NAMES     those that are not installed
+#   fetch NAMES       installs them; what this system does not have is named and left out. With $yes = 1 without a question
+tool=; for a in apt-get dnf zypper; do if [ -z "$tool" ] && ! command -v pacman >/dev/null && command -v $a >/dev/null; then tool=$a; fi; done
+case $tool in
+  apt-get)
+    on_plasma=(python3 python3-gi imagemagick webp librsvg2-bin qml-qt6 qdbus-qt6 libkf6config-bin qml6-module-org-kde-layershell qml6-module-org-kde-kirigami qml6-module-org-kde-bluezqt qml6-module-org-kde-ksysguard
+      qml6-module-org-kde-plasma-plasma5support qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtmultimedia qt6-image-formats-plugins qt6-svg-plugins
+      plasma-workspace plasma-desktop plasma-pa plasma-nm bluedevil powerdevil systemsettings kscreen ffmpeg)
+    apps=(dolphin konsole kate ark gwenview okular kde-spectacle plasma-discover btop fastfetch fonts-jetbrains-mono)
+    on_its_own=(quickshell kwin-wayland plasma-workspace plasma-desktop plasma-integration systemsettings kscreen powerdevil polkit-kde-agent-1 libpam-kwallet5 xdg-desktop-portal-kde xdg-desktop-portal-gtk
+      python3 python3-gi imagemagick webp librsvg2-bin x11-apps qml-qt6 qdbus-qt6 libkf6config-bin qml6-module-org-kde-layershell qml6-module-org-kde-kirigami qml6-module-org-kde-pipewire qml6-module-org-kde-taskmanager
+      qml6-module-qt-labs-folderlistmodel qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtmultimedia qt6-image-formats-plugins qt6-svg-plugins qt6-wayland
+      libnotify-bin kde-cli-tools libglib2.0-bin wl-clipboard xdg-utils procps pipewire pipewire-pulse wireplumber fonts-noto-core)
+    nice=(network-manager plasma-nm bluez bluedevil upower power-profiles-daemon brightnessctl ddcutil bubblewrap kde-spectacle dolphin konsole kate ark gwenview) ;;
+  dnf)
+    on_plasma=(python3 python3-gobject ImageMagick libwebp-tools librsvg2-tools qt6-qtdeclarative-devel qt6-qttools kf6-kconfig layer-shell-qt kf6-kirigami kf6-bluez-qt libksysguard plasma5support qt6-qtmultimedia qt6-qtimageformats qt6-qtsvg
+      plasma-workspace plasma-desktop plasma-pa plasma-nm bluedevil powerdevil plasma-systemsettings kscreen)
+    apps=(dolphin konsole kate ark gwenview okular spectacle plasma-discover btop fastfetch jetbrains-mono-fonts)
+    on_its_own=(); nice=() ;;
+  zypper) on_plasma=() apps=() on_its_own=() nice=() ;;
+esac
+
+lacking() {
+  local p; for p in "$@"; do case $tool in
+    apt-get) [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || echo "$p" ;;
+    *) rpm -q --whatprovides "$p" >/dev/null 2>&1 || echo "$p" ;;
+  esac; done
+}
+offered() {
+  local p; case $tool in
+    apt-get) for p in "$@"; do ! apt-cache show "$p" 2>/dev/null | grep -q '^Version:' || echo "$p"; done ;;
+    dnf) for p in "$@"; do [ -z "$(dnf -q repoquery --whatprovides "$p" 2>/dev/null)" ] || echo "$p"; done ;;
+    zypper) for p in "$@"; do ! zypper -q search --match-exact --provides "$p" >/dev/null 2>&1 || echo "$p"; done ;;
+  esac
+}
+fetch() {
+  local there p none=() quiet=(); [ $yes = 0 ] || quiet=(-y)
+  [ $tool != apt-get ] || sudo apt-get update || true
+  mapfile -t there < <(offered "$@"); for p in "$@"; do [[ " ${there[*]} " = *" $p "* ]] || none+=("$p"); done
+  [ ${#none[@]} = 0 ] || note "Your system does not have these, so they are left out: ${none[*]}"
+  [ ${#there[@]} -gt 0 ] || return 1
+  sudo $tool install "${quiet[@]}" "${there[@]}" < /dev/tty
+}

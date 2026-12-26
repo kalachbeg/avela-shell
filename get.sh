@@ -6,7 +6,8 @@ set -euo pipefail
 main() {
   local dir=$HOME/.local/share/avela-source
   if ! command -v git >/dev/null; then
-    if command -v pacman >/dev/null; then sudo pacman -S --needed git < /dev/tty; else echo "Install git first." >&2; exit 1; fi
+    if command -v pacman >/dev/null; then sudo pacman -S --needed git < /dev/tty; elif command -v apt-get >/dev/null; then sudo apt-get install git < /dev/tty; elif command -v dnf >/dev/null; then sudo dnf install git < /dev/tty; elif command -v zypper >/dev/null; then sudo zypper install git < /dev/tty
+    else echo "Install git first." >&2; exit 1; fi
   fi
   if [ -d "$dir/.git" ]; then git -C "$dir" pull --ff-only || { echo "The update failed. Move $dir to another place and run this again." >&2; exit 1; }; else git clone --depth 1 https://github.com/kalachbeg/avela-shell.git "$dir" || { echo "The download failed. If $dir exists, move it to another place and run this again." >&2; exit 1; }; fi
   "$dir/install.sh" "$@"

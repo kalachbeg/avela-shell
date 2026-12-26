@@ -24,11 +24,14 @@ esac; done
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, not as root." >&2; exit 1; }
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }
 
+new_enough || exit 1
+
 # ---- packages
 # what Avela needs, then the programs that make a new system ready to use
 need=(python python-gobject imagemagick libwebp librsvg qt6-declarative qt6-tools kconfig kpackage layer-shell-qt plasma-workspace plasma-pa plasma-nm bluedevil powerdevil libksysguard libkscreen systemsettings plasma-desktop plasma5support kscreen qt6-multimedia qt6-imageformats ffmpeg)
 apps=(dolphin konsole kate ark gwenview okular spectacle discover btop fastfetch ttf-jetbrains-mono)
 aur=(darkly-bin kwin-effects-better-blur-dx)       # application style and window blur
+. lib/distro.sh      # outside Arch these packages have other names
 has_aur() { case $1 in darkly-bin) pacman -Qq darkly >/dev/null 2>&1 || pacman -Qq darkly-bin >/dev/null 2>&1 ;; *) pacman -Qq "$1" >/dev/null 2>&1 ;; esac; }
 if [ $packages = 1 ] && command -v pacman >/dev/null; then
   mapfile -t missing < <(pacman -T "${need[@]}" "${apps[@]}" || true)
@@ -43,8 +46,14 @@ if [ $packages = 1 ] && command -v pacman >/dev/null; then
     say "Style and blur come from the AUR, which is maintained by users:"; note "${extra[*]}"
     if ask "Install them with ${helper##*/}?"; then "$helper" -S --needed "${quiet[@]}" "${extra[@]}" < /dev/tty || note "Skipped. Avela also works without them."; fi
   elif [ ${#extra[@]} -gt 0 ]; then note "No AUR helper (paru or yay) found: using the blur and style that come with Plasma."; fi
+elif [ $packages = 1 ] && [ -n "$tool" ]; then
+  mapfile -t missing < <(lacking "${on_plasma[@]}" "${apps[@]}")
+  if [ ${#missing[@]} -gt 0 ]; then
+    say "These packages are missing:"; note "${missing[*]}"
+    if ask "Install them?"; then fetch "${missing[@]}" || note "Packages were not installed. Continuing with what is there."; fi
+  fi
 elif [ $packages = 1 ]; then
-  note "Automatic packages work on Arch-based systems only. Checking what you have instead."
+  note "Avela does not know the package manager of this system. Checking what you have instead."
 fi
 
 lack=(); for c in python3 magick qml6 qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
@@ -107,7 +116,7 @@ case $cursor in Avela-cursors*) ;; *)      # one of Avela's own, chosen before, 
 esac
 [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
 
-plugins=/usr/lib/qt6/plugins; [ -d $plugins ] || plugins=$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib64/qt6/plugins)
+plugins=$(qt_plugins)
 if [ -e "$plugins/styles/darkly6.so" ]; then
   set_key kdeglobals KDE widgetStyle Darkly
   if [ -e "$plugins/org.kde.kdecoration3/org.kde.darkly.so" ]; then set_key kwinrc org.kde.kdecoration2 library org.kde.darkly; set_key kwinrc org.kde.kdecoration2 theme Darkly; fi

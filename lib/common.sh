@@ -12,6 +12,16 @@ by_root() {
 }
 everything="assets bin color desktop icons lib lockscreen session shell terminal"
 
+# where Qt keeps its plugins; every distribution has its own place
+qt_plugins() { local d; for d in /usr/lib/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/*/qt6/plugins; do if [ -d "$d/platforms" ]; then echo "$d"; return; fi; done; echo /usr/lib/qt6/plugins; }
+# the version of Plasma that is installed, as 6.8.4; nothing without Plasma
+plasma_version() { QT_QPA_PLATFORM=offscreen kwin_wayland --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1; }
+older() { [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }      # older 6.7.4 6.8
+new_enough() {
+  local v; v=$(plasma_version || true); [ -n "$v" ] && older "$v" 6.7 || return 0
+  echo "Avela needs KDE Plasma 6.7 or newer. This computer has $v, so nothing was changed. A newer one comes with a newer version of $(. /etc/os-release; echo "${NAME:-your system}")." >&2; return 1
+}
+
 # set_key FILE GROUP KEY VALUE : change a KDE setting and remember, once, what it was
 set_key() {
   mkdir -p "$state"; touch "$saved"

@@ -8,7 +8,8 @@
 set -euo pipefail
 R=${AVELA_ROOT:-}      # a folder to work in instead of the computer, for tests
 case ${1:-} in left|idle) ;; *) [ -n "$R" ] || [ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; } ;; esac
-src=$(dirname "$(dirname "$(readlink -f "$0")")") to=/usr/share/avela entry=/usr/share/wayland-sessions/avela.desktop kept=/var/lib/avela
+src=$(dirname "$(dirname "$(readlink -f "$0")")") to=/usr/share/avela entry=/usr/share/wayland-sessions/avela.desktop kept=/var/lib/avela sees=/usr/share/applications/avela-windows.desktop
+. "$src/lib/common.sh"
 
 files() {
   [ "$src" != "$(readlink -f "$R$to")" ] || return 0
@@ -41,6 +42,19 @@ Type=Application
 X-Avela=installed
 X
 }
+# KWin before 6.8 tells only the programs it knows from such a file which windows are open
+windows() {
+  local v qs; v=$(plasma_version || true); qs=$(PATH=$PATH:/usr/local/bin command -v quickshell || true)
+  if [ -z "$v" ] || [ -z "$qs" ] || ! older "$v" 6.8; then rm -f "$R$sees"; return 0; fi
+  install -Dm644 /dev/stdin "$R$sees" <<X
+[Desktop Entry]
+Type=Application
+Name=Avela
+NoDisplay=true
+Exec=$(readlink -f "$qs")
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_kwin_keystate,zkde_screencast_unstable_v1,org_kde_plasma_activation_feedback
+X
+}
 # the parts that work as root, each with a setup of its own: folder, one of its files, what it is for
 parts() {
   local d f what
@@ -68,6 +82,7 @@ remove() {
   idle || exit 1
   local d; for d in $(parts | cut -d'|' -f1); do AVELA_ROOT=$R DESTDIR=$R "$src/session/$d/setup" --remove; done
   if ours; then rm -f "$R$entry"; fi
+  rm -f "$R$sees"
   if [ -e "$R$kept/avela.desktop" ]; then [ -e "$R$entry" ] || mv "$R$kept/avela.desktop" "$R$entry"; rmdir "$R$kept" 2>/dev/null || true; fi      # the one from before
   if [ -L "$R$to" ]; then rm -f "$R$to"; elif [ -d "$R$to" ]; then rm -r -- "$R$to"; fi
   [ ! -d "$R$to-versions" ] || rm -r -- "$R$to-versions"
@@ -75,7 +90,7 @@ remove() {
 
 case ${1:-} in
   files) files ;;
-  session) files; session "${2:-}" ;;
+  session) files; windows; session "${2:-}" ;;
   remove) remove ;;
   left) left ;;
   idle) idle ;;
