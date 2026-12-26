@@ -87,7 +87,7 @@ class Lock:
     def __exit__(s,*a): s.f.close()
 def mixes(mode,c):
     """every look the wallpaper, or the chosen colour, can have"""
-    if mode=='auto': return tones.of_picture(c['scene'],c['pick']) if c['scene'] else {}
+    if mode=='auto': return tones.of_picture(c['scene'],c['pick']) if 'hues' in c['scene'] else {}
     x=c['custom'] if mode=='custom' else c['lastPalette']; r=tones.of_colour(x)
     if x==AVO: r['natural']={'accent':AVO,**follows(AVO),'surface':'#1a1915'}      # mixed by hand, on the ground that belongs to it
     return r
@@ -98,10 +98,13 @@ def follows(acc):
     """the colour each part has while it follows the main one"""
     warm=CREAM if acc==AVO else acc
     return {'folders':warm,'icons':warm,'text':INK,'terminal':acc,'surface':BARK if acc==AVO else acc}
+def solid(bright):
+    """how much of the terminal's ground stays over the wallpaper: on a light one more, or nothing on it can be read"""
+    return .7 if bright<.62 else .8 if bright<.76 else .88 if bright<.88 else .93
 def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
     c=conf(); acc=c['accent']; t=toned(c); g=lambda k,d='':c['parts'].get(k) or t and 'tone '+t[k] or d; f=lambda k:g(k,'follow '+acc)
-    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0]],'gtk':[acc,g('text'),g('surface')],'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else []),'pointer':[acc]}
+    return {'start':[acc,c['mark']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],solid(c['scene'].get('bright',0))],'gtk':[acc,g('text'),g('surface')],'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else []),'pointer':[acc]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -153,9 +156,11 @@ def wallpaper():
 def scene(f):
     """the colours in the wallpaper; of a film those of a picture from its start"""
     if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
-    tmp=os.path.join(ST,'frame.png'); run('ffmpeg','-y','-ss','1','-i',f,'-frames:v','1','-vf','scale=160:-1',tmp); r=tones.seen(tmp)
-    if os.path.exists(tmp): os.remove(tmp)
-    return r
+    tmp=os.path.join(ST,'frame.png')
+    for at in ('1','0'):      # some are over by then
+        run('ffmpeg','-y','-ss',at,'-i',f,'-frames:v','1','-vf','scale=160:-1',tmp)
+        if os.path.exists(tmp): r=tones.seen(tmp); os.remove(tmp); return r
+    return {}
 
 # ---- readable text
 def ints(h): return [round(x*255) for x in rgb(h)]
@@ -286,8 +291,8 @@ def tell_terminals(ground,ink):
                 try: os.write(n,code.encode())
                 finally: os.close(n)
     except (OSError,IndexError,subprocess.TimeoutExpired): pass
-def paint_terminal(own,surface,main='',names=''):
-    acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme')
+def paint_terminal(own,surface,main='',names='',opaque=.7):
+    acc,mine=hue(own); under,s_own=hue(surface); M,_,k,_=mapper(acc); sub=swap(M); t=tpl('konsole.colorscheme').replace('Opacity=0.7\n',f'Opacity={opaque}\n')
     colour=re.compile(r'(?m)^\[(\w+)\]\nColor=(\d+),(\d+),(\d+)'); new={}; ink=written(acc)
     for m in colour.finditer(t):
         n=m[1]; v=[int(m[i]) for i in (2,3,4)]
@@ -474,7 +479,8 @@ def refresh_wall(c):
     """looks at the wallpaper when it is another one than last time"""
     f=wallpaper(); key=f'{f}:{os.path.getmtime(f):.0f}' if f else ''
     if not f or c['scene'].get('of')==key: return False
-    c['scene']={'of':key,**scene(f)}
+    s=scene(f); c['scene']={**(s or c['scene']),'of':key}
+    if not s: return True      # it cannot be read: the colours from before stay
     if c['wall'][2:]!=key or c['tones'] or not c['colors']:      # whoever has one colour from this picture keeps it
         c['wall']='3:'+key; c['colors']=[tones.of_picture(c['scene'],i)['natural']['accent'] for i in range(max(1,len(c['scene']['hues'])))]
         c['pick']=0
@@ -599,7 +605,7 @@ def main():
             with Lock('choice.lock'):
                 c=conf()
                 if l and last and l!=last and c['accent']==last: c['mode']='custom'; c['custom']=l; settle(c)
-                elif c['mode']=='auto' and refresh_wall(c): settle(c)
+                elif refresh_wall(c): settle(c)
         with Lock('choice.lock'):
             c=conf()
             if not c['accent'] or c['tones'] and not c['shell'] and not KEEP or not os.path.exists(CONF) or '"mode"' not in read(CONF): refresh_wall(c); settle(c)      # the first run notes what it starts with

@@ -47,13 +47,15 @@ def middle(some):
     """hue and strength of many points together"""
     x=sum(c*math.cos(math.radians(h)) for h,c in some); y=sum(c*math.sin(math.radians(h)) for h,c in some); return math.degrees(math.atan2(y,x))%360,math.hypot(x,y)/max(1,len(some))
 def seen(src):
-    """hues: [hue, strength, share of the picture], the most striking first; colour: how strong the whole is; dark: hue and strength of its shadows"""
+    """hues: [hue, strength, share of the picture], the most striking first; colour: how strong the whole is; dark: hue and strength of its shadows; bright: how light its light places are. Nothing when it cannot be read"""
     o=subprocess.run(['magick','-define','jpeg:size=256x256',src,'-alpha','off','-colorspace','sRGB','-resize','64x64!','-depth','8','rgb:-'],capture_output=True).stdout
-    size=len(o)//3; bins=[0]*72; some=[]; shadows=[]; whole=0; known={}
+    size=len(o)//3
+    if not size: return {}
+    lights=[]; bins=[0]*72; some=[]; shadows=[]; whole=0; known={}
     for i in range(0,size*3,3):
         p=o[i:i+3]; v=known.get(p)
         if v is None: L,a,b=lab(*(x/255 for x in p)); v=known[p]=(L,math.hypot(a,b),math.degrees(math.atan2(b,a))%360)
-        L,C,h=v; whole+=C
+        L,C,h=v; whole+=C; lights.append(L)
         if .08<L<.42: shadows.append((h,C))
         if C>.022 and L>.12: some.append((h,C)); bins[int(h/5)%72]+=C**1.4*min(1,L/.45)      # hardly anyone sees colour in the dark
     soft=[sum(bins[(i+d)%72]*w for d,w in ((-3,.25),(-2,.6),(-1,.9),(0,1),(1,.9),(2,.6),(3,.25))) for i in range(72)]; hues=[]
@@ -64,7 +66,7 @@ def seen(src):
         h=middle(near)[0]
         if all(abs(off(h,q[0]))>=28 for q in hues): hues.append([round(h,1),round(sorted(c for _,c in near)[int(len(near)*.8)],3),round(len(near)/size,3)])
     d=middle(shadows) if len(shadows)>size*.06 else (0,0)
-    return {'hues':hues[:6],'colour':round(whole/max(1,size),3),'dark':[round(d[0],1),round(d[1],3)]}
+    return {'hues':hues[:6],'colour':round(whole/max(1,size),3),'dark':[round(d[0],1),round(d[1],3)],'bright':round(sorted(lights)[int(size*.85)],2)}
 
 # ---- a family
 def family(look,h,c,colour=1,share=1,others=(),dark=(0,0)):
