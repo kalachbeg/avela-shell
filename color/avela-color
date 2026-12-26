@@ -118,7 +118,7 @@ def wanted():
     """what every job is painted with; a job whose entry is unchanged has nothing to do"""
     c=conf(); acc=c['accent']; t=toned(c); g=lambda k,d='':c['parts'].get(k) or t and 'tone '+t[k] or d; f=lambda k:g(k,'follow '+acc)
     day_=['light']*LIGHT      # unchanged entries stay as they were noted
-    return {'start':[acc,c['mark'],c['coat']],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],c['scene'].get('deep',0) if LIGHT else c['scene'].get('bright',0)]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
+    return {'start':[acc,c['mark'],c['coat'],LIGHT],'folders':[f('folders'),c['style']],'icons':[f('icons'),c['style']],'terminal':[f('terminal'),f('surface'),acc if t else hue(f('terminal'))[0],hue(f('folders'))[0],c['scene'].get('deep',0) if LIGHT else c['scene'].get('bright',0)]+day_,'gtk':[acc,g('text'),g('surface')]+day_,'scheme':[acc,g('text'),g('surface')]+([hue(f('icons'))[0]] if t else [])+day_,'pointer':[acc]}
 def finished():
     """the jobs that are in place"""
     t=read(ST+'/applied').strip()
@@ -296,8 +296,9 @@ def stepped(svg,one,two,light):
             while cells and cells[0]==(x+w,y): cells.pop(0); w+=1
             out+=f'M{x} {y}h{w}v1h-{w}z'
         return out
+    dim=lambda v:mix([40,30,60],v,.38)      # on a light ground the edge is darker
     c=lambda v:hx([q/255 for q in v]); fade=lambda n,a,b,o,q:f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="1" y1="1" x2="{N-1}" y2="{N-1}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',one,two,.46,.34)+fade('edge',one,two,1,1)+fade('lit',mix([255]*3,one,light),mix([255]*3,two,light),1,1)+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',one,two,.46,.34)+(fade('edge',dim(one),dim(two),1,1)+fade('lit',dim(one),dim(two),1,1) if LIGHT else fade('edge',one,two,1,1)+fade('lit',mix([255]*3,one,light),mix([255]*3,two,light),1,1))+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
 def coated(svg,acc,coat):
     """a sign as a pane of glass or a piece of ice: a bright edge, thin inside, and it goes over into a colour close by"""
     if coat=='plain' or not (box:=re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg)): return svg
@@ -314,7 +315,7 @@ def coated(svg,acc,coat):
         svg=re.sub(f'stroke="{dark}"','stroke="url(#avela-edge)"',svg,flags=re.I); svg=re.sub(f'fill="{dark}"','fill="url(#avela-pane)"',svg,flags=re.I)
         svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{c(mix([225,243,255],ints(m[1]),.45) if coat=="ice" else mix(ints(acc),ints(m[1]),.12))}" fill-opacity=".58"',svg)
     return re.sub(r'(<svg[^>]*>)',lambda m:m[1]+defs,svg,count=1)
-def paint_start(acc,mark,coat='plain'):
+def paint_start(acc,mark,coat='plain',*_):
     for m in marks():      # the settings show them all
         flat=swap(mapper(acc)[0])(read(OWNMARK) if m=='own' else tpl(f'marks/{m}.svg'))
         for k in COATS: put(f'{ST}/marks/{m}'+('' if k=='plain' else '-'+k)+'.svg',coated(flat,acc,k))

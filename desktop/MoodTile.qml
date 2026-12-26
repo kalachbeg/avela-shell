@@ -5,7 +5,7 @@ Rectangle {
     id: tile
     property string icon; property string title; property string sub; property bool on: false
     signal toggled()
-    Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; color: on ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : 0; color: Theme.ink }
+    Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; color: on ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : on && Theme.glassy ? 1 : 0; color: activeFocus ? Theme.ink : Theme.shine }
     Behavior on color { Tint {} }
     activeFocusOnTab: true; Keys.onSpacePressed: toggled(); Keys.onReturnPressed: toggled(); Keys.onEnterPressed: toggled()
     Accessible.role: Accessible.CheckBox; Accessible.name: title; Accessible.description: sub; Accessible.focusable: true; Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: toggled()

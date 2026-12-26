@@ -88,7 +88,7 @@ Item {
         readonly property bool near: area.containsMouse
         signal hit()
         height: face.px(36); width: height; radius: height / 2
-        color: armed ? Theme.fill : Qt.alpha(Theme.ink, near ? Math.max(.16, rest + .08) : rest)
+        color: armed ? Theme.solid : Qt.alpha(Theme.ink, near ? Math.max(.16, rest + .08) : rest)
         activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: label; Accessible.focusable: true; Accessible.onPressAction: hit()
         Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit(); Keys.onSpacePressed: hit()
         Behavior on color { Tint {} }
@@ -203,7 +203,7 @@ Item {
 
         RectangularShadow { anchors.fill: head; radius: head.radius; blur: 40; offset.y: 8; color: "#55000000" }
         Rectangle {     // the picture of the user, else Avela's own face, else the first letter
-            id: head; anchors.horizontalCenter: parent.horizontalCenter; width: face.px(124); height: width; radius: width / 2; color: own.shown ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, .2)) : Theme.fill
+            id: head; anchors.horizontalCenter: parent.horizontalCenter; width: face.px(124); height: width; radius: width / 2; color: own.shown ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, .2)) : Theme.solid
             Text { anchors.centerIn: parent; visible: photo.status !== Image.Ready && !own.shown; text: face.name.charAt(0).toUpperCase(); color: Theme.dark; font.pixelSize: face.px(50); font.weight: Font.DemiBold }
             Image { id: photo; anchors.fill: parent; visible: false; source: face.avatar === "" ? "" : face.avatar[0] === "/" ? "file://" + face.avatar : face.avatar; sourceSize: Qt.size(256, 256); fillMode: Image.PreserveAspectCrop; mipmap: true; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: head.radius; visible: false; layer.enabled: true }

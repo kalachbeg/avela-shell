@@ -46,7 +46,7 @@ Item {
 
     TextInput {
         id: title; anchors { horizontalCenter: box.horizontalCenter; bottom: box.top; bottomMargin: 18 } width: Math.min(box.width, 460); horizontalAlignment: TextInput.AlignHCenter
-        opacity: view.shown; enabled: view.open; text: PadStore.folders[view.last]?.name ?? ""; color: Theme.ink; font.pixelSize: 26; font.weight: Font.DemiBold; maximumLength: 60; clip: true; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.dark
+        opacity: view.shown; enabled: view.open; text: PadStore.folders[view.last]?.name ?? ""; color: Theme.ink; font.pixelSize: 26; font.weight: Font.DemiBold; maximumLength: 60; clip: true; selectByMouse: true; selectionColor: Theme.fill; selectedTextColor: Theme.dark
         Accessible.role: Accessible.EditableText; Accessible.name: T.tr("Name of the folder")
         onEditingFinished: { PadStore.rename(view.last, text); text = Qt.binding(() => PadStore.folders[view.last]?.name ?? "") }
         Keys.onReturnPressed: view.done(); Keys.onEnterPressed: view.done(); Keys.onEscapePressed: { text = PadStore.folders[view.last]?.name ?? ""; view.done() }

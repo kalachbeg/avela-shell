@@ -5,7 +5,7 @@ import "I18n.js" as T
 Widget {
     id: me
     readonly property bool paper: look === "paper"
-    readonly property color sheet: Theme.material.mix(Theme.fill, Theme.material.light(Theme.ink) > .5 ? Theme.ink : Theme.base, .42)
+    readonly property color sheet: Theme.material.mix(Theme.solid, Theme.material.light(Theme.ink) > .5 ? Theme.ink : Theme.base, .42)
     readonly property color pen: paper ? Theme.textOn(sheet) : ink
     words: (sample ? "" : it.text ?? "").slice(0, 200) || T.tr("Write something")
     busy: edit.activeFocus

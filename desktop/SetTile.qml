@@ -19,6 +19,6 @@ Rectangle {
     function press() { if (!on) hit() }
     ClippingRectangle { id: pic; x: 8; y: 8; width: parent.width - 16; height: tile.tall; radius: 10; color: Qt.alpha(Theme.ink, .05); scale: area.pressed ? .98 : 1; Behavior on scale { Glide { duration: Theme.quick } } }
     Text { x: tile.brief ? 6 : 14; anchors { bottom: parent.bottom; bottomMargin: tile.brief ? 9 : 13 } width: parent.width - (tile.brief ? 12 : 50); horizontalAlignment: tile.brief ? Text.AlignHCenter : Text.AlignLeft; text: tile.text; textFormat: Text.PlainText; elide: Text.ElideRight; color: Theme.ink; font.pixelSize: 13; font.weight: tile.on ? Font.DemiBold : Font.Normal }
-    Rectangle { visible: tile.on && !tile.brief; anchors { right: parent.right; rightMargin: 12; bottom: parent.bottom; bottomMargin: 11 } width: 20; height: 20; radius: 10; color: Theme.fill; Icon { anchors.centerIn: parent; implicitSize: 12; name: "checkmark-symbolic"; dark: true } }
+    Rectangle { visible: tile.on && !tile.brief; anchors { right: parent.right; rightMargin: 12; bottom: parent.bottom; bottomMargin: 11 } width: 20; height: 20; radius: 10; color: Theme.solid; Icon { anchors.centerIn: parent; implicitSize: 12; name: "checkmark-symbolic"; dark: true } }
     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.press() }
 }

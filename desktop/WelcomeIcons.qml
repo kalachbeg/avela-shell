@@ -43,7 +43,7 @@ Row {
             }
             Text { id: name; x: 16; anchors { bottom: sub.top; bottomMargin: 3 } width: parent.width - 54; elide: Text.ElideRight; text: one.modelData[1]; color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold }
             Text { id: sub; x: 16; anchors { bottom: parent.bottom; bottomMargin: 16 } width: parent.width - 28; elide: Text.ElideRight; text: one.modelData[2]; color: Theme.dim; font.pixelSize: 12 }
-            Rectangle { visible: one.on; anchors { right: parent.right; rightMargin: 14; verticalCenter: name.verticalCenter } width: 22; height: 22; radius: 11; color: Theme.fill; Icon { anchors.centerIn: parent; implicitSize: 13; name: "checkmark-symbolic"; dark: true } }
+            Rectangle { visible: one.on; anchors { right: parent.right; rightMargin: 14; verticalCenter: name.verticalCenter } width: 22; height: 22; radius: 11; color: Theme.solid; Icon { anchors.centerIn: parent; implicitSize: 13; name: "checkmark-symbolic"; dark: true } }
             MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: one.pick() }
         }
     }

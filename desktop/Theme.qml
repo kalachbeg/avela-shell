@@ -24,9 +24,11 @@ Singleton {
     signal foreign()      // KDE's settings gave the programs another accent than ours
     readonly property color dim: Qt.alpha(ink, material.quiet)
     function textOn(c) { const l = bright(c) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // the one that is easier to read
-    readonly property color dark: textOn(fill)      // text on the accent
+    readonly property color dark: textOn(solid)      // text on the accent
     function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
-    readonly property color fill: Qt.darker(accent, 1.12)
+    readonly property color fill: glassy ? Qt.alpha(accent, .4) : Qt.darker(accent, 1.12)
+    readonly property color solid: glassy ? Qt.tint(base, fill) : fill      // the same where nothing may shine through
+    readonly property color shine: !glassy ? "transparent" : light ? Qt.darker(accent, 1.35) : Qt.lighter(accent, 1.2)      // the bright edge of the glass
     readonly property color soft: material.hushed
     // the engine notes what the shell shows at once; the programs get it a moment later through the scheme
     readonly property color ground: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && (store.ground === "light" || Math.max(m[1], m[2], m[3]) < 90) ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : store.ground === "light" ? "#f0efea" : "#1a1915" }      // a light scheme only when it was chosen here

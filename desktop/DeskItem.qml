@@ -34,7 +34,7 @@ MouseArea {
             Image { id: pic; anchors.fill: parent; source: tile.preview; sourceSize: Qt.size(160, 160); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false; mipmap: true; autoTransform: true }
         }
         Rectangle {
-            visible: tile.count > 1; anchors { right: parent.right; rightMargin: -10; top: parent.top; topMargin: -4 } width: Math.max(22, many.implicitWidth + 12); height: 22; radius: 11; color: Theme.fill
+            visible: tile.count > 1; anchors { right: parent.right; rightMargin: -10; top: parent.top; topMargin: -4 } width: Math.max(22, many.implicitWidth + 12); height: 22; radius: 11; color: Theme.solid
             Text { id: many; anchors.centerIn: parent; text: tile.count; color: Theme.dark; font.pixelSize: 12; font.weight: Font.DemiBold }
         }
     }
