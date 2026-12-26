@@ -105,7 +105,7 @@ def check(d):
     parts = d.get('parts', {})
     if not isinstance(parts, dict): raise Bad(BROKEN)
     r = {'accent': colour(d.get('accent')), 'parts': {k: colour(parts[k]) for k in PARTS if k in parts}, 'name': clean(d['name'][:400]) if isinstance(d.get('name'), str) else ''}
-    for k in ('style', 'mark', 'tones'):
+    for k in ('style', 'mark', 'coat', 'tones'):
         if k in d: r[k] = word(d[k])
     if 'colour' in d: r['colour'] = colour(d['colour'])
     if d.get('ground') in ('dark', 'light'): r['ground'] = d['ground']
@@ -129,7 +129,7 @@ def check(d):
     return r
 def info(path):
     d, i = load(path); st = status(); p = d.pop('picture', None); r = dict(d, id=i, picture='')
-    for k, known in (('style', st['styles']), ('mark', st['marks'])):
+    for k, known in (('style', st['styles']), ('mark', st['marks']), ('coat', ['plain', 'glass', 'ice'])):
         if r.get(k) not in known or r.get(k) == 'own': r.pop(k, None)
     if p:
         small = draw('jpeg:', p, '1280x1280')
@@ -147,7 +147,7 @@ def shell(changes):
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
     st = status(); p = mine(PREFS); w = mine(WIDGETS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'tones', 'ground')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'coat', 'tones', 'ground')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
 def wear(look):
     shell(look['shell'])
     if look.get('widgets'): lay(look['widgets'])
@@ -165,6 +165,7 @@ def save(path, replace=False):
     if st['ground'] == 'light': d['ground'] = 'light'
     if look['widgets']['on'] and look['widgets']['list']: d['widgets'] = [{k: v for k, v in e.items() if k != 'screen'} for e in look['widgets']['list']]
     if st['mark'] != 'own': d['mark'] = st['mark']      # an own sign is a drawing that could hold anything: it stays here
+    if st['coat'] != 'plain': d['coat'] = st['coat']
     try:
         with open(picture(), 'rb') as f: raw = f.read(200 << 20)
     except OSError: raise Bad('The wallpaper could not be read.')
@@ -185,6 +186,7 @@ def wearing(path, seen):
     if c['tones'] and 'match' in d and 'picture' in d: c['mode'] = 'auto'; c['pick'] = d['match']
     if d.get('style') in st['styles']: c['style'] = d['style']
     if d.get('mark') in st['marks'] and d['mark'] != 'own': c['mark'] = d['mark']
+    c['coat'] = d.get('coat', 'plain')
     if 'picture' in d:
         p = draw('jpeg:', d['picture'], f'{SIDE}x{SIDE}', 93)
         if not p: raise Bad(BROKEN)

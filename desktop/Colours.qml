@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string engine: Prefs.folder + "/color/avela-color"
-    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, own: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "matte", styles: ["matte"], mark: "", marks: [], ground: "dark" })
+    property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], lastPalette: "", custom: "#d3b492", parts: {}, own: {}, follow: {}, tones: "", looks: {}, sets: [], set: "", style: "matte", styles: ["matte"], mark: "", coat: "plain", marks: [], ground: "dark" })
     property var queue: []      // choices that wait for a free hand
     readonly property var next: queue[0] ?? null
     readonly property bool busy: next !== null || one.running || two.running
@@ -35,6 +35,7 @@ Singleton {
     function reset() { patch({ parts: {}, set: "", tones: st.tones || "natural" }); add(["reset"], c => /^(part|reset|mine)$/.test(c[0])) }
     function mine() { patch({ parts: st.own ?? {} }); add(["mine"], c => /^(part|reset|mine)$/.test(c[0])) }      // the own colours of the parts from before
     function mark(name) { patch({ mark: name }); add(["mark", name], c => c[0] === "mark") }      // the sign of the start button
+    function coat(name) { patch({ coat: name }); add(["coat", name], c => c[0] === "coat") }      // what the sign is made of: plain, glass, ice
     function ground(name) { patch({ ground: name }); add(["ground", name], c => c[0] === "ground") }      // dark or light
     function style(name) { patch({ style: name }); add(["style", name], c => c[0] === "style") }      // matte, gloss or drawn
 

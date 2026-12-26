@@ -32,7 +32,7 @@ SetCard {
             Accessible.role: Accessible.Graphic; Accessible.name: T.tr("This is how it looks")
             SetDesk {
                 width: parent.width; fine: true; window: true; tint: card.it?.accent ?? Theme.accent; bar: card.it?.bar ?? Prefs.bar; dock: card.it?.dock ?? Prefs.dock; weather: card.it?.weather ?? Prefs.weather
-                mark: Theme.home + "/.local/state/avela/marks/" + (card.it?.mark ?? Colours.st.mark) + ".svg"; picture: card.it?.picture ? Picture.link(card.it.picture) : Picture.source
+                mark: Theme.home + "/.local/state/avela/marks/" + (card.it?.mark ?? Colours.st.mark) + (["glass", "ice"].includes(card.it?.coat ?? Colours.st.coat) ? "-" + (card.it?.coat ?? Colours.st.coat) : "") + ".svg"; picture: card.it?.picture ? Picture.link(card.it.picture) : Picture.source
             }
         }
         ColumnLayout {

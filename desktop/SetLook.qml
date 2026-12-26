@@ -10,7 +10,8 @@ SetPage {
     readonly property bool narrow: wide < 560
     readonly property color tint: st.accent || Theme.accent
     readonly property string colourName: st.set ? T.tr(st.set) : st.mode === "auto" ? T.tr("Matches the wallpaper") : st.mode === "custom" ? T.tr("Own colour") : T.tr(st.palette.find(p => Qt.colorEqual(p[0], tint))?.[1] ?? "Palette")
-    readonly property string sign: Theme.home + "/.local/state/avela/marks/" + st.mark + ".svg"
+    readonly property string sign: Theme.home + "/.local/state/avela/marks/" + st.mark + tail + ".svg"
+    readonly property string tail: st.coat && st.coat !== "plain" ? "-" + st.coat : ""
     Component.onCompleted: Colours.refresh()
 
     component Fact: RowLayout {
@@ -52,6 +53,8 @@ SetPage {
         WelcomeIcons { Layout.fillWidth: true; Layout.preferredHeight: pg.narrow ? 188 : 150; across: pg.narrow ? 2 : 4; size: pg.narrow ? 44 : 36; spacing: 10 }
     }
     SetCard { icon: "avela-start"; title: T.tr("Start button"); sub: T.tr("The sign in the bar and in the dock"); visible: pg.st.marks.length > 1
+        SetLine { text: T.tr("Made of"); sub: T.tr("Glass and ice let what lies behind shine through")
+            Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: pg.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
         Flow {
             Layout.fillWidth: true; spacing: 10
             Repeater {
@@ -66,7 +69,7 @@ SetPage {
                     activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Start button") + " " + (index + 1); Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
                     Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
                     function pick() { if (!on) Colours.mark(modelData) }
-                    Icon { anchors.centerIn: parent; implicitSize: 52; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + ".svg"; scale: over.containsMouse ? 1.08 : 1; Behavior on scale { Glide {} } }
+                    Icon { anchors.centerIn: parent; implicitSize: 52; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + pg.tail + ".svg"; scale: over.containsMouse ? 1.08 : 1; Behavior on scale { Glide {} } }
                     MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mk.pick() }
                 }
             }
