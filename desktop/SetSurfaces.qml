@@ -49,4 +49,5 @@ SetCard {
         visible: card.on; text: T.tr("Transparency"); sub: T.tr("Text always stays readable")
         SetSlide { Layout.fillWidth: false; Layout.preferredWidth: Math.min(300, card.width * .42); name: T.tr("Transparency"); value: (card.clear - .25) / .75; onMoved: v => card.keep(.25 + v * .75) }
     }
+    SetBlur { across: card.width; visible: card.on }
 }

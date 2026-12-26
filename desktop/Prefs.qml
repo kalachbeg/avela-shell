@@ -56,6 +56,7 @@ Singleton {
             property string pane: "glass"        // the kind of glass there was before it was switched off
             property real clear: 1               // how much shows through, 0 to 1: a share of what text allows
             property real grain: .5              // of noisy glass, 0 to 1
+            property int blur: 0                 // how soft it is behind glass, 1 to 15; 0: as it suits the kind of glass
             property bool mixer: false           // the sound of each program is unfolded in the control panel
         }
     }
