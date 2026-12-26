@@ -97,7 +97,7 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     Joined {
-        id: box
+        id: box; color: pop.tone
         x: 8; y: pop.edge + 12; width: 408; height: Math.min(win.info.up === undefined ? 1e5 : page.y + column.implicitHeight + 16, win.height - y - 8)
         edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
         MouseArea { anchors.fill: parent }

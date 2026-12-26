@@ -20,6 +20,7 @@ PanelWindow {
         sourceSize: Qt.size(width, height); source: Picture.source
         onStatusChanged: if (status === Image.Error && source !== Picture.own) source = Picture.own
     }
+    Sample { source: pic.status === Image.Ready && Theme.sheer ? pic.source : ""; aspect: win.width / win.height; onRead: m => Behind.keep(win.screen, m) }
     LiveWall { anchors.fill: parent; picture: pic; screen: win.screen }
     DeskIcons { id: icons; anchors.fill: parent; screen: win.screen }
 }

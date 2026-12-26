@@ -9,6 +9,7 @@ Item {
     property string name
     property var parentPanel: null
     property var sub: next.item       // the open submenu
+    readonly property var panes: sub ? [sub, ...sub.panes] : []      // it and what came out of it
     property int at: -1               // the row the keys are on
     property int opened: -1           // the row whose submenu is open
     readonly property real maxHeight: (Window.height || 800) - 112

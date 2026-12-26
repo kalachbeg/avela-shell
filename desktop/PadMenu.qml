@@ -9,6 +9,8 @@ MouseArea {
     property int at: -1
     readonly property bool open: entries.length > 0
     property point spot
+    property alias face: box
+    property bool blurred: false      // what is behind it is blurred, so that it may be glass
     anchors.fill: parent; visible: open || box.opacity > 0; enabled: open; acceptedButtons: Qt.LeftButton | Qt.RightButton; hoverEnabled: true
     onPressed: shut()
     onWheel: shut()
@@ -26,7 +28,8 @@ MouseArea {
         id: box
         x: Math.max(8, Math.min(menu.width - width - 8, menu.spot.x)); y: Math.max(8, Math.min(menu.height - height - 8, menu.spot.y))
         width: { let w = 178; for (let i = 0; i < list.count; i++) w = Math.max(w, list.itemAt(i)?.implicitWidth ?? 0); return Math.min(360, w + 12) }
-        height: rows.implicitHeight + 12; color: Qt.alpha(Theme.base, Theme.over(.97))
+        height: rows.implicitHeight + 12; blurred: menu.blurred
+        Behavior on color { Tint {} }
         Accessible.role: Accessible.PopupMenu; Accessible.name: T.tr("Menu")
         opacity: menu.open ? 1 : 0; transform: Scale { origin { x: menu.spot.x - box.x; y: menu.spot.y - box.y } xScale: box.size; yScale: box.size }
         property real size: menu.open ? 1 : .92

@@ -53,6 +53,10 @@ QtObject {
     readonly property Region mask: on ? null : nothing
     readonly property Region nothing: Region {}
 
+    // ---- the bar and what hangs from it are one pane: the bar finds the colour that both can be read on, see TopBar.qml
+    readonly property color behind: form && there ? Behind.at(win.screen, form.x, form.y, form.width, form.height) : Theme.material.worst
+    readonly property color tone: !bare && Ui.bars[place?.name] ? Ui.bars[place.name].tone : Theme.glass(behind)
+
     // ---- where it hangs: at the bar, or at the edge of the screen when there is no bar to be seen
     // kept from the moment it opened: the next panel may already have its own
     property bool bare: false

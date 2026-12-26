@@ -19,8 +19,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }
-    margins { top: 50 }
-    implicitWidth: 368; implicitHeight: Math.max(1, tall)
+    margins { top: 34 }
+    readonly property int above: 16; readonly property int around: 34      // for the shadows
+    implicitWidth: 368 + around; implicitHeight: Math.max(1, tall ? tall + above + around : 0)
+    readonly property color under: Behind.at(screen, screen.width - 368, 50, 360, tall)
     property real tall: 0      // grows at once, shrinks when everything has come to rest
     function fit() { if (list.implicitHeight >= tall) { tall = list.implicitHeight; calm.stop() } else calm.restart() }
     Timer { id: calm; interval: Theme.settle + 50; onTriggered: root.tall = list.implicitHeight }
@@ -29,8 +31,8 @@ PanelWindow {
     NotificationServer { id: server; actionsSupported: true; bodySupported: true; imageSupported: true; onNotification: n => { if (Crash.same(n)) return; HistoryLog.add(n); n.tracked = !(Prefs.quiet || Focus.quiet || Game.on) || n.urgency === NotificationUrgency.Critical; if (n.tracked && !root.cards.includes(n)) root.cards = [...root.cards, n] } }
     Component.onCompleted: cards = server.trackedNotifications.values.slice()
     Column {
-        id: list; width: 360; opacity: root.away ? 0 : 1; Behavior on opacity { Glide { duration: Theme.quick } } onImplicitHeightChanged: root.fit()
-        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } Item { id: fall; required property var modelData; property Item face: said; width: list.width; implicitHeight: said.height + 8; CrashCard { id: said; modelData: fall.modelData; width: parent.width } } }
+        id: list; x: root.around; y: root.above; width: 360; opacity: root.away ? 0 : 1; Behavior on opacity { Glide { duration: Theme.quick } } onImplicitHeightChanged: root.fit()
+        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } Item { id: fall; required property var modelData; property Item face: said; width: list.width; implicitHeight: said.height + 8; CrashCard { id: said; behind: root.under; modelData: fall.modelData; width: parent.width } } }
         Repeater {
             model: ScriptModel { values: root.cards }
             Item {
@@ -54,7 +56,7 @@ PanelWindow {
                     Glide { target: slot; property: "room"; to: 0 }
                 }
             Surface {
-                id: card
+                id: card; behind: root.under
                 readonly property var modelData: slot.modelData
                 width: parent.width; implicitHeight: body.implicitHeight + 28
                 HoverHandler { id: over }

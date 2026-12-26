@@ -82,7 +82,11 @@ PanelWindow {
         y: dock.above + (dock.away ? 62 : 0)
         visible: y < dock.above + 61
         Behavior on y { NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
-        Surface { id: face; x: dock.warp(dock.start - 10); width: dock.warp(dock.end + 10) - x; height: 52 }
+        Surface {
+            id: face; x: dock.warp(dock.start - 10); width: dock.warp(dock.end + 10) - x; height: 52; rim.room: 8
+            behind: Behind.at(dock.screen, dock.start - 10, dock.screen.height - 60, dock.end - dock.start + 20, 52)
+            Behavior on color { Tint {} }
+        }
         component Spot: DockButton {
             property int place      // counted from the left
             property real rest: place * 60

@@ -7,18 +7,22 @@ import "I18n.js" as T
 PanelWindow {
     id: bar
     WlrLayershell.namespace: "dock"
-    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius; bottomLeftRadius: face.open && face.from < Theme.radius ? 0 : Theme.radius; bottomRightRadius: face.open && face.to > face.width - Theme.radius ? 0 : Theme.radius }
+    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? face : null; radius: Theme.radius; bottomLeftRadius: Math.round(face.bottomLeftRadius); bottomRightRadius: Math.round(face.bottomRightRadius) }
     anchors { top: true; left: true; right: true }
     // hidden: it waits above the screen and comes when the pointer touches the edge
     readonly property bool away: Prefs.bar === "hidden" && !over.hovered && (Ui.popup === "" || Ui.bare)
-    margins { top: away ? -34 : 8; left: 8; right: 8 }
-    exclusiveZone: Prefs.bar === "hidden" ? 0 : 44
-    implicitHeight: 36
+    exclusiveZone: Prefs.bar === "hidden" ? 0 : 52
+    implicitHeight: 52      // with room for the shadow; only the bar itself takes the pointer
+    mask: Region { item: face }
     color: "transparent"
+    // one glass for the bar and the panel that hangs from it: both have to be readable
+    readonly property color under: Behind.at(screen, face.x, 8, face.width, face.height)
+    property color tone: Theme.glass(hung ? Behind.harder(under, Ui.hung.behind) : under)
+    Behavior on tone { Tint {} }
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     // where the buttons are, for the panels that hang from them
-    function span(item) { const x = item.mapToItem(null, 0, 0).x + margins.left; return [x, x + item.width] }
+    function span(item) { const x = item.mapToItem(null, 0, 0).x; return [x, x + item.width] }
     function spot(name) { return name === "system" ? sign : name === "history" ? middle : states }
     Component.onCompleted: Ui.bars = Object.assign({}, Ui.bars, { [screen.name]: bar })
     Component.onDestruction: if (Ui.bars[screen?.name] === bar) delete Ui.bars[screen.name]
@@ -26,7 +30,7 @@ PanelWindow {
     HoverHandler { id: over }
     Connections { target: Ui.drawn ? null : face.Window.window; function onFrameSwapped() { Ui.drawn = true } }
     Edge {
-        id: face; anchors.fill: parent; place: Qt.point(bar.margins.left, bar.margins.top); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - bar.margins.left : 0; to: bar.hung ? bar.hung.gapTo - bar.margins.left : 0
+        id: face; x: 8; y: bar.away ? -34 : 8; width: bar.width - 16; height: 36; color: bar.tone; rim.room: 8; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
         Row {
             anchors { left: parent.left; leftMargin: 7; top: parent.top; bottom: parent.bottom }
             MouseArea {
@@ -91,7 +95,7 @@ PanelWindow {
                         id: item
                         required property var modelData
                         width: 18; height: 26; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        function menu() { if (modelData.hasMenu) { Ui.menu(modelData, mapToItem(null, width / 2, 0).x + 8, bar.screen) } }
+                        function menu() { if (modelData.hasMenu) { Ui.menu(modelData, mapToItem(null, width / 2, 0).x, bar.screen) } }
                         onClicked: e => { if (e.button === Qt.RightButton || modelData.onlyMenu) menu(); else if (e.button === Qt.MiddleButton) modelData.secondaryActivate(); else modelData.activate() }
                         Icon { anchors.centerIn: parent; implicitSize: 18; name: item.modelData.icon }
                     }

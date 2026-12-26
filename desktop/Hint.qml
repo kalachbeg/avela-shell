@@ -15,8 +15,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors.bottom: true
-    margins.bottom: 84
-    implicitWidth: Math.max(part < 0 ? 0 : 260, Math.min(520, Math.ceil(label.implicitWidth) + 68)); implicitHeight: 48
+    margins.bottom: 84 - room
+    readonly property int room: 34      // for the shadow
+    implicitWidth: Math.max(part < 0 ? 0 : 260, Math.min(520, Math.ceil(label.implicitWidth) + 68)) + 2 * room; implicitHeight: 48 + 2 * room
     color: "transparent"
     mask: Region {}
     function show(icon, text, part) { win.icon = icon; win.text = text; win.part = part ?? -1; if (Ui.locked) return; screen = Windows.screen ?? Quickshell.screens[0]; visible = true; hide.restart() }
@@ -40,7 +41,8 @@ PanelWindow {
     Connections { target: Charge; function onLow(d) { win.show(d.icon, d.title + ": " + d.charge + "%", d.charge / 100) } }
     Timer { id: hide; interval: 1600; onTriggered: win.visible = false }
     Surface {
-        id: face; anchors.fill: parent
+        id: face; anchors { fill: parent; margins: win.room }
+        behind: Behind.at(win.screen, (win.screen.width - width) / 2, win.screen.height - 132, width, 48)
         Icon { id: ic; x: 16; anchors.verticalCenter: parent.verticalCenter; implicitSize: 20; name: win.icon; fallback: "dialog-information" }
         Text { id: label; anchors { left: ic.right; leftMargin: 14; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter; verticalCenterOffset: win.part < 0 ? 0 : -7 } text: win.text; color: Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
         Rectangle { visible: win.part >= 0; anchors { left: label.left; right: label.right; top: label.bottom; topMargin: 5 } height: 5; radius: 2.5; color: Qt.alpha(Theme.ink, .15)

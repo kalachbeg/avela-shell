@@ -41,7 +41,7 @@ PanelWindow {
             e.accepted = true
         }
         Joined {
-            id: board
+            id: board; color: pop.tone
             // on a small screen everything on the board gets smaller
             readonly property real fit: Math.min(1, (win.width - 16) / 1044, (win.height - y - 8) / 656)
             x: Math.round((win.width - width) / 2); y: pop.edge + 12; width: Math.round(1044 * fit); height: Math.round(656 * fit)

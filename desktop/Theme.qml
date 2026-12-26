@@ -17,8 +17,9 @@ Singleton {
     readonly property color soft: material.hushed
     readonly property color base: { const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && Math.max(m[1], m[2], m[3]) < 90 ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }      // text is light, so never a light scheme
     readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: theme.base; ink: theme.ink; soft: "#b3a99d" }
-    readonly property color surface: material.surface
-    readonly property color edge: material.edge      // the line around a surface
+    readonly property color surface: material.surface      // in front of anything
+    function glass(behind) { return material.fill(behind) }      // in front of what is known, see Behind.qml
+    readonly property color edge: material.edge      // the line around a surface; the light on it is drawn by Rim.qml
     readonly property real grain: material.grain     // of Grain.qml, 0 for none
     readonly property bool sheer: material.sheer     // whether to ask for blur
     function over(a) { return material.over(a) }     // how solid something is that was drawn with "a"
