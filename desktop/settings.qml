@@ -39,7 +39,7 @@ ShellRoot {
     readonly property var words: [...pages.map(p => [p[2], p[0]]),
         ...["Volume of each program", "Equaliser", "Quiet microphone"].map(t => [T.tr(t), "sound"]),
         ...["Colours", "Glass", ...(Prefs.surface === "plain" ? [] : ["See-through", "Transparency"]), "Icon style", "Start button", "Match the wallpaper", "Fine tuning", "Animations", "Share your look"].map(t => [T.tr(t), "look"]), ...["Moving wallpaper", "Living pictures", "Your own video"].map(t => [T.tr(t), "wallpaper"]),
-        ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
+        ...["Top bar", "Dock", "Programs in the dock", "Little animals", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Icons on the desktop"), "desktop"], [T.tr("Copy text from the screen"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
         ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Logo", "Your picture in its place", "Reacts to the day", "Logo on the dock"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Window previews"), "desktop"], [T.tr("Magnifier"), "desktop"],

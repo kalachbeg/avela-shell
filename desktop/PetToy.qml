@@ -1,0 +1,46 @@
+import QtQuick
+
+// What an animal plays with. It only moves after a push, and rolls until it lies still.
+Item {
+    id: toy
+    property string kind             // wool, ball, snow, apple, carrot, wings
+    property int k: 2
+    property real from: 0
+    property real to: 0
+    property bool awake: true
+    property real v: 0               // points in one step
+    property real turn: 0            // how far it has rolled
+    property real lift: 0            // over the ground
+    property int bites: 0            // of the carrot
+    property bool flap: false
+    property real tail: 0            // the thread of the wool lies from here
+    readonly property real middle: x + 6 * k
+    readonly property bool rolls: kind === "wool" || kind === "ball" || kind === "snow"
+    readonly property int frame: kind === "wings" ? flap ? 9 : 8 : kind === "carrot" ? 4 + Math.min(3, bites) : ["wool", "ball", "snow", "apple"].indexOf(kind)
+    signal thrown()
+    width: 14 * k; height: 14 * k; visible: to - from > 60 * k && bites < 4
+    function any(a, b) { return a + Math.random() * (b - a) }
+    function put() { x = any(from, Math.max(from, to - width)); tail = middle }
+    function hit(side, force) { v = side * force * k; if (kind === "wool" && Math.abs(tail - middle) > 60 * k) tail = middle }
+    Component.onCompleted: put()
+    onToChanged: x = Math.max(from, Math.min(x, to - width))
+    onFromChanged: x = Math.max(from, Math.min(x, to - width))
+    Timer {
+        running: toy.awake && toy.visible && toy.v !== 0; repeat: true; interval: 33
+        onTriggered: {
+            let n = toy.x + toy.v
+            if (n < toy.from || n > toy.to - toy.width) { toy.v *= -.6; n = Math.max(toy.from, Math.min(n, toy.to - toy.width)) }
+            toy.turn += n - toy.x; toy.x = n; toy.v *= toy.kind === "wings" ? .9 : .955; if (Math.abs(toy.v) < .22 * toy.k) toy.v = 0
+        }
+    }
+    // the butterfly comes down again by itself
+    Timer { running: toy.kind === "wings" && toy.awake && toy.visible && (toy.lift > 0 || toy.v !== 0); repeat: true; interval: 110; onRunningChanged: toy.flap = false; onTriggered: { toy.flap = !toy.flap; toy.lift = Math.max(0, toy.lift - toy.k * (toy.v ? .1 : .5)) } }
+    Rectangle { visible: toy.kind === "wool" && Math.abs(toy.tail - toy.middle) > 5 * toy.k; color: "#b8436a"; height: toy.k; y: 12 * toy.k; x: Math.min(0, toy.tail - toy.middle) + 6 * toy.k; width: Math.abs(toy.tail - toy.middle) }
+    Item {
+        width: toy.width; height: toy.height; y: -toy.lift; clip: true
+        // a ball turns around its own middle, which is not the middle of the picture
+        transform: Rotation { origin { x: 6 * toy.k; y: 8 * toy.k } angle: toy.rolls ? Math.round(toy.turn / (6 * toy.k)) * 90 : 0 }
+        Image { x: -toy.frame * toy.width; width: toy.width * 13; height: toy.height; source: Pets.sheet("toys"); smooth: false }
+    }
+    MouseArea { x: 0; y: 2 * toy.k; width: 12 * toy.k; height: 12 * toy.k; enabled: toy.bites < 4; cursorShape: Qt.PointingHandCursor; onClicked: e => { toy.hit(e.x < width / 2 ? 1 : -1, toy.kind === "carrot" || toy.kind === "apple" ? 1.5 : 6); if (toy.kind === "wings") toy.lift = 12 * toy.k; toy.thrown() } }
+}
