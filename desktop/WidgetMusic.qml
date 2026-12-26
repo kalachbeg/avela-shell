@@ -26,10 +26,11 @@ Widget {
     function clock(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") }
 
     component Cover: ClippingRectangle {
+        id: cover
         property real fine: 200
         radius: 12; color: Qt.alpha(me.ink, .12)
         Icon { anchors.centerIn: parent; implicitSize: Math.min(64, parent.width * .5); name: "audio-x-generic"; visible: pic.status !== Image.Ready }
-        Image { id: pic; anchors.fill: parent; source: me.art; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(parent.fine * 1.5, parent.fine * 1.5) }
+        Image { id: pic; anchors.fill: parent; source: me.art; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(cover.fine * 1.5, cover.fine * 1.5) }
     }
     component Keys: Row {
         id: keys

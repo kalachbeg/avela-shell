@@ -30,6 +30,9 @@ Widget {
     // everything is drawn for the middle size and grows or shrinks with the room there is
     readonly property real k: Math.min((width - pad) / Math.max(1, face.item?.wants.width ?? 1), (height - pad * .8) / Math.max(1, face.item?.wants.height ?? 1))
 
+    // a chosen lettering may run wider than the design was drawn for, and is then made to fit the frame
+    function fit(wide) { return it.face ? Math.min(1, (width - Math.max(pad, 12)) / Math.max(1, wide)) : 1 }
+
     component Line: Text { font.family: me.face(); font.variableAxes: me.axes(undefined, 500); color: me.ink; textFormat: Text.PlainText; renderType: Text.CurveRendering; anchors.horizontalCenter: parent.horizontalCenter }
 
     // our own numerals, or those of the lettering that was chosen
@@ -43,18 +46,18 @@ Widget {
     }
     Component { id: thin; Column {
         readonly property size wants: Qt.size(440, 214)
-        spacing: 22 * me.k
+        spacing: 22 * me.k; scale: me.fit(Math.max(implicitWidth, big.width + (half.visible ? 2 * (half.width + 10 * me.k) : 0)))
         Item {
             anchors.horizontalCenter: parent.horizontalCenter; width: big.width; height: big.height
             Numerals { id: big; text: me.hour + ":" + me.minute; size: 142 * me.k; weight: .05; color: me.ink }
-            Text { visible: me.twelve; anchors { left: big.right; leftMargin: 10 * me.k; bottom: big.bottom } text: me.half; color: me.dim; font.pixelSize: 22 * me.k }
+            Text { id: half; visible: me.twelve; anchors { left: big.right; leftMargin: 10 * me.k; bottom: big.bottom } text: me.half; color: me.dim; font.pixelSize: 22 * me.k }
         }
         Line { text: me.date; font.pixelSize: Math.max(12, 24 * me.k); font.weight: Font.Normal; font.letterSpacing: .4 * me.k }
     } }
 
     Component { id: lines; Column {
         readonly property size wants: Qt.size(280, 326)
-        spacing: 14 * me.k
+        spacing: 14 * me.k; scale: me.fit(implicitWidth)
         Numerals { anchors.horizontalCenter: parent.horizontalCenter; text: me.hour; size: 140 * me.k; weight: .19; color: me.ink }
         Numerals { anchors.horizontalCenter: parent.horizontalCenter; text: me.minute; size: 140 * me.k; weight: .19; color: me.tint }
         Line { visible: me.size !== "s"; topPadding: 4 * me.k; text: me.weekday + " " + me.now.getDate(); font.pixelSize: 19 * me.k; font.weight: Font.DemiBold }
@@ -62,7 +65,7 @@ Widget {
 
     Component { id: serif; Column {
         readonly property size wants: Qt.size(440, 206)
-        spacing: -14 * me.k
+        spacing: -14 * me.k; scale: me.fit(implicitWidth)
         Line { text: me.hour + me.sep + me.minute; font.family: me.it.face ? me.face() : "Noto Serif Display"; font.variableAxes: me.axes(undefined, 500); font.weight: Font.Light; font.pixelSize: 158 * me.k; font.letterSpacing: -2 * me.k; font.features: ({ "lnum": 1 }); lineHeight: .92 }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 14 * me.k
@@ -74,7 +77,7 @@ Widget {
 
     Component { id: fine; Column {
         readonly property size wants: Qt.size(440, 206)
-        spacing: 24 * me.k
+        spacing: 24 * me.k; scale: me.fit(implicitWidth)
         Figure { anchors.horizontalCenter: parent.horizontalCenter; text: me.hour + me.sep + me.minute; steady: true; size: 122 * me.k; spacing: -.02; family: me.face("serif"); weight: me.weight("serif"); color: me.ink }
         Line { text: me.date; font { family: me.face("serif"); variableAxes: me.axes("serif", 500); italic: true; pixelSize: Math.max(13, 30 * me.k) } }
     } }
