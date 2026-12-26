@@ -70,6 +70,7 @@ def widget(e):
     place = lambda p: [p[0], p[1]] if isinstance(p, list) and len(p) == 2 and p[0] in ('a', 'm', 'z') and type(p[1]) is int and abs(p[1]) < 10000 else ['m', 0]
     if not all(isinstance(e.get(k), str) and re.fullmatch('[a-z]{1,20}', e[k]) for k in ('kind', 'look', 'size')) or e['kind'] in OWNED: return None
     r = {'kind': e['kind'], 'look': e['look'], 'size': e['size'], 'screen': clean(e['screen']) if isinstance(e.get('screen'), str) else '', 'x': place(e.get('x')), 'y': place(e.get('y'))}
+    r.update({k: e[k] for k in ('face', 'tone', 'ground') if isinstance(e.get(k), str) and re.fullmatch('[a-z]{1,20}', e[k])})
     return dict(r, **{k: e[k] for k in ('plate', 'seconds') if type(e.get(k)) is bool})
 def widgets(l): return [w for w in map(widget, l[:60] if isinstance(l, list) else []) if w]
 def lay(new):
