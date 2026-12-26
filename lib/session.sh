@@ -14,6 +14,7 @@ to=/usr/share/avela conf=$HOME/.config
 if [ "$what" = off ]; then
   "${root[@]}" "$PWD/session/system.sh" remove
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
+  session/motion.sh off || true
   # a shell that was kept for every login
   for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
   for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done

@@ -50,8 +50,7 @@ Singleton {
 
     // ---- no movement: animations are off, or a game needs the computer
     readonly property bool still: Game.on || reduced
-    readonly property bool reduced: /\[KDE\][^\[]*?\nAnimationDurationFactor=0(\.0*)?\s*(\n|$)/.test(globals.text())
-    FileView { id: globals; path: Quickshell.env("HOME") + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
+    readonly property bool reduced: Theme.pace === 0
     FileView {
         id: file; path: Quickshell.env("HOME") + "/.config/avela/mascot.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
         JsonAdapter { id: store; property bool lively: true; property bool dock: false }

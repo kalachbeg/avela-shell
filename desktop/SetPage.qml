@@ -17,7 +17,7 @@ Item {
     Flickable {
         id: view; anchors.fill: parent; bottomMargin: pg.bottomMargin
         clip: true; contentHeight: inside.implicitHeight + 52; boundsBehavior: Flickable.StopAtBounds
-        NumberAnimation { id: glide; target: view; property: "contentY"; duration: 240; easing.type: Easing.OutCubic }
+        Glide { id: glide; target: view; property: "contentY" }
         ColumnLayout {
             id: inside; width: Math.min(pg.width - 48, 780 + Math.max(0, pg.width - 1100) * .4); x: Math.round((pg.width - width) / 2); y: 22; spacing: 14
             SetHead { page: pg.head }

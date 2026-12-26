@@ -32,7 +32,7 @@ CalCard {
     Text { visible: Cal.bad.length > 0 && !back.visible; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 } horizontalAlignment: Text.AlignHCenter; text: T.tr("Could not be read") + ": " + Cal.bad.join(", "); color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
     Rectangle {
         id: back; visible: opacity > 0; opacity: Cal.back ? 1 : 0; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 } height: 38; radius: 12; color: Qt.tint(Theme.base, Qt.alpha(Theme.ink, .18))
-        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Behavior on opacity { Glide { duration: Theme.quick } }
         Accessible.role: Accessible.AlertMessage; Accessible.name: said.text
         Text { id: said; anchors { left: parent.left; leftMargin: 14; right: undo.left; rightMargin: 8; verticalCenter: parent.verticalCenter } text: T.tr("Removed") + ": " + Cal.gone; color: Theme.ink; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
         CalChip { id: undo; anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter } text: T.tr("Undo"); onHit: Cal.undo() }

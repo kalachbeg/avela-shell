@@ -28,6 +28,11 @@ Singleton {
     readonly property real pace: { const m = scheme.text().match(/^\[KDE\]\n(?:(?!\[).*\n)*?AnimationDurationFactor=([\d.]+)/m); return m && isFinite(m[1]) ? Number(m[1]) : 1 }
     function ms(n) { return Math.round(n * pace) }
     readonly property var glide: [.2, .85, .2, 1, 1, 1]
+    readonly property int quick: ms(130)       // colours, a hover, small signs
+    readonly property int settle: ms(260)      // something finds its new place or size
+    readonly property int come: ms(340)        // a panel opens
+    readonly property int go: ms(180)          // and closes
+    readonly property int slow: ms(520)        // measured values
 
     FileView {
         path: home + "/.config/avela-color.json"

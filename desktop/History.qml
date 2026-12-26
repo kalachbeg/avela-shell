@@ -6,25 +6,26 @@ import "I18n.js" as T
 // Opened by the clock, a board of cards: today and the weather, the month and the chosen day, the notifications of this session.
 PanelWindow {
     id: win
-    visible: Ui.popup === "history"
-    screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "on-screen-display"
-    BackgroundEffect.blurRegion: Region { item: Theme.sheer ? board : null; radius: Theme.radius }
+    Pop { id: pop; win: win; name: "history"; form: board; onOpened: win.start() }
+    visible: pop.there
+    WlrLayershell.namespace: "utility"
+    BackgroundEffect.blurRegion: board.region
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    mask: pop.mask
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    onVisibleChanged: if (visible) {
+    function start() {
         Cal.look(); weather.setting = false; if (!Colours.st.palette?.length) Colours.refresh()
-        list.positionViewAtBeginning(); come.restart()
+        list.positionViewAtBeginning()
         if (edit) editor.focusTitle(); else { month.go(today); month.forceActiveFocus() }      // a click outside does not throw away what is being written
     }
     SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property var here: Qt.locale()
     readonly property string today: Cal.iso(clock.date)      // Cal also starts the reminders with the session
     property bool edit: false
-    onTodayChanged: if (!visible) month.go(today); else Cal.look()
+    onTodayChanged: if (!pop.on) month.go(today); else Cal.look()
     function when(d) { return Cal.iso(d) === today ? here.toString(d, here.timeFormat(Locale.ShortFormat)) : here.toString(d, "ddd d. MMM") }
     function change(entry, words) { edit = true; editor.open(entry, month.chosen, words) }
     function done(day) { edit = false; month.forceActiveFocus(); if (day) month.go(day) }
@@ -39,30 +40,31 @@ PanelWindow {
             else return
             e.accepted = true
         }
-        Surface {
+        Joined {
             id: board
-            // on a small screen the whole board gets smaller
-            scale: Math.min(1, (win.width - 16) / width, (win.height - 60) / height); transformOrigin: Item.Top
-            anchors.horizontalCenter: parent.horizontalCenter; y: 52; width: 1044; height: 656
+            // on a small screen everything on the board gets smaller
+            readonly property real fit: Math.min(1, (win.width - 16) / 1044, (win.height - y - 8) / 656)
+            x: Math.round((win.width - width) / 2); y: pop.edge + 12; width: Math.round(1044 * fit); height: Math.round(656 * fit)
+            edge: pop.edge; first: pop.first; last: pop.last; from: pop.from[0]; to: pop.from[1]; part: pop.shown
             MouseArea { anchors.fill: parent }
-            property real shown: 1
-            NumberAnimation { id: come; target: board; property: "shown"; from: 0; to: 1; duration: 260 }
-            function soft(n) { const t = Math.max(0, Math.min(1, (shown * 260 - n * 35) / 190)); return 1 - Math.pow(1 - t, 3) }      // the columns come one after the other
+            function late(n) { return Math.max(0, Math.min(1, (pop.shown - n * .12) / (1 - n * .12))) }      // the columns come one after the other
 
             Item {
-                x: 18; y: 18 + 10 * (1 - board.soft(0)); width: 292; height: 620; opacity: board.soft(0)
+                width: 1044; height: 656; scale: board.fit; transformOrigin: Item.TopLeft
+            Item {
+                x: 18; y: 18 + 10 * (1 - board.late(0)); width: 292; height: 620; opacity: board.late(0)
                 CalToday { width: parent.width; height: 146; now: clock.date; onOpened: day => month.pick(day) }
                 ForecastCard { id: weather; y: 160; width: parent.width; height: 460 }
             }
             Item {
-                x: 324; y: 18 + 10 * (1 - board.soft(1)); width: 344; height: 620; opacity: board.soft(1)
+                x: 324; y: 18 + 10 * (1 - board.late(1)); width: 344; height: 620; opacity: board.late(1)
                 CalMonth { id: month; width: parent.width; today: win.today; onTyped: letter => { if (!win.edit) list2.type(letter) } onPicked: day => { if (win.edit) editor.pick(day) } }
                 CalDay { id: list2; y: month.height + 14; width: parent.width; height: parent.height - y; day: month.chosen; onDetails: title => win.change(null, title); onOpened: entry => win.change(entry, "") }
             }
             Item {
-                x: 682; y: 18 + 10 * (1 - board.soft(2)); width: 344; height: 620; opacity: board.soft(2)
+                x: 682; y: 18 + 10 * (1 - board.late(2)); width: 344; height: 620; opacity: board.late(2)
                 Item {
-                    anchors.fill: parent; visible: opacity > 0; enabled: !win.edit; opacity: win.edit ? 0 : 1; Behavior on opacity { NumberAnimation { duration: 130 } }
+                    anchors.fill: parent; visible: opacity > 0; enabled: !win.edit; opacity: win.edit ? 0 : 1; Behavior on opacity { Glide { duration: Theme.quick } }
                     CalCard {
                         width: parent.width; height: parent.height - 72
                         Text { x: 18; y: 10; height: 30; verticalAlignment: Text.AlignVCenter; text: T.tr("Notifications"); color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold }
@@ -75,7 +77,7 @@ PanelWindow {
                         ListView {
                             id: list; anchors { fill: parent; topMargin: 48; leftMargin: 12; rightMargin: 12; bottomMargin: 12 } clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
                             model: ScriptModel { values: HistoryLog.list; objectProp: "key" }
-                            displaced: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
+                            displaced: Transition { Glide { property: "y" } }
                             delegate: Rectangle {
                                 id: card
                                 required property var modelData
@@ -106,7 +108,7 @@ PanelWindow {
                         readonly property bool on: Prefs.quiet
                         function press() { Prefs.set("quiet", !on) }
                         anchors.bottom: parent.bottom; width: parent.width; height: 58; radius: 16; color: on ? Theme.fill : Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : 0; color: Theme.ink }
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { Tint {} }
                         activeFocusOnTab: true; Keys.onSpacePressed: press(); Keys.onReturnPressed: press()
                         Accessible.role: Accessible.CheckBox; Accessible.name: T.tr("Do not disturb"); Accessible.focusable: true; Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: press()
                         Rectangle { anchors.fill: parent; radius: 16; color: Theme.ink; opacity: area.containsMouse ? .06 : 0 }
@@ -121,8 +123,9 @@ PanelWindow {
                 }
                 CalEdit {
                     id: editor; width: parent.width; height: parent.height; x: win.edit ? 0 : 18; visible: opacity > 0; enabled: win.edit; opacity: win.edit ? 1 : 0; onClosed: day => win.done(day)
-                    Behavior on x { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } } Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on x { Glide {} } Behavior on opacity { Glide { duration: Theme.quick } }
                 }
+            }
             }
         }
     }

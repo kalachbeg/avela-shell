@@ -39,7 +39,7 @@ ShellRoot {
         ...["Top bar", "Dock", "Programs in the dock", "Weather on the desktop", "Night light", "Do not disturb", "Notifications", "Weather in the calendar", "Welcome"].map(t => [T.tr(t), "desktop"]),
         [T.tr("Icons on the desktop"), "desktop"], [T.tr("Copy text from the screen"), "desktop"], ["KDE Connect", "phone"], [T.tr("Send files"), "phone"],
         ...["Focus", "Break afterwards", "Sound at the end", "Focused today", "Game mode", "By itself", "Pause the blur", "Full power", "Keep the screen on", "My games", "Mascot", "Reacts to the day", "Avocado on the dock"].map(t => [T.tr(t), "desktop"]),
-        [T.tr("Window previews"), "desktop"],
+        [T.tr("Window previews"), "desktop"], [T.tr("Magnifier"), "desktop"],
         ...["Resolution", "Pictures per second", "Size", "Brightness"].map(t => [T.tr(t), "screen"]), ...["Playback", "Microphone"].map(t => [T.tr(t), "sound"]), ["Wi-Fi", "network"], ...["Networks", "Cable"].map(t => [T.tr(t), "network"]), [T.tr("Devices"), "bluetooth"],
         ...["Mouse", "Pointer", "Pointer size", "Speed", "Acceleration", "Natural scrolling", "Touchpad", "Keyboard", "Language"].map(t => [T.tr(t), "input"]), ...["Processor", "Graphics", "Memory", "Disk", "Kernel", "Uptime"].map(t => [T.tr(t), "about"])]
     readonly property var moreWords: [...["No sound", "No internet", "Bluetooth does not work", "The picture is wrong", "The printer does not print", "The disk is full", "The computer is slow", "A program closes by itself", "Help"].map(t => [T.tr(t), "doctor"]),
@@ -113,7 +113,7 @@ ShellRoot {
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Theme.ink, .05) }
             Rectangle {      // you and your computer
                 id: who; x: 10; y: side.tight ? 8 : 12; width: parent.width - 20; height: 60; radius: 14; color: Qt.alpha(Theme.ink, near.containsMouse ? .07 : 0); border { width: activeFocus ? 2 : 0; color: Theme.ink }
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { Tint {} }
                 Accessible.role: Accessible.Button; Accessible.name: SetWho.name + ", " + SetWho.host; Accessible.onPressAction: root.open("account"); activeFocusOnTab: true; Accessible.focusable: true; Keys.onSpacePressed: root.open("account"); Keys.onReturnPressed: root.open("account")
                 Rectangle { x: 7; anchors.verticalCenter: parent.verticalCenter; width: 46; height: 46; radius: 23; color: "transparent"; border { width: 2; color: Qt.alpha(Theme.accent, .6) }
                     ClippingRectangle {
@@ -147,7 +147,7 @@ ShellRoot {
                                 id: nav
                                 readonly property bool on: root.page === entry.index && !q.text
                                 width: parent.width; height: side.tight ? 34 : 40; radius: 12; border { width: activeFocus ? 2 : 0; color: Theme.ink } color: on ? Qt.alpha(Theme.fill, .32) : over.containsMouse ? Qt.alpha(Theme.ink, .06) : "transparent"
-                                Behavior on color { ColorAnimation { duration: 120 } }
+                                Behavior on color { Tint {} }
                                 activeFocusOnTab: true; Accessible.role: Accessible.PageTab; Accessible.name: entry.modelData[2]; Accessible.selectable: true; Accessible.selected: on; Accessible.focusable: true
                                 Accessible.onPressAction: root.open(entry.modelData[0])
                                 onActiveFocusChanged: if (activeFocus) { const y = mapToItem(names.contentItem, 0, 0).y; if (y < names.contentY + 30) names.contentY = Math.max(0, y - 30); else if (y + 46 > names.contentY + names.height) names.contentY = y + 46 - names.height }
@@ -167,7 +167,7 @@ ShellRoot {
             x: side.width; width: parent.width - side.width; height: parent.height; visible: !q.text; source: root.pages[root.page][4]
             onLoaded: { item.head = root.pages[root.page]; if (root.want && item.want !== undefined) item.want = root.want; if (item.follow) item.follow.connect(root.open); come.restart() }
             transform: Translate { id: shift }
-            ParallelAnimation { id: come; NumberAnimation { target: place; property: "opacity"; from: 0; to: 1; duration: 160 } NumberAnimation { target: shift; property: "y"; from: 10; to: 0; duration: 200; easing.type: Easing.OutCubic } }
+            ParallelAnimation { id: come; Glide { target: place; property: "opacity"; from: 0; to: 1; duration: Theme.quick } Glide { target: shift; property: "y"; from: 10; to: 0 } }
         }
     }
 

@@ -46,8 +46,8 @@ Item {
     onSureChanged: if (sure) calm.restart()
     Keys.onEscapePressed: { sure = ""; focusInput() }
     Component.onCompleted: { shown = 1; focusInput() }
-    Behavior on shown { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-    Behavior on light { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    Appear on shown {}
+    Behavior on light { Glide {} }
     Timer { id: calm; interval: 5000; onTriggered: face.sure = "" }
     Timer { id: clock; property date date: new Date(); interval: 1000; repeat: true; running: true; onTriggered: { const now = new Date(); if (now.getMinutes() !== date.getMinutes() || now - date > 60000) date = now } }
 
@@ -55,7 +55,7 @@ Item {
     component Button: Round {
         activeFocusOnTab: true
         Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit(); Keys.onSpacePressed: hit()
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { Tint {} }
         HoverHandler { id: over }
         QQC.ToolTip.visible: over.hovered && !armed
         Ring {}
@@ -106,13 +106,13 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(face.height * .59) - 134
         width: 360; height: face.note ? 268 : 240; opacity: face.shown; scale: .96 + .04 * face.shown
         transform: Translate { id: push }
-        Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on height { Glide {} }
         SequentialAnimation {
             id: shake
-            NumberAnimation { target: push; property: "x"; to: -9; duration: 60; easing.type: Easing.OutCubic }
-            NumberAnimation { target: push; property: "x"; to: 7; duration: 90; easing.type: Easing.InOutSine }
-            NumberAnimation { target: push; property: "x"; to: -4; duration: 80; easing.type: Easing.InOutSine }
-            NumberAnimation { target: push; property: "x"; to: 0; duration: 110; easing.type: Easing.OutCubic }
+            NumberAnimation { target: push; property: "x"; to: -9; duration: Theme.ms(60); easing.type: Easing.OutCubic }
+            NumberAnimation { target: push; property: "x"; to: 7; duration: Theme.ms(90); easing.type: Easing.InOutSine }
+            NumberAnimation { target: push; property: "x"; to: -4; duration: Theme.ms(80); easing.type: Easing.InOutSine }
+            NumberAnimation { target: push; property: "x"; to: 0; duration: Theme.ms(110); easing.type: Easing.OutCubic }
         }
         MouseArea { anchors.fill: parent; onClicked: face.focusInput() }
 
@@ -140,7 +140,7 @@ Item {
                         sourceClipRect: Qt.rect(modelData[1], modelData[2], modelData[3], modelData[3])
                         onStatusChanged: if (index === 0) { if (status === Image.Ready) own.rest = true; else if (status === Image.Error) own.broken = true }
                         opacity: face.mood === modelData[0] ? 1 : 0; visible: opacity > 0
-                        Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.InOutSine } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.ms(350); easing.type: Easing.InOutSine } }
                     }
                 }
             }
@@ -150,7 +150,7 @@ Item {
         Rectangle {     // several users: a click, Space or the arrows go to the next one
             id: swap; visible: face.people > 1 && !face.busy; anchors.centerIn: who; width: Math.min(who.width, who.contentWidth + 60); height: 32; radius: 16
             color: near.containsMouse ? Qt.alpha(Theme.ink, .12) : "transparent"; activeFocusOnTab: true
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { Tint {} }
             Accessible.role: Accessible.Button; Accessible.name: T.tr("Another user"); Accessible.description: face.name
             Keys.onReturnPressed: face.nextUser(1); Keys.onSpacePressed: face.nextUser(1); Keys.onDownPressed: face.nextUser(1); Keys.onUpPressed: face.nextUser(-1)
             Icon { anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } implicitSize: 14; name: "go-down-symbolic"; opacity: .75 }
@@ -162,7 +162,7 @@ Item {
         Rectangle {
             id: pill; anchors { left: parent.left; right: parent.right; top: who.bottom; margins: 22; topMargin: 20 } height: 46; radius: 23
             color: Qt.alpha(Theme.ink, .12); border { width: 1; color: face.wrong ? face.bad : field.activeFocus ? Qt.alpha(Theme.accent, .5) : "transparent" }
-            Behavior on border.color { ColorAnimation { duration: 160 } }
+            Behavior on border.color { Tint {} }
             TextInput {
                 id: field; anchors { fill: parent; leftMargin: 20; rightMargin: tongue.visible ? 88 : 48 } verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password; passwordCharacter: "●"; passwordMaskDelay: 0; color: Theme.ink; font.pixelSize: 15; font.letterSpacing: text ? 2 : 0; clip: true; focus: true
@@ -172,7 +172,7 @@ Item {
                 onTextEdited: face.edited()
                 onAccepted: face.send()
                 Keys.onEscapePressed: { face.sure = ""; if (text) { text = ""; face.edited() } }
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+                Behavior on opacity { Glide { duration: Theme.quick } }
                 Text { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; text: T.tr("Password"); color: Theme.soft; font.pixelSize: 15 }
             }
             Rectangle {     // the keyboard layout; a password typed in the wrong one never fits
@@ -211,7 +211,7 @@ Item {
     Text {
         anchors { horizontalCenter: bar.horizontalCenter; bottom: bar.top; bottomMargin: 10 } visible: face.login; opacity: face.sure ? 1 : 0
         text: face.sure + "?"; color: Theme.accent; font.pixelSize: 12; font.weight: Font.DemiBold; style: Text.Raised; styleColor: "#66000000"
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on opacity { Glide { duration: Theme.quick } }
     }
     Icon { visible: face.sign !== "" && !face.login; opacity: .8 * face.shown; implicitSize: 28; name: face.sign; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(Math.max(28, face.height * .05)) } }
     Glass {     // only on the login screen: which session to start, and the power buttons
@@ -224,7 +224,7 @@ Item {
             Rectangle {
                 id: slot; visible: face.sessions.length > 0; height: 36; width: label.implicitWidth + (face.sessions.length > 1 ? 50 : 32); radius: 18
                 color: over.containsMouse ? Qt.alpha(Theme.ink, .2) : Qt.alpha(Theme.ink, .12); activeFocusOnTab: true
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { Tint {} }
                 Accessible.role: Accessible.Button; Accessible.name: T.tr("Session") + ": " + label.text
                 Keys.onReturnPressed: face.next(1); Keys.onSpacePressed: face.next(1); Keys.onDownPressed: face.next(1); Keys.onUpPressed: face.next(-1)
                 Text { id: label; x: 16; anchors.verticalCenter: parent.verticalCenter; text: face.sessions[face.session] ?? ""; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; textFormat: Text.PlainText }

@@ -23,13 +23,13 @@ Column {
         implicitWidth: 24; implicitHeight: 24; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: name; Accessible.focusable: true; Accessible.onPressAction: hit()
         Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
         Rectangle { anchors.fill: parent; radius: 12; color: Qt.alpha(Theme.ink, near.containsMouse ? .14 : 0); border { width: arrow.activeFocus ? 2 : 0; color: Theme.ink } }
-        Icon { anchors.centerIn: parent; implicitSize: 12; name: "go-down-symbolic"; opacity: .7; rotation: arrow.open ? 180 : 0; Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } } }
+        Icon { anchors.centerIn: parent; implicitSize: 12; name: "go-down-symbolic"; opacity: .7; rotation: arrow.open ? 180 : 0; Behavior on rotation { Glide {} } }
         MouseArea { id: near; anchors.fill: parent; hoverEnabled: true; onClicked: arrow.hit() }
     }
     component Fold: Item {      // what unfolds below a row
         id: fold; property bool open: false; default property alias content: inner.data
         width: parent.width; height: open ? inner.implicitHeight + 6 : 0; visible: height > 0; clip: true
-        Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on height { Glide {} }
         ColumnLayout { id: inner; y: 6; width: parent.width; spacing: list.wide ? 8 : 6 }
     }
     component Volume: SetSlide {
@@ -55,7 +55,7 @@ Column {
             readonly property var device: list.wide && me.out && here ? Streams.device(me) : null
             property bool open: false      // its streams one by one
             property bool choosing: false      // its device
-            width: list.width; opacity: here ? 1 : .45; Behavior on opacity { NumberAnimation { duration: 200 } }
+            width: list.width; opacity: here ? 1 : .45; Behavior on opacity { Glide {} }
             Accessible.role: Accessible.ListItem; Accessible.name: me.title
             RowLayout {
                 width: parent.width; spacing: list.wide ? 12 : 9

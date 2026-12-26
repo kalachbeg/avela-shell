@@ -48,7 +48,7 @@ Item {
         readonly property bool on: res.at === slot
         width: parent?.width ?? 0; height: 52; hoverEnabled: true; onClicked: res.go(slot)
         Accessible.role: Accessible.ListItem; Accessible.name: sub ? text + ", " + sub : text; Accessible.selected: on; Accessible.onPressAction: res.go(slot)
-        Rectangle { anchors.fill: parent; radius: 14; color: Qt.alpha(Theme.ink, hit.on ? .13 : .07); border { width: hit.on ? 1 : 0; color: Qt.alpha(Theme.accent, .7) } opacity: hit.on || hit.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 100 } } }
+        Rectangle { anchors.fill: parent; radius: 14; color: Qt.alpha(Theme.ink, hit.on ? .13 : .07); border { width: hit.on ? 1 : 0; color: Qt.alpha(Theme.accent, .7) } opacity: hit.on || hit.containsMouse ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
         Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; implicitSize: 32; name: hit.icon }
         Column { anchors { left: parent.left; right: parent.right; leftMargin: 58; rightMargin: 14; verticalCenter: parent.verticalCenter } spacing: 1
             Text { width: parent.width; text: hit.text; color: Theme.ink; font.pixelSize: 14; elide: Text.ElideMiddle; textFormat: Text.PlainText }

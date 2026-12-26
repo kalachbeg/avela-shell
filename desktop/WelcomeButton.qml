@@ -7,7 +7,7 @@ Rectangle {
     signal hit()
     implicitWidth: label.implicitWidth + (quiet ? 28 : 44); implicitHeight: 42; radius: 21
     color: main ? (area.containsMouse ? Theme.accent : Theme.fill) : Qt.alpha(Theme.ink, area.containsMouse ? .18 : quiet ? 0 : .1); border { width: activeFocus ? 2 : 0; color: main ? Theme.ink : Theme.accent }
-    Behavior on color { ColorAnimation { duration: 140 } }
+    Behavior on color { Tint {} }
     activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; Accessible.focusable: true; Accessible.onPressAction: hit()
     Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
     Text { id: label; anchors.centerIn: parent; text: b.text; color: b.main ? Theme.dark : b.quiet ? Theme.dim : Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; textFormat: Text.PlainText }

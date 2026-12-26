@@ -52,8 +52,19 @@ Singleton {
     function click(w) { if (w.active) tasks.requestToggleMinimized(at(w)); else show(w) }
     function show(w) { tasks.requestActivate(at(w)) }
     function close(w) { tasks.requestClose(at(w)) }
-    // where its icon is, so that it shrinks to there; "item" is any item in the window with the icon
+    // where its icon is, so that it shrinks to there; "item" is any item in the window with the icon. KDE asks the item itself for its place
     function home(w, item) { const p = item.mapToItem(null, 0, 0); tasks.requestPublishDelegateGeometry(at(w), Qt.rect(p.x, p.y, item.width, item.height), item) }
+
+    // ---- programs that were started and have no window yet, by their id; whoever starts one says so. At most eight seconds
+    property var starting: []
+    property var begun: ({})
+    function starts(id) { begun[id] = Date.now(); starting = [...starting.filter(x => x !== id), id] }
+    onListChanged: if (starting.length) settle()
+    function settle() {
+        const ids = new Set(list.map(w => DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId)), left = starting.filter(id => !ids.has(id) && Date.now() - begun[id] < 8000)
+        if (left.length !== starting.length) starting = left
+    }
+    Timer { interval: 1000; repeat: true; running: root.starting.length > 0; onTriggered: root.settle() }
 
     // logging out the KDE way: programs may save first. how: logout, logoutAndReboot, logoutAndShutdown
     // tried out in a window: only the window closes, the computer goes on

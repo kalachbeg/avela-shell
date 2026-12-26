@@ -7,16 +7,17 @@ import "I18n.js" as T
 // What the desktop shows above the windows: its menus, the field for a new name, the question before an unknown program, and "Open with".
 PanelWindow {
     id: win
-    visible: Ui.popup === "desk"
-    screen: Ui.screen ?? Quickshell.screens[0]
-    WlrLayershell.namespace: "on-screen-display"
+    Pop { id: pop; win: win; name: "desk"; onOpened: body.item?.forceActiveFocus() }
+    visible: pop.there
+    WlrLayershell.namespace: "utility"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: pop.on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    mask: pop.mask
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onPressed: { if (body.item?.leave) body.item.leave(); else Ui.close() } }
-    Loader { id: body; anchors.fill: parent; active: win.visible; sourceComponent: ({ menu: menu, rename: rename, ask: ask, "with": choose })[Desk.mode] ?? null; onLoaded: item.forceActiveFocus() }
+    Loader { id: body; anchors.fill: parent; active: pop.there; opacity: pop.fade; scale: Desk.mode === "menu" ? 1 : .97 + .03 * pop.shown; sourceComponent: ({ menu: menu, rename: rename, ask: ask, "with": choose })[Desk.mode] ?? null; onLoaded: item.forceActiveFocus() }
 
     Component { id: menu; FocusScope {
         PadMenu { id: list; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open) Ui.close() }) }

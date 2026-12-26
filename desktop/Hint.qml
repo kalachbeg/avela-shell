@@ -44,6 +44,6 @@ PanelWindow {
         Icon { id: ic; x: 16; anchors.verticalCenter: parent.verticalCenter; implicitSize: 20; name: win.icon; fallback: "dialog-information" }
         Text { id: label; anchors { left: ic.right; leftMargin: 14; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter; verticalCenterOffset: win.part < 0 ? 0 : -7 } text: win.text; color: Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
         Rectangle { visible: win.part >= 0; anchors { left: label.left; right: label.right; top: label.bottom; topMargin: 5 } height: 5; radius: 2.5; color: Qt.alpha(Theme.ink, .15)
-            Rectangle { height: 5; radius: 2.5; width: parent.width * Math.max(0, Math.min(1, win.part)); color: Theme.fill } }
+            Rectangle { height: 5; radius: 2.5; width: parent.width * Math.max(0, Math.min(1, win.part)); color: Theme.fill; Behavior on width { enabled: win.backingWindowVisible; Glide { duration: Theme.quick } } } }
     }
 }

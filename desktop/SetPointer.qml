@@ -27,7 +27,7 @@ SetCard {
                 required property var modelData
                 readonly property bool on: card.theme === modelData[0]
                 width: Math.floor((tiles.width - (tiles.across - 1) * tiles.spacing) / tiles.across); height: 92; radius: 18; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, near.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on color { Tint {} }
                 activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Pointer") + ", " + modelData[1]; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
                 Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
                 function pick() { if (!on) card.pick(modelData[0], card.size) }

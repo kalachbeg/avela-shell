@@ -24,12 +24,12 @@ ColumnLayout {
                 required property var modelData
                 readonly property bool on: f.st.mode === "palette" && Qt.colorEqual(f.st.lastPalette ?? "#000001", modelData[0])
                 Layout.fillWidth: true; implicitHeight: 76; radius: 18; color: Qt.alpha(on ? modelData[0] : Theme.ink, on ? .16 : over.containsMouse ? .07 : 0); border { width: activeFocus ? 2 : on ? 1 : 0; color: activeFocus ? Theme.ink : Qt.alpha(modelData[0], .7) }
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on color { Tint {} }
                 activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr(modelData[1]); Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
                 Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
                 Keys.onRightPressed: nextItemInFocusChain().forceActiveFocus(); Keys.onLeftPressed: e => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else nextItemInFocusChain(false).forceActiveFocus() }
                 function pick() { if (!on) Colours.choose("palette", modelData[0], { lastPalette: modelData[0], accent: modelData[0] }) }
-                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: 36; height: 36; radius: 18; color: sw.modelData[0]; scale: sw.on ? 1.06 : over.pressed ? .92 : 1; Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: 36; height: 36; radius: 18; color: sw.modelData[0]; scale: sw.on ? 1.06 : over.pressed ? .92 : 1; Behavior on scale { Bounce {} }
                     Icon { anchors.centerIn: parent; implicitSize: 18; name: "checkmark-symbolic"; dark: true; visible: sw.on } }
                 Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 } width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: T.tr(sw.modelData[1]); color: sw.on ? Theme.ink : Theme.dim; font.pixelSize: 12 }
                 MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sw.pick() }

@@ -31,7 +31,7 @@ ColumnLayout {
                     onClicked: pick()
                     function pick() { if (current) return; if (f.st.mode === "auto") Colours.choose("auto", String(modelData.i), { pick: modelData.i, accent: modelData.c }); else Colours.choose("palette", modelData.c, { lastPalette: modelData.c, accent: modelData.c }) }
                     Rectangle { anchors.horizontalCenter: dot.horizontalCenter; anchors.verticalCenter: dot.verticalCenter; width: 44; height: 44; radius: 22; color: "transparent"; border { width: 2; color: sw.activeFocus ? Theme.ink : sw.modelData.c } visible: sw.current || sw.activeFocus }
-                    Rectangle { id: dot; anchors.horizontalCenter: parent.horizontalCenter; y: 5; width: 34; height: 34; radius: 17; color: sw.modelData.c; scale: sw.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 90 } }
+                    Rectangle { id: dot; anchors.horizontalCenter: parent.horizontalCenter; y: 5; width: 34; height: 34; radius: 17; color: sw.modelData.c; scale: sw.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { Glide { duration: Theme.quick } }
                         Icon { anchors.centerIn: parent; implicitSize: 16; name: "checkmark-symbolic"; dark: true; visible: sw.current } }
                     Text { anchors.bottom: parent.bottom; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: sw.modelData.n; color: sw.current ? Theme.ink : Theme.dim; font.pixelSize: 11 }
                 }

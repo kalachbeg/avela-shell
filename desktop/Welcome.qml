@@ -20,7 +20,7 @@ PanelWindow {
     color: "transparent"
     mask: Region { width: win.open ? win.width : 0; height: win.open ? win.height : 0 }
     onOpenChanged: { if (open) { if (shown === 0) screen = Ui.screen ?? Windows.screen ?? Quickshell.screens[0]; step = 0; Colours.refresh() } shown = open ? 1 : 0 }
-    Behavior on shown { NumberAnimation { duration: win.open ? 420 : 200; easing.type: Easing.OutCubic } }
+    Appear on shown {}
 
     readonly property bool first: Prefs.ready && !Prefs.welcomed
     onFirstChanged: greet()
@@ -64,7 +64,7 @@ PanelWindow {
                 Text { x: 34; y: 34; text: "Avela"; color: Theme.ink; font.pixelSize: 30; font.weight: Font.DemiBold }
                 Row {
                     x: 35; y: 84; spacing: 7
-                    Repeater { model: win.steps; Rectangle { required property int index; width: win.step === index ? 26 : 8; height: 8; radius: 4; color: index <= win.step ? Theme.accent : Qt.alpha(Theme.ink, .22); Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } } Behavior on color { ColorAnimation { duration: 220 } } } }
+                    Repeater { model: win.steps; Rectangle { required property int index; width: win.step === index ? 26 : 8; height: 8; radius: 4; color: index <= win.step ? Theme.accent : Qt.alpha(Theme.ink, .22); Behavior on width { Glide {} } Behavior on color { Tint { duration: Theme.settle } } } }
                 }
             }
             Item {
@@ -83,7 +83,7 @@ PanelWindow {
                         readonly property bool on: win.step === index
                         readonly property real gone: Math.max(-1, Math.min(1, index - at))
                         property real at: win.step
-                        Behavior on at { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                        Behavior on at { Glide {} }
                         width: body.width; height: body.height - 62; x: gone * 46; opacity: Math.max(0, 1 - Math.abs(gone) * 1.8); visible: opacity > 0; enabled: on
                         Text { id: head; width: parent.width - (card.side ? 0 : 90); text: sheet.modelData[0]; color: Theme.ink; font.pixelSize: 28; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText; Accessible.role: Accessible.Heading; Accessible.name: text }
                         Text { id: sub; anchors { top: head.bottom; topMargin: 8 } width: parent.width; text: sheet.modelData[1]; color: Theme.dim; font.pixelSize: 15; lineHeight: 1.25; wrapMode: Text.Wrap; textFormat: Text.PlainText }

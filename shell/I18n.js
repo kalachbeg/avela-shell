@@ -1262,6 +1262,8 @@ const table = {
     "Glass": ["Glas", "Cam"],
     "Grain": ["Korn", "Kum dokusu"],
     "How strongly it can be seen": ["Hvor tydeligt det kan ses", "Ne kadar belirgin olduğu"],
+    "Icons in the dock grow under the pointer": ["Ikoner i docken vokser under markøren", "Dock'taki simgeler imlecin altında büyür"],
+    "Magnifier": ["Lup", "Büyüteç"],
     "My look": ["Mit udseende", "Görünümüm"],
     "Noisy glass": ["Kornet glas", "Kumlu cam"],
     "One file with your colours, icons and wallpaper": ["Én fil med dine farver, ikoner og baggrund", "Renklerin, simgelerin ve duvar kâğıdın tek dosyada"],

@@ -11,7 +11,7 @@ Item {
     function wake() { if (!awake) { awake = true; authenticator.startAuthenticating() } rest.restart() }
     function empty() { waiting = ""; face.clear() }
     function answer(password) {
-        if (face.open) { Qt.quit(); return }      // the check is done already, without a password
+        if (face.open) { leave(); return }      // the check is done already, without a password
         wake(); face.wrong = false; face.message = ""; face.busy = true
         if (authenticator.inPasswordDelay) waiting = password; else authenticator.respond(password)
     }
@@ -19,6 +19,10 @@ Item {
     Binding { target: Theme.material; property: "kind"; value: config.avelaSurface || "glass" }
     Binding { target: Theme.material; property: "wish"; value: Number(config.avelaClear || .1) }
     Binding { target: Theme.material; property: "rough"; value: Number(config.avelaGrain || .5) }
+
+    // the check is done: the face goes, then the screen opens. Locking waits for nothing.
+    function leave() { if (out.running) return; face.enabled = false; face.shown = 0; if (Theme.go > 0) out.start(); else Qt.quit() }
+    Timer { id: out; interval: Theme.go; onTriggered: Qt.quit() }
 
     Timer { id: rest; interval: 15000; onTriggered: { if (face.busy || face.typing) restart(); else { lock.awake = false; authenticator.stopAuthenticating() } } }
     Timer { interval: 1000; repeat: true; running: lock.awake && !authenticator.unlocked; onTriggered: authenticator.startAuthenticating() }      // it may have ended by itself
@@ -31,7 +35,7 @@ Item {
         }
         function onSucceeded() {
             authenticator.stopAuthenticating()
-            if (authenticator.hadPrompt) Qt.quit()
+            if (authenticator.hadPrompt) lock.leave()
             else { face.busy = false; face.open = true }      // nothing was asked: a passing hand must not open the screen
         }
         function onInfoMessageChanged() { if (authenticator.infoMessage) face.message = authenticator.infoMessage }
@@ -39,6 +43,7 @@ Item {
         function onInPasswordDelayChanged() { if (!authenticator.inPasswordDelay && lock.waiting !== "") { const p = lock.waiting; lock.waiting = ""; authenticator.respond(p) } }
     }
     Loader { id: sleep; source: "Sleep.qml"; onLoaded: item.leaving.connect(root.clearPassword) }
+    Loader { source: "Pace.qml"; onLoaded: Theme.pace = Qt.binding(() => item?.pace ?? 1) }
     Loader { id: keys; source: "KeyState.qml" }       // in parts of their own: without them the lock still works
 
     LockFace {
