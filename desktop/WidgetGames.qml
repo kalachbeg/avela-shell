@@ -31,7 +31,7 @@ Widget {
         property real round: 12
         readonly property bool good: art.status === Image.Ready
         Rectangle { anchors.fill: parent; radius: cover.round; visible: !cover.good; gradient: Gradient { GradientStop { position: 0; color: Theme.material.mix(me.tint, me.back, .85) } GradientStop { position: 1; color: Theme.material.mix(me.tint, me.back, .45) } }
-            Text { anchors { fill: parent; margins: Math.min(12, parent.width * .1) } text: cover.game?.name ?? ""; color: Theme.textOn(Theme.material.mix(me.tint, me.back, .65)); font.family: me.face("tall"); font.weight: me.weight("tall"); font.pixelSize: Math.max(9, cover.width * .22); lineHeight: .9; wrapMode: Text.Wrap; elide: Text.ElideRight; verticalAlignment: Text.AlignBottom; fontSizeMode: Text.Fit; minimumPixelSize: 7; textFormat: Text.PlainText } }
+            Text { anchors { fill: parent; margins: Math.min(12, parent.width * .1) } text: cover.game?.name ?? ""; color: Theme.textOn(Theme.material.mix(me.tint, me.back, .65)); font.family: me.face("tall"); font.variableAxes: me.axes("tall", me.weight("tall")); font.weight: me.weight("tall"); font.pixelSize: Math.max(9, cover.width * .22); lineHeight: .9; wrapMode: Text.Wrap; elide: Text.ElideRight; verticalAlignment: Text.AlignBottom; fontSizeMode: Text.Fit; minimumPixelSize: 7; textFormat: Text.PlainText } }
         Image { id: art; anchors.fill: parent; visible: false; source: cover.game?.picture ? "file://" + cover.game.picture.split("/").map(encodeURIComponent).join("/") : ""; sourceSize { width: Math.ceil(cover.width * Screen.devicePixelRatio) } fillMode: Image.PreserveAspectCrop; asynchronous: true; layer.enabled: true }
         Rectangle { id: shape; anchors.fill: parent; radius: cover.round; visible: false; layer.enabled: true }
         MultiEffect { anchors.fill: parent; visible: cover.good; source: art; maskEnabled: true; maskSource: shape; maskThresholdMin: .5; maskSpreadAtMin: 1 }
@@ -62,7 +62,7 @@ Widget {
             Rectangle { anchors { fill: parent; margins: 1 } radius: Theme.radius; color: Qt.alpha(me.ink, over.hovered ? .1 : 0) }
             Cover { id: art; x: 8; anchors.verticalCenter: parent.verticalCenter; height: Math.min(parent.height - 12, 84); width: height * 2 / 3; round: 7; game: one.modelData }
             Column { x: art.x + art.width + 13; width: parent.width - x - 10; anchors.verticalCenter: parent.verticalCenter; spacing: 1
-                Text { width: parent.width; text: one.modelData.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Text { width: parent.width; text: one.modelData.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
                 Text { width: parent.width; text: me.note(one.modelData, me.size !== "s"); color: me.dim; font.pixelSize: 13; elide: Text.ElideRight } }
             HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) me.under = one.modelData; else if (me.under === one.modelData) me.under = null }
         } }
@@ -72,8 +72,8 @@ Widget {
         readonly property var game: me.list[0]
         Cover { id: art; x: 14; y: 14; height: parent.height - 28; width: height * 2 / 3; game: parent.game }
         Column { x: art.x + art.width + 18; width: parent.width - x - 16; y: 22; spacing: 3
-            Text { width: parent.width; text: T.tr("Played last"); color: me.tint; font.family: me.face("grotesk"); font.pixelSize: 14; font.weight: Font.Bold; elide: Text.ElideRight }
-            Text { width: parent.width; text: art.game.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 24; font.weight: Font.ExtraBold; lineHeight: .95; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { width: parent.width; text: T.tr("Played last"); color: me.tint; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 14; font.weight: Font.Bold; elide: Text.ElideRight }
+            Text { width: parent.width; text: art.game.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.ExtraBold); font.pixelSize: 24; font.weight: Font.ExtraBold; lineHeight: .95; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
             Text { width: parent.width; text: me.note(art.game, true); color: me.dim; font.pixelSize: 13; elide: Text.ElideRight } }
         Rectangle { x: art.x + art.width + 18; anchors { bottom: art.bottom; bottomMargin: 4 } width: go.implicitWidth + 36; height: 36; radius: 18; color: me.tint; Text { id: go; anchors.centerIn: parent; text: "▶  " + T.tr("Start"); color: Theme.textOn(me.tint); font.pixelSize: 14; font.weight: Font.Bold } }
     } }

@@ -3,7 +3,7 @@
 # What was chosen and what is done stands in ~/.local/state/avela/guide: broken off halfway, it goes on from there.
 set -uo pipefail
 cd "$(dirname "$(dirname "$(readlink -f "$0")")")" || exit 1
-. lib/common.sh; . lib/words.sh; . lib/packages.sh
+. lib/common.sh; . lib/words.sh; . lib/packages.sh; glass=("${aur[@]}"); unset aur; [ -z "$tool" ] || . lib/build.sh
 what=$1; shift; yes=0; for a in "$@"; do case $a in --all) ;; --yes) yes=1 ;; *) echo "--all goes together with --yes only." >&2; exit 1 ;; esac; done
 R=${AVELA_ROOT:-}; if [ -n "$R" ]; then root=(env "AVELA_ROOT=$R"); else root=(sudo); fi      # AVELA_ROOT: a folder instead of the computer, for tests
 [ -n "$R" ] || [ "$(id -u)" != 0 ] || stop "$(w "Please run this as yourself, not as root. It asks for the administrator's password when it needs it." "Kør dette som dig selv, ikke som root. Den beder om administratorens adgangskode, når den er nødvendig." "Bunu root olarak değil, kendi kullanıcınla çalıştır. Gerektiğinde yönetici parolasını sorar.")"
@@ -96,17 +96,18 @@ if [ "$what" = off ]; then
 fi
 
 # ================ the guide
-where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 own= rest= ready=' '
-keep() { mkdir -p "$state"; { for k in where extras aur login charge parts replace own rest; do echo "$k=${!k}"; done; for k in $ready; do echo "ready=$k"; done; } > "$kept.new" && mv "$kept.new" "$kept"; }
+where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 ready_made=0 own= rest= ready=' '
+keep() { mkdir -p "$state"; { for k in where extras aur login charge parts replace ready_made own rest; do echo "$k=${!k}"; done; for k in $ready; do echo "ready=$k"; done; } > "$kept.new" && mv "$kept.new" "$kept"; }
 recall() {      # only words it knows; the file is read, never run
   local k v; while IFS='=' read -r k v; do case $k=$v in
-    where=session|where=plasma|where=none|login=keep|login=picture|login=avela|extras=[01]|aur=[01]|charge=[01]|parts=[01]|replace=[01]) printf -v "$k" %s "$v" ;;
+    where=session|where=plasma|where=none|login=keep|login=picture|login=avela|extras=[01]|aur=[01]|charge=[01]|parts=[01]|replace=[01]|ready_made=[01]) printf -v "$k" %s "$v" ;;
     own=*|rest=*) [[ $v = *[!A-Za-z0-9,:_.@\\-]* ]] || printf -v "$k" %s "$v" ;;
-    ready=snapshot|ready=packages|ready=aur|ready=session|ready=plasma|ready=login|ready=charge|ready=parts) ready+="$v " ;;
+    ready=snapshot|ready=packages|ready=build|ready=aur|ready=session|ready=plasma|ready=login|ready=charge|ready=parts) ready+="$v " ;;
   esac; done < "$kept"; [ -n "$where" ]
 }
 arch=; ! command -v pacman >/dev/null || arch=1
-missing() { [ -n "$arch" ] && pacman -T "$@" || true; }
+missing() { if [ -n "$arch" ]; then pacman -T "$@" || true; elif [ -n "$tool" ]; then lacking "$@"; fi; }
+about_them() { local n a=; for n in "${more[@]}"; do recipe "$n"; a+=${a:+, }${about%%,*}; done; echo "$a"; }
 running=; if script 'print(1)' >/dev/null 2>&1; then running=1; fi
 least() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }      # least 6.8 6.10: is the second at least the first?
 fine() { tell "$1" "  $green$good$plain "; }
@@ -118,22 +119,22 @@ tell "$(w "This sets up Avela on your computer, step by step. Nothing is changed
 again=
 if [ -s "$kept" ] && recall; then
   title "$(w "Last time this was not finished" "Sidst blev det ikke færdigt" "Geçen sefer bitmemişti")"
-  if sure "$(w "Go on from there, with the same choices?" "Fortsæt derfra med de samme valg?" "Aynı seçimlerle kaldığı yerden devam edilsin mi?")"; then again=1; else rm -f "$kept"; where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 own= rest= ready=' '; fi
+  if sure "$(w "Go on from there, with the same choices?" "Fortsæt derfra med de samme valg?" "Aynı seçimlerle kaldığı yerden devam edilsin mi?")"; then again=1; else rm -f "$kept"; where= extras=0 aur=0 login=keep charge=0 parts=0 replace=0 ready_made=0 own= rest= ready=' '; fi
 fi
 
 title "$(w "Your computer" "Din computer" "Bilgisayarın")"
 system=$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-Linux}")
-if [ -n "$arch" ]; then fine "$system: $(w "programs that are missing can be fetched for you" "programmer, der mangler, kan hentes for dig" "eksik programlar senin için indirilebilir")"
-else tell "$system: $(w "this is not based on Arch Linux, so nothing can be fetched for you. Avela uses what is there." "er ikke baseret på Arch Linux, så intet kan hentes for dig. Avela bruger det, der er." "Arch Linux tabanlı değil, bu yüzden senin için bir şey indirilemez. Avela var olanı kullanır.")" "  $dot "; fi
+if [ -n "$arch$tool" ]; then fine "$system: $(w "programs that are missing can be fetched for you" "programmer, der mangler, kan hentes for dig" "eksik programlar senin için indirilebilir")"
+else tell "$system: $(w "Avela does not know how programs are installed here, so it uses what is there." "Avela ved ikke, hvordan programmer installeres her, og bruger det, der er." "Avela burada programların nasıl kurulduğunu bilmiyor, var olanı kullanır.")" "  $dot "; fi
 v=$(version kwin_wayland || true)
-if [ -n "$v" ] && least 6.8 "$v"; then fine "KDE Plasma $v"
-elif [ -n "$arch" ]; then tell "$(w "KDE's window manager 6.8 or newer is fetched, Avela stands on it" "KDE's vindueshåndtering 6.8 eller nyere hentes, Avela bygger på den" "KDE'nin pencere yöneticisi 6.8 veya yenisi indirilir, Avela onun üstünde durur")" "  $dot "
-else stop "$(w "Avela needs KDE Plasma 6.8 or newer. Install it with the programs of your system first, then run this again." "Avela kræver KDE Plasma 6.8 eller nyere. Installer det først med systemets egne programmer, og kør dette igen." "Avela için KDE Plasma 6.8 veya yenisi gerekir. Önce sisteminin programlarıyla kur, sonra bunu yeniden çalıştır.")"; fi
+if [ -n "$v" ] && least 6.7 "$v"; then fine "KDE Plasma $v"
+elif [ -n "$arch" ] || [ -n "$tool" ] && [ -z "$v" ]; then tell "$(w "KDE's window manager 6.7 or newer is fetched, Avela stands on it" "KDE's vindueshåndtering 6.7 eller nyere hentes, Avela bygger på den" "KDE'nin pencere yöneticisi 6.7 veya yenisi indirilir, Avela onun üstünde durur")" "  $dot "
+else stop "$(w "Avela needs KDE Plasma 6.7 or newer. Install it with the programs of your system first, then run this again." "Avela kræver KDE Plasma 6.7 eller nyere. Installer det først med systemets egne programmer, og kør dette igen." "Avela için KDE Plasma 6.7 veya yenisi gerekir. Önce sisteminin programlarıyla kur, sonra bunu yeniden çalıştır.")"; fi
 mapfile -t lack < <(missing "${on_its_own[@]}")
 room=$(df --output=avail -m "$HOME" 2>/dev/null | tail -1 | tr -d ' '); want=600; [ ${#lack[@]} = 0 ] || want=4000
 if [ "${room:-99999}" -lt $want ]; then stop "$(w "There is too little room on the disk:" "Der er for lidt plads på disken:" "Diskte yer az:") $room MB. $(w "Make some free and run this again; it needs about" "Frigør noget, og kør dette igen; der skal bruges cirka" "Yer aç ve bunu yeniden çalıştır; yaklaşık şu kadar gerekir:") $want MB."; fi
 fine "$(w "Enough room on the disk" "Plads nok på disken" "Diskte yeterince yer var")"
-if [ ${#lack[@]} -gt 0 ]; then getent hosts archlinux.org >/dev/null || stop "$(w "There is no internet just now, and some programs have to be fetched. Connect first, then run this again." "Der er intet internet lige nu, og nogle programmer skal hentes. Opret forbindelse først, og kør dette igen." "Şu anda internet yok ve bazı programların indirilmesi gerekiyor. Önce bağlan, sonra bunu yeniden çalıştır.")"; fine "$(w "Internet" "Internet" "İnternet")"; fi
+if [ ${#lack[@]} -gt 0 ]; then getent hosts "$([ -n "$arch" ] && echo archlinux.org || echo github.com)" >/dev/null || stop "$(w "There is no internet just now, and some programs have to be fetched. Connect first, then run this again." "Der er intet internet lige nu, og nogle programmer skal hentes. Opret forbindelse først, og kør dette igen." "Şu anda internet yok ve bazı programların indirilmesi gerekiyor. Önce bağlan, sonra bunu yeniden çalıştır.")"; fine "$(w "Internet" "Internet" "İnternet")"; fi
 others=$(for f in "$R"/usr/share/{wayland-sessions,xsessions}/*.desktop; do [ ! -e "$f" ] || [ "$f" = "$entry" ] || sed -n 's/^Name=//p' "$f" | head -1; done | sort -u | head -6 | paste -sd, | sed 's/,/, /g')
 [ -z "$others" ] || fine "$(w "Stays as it is:" "Bliver, som det er:" "Olduğu gibi kalır:") $others"
 if ours || [ -e "$state/installed" ]; then fine "$(w "Avela is here already: this renews it, and what you set up in it stays" "Avela er her allerede: dette fornyer det, og det, du har indstillet, bliver" "Avela zaten var: bu onu yeniler, içinde ayarladıkların kalır")"; fi
@@ -186,8 +187,19 @@ if [ -z "$again" ] && [ "$how" != 3 ]; then
     ask "$(w "The usual programs too?" "Også de almindelige programmer?" "Bilinen programlar da gelsin mi?")" "$(w "Files, terminal, pictures, screenshots, Bluetooth and the like. These are missing:" "Filer, terminal, billeder, skærmbilleder, Bluetooth og lignende. Disse mangler:" "Dosyalar, terminal, resimler, ekran görüntüsü, Bluetooth gibi. Eksik olanlar:") ${more[*]}"
     sure "$(w "Fetch them?" "Hent dem?" "İndirilsin mi?")" && extras=1
   fi
+  if [ -n "$tool" ]; then      # what Debian, Fedora and openSUSE do not have
+    if [ $where = plasma ]; then mapfile -t more < <(to_build darkly better-blur); elif [ $where = session ]; then mapfile -t more < <(to_build quickshell); else more=(); fi
+    if [ $where = plasma ] && [ ${#more[@]} -gt 0 ]; then
+      ask "$(w "Softer glass for windows?" "Blødere glas til vinduer?" "Pencereler için daha yumuşak cam?")" "$(w "Your system does not have these. Avela takes one fixed release from the projects themselves and builds it here, in about 5 minutes. It works without them too:" "Dit system har dem ikke. Avela tager én bestemt udgave fra projekterne selv og bygger den her, på cirka 5 minutter. Den virker også uden:" "Sisteminde bunlar yok. Avela projelerin kendisinden belirli bir sürümü alıp burada derler, yaklaşık 5 dakika sürer. Onlarsız da çalışır:") $(about_them)"
+      sure "$(w "Build them?" "Byg dem?" "Derlensin mi?")" && aur=1 || more=()
+    fi
+    if [ $tool = dnf ] && [ ${#more[@]} -gt 0 ]; then
+      ask "$(w "Or ready-made ones?" "Eller færdige?" "Yoksa hazır olanlar mı?")" "$(w "In COPR, users of Fedora share packages that Fedora does not check. These repositories would be added to your system and bring updates with it:" "I COPR deler Fedoras brugere pakker, som Fedora ikke kontrollerer. Disse arkiver ville blive føjet til dit system og give opdateringer:" "COPR'da Fedora kullanıcıları, Fedora'nın denetlemediği paketleri paylaşır. Şu depolar sistemine eklenir ve güncellemeleri de getirir:") $(for a in "${more[@]}"; do recipe "$a"; printf '%s ' "$copr"; done)"
+      sure "$(w "Add these repositories? Otherwise Avela builds the same here." "Tilføj disse arkiver? Ellers bygger Avela det samme her." "Bu depolar eklensin mi? Yoksa Avela aynısını burada derler.")" no && ready_made=1
+    fi
+  fi
   if [ $where = plasma ] && [ -n "$arch" ] && [ -n "$(command -v paru || command -v yay)" ]; then
-    mapfile -t more < <(for p in "${aur[@]}"; do has_aur "$p" || echo "$p"; done)
+    mapfile -t more < <(for p in "${glass[@]}"; do has_aur "$p" || echo "$p"; done)
     if [ ${#more[@]} -gt 0 ]; then
       ask "$(w "Softer glass for windows?" "Blødere glas til vinduer?" "Pencereler için daha yumuşak cam?")" "$(w "Two parts from the AUR, where users share programs that nobody checks. Avela works without them too:" "To dele fra AUR, hvor brugere deler programmer, som ingen kontrollerer. Avela virker også uden dem:" "Kullanıcıların kimsenin denetlemediği programları paylaştığı AUR'dan iki parça. Avela onlarsız da çalışır:") ${more[*]}"
       sure "$(w "Fetch and build them?" "Hent og byg dem?" "İndirilip derlensin mi?")" no && aur=1
@@ -196,7 +208,7 @@ if [ -z "$again" ] && [ "$how" != 3 ]; then
   if [ ! -e "$R/var/lib/avela-login/before" ]; then
     ways=(keep) a=("$(w "Leave it as it is" "Lad den være, som den er" "Olduğu gibi kalsın")")
     if [ "$(basename "$(readlink "$R/etc/systemd/system/display-manager.service" || true)")" = plasmalogin.service ]; then ways+=(picture); a+=("$(w "Keep it, with your wallpaper behind it|Softly blurred, and it follows when you change the wallpaper." "Behold den med dit baggrundsbillede bagved|Blødt sløret, og det følger med, når du skifter baggrund." "Kalsın ama arkasında duvar kâğıdın olsun|Yumuşak bulanık; duvar kâğıdını değiştirince o da değişir.")"); fi
-    if [ $where = session ] || ours; then ways+=(avela); a+=("$(w "Avela's own|It is tried first. If it ever fails, the old one comes back by itself." "Avelas egen|Den prøves først. Hvis den svigter, kommer den gamle tilbage af sig selv." "Avela'nın kendi ekranı|Önce denenir. Bir gün açılmazsa eskisi kendiliğinden geri gelir.")"); fi
+    if [ -z "$tool" ] && { [ $where = session ] || ours; }; then ways+=(avela); a+=("$(w "Avela's own|It is tried first. If it ever fails, the old one comes back by itself." "Avelas egen|Den prøves først. Hvis den svigter, kommer den gamle tilbage af sig selv." "Avela'nın kendi ekranı|Önce denenir. Bir gün açılmazsa eskisi kendiliğinden geri gelir.")"); fi
     if [ ${#ways[@]} -gt 1 ]; then
       ask "$(w "The login screen" "Loginskærmen" "Giriş ekranı")" "$(w "Where you type your password after switching on. This is for everybody on this computer." "Hvor du skriver din adgangskode, når du har tændt. Det gælder alle på denne computer." "Bilgisayarı açınca parolanı yazdığın yer. Bu bilgisayardaki herkes için geçerlidir.")"
       pick 1 "${a[@]}"; [ "$choice" = 0 ] || login=${ways[choice-1]}
@@ -224,14 +236,15 @@ fi
 get=(); case $where in session) get=("${on_its_own[@]}"); [ $extras = 0 ] || get+=("${nice[@]}") ;; plasma) get=("${on_plasma[@]}"); [ $extras = 0 ] || get+=("${apps[@]}") ;; esac
 [ $login != avela ] || get+=("${greeter[@]}")
 if [ ${#get[@]} -gt 0 ]; then mapfile -t get < <(missing "${get[@]}" | sort -u); fi
-todo=(); [ ${#get[@]} = 0 ] || todo+=(packages); [ $aur = 0 ] || todo+=(aur); [ $where = none ] || todo+=($where); [ $login = keep ] || todo+=(login); [ $charge = 0 ] || todo+=(charge); [ $parts = 0 ] || todo+=(parts)
+made=(); if [ -n "$tool" ]; then case $where in session) mapfile -t made < <(to_build quickshell) ;; plasma) [ $aur = 0 ] || mapfile -t made < <(to_build darkly better-blur) ;; esac; aur=0; fi
+todo=(); [ ${#get[@]} = 0 ] || todo+=(packages); [ ${#made[@]} = 0 ] || todo+=(build); [ $aur = 0 ] || todo+=(aur); [ $where = none ] || todo+=($where); [ $login = keep ] || todo+=(login); [ $charge = 0 ] || todo+=(charge); [ $parts = 0 ] || todo+=(parts)
 [ ${#todo[@]} -gt 0 ] || { echo; tell "$(w "Then there is nothing to do. Nothing was changed." "Så er der intet at gøre. Intet er ændret." "O zaman yapılacak bir şey yok. Hiçbir şey değişmedi.")"; echo; exit 0; }
 line() { tell "$1" "  $dot "; }
 rooted=1; [ "${todo[*]}" != plasma ] || rooted=
 snap=; [ -z "$rooted" ] || snap=$(snapshots); [ -z "$snap" ] || todo=(snapshot "${todo[@]}"); todo=(copy "${todo[@]}")
 # would something that is installed have to go for them?
 carefully=(--noconfirm)
-if [ ${#get[@]} -gt 0 ]; then
+if [ -n "$arch" ] && [ ${#get[@]} -gt 0 ]; then
   mapfile -t clash < <(LC_ALL=C pacman -Sp --noconfirm -- "${get[@]}" 2>&1 >/dev/null | sed -nE 's/^:: (.*) (and|conflicts with) (.*) are in conflict.*/\1 - \3/p' | sort -u)
   if [ ${#clash[@]} -gt 0 ]; then
     title "$(w "These cannot be installed side by side" "Disse kan ikke være installeret samtidig" "Bunlar yan yana kurulu olamaz")"; for a in "${clash[@]}"; do line "$a"; done
@@ -247,8 +260,13 @@ if [ -n "$snap" ]; then line "$(w "a snapshot of the whole system is made, with 
 elif [ -n "$rooted" ]; then line "$(w "this computer makes no snapshots of the whole system (snapper or Timeshift), so the copy has to do" "denne computer laver ikke øjebliksbilleder af hele systemet (snapper eller Timeshift), så kopien må række" "bu bilgisayar bütün sistemin anlık görüntüsünü almıyor (snapper ya da Timeshift), bu yüzden kopyayla yetinilir")"; fi
 if [ -n "$rooted" ]; then
   echo; tell "$(w "As administrator, your password is asked once:" "Som administrator, din adgangskode bliver spurgt én gang:" "Yönetici olarak, parolan bir kez sorulur:")"
-  [ ${#get[@]} = 0 ] || line "$(w "the system is updated and these programs are fetched:" "systemet opdateres, og disse programmer hentes:" "sistem güncellenir ve şu programlar indirilir:") ${get[*]}"
-  [ $aur = 0 ] || line "$(w "two parts are built from the AUR:" "to dele bygges fra AUR:" "AUR'dan iki parça derlenir:") ${aur[*]}"
+  [ -z "$tool" ] || [ ${#get[@]} = 0 ] || line "$(w "these programs are fetched:" "disse programmer hentes:" "şu programlar indirilir:") ${get[*]}"
+  if [ ${#made[@]} -gt 0 ]; then
+    if [ $ready_made = 1 ]; then line "$(w "these repositories are added, and used for:" "disse arkiver tilføjes og bruges til:" "şu depolar eklenir ve şunlar için kullanılır:") $(more=("${made[@]}"); about_them; for a in "${made[@]}"; do recipe "$a"; printf ' %s' "$copr"; done)"
+    else line "$(w "built on this computer, in 5 to 15 minutes; the tools for it are fetched and stay:" "bygges på denne computer på 5 til 15 minutter; værktøjet hentes og bliver:" "bu bilgisayarda 5 ila 15 dakikada derlenir; bunun araçları indirilir ve kalır:") $(more=("${made[@]}"); about_them)"; fi
+  fi
+  [ -n "$tool" ] || [ ${#get[@]} = 0 ] || line "$(w "the system is updated and these programs are fetched:" "systemet opdateres, og disse programmer hentes:" "sistem güncellenir ve şu programlar indirilir:") ${get[*]}"
+  [ $aur = 0 ] || line "$(w "two parts are built from the AUR:" "to dele bygges fra AUR:" "AUR'dan iki parça derlenir:") ${glass[*]}"
   [ $where != session ] || line "$(w "Avela is put in /usr/share/avela and \"Avela\" is added to the list on the login screen" "Avela lægges i /usr/share/avela, og \"Avela\" kommer på listen på loginskærmen" "Avela /usr/share/avela içine konur ve giriş ekranındaki listeye \"Avela\" eklenir")"
   case $login in picture) line "$(w "the login screen shows your wallpaper" "loginskærmen viser din baggrund" "giriş ekranı duvar kâğıdını gösterir")" ;; avela) line "$(w "Avela's login screen shows for a moment, and opens from the next start" "Avelas loginskærm vises et øjeblik og åbner fra næste start" "Avela'nın giriş ekranı bir an görünür ve bir sonraki açılıştan itibaren gelir")" ;; esac
   [ $charge = 0 ] || line "$(w "the small service for wireless devices" "den lille tjeneste til trådløse enheder" "kablosuz cihazlar için küçük hizmet")"
@@ -280,8 +298,10 @@ number=1; at="  ${dim}1/$steps$plain  $(w "A copy of your settings" "En kopi af 
 if a=$(python3 -IB lib/before.py save "$news" 2>&1) && [ -d "$a" ]; then export AVELA_SAVED=$a AVELA_SNAPSHOT=1; printf '%s %s%s%s\n' "$at" "$green" "$good" "$plain"
 else printf '%s %s%s%s\n\n' "$at" "$red" "$bad" "$plain"; stop "$a" "$(w "Without a copy nothing is changed. Everything is as it was." "Uden en kopi ændres intet. Alt er, som det var." "Kopya olmadan hiçbir şey değiştirilmez. Her şey eskisi gibi.")"; fi
 mkdir -p "$state"; log=$state/install.log; [ -n "$again" ] || : > "$log"; keep
-fetch() { "${root[@]}" pacman -Syu --needed "${carefully[@]}" "${get[@]}" < /dev/tty; }
-build() { local h; h=$(command -v paru || command -v yay) && "$h" -S --needed --noconfirm "${aur[@]}" < /dev/tty; }
+arch_fetch() { "${root[@]}" pacman -Syu --needed "${carefully[@]}" "${get[@]}" < /dev/tty; }
+arch_build() { local h; h=$(command -v paru || command -v yay) && "$h" -S --needed --noconfirm "${glass[@]}" < /dev/tty; }
+get_all() { if [ -n "$arch" ]; then arch_fetch; else (yes=1; fetch "${get[@]}"); fi; }
+make_all() { (yes=1; ask() { :; }; extras "${made[@]}"; for n in "${made[@]}"; do good "$n" || exit 1; done); }
 both() { session/part.sh add updates && session/part.sh add remove || { session/part.sh drop updates; session/part.sh drop remove; return 1; }; }
 broke() { stop "$(w "This step did not work, so the rest was left out. Nothing is half there. When the reason is gone, run the same command again: it goes on from here." "Dette trin virkede ikke, så resten blev sprunget over. Intet er halvt færdigt. Når årsagen er væk, så kør samme kommando igen: den fortsætter herfra." "Bu adım olmadı, bu yüzden gerisi yapılmadı. Hiçbir şey yarım kalmadı. Neden ortadan kalkınca aynı komutu yeniden çalıştır: buradan devam eder.")" "$(w "Everything it said:" "Alt, hvad den sagde:" "Söylediği her şey:") $log"; }
 if [ $where = plasma ] && [ ${#bars[@]} -gt 0 ]; then later+=("$(w "These still start by themselves and may lie over Avela's bar and dock. You switch them off in KDE's settings under Autostart:" "Disse starter stadig af sig selv og kan ligge oven på Avelas bjælke og dock. Du slår dem fra i KDE's indstillinger under Autostart:" "Bunlar hâlâ kendiliğinden başlıyor ve Avela'nın çubuğunun ve dock'unun üstünde durabilir. KDE ayarlarında Otomatik Başlatma altından kapatabilirsin:") ${bars[*]}"); fi
@@ -289,8 +309,9 @@ mine=(); [ -z "$own" ] || mine+=("--keep=$own"); [ -z "$rest" ] || mine+=("--res
 for a in "${todo[@]}"; do case $a in
   copy) ;;
   snapshot) step snapshot "$(w "A snapshot of the system" "Et øjebliksbillede af systemet" "Sistemin anlık görüntüsü")" snapshot "$news" || later+=("$(w "The snapshot of the system could not be made. The copy of your settings is there." "Øjebliksbilledet af systemet kunne ikke laves. Kopien af dine indstillinger er der." "Sistemin anlık görüntüsü alınamadı. Ayarlarının kopyası yerinde.")") ;;
-  packages) step packages "$(w "Fetching programs" "Henter programmer" "Programlar indiriliyor")" fetch || broke ;;
-  aur) step aur "$(w "Building glass for windows, this takes some minutes" "Bygger glas til vinduer, det tager nogle minutter" "Pencere camı derleniyor, birkaç dakika sürer")" build || later+=("$(w "The glass for windows could not be built. Avela uses that of Plasma." "Glasset til vinduer kunne ikke bygges. Avela bruger det fra Plasma." "Pencere camı derlenemedi. Avela, Plasma'nınkini kullanır.")") ;;
+  packages) step packages "$(w "Fetching programs" "Henter programmer" "Programlar indiriliyor")" get_all || [ -n "$tool" ] || broke ;;      # outside Arch single ones may be missing; the installer looks what it really needs
+  build) step build "$(w "Building what your system does not have, 5 to 15 minutes" "Bygger det, dit system ikke har, 5 til 15 minutter" "Sisteminde olmayanlar derleniyor, 5 ila 15 dakika")" make_all || { [ $where = plasma ] || broke; later+=("$(w "The glass for windows could not be built. Avela uses that of Plasma." "Glasset til vinduer kunne ikke bygges. Avela bruger det fra Plasma." "Pencere camı derlenemedi. Avela, Plasma'nınkini kullanır.")"); } ;;
+  aur) step aur "$(w "Building glass for windows, this takes some minutes" "Bygger glas til vinduer, det tager nogle minutter" "Pencere camı derleniyor, birkaç dakika sürer")" arch_build || later+=("$(w "The glass for windows could not be built. Avela uses that of Plasma." "Glasset til vinduer kunne ikke bygges. Avela bruger det fra Plasma." "Pencere camı derlenemedi. Avela, Plasma'nınkini kullanır.")") ;;
   session) o=(); [ $replace = 0 ] || o=(--replace-session); step session "$(w "Putting Avela on the computer" "Lægger Avela på computeren" "Avela bilgisayara konuyor")" ./install.sh --session --yes --no-packages "${o[@]}" "${mine[@]}" || broke ;;
   plasma) step plasma "$(w "Putting Avela on your Plasma" "Lægger Avela på dit Plasma" "Avela, Plasma'nın üstüne konuyor")" ./install.sh --yes --no-packages "${mine[@]}" || broke ;;
   login) o=--login; [ $login != picture ] || o=--login-picture; step login "$(w "The login screen" "Loginskærmen" "Giriş ekranı")" ./install.sh $o --yes --no-packages || later+=("$(w "The login screen stays as it was. Try again later:" "Loginskærmen er, som den var. Prøv igen senere:" "Giriş ekranı eskisi gibi kaldı. Sonra yeniden dene:") $PWD/install.sh $o") ;;

@@ -22,18 +22,18 @@ Widget {
 
     Component { id: number; Item {
         readonly property bool wide: me.size === "m"
-        Text { id: top; visible: !parent.wide; x: 20; y: 16; width: parent.width - 40; text: me.weekday; color: me.tint; font.family: me.face("grotesk"); font.pixelSize: 19; font.weight: Font.Bold; elide: Text.ElideRight }
+        Text { id: top; visible: !parent.wide; x: 20; y: 16; width: parent.width - 40; text: me.weekday; color: me.tint; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 19; font.weight: Font.Bold; elide: Text.ElideRight }
         WidgetWord {
             id: big; text: me.date; family: me.face("tall"); weight: me.weight("tall"); color: me.ink; like: "0"; most: parent.wide ? 176 : parent.width - 44; tall: parent.wide ? parent.height - 48 : parent.height - 104
             x: 22; y: parent.wide ? (parent.height - base) / 2 : 56
         }
-        Text { visible: !parent.wide; x: 20; anchors { bottom: parent.bottom; bottomMargin: 14 } width: parent.width - 40; text: me.month; color: me.dim; font.family: me.face("grotesk"); font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideRight }
+        Text { visible: !parent.wide; x: 20; anchors { bottom: parent.bottom; bottomMargin: 14 } width: parent.width - 40; text: me.month; color: me.dim; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Medium); font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideRight }
         Column {
             visible: parent.wide; x: big.x + big.implicitWidth + 20; width: parent.width - x - 14; y: big.y - 4; spacing: 0
-            Text { width: parent.width; text: me.weekday; color: me.tint; font.family: me.face("grotesk"); font.pixelSize: 24; font.weight: Font.Bold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13; elide: Text.ElideRight }
-            Text { width: parent.width; text: me.month; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 19; font.weight: Font.Medium; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 12; elide: Text.ElideRight }
+            Text { width: parent.width; text: me.weekday; color: me.tint; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 24; font.weight: Font.Bold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13; elide: Text.ElideRight }
+            Text { width: parent.width; text: me.month; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Medium); font.pixelSize: 19; font.weight: Font.Medium; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 12; elide: Text.ElideRight }
         }
-        Text { visible: parent.wide && parts.has("week"); x: big.x + big.implicitWidth + 20; y: big.y + big.base - baselineOffset; width: parent.width - x - 14; text: T.tr("Week") + " " + me.week; color: me.dim; font.family: me.face("grotesk"); font.pixelSize: 14; elide: Text.ElideRight }
+        Text { visible: parent.wide && parts.has("week"); x: big.x + big.implicitWidth + 20; y: big.y + big.base - baselineOffset; width: parent.width - x - 14; text: T.tr("Week") + " " + me.week; color: me.dim; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Normal); font.pixelSize: 14; elide: Text.ElideRight }
     } }
 
     Component { id: leaf; Item {
@@ -41,10 +41,10 @@ Widget {
         readonly property real k: height / 228
         readonly property color on: Theme.textOn(me.tint)
         Rectangle { width: parent.width; height: Math.round(54 * sheet.k); color: me.tint; topLeftRadius: Theme.radius + 6; topRightRadius: topLeftRadius
-            Text { anchors.centerIn: parent; width: parent.width - 28; horizontalAlignment: Text.AlignHCenter; text: me.month; color: sheet.on; font.family: me.face("grotesk"); font.pixelSize: 21 * sheet.k; font.weight: Font.Bold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11 }
+            Text { anchors.centerIn: parent; width: parent.width - 28; horizontalAlignment: Text.AlignHCenter; text: me.month; color: sheet.on; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 21 * sheet.k; font.weight: Font.Bold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11 }
         }
         WidgetWord { id: big; anchors.horizontalCenter: parent.horizontalCenter; y: 78 * sheet.k; text: me.date; family: me.face("grotesk"); weight: Math.max(600, me.weight("grotesk")); color: me.ink; like: "0"; tall: 88 * sheet.k; most: parent.width - 40; tight: -.05 }
-        Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 15 * sheet.k } width: parent.width - 28; horizontalAlignment: Text.AlignHCenter; text: me.weekday; color: me.dim; font.family: me.face("grotesk"); font.pixelSize: 17 * sheet.k; font.weight: Font.Medium; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11 }
+        Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 15 * sheet.k } width: parent.width - 28; horizontalAlignment: Text.AlignHCenter; text: me.weekday; color: me.dim; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Medium); font.pixelSize: 17 * sheet.k; font.weight: Font.Medium; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11 }
     } }
 
     Component { id: strip; Row {
@@ -62,7 +62,7 @@ Widget {
                 readonly property bool over: day < me.now && !today
                 width: row.one; height: row.height
                 Rectangle { visible: cell.today; anchors { fill: parent; leftMargin: Math.max(1, (row.one - 62) / 2); rightMargin: anchors.leftMargin } radius: Theme.radius; color: me.tint }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; y: 13; text: me.here.dayName(cell.day.getDay(), Locale.ShortFormat).replace(".", ""); color: cell.today ? Theme.textOn(me.tint) : me.dim; opacity: cell.today ? .85 : 1; font.family: me.face("grotesk"); font.pixelSize: 13; font.weight: Font.DemiBold }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; y: 13; text: me.here.dayName(cell.day.getDay(), Locale.ShortFormat).replace(".", ""); color: cell.today ? Theme.textOn(me.tint) : me.dim; opacity: cell.today ? .85 : 1; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.DemiBold); font.pixelSize: 13; font.weight: Font.DemiBold }
                 WidgetWord { anchors.horizontalCenter: parent.horizontalCenter; y: 47; text: String(cell.day.getDate()); like: "0"; tall: 24; most: row.one - 10; family: me.face("grotesk"); weight: cell.today ? 800 : 600; color: cell.today ? Theme.textOn(me.tint) : me.ink; opacity: cell.over ? .5 : 1 }
             }
         }

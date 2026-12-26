@@ -25,7 +25,7 @@ GridView {
         id: cell
         required property string modelData
         required property int index
-        readonly property bool on: grid.current === modelData
+        readonly property bool on: Picture.same(grid.current, modelData)
         readonly property bool here: grid.activeFocus && GridView.isCurrentItem
         width: grid.cellWidth; height: grid.cellHeight; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { grid.currentIndex = index; grid.pick(modelData) }
         Accessible.role: Accessible.RadioButton; Accessible.name: grid.title(modelData); Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: grid.pick(modelData)

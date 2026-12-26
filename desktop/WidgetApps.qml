@@ -33,7 +33,7 @@ Widget {
                 Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.radius; color: Qt.alpha(me.ink, over.hovered ? .1 : 0); Behavior on color { Tint {} } }
                 Icon { id: pic; anchors.horizontalCenter: parent.horizontalCenter; y: me.named ? (parent.height - grid.pic - 21) / 2 : (parent.height - grid.pic) / 2; implicitSize: grid.pic; name: app.modelData.icon; 
                     SequentialAnimation { id: jump; NumberAnimation { target: pic; property: "opacity"; to: .5; duration: Theme.quick } NumberAnimation { target: pic; property: "opacity"; to: 1; duration: Theme.settle } } }
-                Text { visible: me.named; anchors { horizontalCenter: parent.horizontalCenter; top: pic.bottom; topMargin: 5 } width: Math.min(implicitWidth, parent.width - 8); text: app.modelData.name; color: me.ink; font.family: me.face("plain"); font.pixelSize: 12; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Text { visible: me.named; anchors { horizontalCenter: parent.horizontalCenter; top: pic.bottom; topMargin: 5 } width: Math.min(implicitWidth, parent.width - 8); text: app.modelData.name; color: me.ink; font.family: me.face("plain"); font.variableAxes: me.axes("plain", Font.Medium); font.pixelSize: 12; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
                 HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) me.under = app; else if (me.under === app) me.under = null }
             }
         }

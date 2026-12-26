@@ -183,6 +183,7 @@ Singleton {
             l.push(null, { text: T.tr("Sort by name"), icon: "view-sort-ascending-symbolic", run: () => sort(false) }, { text: T.tr("Sort by type"), icon: "view-sort-symbolic", run: () => sort(true) }, null)
         }
         l.push({ text: T.tr("Add widget"), icon: "list-add-symbolic", run: () => Ui.toggle("widgets", screen) })
+        if (Widgets.list.length) l.push({ text: T.tr("Edit widgets"), icon: "document-edit-symbolic", run: () => Widgets.edit() })
         if (Widgets.gone) l.push({ text: T.tr("Bring back: %1").replace("%1", Widgets.kind(Widgets.gone.kind).name), icon: "edit-undo-symbolic", run: () => Widgets.back() })
         l.push(null, { text: T.tr("Change wallpaper"), icon: "insert-image-symbolic", run: () => settings("wallpaper") }, { text: T.tr("Display settings"), icon: "video-display-symbolic", run: () => settings("screen") })
         if (main) l.push({ text: Prefs.icons ? T.tr("Hide icons") : T.tr("Show icons"), icon: Prefs.icons ? "view-hidden-symbolic" : "view-visible-symbolic", run: () => Prefs.set("icons", !Prefs.icons) })

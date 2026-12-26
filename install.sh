@@ -26,6 +26,7 @@ esac; done
 [ "$(id -u)" != 0 ] || { echo "Run this as your normal user, not as root." >&2; exit 1; }
 ask() { [ $yes = 1 ] && return 0; local r; read -r -p "$1 [Y/n] " r < /dev/tty || return 1; [[ -z $r || $r = [YyEeJj]* ]]; }
 
+new_enough || exit 1
 # ---- first of all the way back
 new=$(coming); save_first "$new" || exit 1
 if [ $apply = 1 ]; then if [ -n "$keep" ]; then keep_only "$keep" || exit 1; elif [ "$new" = install ]; then keep_found; fi; fi
@@ -46,11 +47,19 @@ if [ $packages = 1 ] && command -v pacman >/dev/null; then
     say "Style and blur come from the AUR, which is maintained by users:"; note "${extra[*]}"
     if ask "Install them with ${helper##*/}?"; then "$helper" -S --needed "${quiet[@]}" "${extra[@]}" < /dev/tty || note "Skipped. Avela also works without them."; fi
   elif [ ${#extra[@]} -gt 0 ]; then note "No AUR helper (paru or yay) found: using the blur and style that come with Plasma."; fi
+elif [ $packages = 1 ] && [ -n "$tool" ]; then
+  mapfile -t missing < <(lacking "${on_plasma[@]}" "${apps[@]}")
+  if [ ${#missing[@]} -gt 0 ]; then
+    say "These packages are missing:"; note "${missing[*]}"
+    if ask "Install them?"; then fetch "${missing[@]}" || note "Packages were not installed. Continuing with what is there."; fi
+  fi
+  . lib/build.sh; extras darkly better-blur
 elif [ $packages = 1 ]; then
-  note "Automatic packages work on Arch-based systems only. Checking what you have instead."
+  note "Avela does not know the package manager of this system. Checking what you have instead."
 fi
 
-lack=(); for c in python3 magick qml6 qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
+lack=(); command -v qml6 qml-qt6 >/dev/null || lack+=(qml6)
+for c in python3 magick qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
@@ -106,6 +115,7 @@ if [ ! -e "$state/installed" ] || [ -n "$keep" ]; then      # an update keeps wh
   if ! kept panels && [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" != avela ]; then set_key plasmarc Theme name avela; plasma-apply-desktoptheme avela >/dev/null || true; fi
 fi
 
+folder_pictures "$app"
 if ! kept terminal && command -v btop >/dev/null && [ ! -e "$HOME/.config/btop/btop.conf" ]; then
   mkdir -p "$HOME/.config/btop/themes"; printf 'color_theme = "%s"\ntheme_background = False\n' "$HOME/.config/btop/themes/avela.theme" > "$HOME/.config/btop/btop.conf"
 fi

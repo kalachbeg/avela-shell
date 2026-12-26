@@ -11,7 +11,8 @@ SetCard {
     property real clear: kept.clear
     property real grain: kept.grain
     readonly property color base: Pets.st.ground ?? Theme.base
-    icon: "preferences-desktop-theme"; title: T.tr("Behind the text"); sub: T.tr("New windows use it")
+    icon: "preferences-desktop-theme"; title: T.tr("Behind the text"); sub: T.tr("New windows use it, open ones keep what they have")
+    corner: SetPill { text: T.tr("Open a terminal"); onHit: Start.go(["konsole"]) }
     function keep(more) { soon.stop(); Pets.set("look", Object.assign({}, kept, { clear: Math.round(clear * 100) / 100, grain: Math.round(grain * 100) / 100 }, more)) }
     Timer { id: soon; interval: 300; onTriggered: card.keep({}) }
     Component.onDestruction: if (soon.running) keep({})

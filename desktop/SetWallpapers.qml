@@ -57,6 +57,7 @@ Item {
                         SetPill { Layout.topMargin: 10; text: T.tr("Choose a file"); onHit: ask.open() }
                     }
                 }
+                SetTint { visible: Picture.ours(Picture.file); onChosen: f => pg.pick(f) }
                 SetCard { SetMatch {} }
                 SetLive { onChosen: f => pg.pick(f) }
             }
@@ -77,7 +78,7 @@ Item {
                         id: cell
                         required property var modelData
                         required property int index
-                        readonly property bool on: Picture.file === modelData[0]
+                        readonly property bool on: Picture.same(Picture.file, modelData[0])
                         readonly property bool here: view.activeFocus && pg.row === line.index && pg.col === index
                         width: line.cell - 10; height: line.height - 10; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pick()
                         function pick() { pg.row = line.index; pg.col = index; pg.pick(modelData[0]) }

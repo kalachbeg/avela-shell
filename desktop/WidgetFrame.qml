@@ -3,15 +3,18 @@ import QtQuick.Effects
 import Quickshell
 import "I18n.js" as T
 
-// One widget on the desktop: its plate or its shadow, the pointer, the keys and the menu. A short tremble of the hand never moves it: it has to be drawn a good way, or held for a moment first.
+// One widget on the desktop: its plate or its shadow, the pointer, the keys and the menu. A short tremble of the hand never moves it. Held still for a moment, or by its small handle, all of them can be arranged.
 Item {
     id: frame
     required property var it
     required property Item board          // WidgetLayer.qml
     property rect place                   // where it stands
     readonly property var kind: Widgets.kind(it.kind)
-    readonly property bool round: it.look === "hands"      // the dial is its plate
-    readonly property bool plate: round || (it.plate ?? (it.look !== "open" && it.kind !== "photo" && !kind.bare))
+    WidgetSkin { id: skin; it: frame.it; under: Ground.under(frame.place, frame.board.width, frame.board.height) }
+    readonly property bool round: skin.round
+    readonly property bool plate: skin.plate
+    readonly property bool editing: Widgets.editing
+    readonly property bool chosen: editing && Widgets.chosen === it.id
     readonly property bool held: hand.held
     property alias body: load.item
     property bool settled: false          // the first place is simply there
@@ -26,50 +29,91 @@ Item {
     Accessible.role: Accessible.Grouping; Accessible.name: kind.name + (body?.words ? ", " + body.words : ""); Accessible.focusable: true; Accessible.onPressAction: body?.hit()
 
     // ---- what is behind it
-    readonly property var ground: Ground.under(place, board.width, board.height)
-    readonly property var free: Ground.ink(ground)
     Component.onDestruction: board.drop(it.id)
-    // the plate is as solid as the wallpaper needs for the quieter text on it: its bright places for light text, its dark ones for dark
-    readonly property real solid: { const m = Theme.material, g = ground; if (!g) return .7; const e = (m.night ? g.high : g.low) ** .45, v = Qt.rgba(e, e, e, 1); let a = .66; while (a < .94 && (Ground.apart(m.light(m.mix(m.mix(v, Theme.base, a), Theme.ink, .68)), m.light(m.mix(v, Theme.base, a)))) < 5.4) a += .02; return a }
     Glass {
-        visible: frame.plate; anchors.centerIn: parent; width: frame.round ? Math.min(parent.width, parent.height) : parent.width; height: frame.round ? width : parent.height
-        backdrop: frame.board.picture; follow: Qt.point(frame.x, frame.y); radius: frame.round ? width / 2 : Theme.radius + 6; tint: Qt.alpha(Theme.base, frame.solid)
+        visible: skin.ground === "glass"; anchors.centerIn: parent; width: frame.round ? Math.min(parent.width, parent.height) : parent.width; height: frame.round ? width : parent.height
+        backdrop: visible ? frame.board.picture : null; follow: Qt.point(frame.x, frame.y); radius: frame.round ? width / 2 : Theme.radius + 6; tint: skin.fill
+    }
+    Loader {
+        active: skin.ground === "solid" || skin.ground === "tint"; anchors.centerIn: parent; width: frame.round ? Math.min(parent.width, parent.height) : parent.width; height: frame.round ? width : parent.height
+        sourceComponent: Rectangle { radius: frame.round ? width / 2 : Theme.radius + 6; color: skin.fill; Behavior on color { Tint {} } Grain { anchors.fill: parent; radius: parent.radius } Rim { rim: skin.ground === "tint" ? 0 : material.rim; rind: skin.ground === "tint" ? 0 : material.rind; edge: skin.ground === "tint" ? "transparent" : material.edge; shade: material.night ? .3 : .18 } }
     }
 
     Loader {
         id: load; anchors.fill: parent; asynchronous: true
         source: "Widget" + frame.it.kind[0].toUpperCase() + frame.it.kind.slice(1) + ".qml"
         onLoaded: {
-            item.it = Qt.binding(() => frame.it); item.screen = Qt.binding(() => frame.board.screen); item.seen = Qt.binding(() => frame.board.seen); item.plate = Qt.binding(() => frame.plate)
-            item.ink = Qt.binding(() => frame.plate ? Theme.ink : frame.free.ink); item.dim = Qt.binding(() => frame.plate ? Theme.dim : Qt.alpha(frame.free.ink, .86)); item.back = Qt.binding(() => frame.plate ? Theme.base : frame.free.back)
-            item.tint = Qt.binding(() => frame.plate ? Theme.accent : Ground.tint(frame.free))
+            item.it = Qt.binding(() => frame.it); item.screen = Qt.binding(() => frame.board.screen); item.seen = Qt.binding(() => frame.board.seen); skin.dress(item)
         }
         opacity: status === Loader.Ready ? 1 : 0; Behavior on opacity { Glide {} }
-        layer.enabled: !frame.plate && frame.it.kind !== "photo"
-        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: frame.free.back; shadowOpacity: .35 + .5 * frame.free.need; shadowBlur: .7; blurMax: 28; shadowVerticalOffset: 1; autoPaddingEnabled: true }
+        layer.enabled: !frame.plate && !skin.own
+        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: skin.free.back; shadowOpacity: .35 + .5 * skin.free.need; shadowBlur: .7; blurMax: 28; shadowVerticalOffset: 1; autoPaddingEnabled: true }
     }
 
-    // ---- the pointer. The hand lies below what is in the widget, so buttons and text come first
+    // ---- the pointer. The hand lies below what is in the widget, so buttons and text come first; while they are arranged it lies above
     MouseArea {
-        id: hand; parent: load; z: -1; anchors.fill: parent; preventStealing: true
+        id: hand; parent: frame.editing ? frame : load; z: frame.editing ? 1 : -1; anchors.fill: parent; preventStealing: true; hoverEnabled: frame.editing; cursorShape: !frame.editing ? Qt.ArrowCursor : held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         property point from
         property point at
         property bool held: false
         property bool waited: false
-        Timer { id: wait; interval: 260; onTriggered: hand.waited = true }
+        property bool long: false      // held still for so long that they are arranged now
+        Timer { id: wait; interval: 220; onTriggered: hand.waited = true }
+        Timer { id: rest; interval: 650; onTriggered: { hand.long = true; Widgets.edit(frame.it.id) } }
         function lift(p) { at = Qt.point(frame.place.x, frame.place.y); held = true; frame.board.held = frame }
-        onPressed: e => { const p = mapToItem(frame.board, e.x, e.y); from = p; waited = false; wait.restart(); frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false }
+        onPressed: e => { const p = mapToItem(frame.board, e.x, e.y); from = p; waited = false; long = false; wait.restart(); if (!frame.editing) rest.restart(); frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false }
         onPositionChanged: e => {
+            if (!pressed) return
             const p = mapToItem(frame.board, e.x, e.y), far = Math.hypot(p.x - from.x, p.y - from.y)
-            if (!held && far > (waited ? 6 : 24)) lift(p)
+            if (far > 5) rest.stop()
+            if (!held && far > (frame.editing || waited ? 4 : 12)) lift(p)
             if (held) { at = Qt.point(frame.place.x + p.x - from.x, frame.place.y + p.y - from.y); frame.board.aim(frame, p) }
         }
-        onReleased: e => { wait.stop(); if (held) { frame.board.land(frame, mapToItem(frame.board, e.x, e.y)); held = false } }
-        onCanceled: { wait.stop(); held = false; frame.board.held = null }
-        onClicked: e => { if (!frame.held && Math.hypot(mapToItem(frame.board, e.x, e.y).x - from.x, mapToItem(frame.board, e.x, e.y).y - from.y) < 8) frame.body?.hit() }
+        onReleased: e => { wait.stop(); rest.stop(); if (held) { frame.board.land(frame, mapToItem(frame.board, e.x, e.y)); held = false; if (frame.editing) Widgets.chosen = frame.it.id } }
+        onCanceled: { wait.stop(); rest.stop(); held = false; frame.board.held = null }
+        onClicked: e => { const p = mapToItem(frame.board, e.x, e.y); if (long || frame.held || Math.hypot(p.x - from.x, p.y - from.y) >= 8) return; if (frame.editing) Widgets.chosen = frame.chosen ? "" : frame.it.id; else frame.body?.hit() }
     }
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: e => { frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false; frame.menu(mapToItem(frame.board, e.x, e.y), false) } }
-    Rectangle { anchors { fill: parent; margins: frame.plate ? 0 : -6 } visible: frame.activeFocus && frame.board.keyed; radius: frame.round ? height / 2 : Theme.radius + 6; color: "transparent"; border { width: 2; color: frame.plate ? Theme.ink : frame.free.ink } }
+    MouseArea { anchors.fill: parent; z: 1; acceptedButtons: Qt.RightButton; onClicked: e => { frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false; frame.menu(mapToItem(frame.board, e.x, e.y), false) } }
+    HoverHandler { id: over; enabled: !frame.editing }
+
+    // ---- the handle that is there when the pointer is, and those for arranging
+    Loader {
+        z: 3; anchors { top: parent.top; right: parent.right; margins: 3 } active: over.hovered && !frame.editing && !frame.held && !Ui.locked
+        sourceComponent: WidgetHandle { size: 26; icon: "view-more-symbolic"; tip: T.tr("Edit this widget"); up: true; delay: 350; onHit: Widgets.edit(frame.it.id) }
+    }
+    // they reach over the edge, where the frame itself gets no clicks: so they stand beside it, with room all around
+    Loader { parent: frame.board; z: 3; x: frame.x - 20; y: frame.y - 20; width: frame.width + 40; height: frame.height + 40; active: frame.editing; sourceComponent: Item {
+        Rectangle {
+            anchors { fill: parent; margins: 15 } visible: opacity > 0; opacity: frame.held ? 0 : frame.chosen ? 1 : .45; Behavior on opacity { Glide { duration: Theme.quick } }
+            radius: frame.round && Math.abs(width - height) < 1 ? width / 2 : Theme.radius + 11; color: "transparent"; border { width: 2; color: frame.chosen ? Theme.accent : Ground.pale }
+        }
+        WidgetHandle { x: 7; y: 7; icon: "window-close-symbolic"; tip: T.tr("Remove"); up: !frame.held; onHit: Widgets.remove(frame.it.id) }
+        // drawn at the corner: the opposite one stays where it is, and the size goes along
+        WidgetHandle {
+            id: corner; visible: shown > 0 && Widgets.sizes(frame.it).length > 1; full: true
+            readonly property bool west: grip.held ? grip.side : frame.place.x + frame.place.width / 2 > frame.board.width / 2
+            x: west ? 7 : parent.width - width - 7; y: parent.height - height - 7
+            icon: west ? "avela-corner-left" : "avela-corner-right"; tip: grip.held ? "" : T.tr("Size"); up: !frame.held
+            MouseArea {
+                id: grip; anchors { fill: parent; margins: -4 } hoverEnabled: true; preventStealing: true; cursorShape: corner.west ? Qt.SizeBDiagCursor : Qt.SizeFDiagCursor
+                property bool held: false
+                property bool side: false
+                property point from
+                property rect was
+                onPressed: e => { from = mapToItem(frame.board, e.x, e.y); was = frame.place; side = corner.west; held = true; Widgets.chosen = "" }
+                onPositionChanged: e => {
+                    if (!held) return
+                    const p = mapToItem(frame.board, e.x, e.y), w = was.width + (side ? from.x - p.x : p.x - from.x), h = was.height + p.y - from.y
+                    const far = s => { const b = Widgets.box(Object.assign({}, frame.it, { size: s })); return Math.hypot(b.width - w, b.height - h) }
+                    const best = Widgets.sizes(frame.it).reduce((a, s) => far(s) < far(a) - 6 ? s : a, frame.it.size)
+                    if (best !== frame.it.size) frame.board.resize(frame, best, side ? was.x + was.width : was.x, was.y, side)
+                }
+                onReleased: { held = false; Widgets.chosen = frame.it.id }
+                onCanceled: held = false
+            }
+        }
+    } }
+    Rectangle { anchors { fill: parent; margins: frame.plate ? 0 : -6 } visible: frame.activeFocus && frame.board.keyed; radius: frame.round ? height / 2 : Theme.radius + 6; color: "transparent"; border { width: 2; color: frame.plate ? Theme.ink : skin.free.ink } }
 
     // just put there: here it is
     Rectangle { id: halo; anchors { fill: parent; margins: -8 } opacity: 0; visible: opacity > 0; radius: Theme.radius + 14; color: "transparent"; border { width: 3; color: Theme.accent } }
@@ -80,6 +124,10 @@ Item {
         frame.board.keyed = true
         const step = { [Qt.Key_Left]: [-1, 0], [Qt.Key_Right]: [1, 0], [Qt.Key_Up]: [0, -1], [Qt.Key_Down]: [0, 1] }[e.key]
         if (held && e.key === Qt.Key_Escape) { hand.held = false; frame.board.held = null }
+        else if (Widgets.editing && e.key === Qt.Key_Escape) { if (Widgets.chosen) Widgets.chosen = ""; else Widgets.done() }
+        else if (e.key === Qt.Key_Plus || e.key === Qt.Key_Minus) Widgets.grow(it.id, e.key === Qt.Key_Plus ? 1 : -1)
+        else if (e.key === Qt.Key_Z && e.modifiers & Qt.ControlModifier && Widgets.editing) Widgets.undo()
+        else if (Widgets.editing && [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(e.key)) { Widgets.chosen = it.id; Qt.callLater(frame.board.toPanel) }
         else if (step && e.modifiers & Qt.ControlModifier) frame.board.push(frame, step[0], step[1])
         else if (step) frame.board.walk(frame, step[0], step[1])
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) body?.hit()
@@ -90,12 +138,9 @@ Item {
         e.accepted = true
     }
     function menu(p, byKey) {
-        const tick = on => on ? "checkmark-symbolic" : "", l = Widgets.sizes(it).map(s => ({ text: Widgets.names[s], icon: tick(s === it.size), run: () => Widgets.change(it.id, { size: s }) }))
-        l.push(null)
-        if (kind.looks.length > 1) l.push(...kind.looks.map(k => ({ text: k[1], icon: tick(k[0] === it.look), run: () => Widgets.change(it.id, { look: k[0] }) })), null)
+        const tick = on => on ? "checkmark-symbolic" : "", l = [{ text: T.tr("Edit this widget"), icon: "document-edit-symbolic", run: () => Widgets.edit(it.id) }, null, ...Widgets.sizes(it).map(s => ({ text: Widgets.names[s], icon: tick(s === it.size), run: () => Widgets.change(it.id, { size: s }) })), null]
         const own = body?.more ?? []; if (own.length) l.push(...own.map(o => o && Object.assign({}, o, { icon: o.icon ?? tick(o.on) })), null)
-        if (kind.bare && !round) l.push({ text: T.tr("On a card"), icon: tick(plate), run: () => Widgets.change(it.id, { plate: !plate }) }, null)
-        l.push({ text: T.tr("Remove"), icon: "edit-delete-symbolic", run: () => Widgets.remove(it.id) })
+        l.push({ text: T.tr("Duplicate"), icon: "edit-copy-symbolic", run: () => Widgets.copy(it.id) }, { text: T.tr("Remove"), icon: "edit-delete-symbolic", run: () => Widgets.remove(it.id) })
         Desk.show("menu", { point: p, entries: l, byKey: byKey }, frame.board.screen)
     }
 }

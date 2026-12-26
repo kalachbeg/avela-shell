@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read (no arguments) or change (key value) the settings shown in the settings app."""
-import json, os, platform, re, subprocess, sys
+import json, os, platform, re, shutil, subprocess, sys
+QDBUS=shutil.which('qdbus6') or 'qdbus-qt6'      # its name in Fedora
 def out(*c):
     try: return subprocess.run(c,capture_output=True,text=True,timeout=6).stdout.strip()
     except (OSError,subprocess.TimeoutExpired): return ''
@@ -20,9 +21,9 @@ def grp(g): return [x for a in g for x in ('--group',a)]
 LANG=(os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or 'en')[:2]
 KW='org.kde.KWin'; ID='org.kde.KWin.InputDevice'
 def pointers():
-    l=out('qdbus6',KW,'/org/kde/KWin/InputDevice','org.freedesktop.DBus.Properties.Get','org.kde.KWin.InputDeviceManager','devicesSysNames').split()
-    return [d for d in l if re.fullmatch(r'event\d+',d) and out('qdbus6',KW,f'/org/kde/KWin/InputDevice/{d}',ID+'.pointer')=='true']
-def dev(d,k,*v): return out('qdbus6',KW,f'/org/kde/KWin/InputDevice/{d}',f'{ID}.{k}',*v)
+    l=out(QDBUS,KW,'/org/kde/KWin/InputDevice','org.freedesktop.DBus.Properties.Get','org.kde.KWin.InputDeviceManager','devicesSysNames').split()
+    return [d for d in l if re.fullmatch(r'event\d+',d) and out(QDBUS,KW,f'/org/kde/KWin/InputDevice/{d}',ID+'.pointer')=='true']
+def dev(d,k,*v): return out(QDBUS,KW,f'/org/kde/KWin/InputDevice/{d}',f'{ID}.{k}',*v)
 if len(sys.argv)==3:
     k,v=sys.argv[1:]
     if k in K:
@@ -30,8 +31,8 @@ if len(sys.argv)==3:
         if not re.fullmatch(rx,v): sys.exit('invalid value')
         subprocess.run(['kwriteconfig6','--notify','--file',f,*grp(g),'--key',n,'--',v])
         if g[0]=='AC': subprocess.run(['kwriteconfig6','--notify','--file',f,*grp(['Battery',*g[1:]]),'--key',n,'--',v])
-        if f=='powerdevilrc': out('qdbus6','org.kde.Solid.PowerManagement','/org/kde/Solid/PowerManagement','org.kde.Solid.PowerManagement.reparseConfiguration'); out('qdbus6','org.kde.Solid.PowerManagement','/org/kde/Solid/PowerManagement','org.kde.Solid.PowerManagement.refreshStatus')
-        if f=='kscreenlockerrc': out('qdbus6','org.freedesktop.ScreenSaver','/ScreenSaver','org.kde.screensaver.configure')
+        if f=='powerdevilrc': out(QDBUS,'org.kde.Solid.PowerManagement','/org/kde/Solid/PowerManagement','org.kde.Solid.PowerManagement.reparseConfiguration'); out(QDBUS,'org.kde.Solid.PowerManagement','/org/kde/Solid/PowerManagement','org.kde.Solid.PowerManagement.refreshStatus')
+        if f=='kscreenlockerrc': out(QDBUS,'org.freedesktop.ScreenSaver','/ScreenSaver','org.kde.screensaver.configure')
         if k in('anim','single'): out('dbus-send','--session','--type=signal','/KGlobalSettings','org.kde.KGlobalSettings.notifyChange','int32:3','int32:0')
     elif k=='mousespeed' and re.fullmatch(r'-?[01](\.\d+)?',v) and -1<=float(v)<=1: [dev(d,'pointerAcceleration',v) for d in pointers()]
     elif k in('mousenatural','mouseflat') and v in('true','false'):

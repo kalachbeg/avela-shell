@@ -40,7 +40,7 @@ Widget {
         readonly property real hy: at(Sky.height(me.now.getTime(), me.town.latitude, me.town.longitude))
         readonly property bool up: hy <= zero
         readonly property string line: heights.map((h, i) => (i ? "L" : "M") + (i / 48 * field.width).toFixed(1) + " " + at(h).toFixed(1)).join("")
-        Text { id: title; x: 20; y: 15; width: parent.width - 40; text: me.town.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText; readonly property real free: width - implicitWidth }
+        Text { id: title; x: 20; y: 15; width: parent.width - 40; text: me.town.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText; readonly property real free: width - implicitWidth }
         Text { visible: parts.has("light") && sky.wide && title.free > implicitWidth + 12; anchors { right: parent.right; rightMargin: 20; baseline: title.baseline } text: me.long; color: me.dim; font.pixelSize: 13 }
         component Way: Shape { width: field.width; height: sky.tall; preferredRendererType: Shape.CurveRenderer }
         Item {
@@ -60,7 +60,7 @@ Widget {
             property string name; property var at; property bool end: false
             anchors { bottom: parent.bottom; bottomMargin: 14 }
             Text { anchors.right: parent.end ? parent.right : undefined; text: parent.name; color: me.dim; font.pixelSize: 12 }
-            Text { anchors.right: parent.end ? parent.right : undefined; text: parent.at ? me.clock(parent.at) : ""; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 17; font.weight: Font.Bold }
+            Text { anchors.right: parent.end ? parent.right : undefined; text: parent.at ? me.clock(parent.at) : ""; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 17; font.weight: Font.Bold }
         }
         Time { visible: !!me.light.rise && parts.has("times"); x: 20; name: T.tr("Sunrise"); at: me.light.rise }
         Time { visible: !!me.light.set && parts.has("times"); anchors { right: parent.right; rightMargin: 20 } end: true; name: T.tr("Sunset"); at: me.light.set }
@@ -73,7 +73,7 @@ Widget {
         Moon { id: disc; x: parent.wide ? 16 : (parent.width - width) / 2; y: parent.wide ? 16 : 20; width: parent.wide ? parent.height - 32 : parent.height - 98 }
         Column {
             x: parent.wide ? disc.x + disc.width + 18 : 12; width: parent.width - x - 12; y: parent.wide ? (parent.height - height) / 2 : disc.y + disc.height + 14; spacing: 2
-            Text { width: parent.width; horizontalAlignment: disc.parent.wide ? Text.AlignLeft : Text.AlignHCenter; text: me.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: disc.parent.wide ? 20 : 17; font.weight: Font.Bold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 12; elide: Text.ElideRight }
+            Text { width: parent.width; horizontalAlignment: disc.parent.wide ? Text.AlignLeft : Text.AlignHCenter; text: me.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: disc.parent.wide ? 20 : 17; font.weight: Font.Bold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 12; elide: Text.ElideRight }
             Text { width: parent.width; horizontalAlignment: disc.parent.wide ? Text.AlignLeft : Text.AlignHCenter; visible: parts.has("next"); text: me.next; color: me.dim; font.pixelSize: 13; elide: Text.ElideRight }
         }
     } }

@@ -35,8 +35,8 @@ Widget {
                 Accessible.role: Accessible.Button; Accessible.name: modelData.name + ", " + me.status(modelData); Accessible.onPressAction: me.show(modelData)
                 Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.radius; color: Qt.alpha(me.ink, over.hovered ? .1 : 0) }
                 Rectangle { id: dot; x: 12; anchors.verticalCenter: name.verticalCenter; width: 9; height: 9; radius: 5; color: one.modelData.changed ? me.tint : "transparent"; border { width: one.modelData.changed ? 0 : 1.5; color: Qt.alpha(me.ink, .4) } }
-                Text { id: name; x: 30; y: parent.height / 2 - height + 1; width: Math.min(implicitWidth, parent.width - x - (branch.visible ? branch.width + 22 : 12)); text: one.modelData.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 17; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
-                Text { id: branch; visible: me.size !== "s" && text !== "" && parts.has("branch"); anchors { right: parent.right; rightMargin: 12; baseline: name.baseline } width: Math.min(implicitWidth, 120); text: one.modelData.branch ?? ""; color: me.dim; font.family: me.face("mono"); font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Text { id: name; x: 30; y: parent.height / 2 - height + 1; width: Math.min(implicitWidth, parent.width - x - (branch.visible ? branch.width + 22 : 12)); text: one.modelData.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 17; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Text { id: branch; visible: me.size !== "s" && text !== "" && parts.has("branch"); anchors { right: parent.right; rightMargin: 12; baseline: name.baseline } width: Math.min(implicitWidth, 120); text: one.modelData.branch ?? ""; color: me.dim; font.family: me.face("mono"); font.variableAxes: me.axes("mono", Font.Normal); font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
                 Text { x: 30; y: name.y + name.height; width: parent.width - x - 14 - (way.visible ? way.width + 6 : 0); text: me.status(one.modelData); color: me.dim; font.pixelSize: 13; elide: Text.ElideRight }
                 Way { id: way; anchors { right: parent.right; rightMargin: 12 } y: name.y + name.height; up: one.modelData.ahead ?? 0; down: one.modelData.behind ?? 0 }
                 HoverHandler { id: over; enabled: !me.sample; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) me.under = one.modelData; else if (me.under === one.modelData) me.under = null }
@@ -49,8 +49,8 @@ Widget {
         readonly property var p: me.list[0]
         WidgetWord { id: a; x: 6; y: (parent.height - base - under.height - 14) / 2; text: big.p.name; like: "H"; tall: me.size === "s" ? 24 : 42; most: parent.width - 12; family: me.face("mono"); weight: 700; color: me.ink; tight: -.05 }
         Row { id: under; x: 6; y: a.y + a.base + 16; spacing: 10
-            Text { width: Math.min(implicitWidth, big.width * .45); text: big.p.branch ?? ""; visible: text !== "" && parts.has("branch"); color: me.tint; font.family: me.face("mono"); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
-            Text { text: me.status(big.p); color: me.dim; font.family: me.face("mono"); font.pixelSize: 16 }
+            Text { width: Math.min(implicitWidth, big.width * .45); text: big.p.branch ?? ""; visible: text !== "" && parts.has("branch"); color: me.tint; font.family: me.face("mono"); font.variableAxes: me.axes("mono", Font.Bold); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { text: me.status(big.p); color: me.dim; font.family: me.face("mono"); font.variableAxes: me.axes("mono", Font.Normal); font.pixelSize: 16 }
             Way { px: 16; up: big.p.ahead ?? 0; down: big.p.behind ?? 0 } }
     } }
 }

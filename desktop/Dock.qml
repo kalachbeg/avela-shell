@@ -26,6 +26,7 @@ PanelWindow {
     color: "transparent"
 
     LazyLoader { active: Mood.dock && !Game.on; DockLogo { below: dock } }
+    LazyLoader { active: Animals.dock.length > 0 && !Game.on && dock.screen === Quickshell.screens[0]; PetDock { below: dock } }
     Binding { target: Ui; property: "padX"; value: dock.start + 30 }
 
     DockPreview { id: peek; screen: dock.screen; apps: dock.apps; left: 0 }

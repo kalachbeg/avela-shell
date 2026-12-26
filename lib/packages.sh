@@ -10,3 +10,4 @@ on_its_own=(quickshell plasma-workspace kwin layer-shell-qt plasma-desktop plasm
 nice=(networkmanager plasma-nm bluez bluedevil upower power-profiles-daemon brightnessctl ddcutil bubblewrap spectacle dolphin konsole kate ark gwenview)
 # its login screen
 greeter=(greetd kwin quickshell kirigami plasma-workspace qt6-svg python imagemagick librsvg noto-fonts)
+. "$(dirname "${BASH_SOURCE[0]}")/distro.sh"      # outside Arch these packages have other names

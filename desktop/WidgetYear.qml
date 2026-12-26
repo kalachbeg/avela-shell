@@ -24,8 +24,8 @@ Widget {
     Component { id: dots; Item {
         id: field
         readonly property bool small: me.size === "s"
-        Text { id: name; x: 20; y: 14; text: me.year; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: field.small ? 19 : 22; font.weight: Font.Bold }
-        Text { anchors { right: parent.right; rightMargin: 20; baseline: name.baseline } visible: parts.has("left"); text: field.small ? me.said(me.part) : T.tr(me.days - me.day - 1 === 1 ? "%1 day left" : "%1 days left").replace("%1", me.days - me.day - 1); color: me.dim; font.family: me.face("grotesk"); font.pixelSize: field.small ? 14 : 15; font.weight: Font.Medium }
+        Text { id: name; x: 20; y: 14; text: me.year; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: field.small ? 19 : 22; font.weight: Font.Bold }
+        Text { anchors { right: parent.right; rightMargin: 20; baseline: name.baseline } visible: parts.has("left"); text: field.small ? me.said(me.part) : T.tr(me.days - me.day - 1 === 1 ? "%1 day left" : "%1 days left").replace("%1", me.days - me.day - 1); color: me.dim; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Medium); font.pixelSize: field.small ? 14 : 15; font.weight: Font.Medium }
         // drawn once a day; the grid takes the most even step that lets all of them in
         Canvas {
             id: sheet; x: 18; y: field.small ? 48 : 54; width: parent.width - 36; height: parent.height - y - 18
@@ -53,7 +53,7 @@ Widget {
                 readonly property real part: modelData === "year" ? me.part : modelData === "month" ? (me.now.getDate() - 1 + me.ofDay) / me.length : me.ofDay
                 width: parent.width; height: 43
                 WidgetWord { id: number; anchors.right: parent.right; y: 5; text: me.said(one.part); like: "0"; tall: 17; family: me.face("grotesk"); weight: 800; color: me.ink }
-                Text { width: number.x - 10; text: one.name; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                Text { width: number.x - 10; text: one.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.DemiBold); font.pixelSize: 17; font.weight: Font.DemiBold; elide: Text.ElideRight }
                 Rectangle { y: 33; width: parent.width; height: 8; radius: 4; color: Qt.alpha(me.ink, .13); Rectangle { height: 8; radius: 4; width: Math.max(8, parent.width * one.part); color: me.tint } }
             }
         }
@@ -61,7 +61,7 @@ Widget {
     Component { id: large; Item {
         readonly property bool small: me.size === "s"
         WidgetWord { id: big; x: 21; y: parent.small ? 58 : 24; text: me.said(me.part); like: "0"; family: me.face("wide"); weight: me.weight("wide"); color: me.ink; tall: parent.small ? 58 : 40; most: parent.small ? parent.width - 42 : 190; tight: -.05 }
-        Text { x: parent.small ? 20 : big.x + big.implicitWidth + 18; y: parent.small ? 16 : 20; text: me.year; color: me.tint; font.family: me.face("wide"); font.pixelSize: 17; font.weight: Font.DemiBold }
+        Text { x: parent.small ? 20 : big.x + big.implicitWidth + 18; y: parent.small ? 16 : 20; text: me.year; color: me.tint; font.family: me.face("wide"); font.variableAxes: me.axes("wide", Font.DemiBold); font.pixelSize: 17; font.weight: Font.DemiBold }
         Text { x: parent.small ? 20 : big.x + big.implicitWidth + 18; visible: parts.has("left"); y: parent.small ? 150 : 44; width: parent.width - x - 16; text: T.tr(me.days - me.day - 1 === 1 ? "%1 day left" : "%1 days left").replace("%1", me.days - me.day - 1); color: me.dim; font.pixelSize: 14; elide: Text.ElideRight }
         // twelve pieces, one for each month
         Row {

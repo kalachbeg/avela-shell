@@ -5,10 +5,9 @@ import "I18n.js" as T
 Widget {
     id: me
     readonly property bool paper: look === "paper"
-    readonly property color sheet: Theme.material.mix(Theme.solid, Theme.material.light(Theme.ink) > .5 ? Theme.ink : Theme.base, .42)
-    readonly property color pen: paper ? Theme.textOn(sheet) : ink
-    readonly property color soft: paper ? Qt.alpha(pen, .68) : dim
-    readonly property color mark: paper ? pen : tint
+    readonly property color pen: ink
+    readonly property color soft: dim
+    readonly property color mark: tint
     readonly property var items: sample && !it.items ? [[T.tr("Water the plants"), true], [T.tr("Call grandma"), false], [T.tr("Buy avocados"), false], [T.tr("Read twenty pages"), false]].map(i => ({ t: i[0], d: i[1] })) : it.items ?? []
     readonly property int open: items.filter(i => !i.d).length
     readonly property bool big: look === "count"
@@ -24,7 +23,6 @@ Widget {
     function drop(n) { if (!sample) change({ items: items.filter((i, k) => k !== n) }) }
     function add() { const t = field.text.trim(); if (!t || items.length >= 30) return; change({ items: [...items, { t: t.slice(0, 120), d: false }] }); field.text = ""; Qt.callLater(() => list.positionViewAtEnd()) }
 
-    Rectangle { visible: me.paper; anchors.fill: parent; radius: Theme.radius + 6; color: me.sheet; Grain { anchors.fill: parent; radius: parent.radius } }
     WidgetWord { id: head; x: 20; y: 21; text: T.tr("To do"); family: me.face(me.paper ? "hand" : "grotesk"); weight: me.weight(me.paper ? "hand" : "grotesk"); tall: me.paper ? 18 : 15; most: me.big ? me.side - 34 : parent.width - 80; color: me.pen; tight: me.paper ? 0 : -.02 }
     WidgetWord { anchors { right: parent.right; rightMargin: 20 } y: head.y; visible: me.items.length > 0 && !me.big; text: me.open || "✓"; like: "0"; family: me.face(me.paper ? "hand" : "grotesk"); weight: me.weight(me.paper ? "hand" : "grotesk"); tall: head.tall; color: me.mark }
 
@@ -43,7 +41,7 @@ Widget {
                 Text { visible: row.modelData.d; anchors.centerIn: parent; text: "✓"; color: Theme.textOn(me.mark); font.pixelSize: 12; font.weight: Font.Black }
                 MouseArea { id: tick; anchors { fill: parent; margins: -5 } enabled: !me.sample; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: me.set(row.modelData.n, { d: !row.modelData.d }) }
             }
-            Text { id: name; anchors { left: ring.right; leftMargin: 9; right: parent.right; rightMargin: away.visible ? me.big ? 34 : 24 : me.big ? 12 : 4; verticalCenter: ring.verticalCenter; verticalCenterOffset: (!me.big && implicitHeight > 28 ? (implicitHeight - 20) / 2 : 0) } text: row.modelData.t; color: row.modelData.d ? me.soft : me.pen; opacity: row.modelData.d ? .75 : 1; font { family: me.face(me.paper ? "hand" : "plain") || Qt.application.font.family; pixelSize: me.hand; strikeout: row.modelData.d; weight: Font.Medium } wrapMode: Text.Wrap; maximumLineCount: me.size === "s" ? 1 : 2; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { id: name; anchors { left: ring.right; leftMargin: 9; right: parent.right; rightMargin: away.visible ? me.big ? 34 : 24 : me.big ? 12 : 4; verticalCenter: ring.verticalCenter; verticalCenterOffset: (!me.big && implicitHeight > 28 ? (implicitHeight - 20) / 2 : 0) } text: row.modelData.t; color: row.modelData.d ? me.soft : me.pen; opacity: row.modelData.d ? .75 : 1; font { family: me.face(me.paper ? "hand" : "plain"); variableAxes: me.axes(me.paper ? "hand" : "plain", Font.Medium); pixelSize: me.hand; strikeout: row.modelData.d; weight: Font.Medium } wrapMode: Text.Wrap; maximumLineCount: me.size === "s" ? 1 : 2; elide: Text.ElideRight; textFormat: Text.PlainText }
             Item { id: away; visible: over.hovered; anchors { right: parent.right; rightMargin: me.big ? 8 : 0; verticalCenter: ring.verticalCenter } width: 22; height: 22; Accessible.role: Accessible.Button; Accessible.name: T.tr("Remove"); Text { anchors.centerIn: parent; text: "×"; color: me.pen; opacity: out.containsMouse ? 1 : .6; font.pixelSize: 17 } MouseArea { id: out; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: me.drop(row.modelData.n) } }
         }
     }
@@ -57,7 +55,7 @@ Widget {
         Rectangle { visible: !me.big; width: parent.width; height: 1; y: -4; color: Qt.alpha(me.pen, field.activeFocus ? .5 : .14) }
         Text { id: plus; x: 1; width: 16; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: "+"; color: me.mark; font.pixelSize: 20; font.weight: Font.Medium }
         TextInput {
-            id: field; anchors { left: plus.right; leftMargin: 11; right: parent.right; verticalCenter: parent.verticalCenter } color: me.pen; selectionColor: me.pen; selectedTextColor: me.paper ? me.sheet : me.back; font { family: me.face(me.paper ? "hand" : "plain") || Qt.application.font.family; pixelSize: me.hand } clip: true; maximumLength: 120; enabled: !me.sample; activeFocusOnTab: false; selectByMouse: activeFocus; Accessible.name: T.tr("Something new")
+            id: field; anchors { left: plus.right; leftMargin: 11; right: parent.right; verticalCenter: parent.verticalCenter } color: me.pen; selectionColor: me.pen; selectedTextColor: me.back; font { family: me.face(me.paper ? "hand" : "plain"); variableAxes: me.axes(me.paper ? "hand" : "plain", Font.Medium); pixelSize: me.hand } clip: true; maximumLength: 120; enabled: !me.sample; activeFocusOnTab: false; selectByMouse: activeFocus; Accessible.name: T.tr("Something new")
             onAccepted: me.add(); onActiveFocusChanged: if (!activeFocus) me.add(); Keys.onEscapePressed: e => { text = ""; e.accepted = false }
             Text { visible: !field.text && !field.activeFocus; width: parent.width; anchors.verticalCenter: parent.verticalCenter; text: me.items.length >= 30 ? T.tr("The list is full") : T.tr("Something new"); color: me.soft; font: field.font; elide: Text.ElideRight }
         }

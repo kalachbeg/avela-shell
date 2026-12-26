@@ -57,7 +57,7 @@ Widget {
         readonly property int weeks: ({ s: 11, m: 26, l: 53 })[me.size]
         readonly property bool small: me.size === "s"
         readonly property real room: width - 40
-        Text { id: head; x: 20; y: 15; width: Math.min(implicitWidth, all.small ? parent.width - 40 : (parent.width - 40) * .55); text: me.title; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 17; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text { id: head; x: 20; y: 15; width: Math.min(implicitWidth, all.small ? parent.width - 40 : (parent.width - 40) * .55); text: me.title; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 17; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
         Text { visible: !all.small && (parts.has("count") || me.trouble !== ""); anchors { right: parent.right; rightMargin: 20; baseline: head.baseline } width: Math.min(implicitWidth, parent.width - 52 - head.width); text: me.note; color: me.dim; font.pixelSize: 13; elide: Text.ElideRight }
         Row {      // the months above their first week
             id: names; visible: !all.small; x: 20; y: field.y - 19
@@ -79,7 +79,7 @@ Widget {
     Component { id: number; Item {
         readonly property int today: me.days[Cal.iso(me.now)] ?? 0
         WidgetWord { id: big; x: 22; y: 24; text: parent.today; like: "0"; family: me.face("tall"); weight: me.weight("tall"); color: me.ink; tall: 88; most: parent.width * .5 }
-        Text { x: big.x + big.implicitWidth + 14; width: parent.width - x - 12; y: big.y + big.base - height + 4; text: T.tr(parent.today === 1 ? "commit today" : "commits today"); wrapMode: Text.Wrap; maximumLineCount: 2; color: me.tint; font.family: me.face("grotesk"); font.pixelSize: 16; font.weight: Font.Bold; lineHeight: .95 }
+        Text { x: big.x + big.implicitWidth + 14; width: parent.width - x - 12; y: big.y + big.base - height + 4; text: T.tr(parent.today === 1 ? "commit today" : "commits today"); wrapMode: Text.Wrap; maximumLineCount: 2; color: me.tint; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 16; font.weight: Font.Bold; lineHeight: .95 }
         Field { x: 22; width: parent.width - 42; weeks: me.size === "s" ? 18 : 30; anchors { bottom: parent.bottom; bottomMargin: 18 } }
     } }
 }

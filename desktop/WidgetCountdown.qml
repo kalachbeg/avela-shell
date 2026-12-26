@@ -23,16 +23,16 @@ Widget {
     function hit() { edit() }
     Loader { anchors.fill: parent; sourceComponent: ({ number: number, line: line, open: open })[me.look] ?? number }
 
-    component Title: Text { text: me.title; color: me.tint; font.family: me.face("grotesk"); font.pixelSize: 18; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
+    component Title: Text { text: me.title; color: me.tint; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 18; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText }
     component Track: Rectangle { visible: parts.has("line"); height: 6; radius: 3; color: Qt.alpha(me.ink, .13); Rectangle { height: 6; radius: 3; width: Math.max(6, parent.width * me.gone); color: me.tint } }
 
     Component { id: number; Item {
         readonly property bool wide: me.size === "m"
         Title { x: 20; y: 16; width: parent.width - 40; wrapMode: Text.Wrap; maximumLineCount: 1 }
         WidgetWord { id: big; x: 21; y: 57; text: me.count; like: "0"; family: me.face("tall"); weight: me.weight("tall"); color: me.ink; tall: parent.height - 125; most: parent.width - (parent.wide ? 150 : 44) }
-        Text { visible: !parent.wide; x: 20; y: 57 + parent.height - 125 + 9; text: me.unit; color: me.dim; font.family: me.face("grotesk"); font.pixelSize: 15; font.weight: Font.Medium; width: parent.width - 40; elide: Text.ElideRight }
+        Text { visible: !parent.wide; x: 20; y: 57 + parent.height - 125 + 9; text: me.unit; color: me.dim; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Medium); font.pixelSize: 15; font.weight: Font.Medium; width: parent.width - 40; elide: Text.ElideRight }
         Column { visible: parent.wide; x: big.x + big.implicitWidth + 14; width: parent.width - x - 16; y: big.y + big.base - height + 5
-            Text { width: parent.width; text: me.unit; color: me.ink; font.family: me.face("grotesk"); font.pixelSize: 20; font.weight: Font.DemiBold; elide: Text.ElideRight }
+            Text { width: parent.width; text: me.unit; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.DemiBold); font.pixelSize: 20; font.weight: Font.DemiBold; elide: Text.ElideRight }
             Text { width: parent.width; visible: parts.has("day"); text: me.when; color: me.dim; font.pixelSize: 13; elide: Text.ElideRight } }
         Track { x: 20; width: parent.width - 40; anchors { bottom: parent.bottom; bottomMargin: 20 } }
     } }
@@ -45,7 +45,7 @@ Widget {
     Component { id: open; Item {
         readonly property real k: height / 228
         WidgetWord { id: big; anchors.horizontalCenter: parent.horizontalCenter; y: 14 * parent.k; text: me.days ? me.count : me.unit; like: me.days ? "0" : "H"; family: me.face("grotesk"); weight: Math.max(700, me.weight("grotesk")); color: me.ink; tall: 112 * parent.k; most: parent.width - 20; tight: -.05 }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 140 * parent.k; width: Math.min(implicitWidth, parent.width - 16); text: me.days ? me.unit : me.when; color: me.dim; font.family: me.face("grotesk"); font.pixelSize: 20 * parent.k; font.weight: Font.Medium }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 140 * parent.k; width: Math.min(implicitWidth, parent.width - 16); text: me.days ? me.unit : me.when; color: me.dim; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Medium); font.pixelSize: 20 * parent.k; font.weight: Font.Medium }
         Title { anchors.horizontalCenter: parent.horizontalCenter; y: 168 * parent.k; width: Math.min(implicitWidth, parent.width - 16); font.pixelSize: 32 * parent.k }
     } }
 }

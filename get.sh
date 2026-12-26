@@ -8,9 +8,10 @@ main() {
   w() { case $l in da*) echo "$2" ;; tr*) echo "$3" ;; *) echo "$1" ;; esac; }
   stop() { echo "$*" >&2; exit 1; }
   if ! command -v git >/dev/null; then
-    command -v pacman >/dev/null || stop "$(w "Avela is downloaded with git. Install git with the programs of your system, then run this again." "Avela hentes med git. Installer git med systemets egne programmer, og kør dette igen." "Avela git ile indirilir. Sisteminin programlarıyla git'i kur, sonra bunu yeniden çalıştır.")"
+    local get=; for a in "pacman -S --needed" "apt-get install" "dnf install" "zypper install"; do if [ -z "$get" ] && command -v "${a%% *}" >/dev/null; then get=$a; fi; done
+    [ -n "$get" ] || stop "$(w "Avela is downloaded with git. Install git with the programs of your system, then run this again." "Avela hentes med git. Installer git med systemets egne programmer, og kør dette igen." "Avela git ile indirilir. Sisteminin programlarıyla git'i kur, sonra bunu yeniden çalıştır.")"
     w "Avela is downloaded with git, which is missing here. It is installed now, for that the administrator's password is needed." "Avela hentes med git, som mangler her. Det installeres nu, og dertil skal administratorens adgangskode bruges." "Avela git ile indirilir, burada ise yok. Şimdi kuruluyor, bunun için yönetici parolası gerekir."
-    sudo pacman -S --needed git < /dev/tty
+    sudo $get git < /dev/tty
   fi
   if [ -d "$dir/.git" ]; then
     w "Fetching the newest Avela ..." "Henter den nyeste Avela ..." "En yeni Avela indiriliyor ..."
