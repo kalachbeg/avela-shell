@@ -51,20 +51,21 @@ for d in sets:
     for k,v in sets[d].items():
         if k not in seen: put(f'{d}/scalable',k,svg(v,BOX.get(d,48)))
 TINT=lambda v:v.replace('="currentColor"','="currentColor" class="ColorScheme-Text"')
-def line(v,n): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n} {n}" width="{n}" height="{n}"><style id="current-color-scheme" type="text/css">.ColorScheme-Text {{ color: #f0eae2; }}</style><g class="ColorScheme-Text" color="#f0eae2">{TINT(v)}</g></svg>'
+def line(v,n,at=0): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{at} {at} {n} {n}" width="{n}" height="{n}"><style id="current-color-scheme" type="text/css">.ColorScheme-Text {{ color: #f0eae2; }}</style><g class="ColorScheme-Text" color="#f0eae2">{TINT(v)}</g></svg>'
 for d,s in(('status',panel.N),('actions',actions.A)):
-    for n in(16,22): os.makedirs(f'{N}/{d}/{n}')
-    small={v:fit(v) for v in set(s.values())}
+    for n in(16,18,20,22): os.makedirs(f'{N}/{d}/{n}')
+    small={v:panel.S.get(v) or fit(v) for v in set(s.values())}
     for k,v in s.items():
         if k in seen: continue
-        put(f'{d}/16',k,line(small[v],16)); put(f'{d}/22',k,line(v,22)); tot-=1
+        # 18 is the small drawing with air around it, 20 the large one without its margin: both stay on whole pixels
+        put(f'{d}/16',k,line(small[v],16)); put(f'{d}/18',k,line(small[v],18,-1)); put(f'{d}/20',k,line(v,20,1)); put(f'{d}/22',k,line(v,22)); tot-=3
 STYLE=[('places','Places'),('mimes','MimeTypes'),('devices','Devices'),('apps','Applications'),('preferences','Categories')]      # the colour engine fills these with the chosen style; Qt sorts the folders by name, so it has to be a capital
 for d,_ in STYLE: os.makedirs(f'{N}/Style/{d}/scalable')
-dirs=[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status'),('status/16','Status'),('actions/16','Actions'),('status/22','Status'),('actions/22','Actions')]
+dirs=[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'logo/{s}','Applications') for s in SZ]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
 o='[Icon Theme]\nName=Avela\nComment=Matte icons\nInherits=Conflux,breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d.startswith('logo'): o+=f'\n[{d}]\nContext={c}\nSize={d[5:]}\nType=Fixed\n'; continue
-    if d.endswith('/16'): o+=f'\n[{d}]\nContext={c}\nSize=16\nType=Fixed\n'; continue
+    if d[-3:] in('/16','/18','/20'): o+=f'\n[{d}]\nContext={c}\nSize={d[-2:]}\nType=Fixed\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); paper='f4e9d9 c9baa5 b8b0a4 a3968a'.split()

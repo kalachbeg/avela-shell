@@ -1,7 +1,8 @@
 from lib import *
 K='currentColor'; F=.38
-N={}
-def n(names,b,sym=1):
+N={}; S={}                    # the drawing for 22 px by name; for 16 px by the large drawing, where fitting it is not good enough
+def n(names,b,s=None,sym=1):
+    if s: S[b]=s
     for x in names.split():
         N[x]=b
         if sym: N[x+'-symbolic']=b
@@ -42,7 +43,7 @@ n('media-playback-start media-playback-playing',P('M6 4a1.500 1.500 0 0 1 2.300-
 KBD=R(2,5,18,12,2.500,K,.2)+L('M4.500 5h13A2.500 2.500 0 0 1 20 7.500v7a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 2 14.500v-7A2.500 2.500 0 0 1 4.500 5zM6 9h.01M9.300 9h.01M12.700 9h.01M16 9h.01M8 13h6',K,1.800); n('input-keyboard-virtual-on input-keyboard-virtual-show',KBD); n('input-keyboard-virtual-off input-keyboard-virtual-hide',KBD+X_()); N['input-keyboard-symbolic']=KBD
 UP=C(11,11,8.500,K,.2)+L('M11 2.500a8.500 8.500 0 1 0 .01 0z',K,1.800)+L('M11 16V7M7 10.500L11 6.500l4 4',K,2.200); n('update-low update-medium update-high',UP); n('update-none',C(11,11,8.500,K,.2)+L('M11 2.500a8.500 8.500 0 1 0 .01 0z',K,1.800)+L('M7 11.500l3 3 5.500-6',K,2.200))
 n('camera-on camera-ready',R(1.500,6,13,11,2.500,K)+P('M15.500 10l5-3.500v10l-5-3.500z',K,.6)); n('camera-off',R(1.500,6,13,11,2.500,K,.5)+X_()); N['printer-symbolic']=R(6,2,10,6,1,K,.5)+R(2,7,18,9,2,K)+R(6,13,10,7,1,K,.5)
-n('plasma-browser-integration',C(11,11,8.500,K,.2)+L('M11 2.500a8.500 8.500 0 1 0 .01 0z',K,1.800)+L('M2.500 11h17M11 2.500c-6 5-6 12 0 17M11 2.500c6 5 6 12 0 17',K,1.800),1); n('steam_tray_mono',L('M6.500 15L14 8.500',K,2.400)+P('M15 2.500a5 5 0 1 0 .01 0zM15 5a2.500 2.500 0 1 1-.01 0z',K)+C(6,15.500,4,K),0)
+n('plasma-browser-integration',C(11,11,8.500,K,.2)+L('M11 2.500a8.500 8.500 0 1 0 .01 0z',K,1.800)+L('M2.500 11h17M11 2.500c-6 5-6 12 0 17M11 2.500c6 5 6 12 0 17',K,1.800)); n('steam_tray_mono',L('M6.500 15L14 8.500',K,2.400)+P('M15 2.500a5 5 0 1 0 .01 0zM15 5a2.500 2.500 0 1 1-.01 0z',K)+C(6,15.500,4,K),sym=0)
 n('plasmavault',L('M7 10V7.500a4 4 0 0 1 8 0V10',K,2.200)+R(4,9.500,14,10,2.500,K)); n('player-volume',SPK+w1(1)+w2(1)); N['plasmavault_error']=N['plasmavault']
 N['user-trash-symbolic']=R(3,4,16,3,1.500,K)+P('M5 8.500h12l-1 10a2 2 0 0 1-2 1.800H8a2 2 0 0 1-2-1.800z',K,.6)
 
