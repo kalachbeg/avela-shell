@@ -12,7 +12,7 @@ Singleton {
     readonly property var kept: Object.assign({}, st.st ?? {}, asked)
     readonly property var list: st.figures ?? []
     readonly property string figure: kept.figure ?? "avocado"
-    readonly property string greeting: st.chosen || asked.greeting ? kept.greeting ?? "none" : "before"      // before: nothing was chosen, the terminal does what it always did
+    readonly property string greeting: st.chosen || asked.greeting ? kept.greeting ?? "none" : "before"      // before: nothing was chosen, the sign of Avela greets
     signal added(string file)
     function cmd(...a) { return ["python3", "-I", Prefs.folder + "/terminal/greeting.py", ...a] }
     function set(key, value) {

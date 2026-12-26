@@ -10,6 +10,7 @@ Scope {
     property string text      // what KDE's settings call it
     property var keys: []     // what it is to begin with
     property string owner: "avela"
+    property string from      // the .desktop file (and /action) of a KDE program that has this key by itself: it is borrowed while the shell runs
     signal hit()
     signal letGo()
     Component.onCompleted: Hotkeys.add(h)

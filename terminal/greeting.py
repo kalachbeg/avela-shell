@@ -3,13 +3,12 @@
 greeting.py state          JSON for the settings
 greeting.py figures        JSON: the figures, drawn as chosen, to show them moving
 greeting.py set JSON       changes some of what is chosen, {"figure": "cat"}, and puts it in place
-greeting.py before         back to what the terminal did before
+greeting.py before         back to the sign of Avela, which greets when nothing was chosen
 greeting.py konsole        Konsole opens with Avela's profile
 greeting.py add            a figure of your own to start from; says which file it is
 greeting.py prepare        writes everything a new terminal needs, so that it has nothing left to work out
 greeting.py colour #hex    from the colour engine: the terminal has this colour now
-greeting.py first          a new installation: the avocado, unless something was chosen before
-Your choice is kept in ~/.config/avela/terminal.json; without that file nothing here is used and the terminal is as it was.
+Your choice is kept in ~/.config/avela/terminal.json; without that file nothing here is used and the terminal greets with the sign of Avela.
 """
 import json, locale, os, re, shlex, subprocess, sys, tempfile
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -108,7 +107,8 @@ def konsole():
 def font():
     m = re.search(r'(?m)^Font=([^,\n]+),([\d.]+)', F.read(PROFILE)); return (m[1], round(float(m[2]))) if m else ('monospace', 11)
 def change(d):
-    put(KEPT, json.dumps(tidy(d, kept()), ensure_ascii=False, indent=1) + '\n'); wire(); prepare(); f, n = font()
+    wire(); f, n = font()
+    if set(d) - {'font', 'fontSize'}: put(KEPT, json.dumps(tidy(d, kept()), ensure_ascii=False, indent=1) + '\n'); prepare()      # another font alone does not call the figure
     if isinstance(d.get('font'), str) and re.fullmatch(r'[^,\n\[\]=]{1,60}', d['font']): f = d['font']
     if isinstance(d.get('fontSize'), int) and 6 <= d['fontSize'] <= 32: n = d['fontSize']
     if (f, n) != font(): key(PROFILE, 'Appearance', 'Font', f'{f},{n},-1,5,400,0,0,0,0,0,0,0,0,0,0,1')
@@ -171,7 +171,5 @@ def main(a):
     elif a == ['add']: say({'name': add()})
     elif a == ['prepare']: prepare()
     elif len(a) == 2 and a[0] == 'colour' and re.fullmatch(r'#[0-9a-f]{6}', a[1]): put(STATE + '/colour', a[1] + '\n'); prepare()
-    elif a == ['first']:
-        if not chosen(): put(KEPT, json.dumps(FRESH, ensure_ascii=False, indent=1) + '\n'); prepare()
     else: sys.exit(__doc__)
 if __name__ == '__main__': main(sys.argv[1:])

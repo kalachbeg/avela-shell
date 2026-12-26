@@ -16,7 +16,7 @@ def look():
 def ready():
     try:
         with open(f'/proc/{shell}/wchan') as f: at = f.read()
-        return 'poll' in at or 'select' in at      # waits for a key, and not for something it started
+        return 'poll' in at or 'select' in at or at == 'wait_woken'      # waits for a key, and not for something it started
     except OSError: return False
 def tell(what): os.write(1, f'\x1b7{what}\x1b8'.encode())
 

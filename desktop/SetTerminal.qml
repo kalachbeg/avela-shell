@@ -18,9 +18,9 @@ SetPage {
     Connections { target: Pets; function onAdded(file) { pg.made = file; Quickshell.execDetached(["xdg-open", file]) } }
     Connections { target: Qt.application; function onStateChanged() { if (Qt.application.state === Qt.ApplicationActive && Pets.list.some(f => f.own)) Pets.look() } }      // back from drawing
 
-    SetCard { icon: "utilities-terminal"; title: T.tr("Greeting in the terminal"); sub: T.tr("A little figure says hello when a terminal opens")
+    SetCard { icon: "utilities-terminal"; title: T.tr("Greeting in the terminal"); sub: T.tr("The sign of Avela or a little figure, with a few facts beside it")
         Rectangle {      // how it will look
-            Layout.fillWidth: true; implicitHeight: Math.max(150, inside.height + 36); radius: 12; color: pg.st.ground ?? Theme.base; border { width: 1; color: Theme.line } clip: true
+            visible: Pets.greeting !== "before"; Layout.fillWidth: true; implicitHeight: Math.max(150, inside.height + 36); radius: 12; color: pg.st.ground ?? Theme.base; border { width: 1; color: Theme.line } clip: true
             Accessible.role: Accessible.Graphic; Accessible.name: T.tr("Greeting in the terminal")
             TextMetrics { id: cell; font { family: pg.face; pixelSize: Math.round(pg.size * 1.25) } text: "M" }
             component Say: Text { property bool strong: false; textFormat: Text.PlainText; color: strong ? fig.it?.colours.a ?? Theme.accent : pg.st.ink ?? Theme.ink; font { family: pg.face; pixelSize: cell.font.pixelSize; bold: strong } }
@@ -39,7 +39,7 @@ SetPage {
                 Row { Say { text: "> "; color: fig.it?.colours.a ?? Theme.accent } Rectangle { width: cell.advanceWidth; height: cell.font.pixelSize * 1.2; color: pg.st.ink ?? Theme.ink; opacity: .8 } }
             }
         }
-        SetLine { text: T.tr("Greeting"); SetChoice { model: [["pet", T.tr("A figure")], ["none", T.tr("Nothing")], ["before", T.tr("As before")]]; value: Pets.greeting; onPick: v => Pets.set("greeting", v) } }
+        SetLine { text: T.tr("Greeting"); SetChoice { model: [["before", T.tr("Avela's sign")], ["pet", T.tr("A figure")], ["none", T.tr("Nothing")]]; value: Pets.greeting; onPick: v => Pets.set("greeting", v) } }
         SetLine { visible: pg.pet && pg.st.konsole === false; text: T.tr("Konsole opens with another profile"); sub: T.tr("The greeting belongs to the profile Avela"); SetPill { text: T.tr("Use it"); onHit: Pets.run("konsole") } }
         SetNote { bad: false; text: pg.pet && pg.st.greeter?.length ? T.tr("%1 greets you as well, from %2. Then the figure stands still.").replace("%1", pg.st.greeter[0]).replace("%2", pg.st.greeter[1]) : "" }
     }

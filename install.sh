@@ -53,7 +53,11 @@ if [ $logos = 1 ] && ! command -v rsvg-convert >/dev/null; then lack+=(rsvg-conv
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }
-if [ $apply = 1 ] && ! script 'print(1)' >/dev/null 2>&1; then echo "Plasma is not running. Log in to a Plasma session, or use --no-apply." >&2; exit 1; fi
+plasma=1      # Plasma's shell is there; only the panels need it
+if [ $apply = 1 ] && ! script 'print(1)' >/dev/null 2>&1; then
+  systemctl --user is-active -q avela-shell.service || { echo "Plasma is not running. Log in to a Plasma session, or use --no-apply." >&2; exit 1; }
+  plasma=0 layout=0
+fi
 
 # ---- files
 say "Copying Avela"
@@ -136,11 +140,16 @@ if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/n
 fi
 
 [ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "drawn"}' > "$HOME/.config/avela-color.json"      # a new user starts with the hand-drawn icons
-[ -e "$state/installed" ] || python3 -I "$app/terminal/greeting.py" first || true      # and with the avocado in the terminal
 "$app/color/avela-color" --force || note "The colours could not be applied. Try: avela color palette"
 systemctl --user daemon-reload
 systemctl --user enable --now avela-color.path 2>/dev/null || note "The colour service did not start. Log out and in, then run the installer again."
 touch "$state/installed"
+if [ $plasma = 0 ]; then      # Avela draws this desktop itself, from the folder noted here
+  from=$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/avela/dir" 2>/dev/null || true)
+  if [ "$(readlink -f "$from")" != "$PWD" ]; then note "The bar and the dock you see come from ${from:-another folder}. They stay as they are; $PWD/install.sh --session renews them."
+  elif ask "Show the new version now? Bar and dock are gone for a moment, your windows stay open."; then session/shell.sh on || exit 1
+  else note "The new version comes with the next login."; fi
+fi
 say "Avela is ready."
 note "Settings: open the start menu and type Settings, or run: avela settings"
 note "Remove:   $(pwd)/uninstall.sh"

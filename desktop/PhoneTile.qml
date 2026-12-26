@@ -12,7 +12,7 @@ Rectangle {
     Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; color: Qt.alpha(Theme.ink, .12); border { width: activeFocus ? 2 : 0; color: Theme.ink }
     activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: (d?.name ?? "") + ", " + sub.text + (near && d.charge >= 0 ? ", " + d.charge + "%" : ""); Accessible.focusable: true; Accessible.onPressAction: hit()
     Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
-    Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: area.containsMouse ? .06 : 0 }
+    Rectangle { anchors.fill: parent; radius: 16; color: Theme.ink; opacity: area.containsMouse ? .06 : 0 }
     Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; name: "smartphone-symbolic"; opacity: tile.near ? 1 : .5 }
     Column {
         anchors { left: ic.right; leftMargin: 11; right: end.left; rightMargin: 10; verticalCenter: parent.verticalCenter }

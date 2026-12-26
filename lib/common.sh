@@ -65,12 +65,14 @@ P
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg assets/wallpapers/*.png; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
   forget_files
+  (cd "$data" && rmdir -p --ignore-fail-on-non-empty flatpak/exports/share/applications 2>/dev/null) || true      # made for programs that never came
 }
 # the entries that open our own kinds of files, and what the two lists of them are made into
 forget_files() {
   local m=$data/mime n
   rm -f "$data"/applications/avela-{exe,look}.desktop "$m/packages/avela-look.xml"
-  [ ! -d "$data/applications" ] || update-desktop-database -q "$data/applications" 2>/dev/null || true
+  if [ -n "$(find "$data/applications" -name '*.desktop' -print -quit 2>/dev/null)" ]; then update-desktop-database -q "$data/applications" 2>/dev/null || true
+  else rm -f "$data"/applications/{mimeinfo,intent}.cache; fi      # lists of nothing
   [ -d "$m" ] || return 0
   if [ -n "$(ls -A "$m/packages" 2>/dev/null)" ]; then update-mime-database "$m" 2>/dev/null || true; return 0; fi
   # no kinds of files of anybody else: only what update-mime-database made for ours is left

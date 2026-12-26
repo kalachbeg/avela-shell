@@ -2,10 +2,12 @@
 # The parts of Avela that belong to the whole computer. Run it as root.
 #   system.sh files           puts Avela in /usr/share/avela-versions and lets /usr/share/avela point to it
 #   system.sh session [--replace-session]   also adds "Avela" to the list of sessions on the login screen; changes nothing else
-#   system.sh remove          takes both away again; Avela's own login screen too (session/login.sh)
+#   system.sh remove          takes both away again; Avela's own login screen too (session/login.sh), and the parts that work as root
+#   system.sh left            says what of all this is on the computer; needs no root, like
+#   system.sh idle            fails while Avela is running
 set -euo pipefail
 R=${AVELA_ROOT:-}      # a folder to work in instead of the computer, for tests
-[ -n "$R" ] || [ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; }
+case ${1:-} in left|idle) ;; *) [ -n "$R" ] || [ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; } ;; esac
 src=$(dirname "$(dirname "$(readlink -f "$0")")") to=/usr/share/avela entry=/usr/share/wayland-sessions/avela.desktop kept=/var/lib/avela
 
 files() {
@@ -39,12 +41,32 @@ Type=Application
 X-Avela=installed
 X
 }
+# the parts that work as root, each with a setup of its own: folder, one of its files, what it is for
+parts() {
+  local d f what
+  while IFS='|' read -r d f what; do if [ -e "$R$f" ]; then echo "$d|$what"; fi; done <<X
+root|/usr/local/lib/avela/packages|installs updates from the settings
+remove|/usr/local/lib/avela/remove-work|removes programs
+charge|/usr/local/lib/avela/avela-charge|reads the battery of wireless devices
+X
+}
+left() {
+  local d what
+  if [ -e "$R$to" ] || [ -e "$R$to-versions" ]; then echo "Avela itself, in $to"; fi
+  if ours; then echo "\"Avela\" in the list on the login screen"; fi
+  if [ -e "$R/var/lib/avela-login/before" ]; then echo "Avela's own login screen"; fi
+  parts | while IFS='|' read -r d what; do echo "The part that $what"; done
+}
+idle() {
+  local d; for d in "$R$to-versions"/*; do
+    if [ -d "$d" ] && in_use "$d" "$to"; then echo "Avela is running. Log out of it first (or: avela shell off), then remove it." >&2; return 1; fi
+  done
+}
 remove() {
   if [ -e "$R/var/lib/avela-login/before" ] && [ -x "$src/session/login.sh" ]; then "$src/session/login.sh" off; fi
   if grep -qs "$to/" "$R/etc/greetd/config.toml"; then echo "greetd still uses $to, so it stays." >&2; exit 1; fi
-  local d; for d in "$R$to-versions"/*; do
-    if [ -d "$d" ] && in_use "$d" "$to"; then echo "Avela is running. Log out of it first (or: avela shell off), then remove it." >&2; exit 1; fi
-  done
+  idle || exit 1
+  local d; for d in $(parts | cut -d'|' -f1); do AVELA_ROOT=$R DESTDIR=$R "$src/session/$d/setup" --remove; done
   if ours; then rm -f "$R$entry"; fi
   if [ -e "$R$kept/avela.desktop" ]; then [ -e "$R$entry" ] || mv "$R$kept/avela.desktop" "$R$entry"; rmdir "$R$kept" 2>/dev/null || true; fi      # the one from before
   if [ -L "$R$to" ]; then rm -f "$R$to"; elif [ -d "$R$to" ]; then rm -r -- "$R$to"; fi
@@ -55,5 +77,7 @@ case ${1:-} in
   files) files ;;
   session) files; session "${2:-}" ;;
   remove) remove ;;
-  *) sed -n '2,5p' "$0" | cut -c3-; exit 1 ;;
+  left) left ;;
+  idle) idle ;;
+  *) sed -n '2,7p' "$0" | cut -c3-; exit 1 ;;
 esac

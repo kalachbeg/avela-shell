@@ -60,11 +60,18 @@ Item {
             + `L${p(L, D - q)}C${p(L, D - z)} ${p(L + z, D)} ${p(L + q, D)}L${p(R - q, D)}C${p(R - z, D)} ${p(R, D - z)} ${p(R, D - q)}`
             + `L${p(R, yb + tb)}C${p(R, yb + tb * .4477)} ${p(R - tb * .4477, yb)} ${p(R - tb, yb)}L${p(n.b + n.flareB - (tb ? 0 : i), yb)}C${p(n.b - n.waistB - i, yb)} ${p(n.b - n.waistB - i, ub)} ${p(n.b + n.lipB - (n.lipB ? 0 : i), ub)}`
     }
+    Item {      // stands in for the panel: its shadow and the light on its shoulders
+        visible: form.shown && Theme.material.shade > 0; x: form.now.l - form.x; width: form.now.r - form.now.l; height: form.now.d - form.now.g; y: form.up ? form.height + form.gap - form.now.d : form.now.g - form.gap
+        readonly property real round: Math.min(form.radius, height / 2)
+        readonly property real topLeftRadius: Math.min(round, form.now.topA); readonly property real topRightRadius: Math.min(round, form.now.topB); readonly property real bottomLeftRadius: round; readonly property real bottomRightRadius: round
+        Rim { hangs: true; gapFrom: form.up ? 0 : form.now.a - form.now.flareA - form.now.l; gapTo: form.up ? 0 : form.now.b + form.now.flareB - form.now.l }
+    }
     Shape {
         visible: form.shown; width: form.width; height: form.height; preferredRendererType: Shape.CurveRenderer
-        // as a Rectangle does it: the line does not lie on the colour but beside it
-        ShapePath { strokeWidth: -1; fillColor: form.color; PathSvg { path: form.shown ? form.outline(1) + "Z" : "" } }
+        // the line lies on the colour, as Rim.qml does it on the bar
+        ShapePath { strokeWidth: -1; fillColor: form.color; PathSvg { path: form.shown ? form.outline(0) + "Z" : "" } }
         ShapePath { strokeWidth: 1; strokeColor: form.line; fillColor: "transparent"; capStyle: ShapePath.FlatCap; PathSvg { path: form.shown ? form.outline(.5) : "" } }
+        ShapePath { strokeWidth: 1; strokeColor: Qt.alpha(Theme.material.gloom, Theme.material.rind); fillColor: "transparent"; capStyle: ShapePath.FlatCap; PathSvg { path: form.shown && Theme.material.rind > 0 ? form.outline(-.5) : "" } }
     }
     Grain { width: form.width; height: form.height; path: active && form.shown ? form.outline(1) + "Z" : ""; place: Qt.point(form.x, form.y) }
 

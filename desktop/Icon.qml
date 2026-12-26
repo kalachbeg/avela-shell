@@ -10,16 +10,22 @@ IconImage {
     property string name
     property string fallback: "application-x-executable"
     property bool dark: false
-    property bool again: false      // the icons were painted anew: read them again
-    Connections { target: Theme; function onPainted() { icon.again = true; Qt.callLater(() => icon.again = false) } }
+    property bool again: true      // waits for its turn: at the start and when the icons were painted anew
+    function read() { again = true; again = false }
+    Connections { target: Theme; function onPainted() { IconTurns.add(icon) } }
+    Component.onCompleted: IconTurns.add(icon)
+    Component.onDestruction: IconTurns.drop(icon)
     backer.cache: false
     // a path may come from any program: only ordinary files are opened, a pipe would block every picture after it
     readonly property bool path: /^(\/|file:)/.test(name)
     property bool ordinary: false
     onNameChanged: ordinary = false
     LazyLoader { active: icon.path && !icon.ordinary; Process { running: true; command: ["test", "-f", decodeURIComponent(icon.name.replace(/^file:\/\//, ""))]; onExited: code => icon.ordinary = code === 0 } }
-    source: again ? "" : name === "" || (path && !ordinary) ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
-    asynchronous: true
-    layer.enabled: dark
-    layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: Theme.dark }
+    // icons by name only in the main thread: KDE's icon loader is not made for two, a change of the colours broke it and the shell with it
+    readonly property bool file: path && ordinary
+    asynchronous: file
+    source: again || asynchronous !== file ? "" : name === "" || path && !file ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
+    readonly property bool thin: Theme.turned && /-symbolic$/.test(name)      // drawn in the dark colour of text, but the login screen is never light
+    layer.enabled: dark || thin
+    layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: icon.dark ? Theme.dark : Theme.ink }
 }

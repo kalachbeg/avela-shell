@@ -9,7 +9,7 @@ Rectangle {
     Behavior on color { Tint {} }
     activeFocusOnTab: true; Keys.onSpacePressed: toggled(); Keys.onReturnPressed: toggled(); Keys.onEnterPressed: toggled()
     Accessible.role: Accessible.CheckBox; Accessible.name: title; Accessible.description: sub; Accessible.focusable: true; Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: toggled()
-    Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: area.containsMouse ? .06 : 0 }
+    Rectangle { anchors.fill: parent; radius: 16; color: Theme.ink; opacity: area.containsMouse ? .06 : 0 }
     Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; name: tile.icon; dark: tile.on }
     Column {
         anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }

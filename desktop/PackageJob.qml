@@ -37,7 +37,8 @@ Scope {
             file.reload()
         }
     }
-    Process { running: true; command: ["test", "-x", root.base + "/usr/local/lib/avela/packages"]; onExited: code => root.there = code === 0 }
+    function seek() { part.running = true }
+    Process { id: part; running: true; command: ["test", "-x", root.base + "/usr/local/lib/avela/packages"]; onExited: code => root.there = code === 0 }
     FileView {
         id: file; path: root.base + "/run/avela-packages/state.json"; printErrors: false; watchChanges: true
         onFileChanged: reload()

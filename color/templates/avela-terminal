@@ -1,6 +1,6 @@
 #!/bin/sh
-# Konsole's Avela profile starts here: the greeting you chose in the settings, then your own shell.
-# When nothing was chosen it is the Avela sign with a few facts, unless your shell already takes care of fastfetch or has been told not to.
+# Konsole's Avela profile starts here: the Avela sign with a few facts, or the figure you chose in the settings, then your own shell.
+# The sign stays away when your shell already takes care of fastfetch, or has been told not to.
 cat "$HOME/.local/state/avela/terminal-colours" 2>/dev/null      # a new tab in a window that is older than your colours
 shell=${SHELL:-/bin/sh} pid=$$ dir=
 if [ -r "$HOME/.local/state/avela/terminal/chosen" ]; then

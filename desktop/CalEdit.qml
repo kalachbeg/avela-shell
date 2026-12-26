@@ -175,7 +175,7 @@ CalCard {
     Item {
         id: foot; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 } height: 32
         SetPill { visible: !!card.id; text: T.tr("Remove"); onHit: { Cal.remove(card.e, false); card.closed("") } }
-        Text { anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter } visible: card.trouble && !!title.text.trim() && !card.id; text: T.tr("Could not be saved"); color: "#ff8a7a"; font.pixelSize: 12 }
+        Text { anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter } visible: card.trouble && !!title.text.trim() && !card.id; text: T.tr("Could not be saved"); color: Theme.bad; font.pixelSize: 12 }
         SetPill { anchors.right: parent.right; text: T.tr("Save"); on: true; onHit: card.save() }
     }
 }

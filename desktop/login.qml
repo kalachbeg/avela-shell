@@ -24,6 +24,7 @@ ShellRoot {
     property string secret: ""
     property var sessions: []      // [{ name, exec, desktop }]
     signal emptied()
+    Component.onCompleted: Theme.night = true
 
     // one screen is typed on: the first one, or where the pointer goes as long as nothing is typed
     property string moved: ""

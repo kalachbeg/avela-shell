@@ -6,6 +6,9 @@ import "I18n.js" as T
 // One file, folder or program on the desktop: a picture and a name. Whoever shows it decides what the pointer does.
 MouseArea {
     id: tile
+    // names lie on the picture itself: light on a dark plate, on a light ground too
+    readonly property color ink: Theme.light ? Theme.base : Theme.ink
+    readonly property color under: Theme.light ? Theme.ink : Theme.base
     property var it: ({})
     property bool chosen: false
     property bool lit: false         // the keys are on it
@@ -18,7 +21,7 @@ MouseArea {
     Accessible.role: Accessible.ListItem; Accessible.name: Desk.label(it) + (it.what === "folder" ? ", " + T.tr("Folder") : ""); Accessible.selectable: true; Accessible.selected: chosen; Accessible.focusable: true; Accessible.focused: lit; Accessible.onPressAction: Desk.open([it.id])
 
     Rectangle {
-        anchors.fill: parent; radius: Theme.radius; color: tile.chosen || tile.target ? Qt.alpha(Theme.fill, .42) : Qt.alpha(Theme.base, .28); border { width: tile.target || tile.lit ? 2 : 1; color: tile.lit ? Theme.ink : tile.chosen || tile.target ? Qt.alpha(Theme.accent, .8) : Theme.line }
+        anchors.fill: parent; radius: Theme.radius; color: tile.chosen || tile.target ? Qt.alpha(Theme.fill, .42) : Qt.alpha(tile.under, .28); border { width: tile.target || tile.lit ? 2 : 1; color: tile.lit ? tile.ink : tile.chosen || tile.target ? Qt.alpha(Theme.accent, .8) : Theme.line }
         opacity: tile.chosen || tile.target || tile.lit || tile.containsMouse ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
     }
     Item {
@@ -36,11 +39,11 @@ MouseArea {
         }
     }
     Rectangle {      // the name is readable on light pictures too
-        anchors.horizontalCenter: name.horizontalCenter; y: name.y - 2; width: Math.min(tile.width, name.contentWidth + 14); height: name.contentHeight + 4; radius: 8; color: Qt.alpha(Theme.base, .5)
+        anchors.horizontalCenter: name.horizontalCenter; y: name.y - 2; width: Math.min(tile.width, name.contentWidth + 14); height: name.contentHeight + 4; radius: 8; color: Qt.alpha(tile.under, .5)
     }
     Text {
         id: name; anchors { left: parent.left; right: parent.right; leftMargin: 6; rightMargin: 6 } y: 69
-        text: Desk.label(tile.it); textFormat: Text.PlainText; color: Theme.ink; font.pixelSize: 12; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+        text: Desk.label(tile.it); textFormat: Text.PlainText; color: tile.ink; font.pixelSize: 12; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
         layer.enabled: true; layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: .8; shadowBlur: .2; shadowVerticalOffset: 1; autoPaddingEnabled: true }
     }
 }

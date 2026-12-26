@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
+import Quickshell
 import "I18n.js" as T
 
 Item {
@@ -37,7 +38,7 @@ Item {
                         Behavior on width { Glide {} }
                         Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: 54; height: 5; radius: 2.5; color: Qt.alpha(Theme.ink, .4) }
                         Rectangle { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 } width: 16; height: 15; color: Qt.alpha(Theme.ink, .28) }
-                        Rectangle { width: parent.width; height: parent.height - 18; radius: 10; color: Qt.darker(Theme.base, 1.4); border { width: 1; color: Qt.alpha(Theme.ink, .3) }
+                        Rectangle { width: parent.width; height: parent.height - 18; radius: 10; color: Theme.deep(Theme.base, 1.4); border { width: 1; color: Qt.alpha(Theme.ink, .3) }
                             ClippingRectangle { anchors { fill: parent; margins: 4 } radius: 7; color: "transparent"; SetDesk { width: Math.max(parent.width, parent.height * 16 / 9); anchors.centerIn: parent }
                                 Rectangle { anchors.centerIn: parent; width: tag.implicitWidth + 24; height: 28; radius: 14; color: Qt.alpha(Theme.base, .88); Text { id: tag; anchors.centerIn: parent; text: SetKde.s.screens[unit.index]?.name ?? ""; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; textFormat: Text.PlainText } } } }
                     }
@@ -65,6 +66,7 @@ Item {
                     SetChoice { id: options; model: pg.scales(card.m.width, card.m.height, card.m.scale).map(x => [x, pg.pct(x)]); value: model.find(x => Math.abs(x[0] - card.m.scale) < .004)?.[0]; onPick: v => SetKde.tryScreen(card.modelData, card.mode, v) } }
             }
         }
+        SetCard { SetLine { icon: "video-display"; text: T.tr("Several screens"); sub: T.tr("Arrange them, turn or mirror one, choose the main one, or switch one on again"); SetPill { text: T.tr("Open KDE's page"); onHit: Quickshell.execDetached(["kcmshell6", "kcm_kscreen"]) } } }
         SetRow { link: true; icon: "redshift-status-on"; text: T.tr("Night light"); sub: T.tr("Easier on the eyes in the evening"); note: T.tr("Desktop"); onHit: pg.follow("desktop", T.tr("Night light")) }
     }
     Rectangle {      // stays in sight, and nothing moves under the pointer

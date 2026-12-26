@@ -108,7 +108,7 @@ Item {
         color: on ? root.accent : Qt.alpha(root.fg, .12)
         opacity: usable ? 1 : .45
         Behavior on color { ColorAnimation { duration: 140 } }
-        Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: ma.containsMouse && tile.usable ? .06 : 0 }
+        Rectangle { anchors.fill: parent; radius: 16; color: root.fg; opacity: ma.containsMouse && tile.usable ? .06 : 0 }
         Kirigami.Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: tile.icon; isMask: true; color: tile.on ? root.dark : root.fg }
         Column {
             anchors.left: ic.right; anchors.leftMargin: 11; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter

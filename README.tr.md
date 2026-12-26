@@ -28,10 +28,10 @@
 <p align="center">
   <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
   <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
+  <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
   <a href="#colours"><kbd>&nbsp;Renkler&nbsp;</kbd></a>&nbsp;
   <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
-  <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
 </p>
 
@@ -45,11 +45,33 @@ gereken programlar, hepsi aynı sakin tarzda.
 Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bildiğin her şey
 çalışmaya devam eder ve tek komutla kaldırılır. Linux'a yeni başladıysan tam sana göre.
 
+İki şekilde kullanabilirsin, istersen ikisi birden kurulu olabilir:
+
+| | Plasma'nın üstünde | Kendi başına bir masaüstü |
+| :-- | :-- | :-- |
+| **Ne görürsün?** | Plasma'nın panelleri, Avela görünümüyle | Plasma'nınkiler yerine Avela'nın kendi barı, dock'u, launchpad'i, bildirimleri ve ayarları |
+| **Pencereleri kim yönetir?** | her zamanki gibi KWin | her zamanki gibi KWin |
+| **Ne durumda?** | başlamak için doğru yer | deneme aşamasında, yenilikler burada |
+| | [Kurulum](#install) | [Göz at](#session) |
+
+## Avela nereye gidiyor?
+
+Avela, kendi adıyla bilinen bağımsız bir masaüstü olma yolunda ilerliyor. En çok önem verdiğimiz iki şey var:
+
+- **Linux'u basitleştirmek.** Her şey ayarlardan, bir düğmeyle ve anlaşılır sözlerle yapılabilsin. Aynı işi yapan bir komut varsa, öğrenmek isteyenler için hemen yanında dursun.
+- **Windows'tan ya da başka bir sistemden zahmetsiz geçiş.** Kurulum birkaç açık sorudan ibaret olsun, ilk gün hiçbir şeyi araştırmadan yolunu bulabilesin.
+
+Bugün KDE Plasma'nın üzerinde duruyor. KDE'nin pencere yöneticisi KWin kalıyor: olgun, oyunlarla ve ekranlarla iyi anlaşıyor, baştan yazmak için bir neden yok. Onun çevresinde gördüğün ve dokunduğun her şey ise adım adım Avela'nın kendisinin oluyor. Büyük bir kısmı hazır, bir kısmı hâlâ yolda.
+
+**Gel, birlikte yapalım.** [En çok nerede yardıma ihtiyacımız var?](#contributing)
+
 ---
 
 <a id="install"></a>
 
 ## Kurulum
+
+Bu komut Avela'yı şu anki Plasma'nın üstüne kurar. Kendi başına masaüstünün [ayrı bir komutu](#session) var.
 
 Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, EndeavourOS, Manjaro ve Arch gibi Arch tabanlı sistemlerde Konsole'u aç ve yapıştır:
 
@@ -98,6 +120,8 @@ cd avela-shell
 
 ## Kısa bir tur
 
+Plasma'nın üstünde Avela böyle:
+
 - **Başlat menüsü:** Sabitlenen programlar, arama ve güç düğmeleri. Yaz ve Enter'a bas.
 - **Kontrol paneli:** Ağ, Bluetooth, ses, parlaklık, müzik, renkler ve güç tek yerde.
 - **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
@@ -107,64 +131,14 @@ cd avela-shell
 
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
-<a id="colours"></a>
-
-## Her şey tek renkte
-
-<p align="center">
-  <img src="docs/images/colours.gif" alt="Aynı masaüstü dört renk arasında değişiyor" width="100%">
-</p>
-
-Kontrol panelinden bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
-btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
-Varsayılan renk tabii ki avokado 🥑
-
-<p align="center">
-  <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
-</p>
-
-<a id="commands"></a>
-
-## Komutlar
-
-Hepsi ayarlar penceresinde var. Terminali seviyorsan:
-
-| Komut | Ne yapar? |
-| :-- | :-- |
-| <code>avela settings</code> | ayarları açar |
-| <code>avela bar full&#124;hidden</code> | üst bar: hep görünür ya da gerekene kadar gizli |
-| <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
-| <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
-| <code>avela color style drawn&#124;gloss&#124;matte</code> | simgelerin çizim tarzı |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | başlat düğmesindeki işaret |
-| <code>avela color auto</code> | rengi duvar kâğıdından alır |
-| <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
-
-Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
-
-<a id="safety"></a>
-
-## Neyi değiştirir, nasıl geri alınır?
-
-- **Önce sorar.** `--yes` kullanmadıkça paketler ve paneller yalnızca sen evet deyince değişir.
-- **Ev klasöründe kalır.** Parolanı yalnızca paket yöneticisi ister. İsteğe bağlı [oturum ve giriş ekranı](#session) sisteme de dosya kopyalar.
-- **Kendi hâlindedir.** Hesap yok, takip yok. Kurulumdan sonra Avela internete bağlanmaz; tek istisna, bir şehir seçersen oturumun takvimindeki hava durumudur.
-- **Geri alınır.** Kaldırma betiği eski panellerini, duvar kâğıdını ve görünümünü geri getirir. Kurulan paketler sen kaldırana kadar kalır.
-
-**Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
-
-```sh
-~/.local/share/avela-source/uninstall.sh     # ya da kendi indirdiğin klasörde ./uninstall.sh
-```
-
 <a id="session"></a>
 
 ## Kendi başına bir masaüstü
 
-Avela'yı giriş ekranında ayrı bir masaüstü olarak da seçebilirsin. Pencereleri, kısayolları, ekranları ve sesi yine KDE'nin kendi parçaları yönetir, ayarların da aynı kalır. Bar, dock, launchpad, ayarlar, bildirimler ve kilit ekranının görünümü ise Plasma'nın değil, Avela'nındır. Plasma giriş ekranında olduğu gibi durur.
+Giriş ekranında **Avela**'yı seçersen ona özel yazılmış bir kabuk açılır: bar, dock, launchpad, kontrol paneli, bildirimler, ayarlar ve kilit ekranının görünümü Avela'nındır. Gerisi bildiğin KDE. Pencereleri KWin, kısayolları, ekranları ve sesi KDE'nin hizmetleri yönetir, hepsi de şu anki ayarlarını kullanır. Plasma giriş ekranında olduğu gibi durur.
 
 > [!WARNING]
-> Bu bölüm **deneme aşamasında**. Sanal ekranda otomatik testlerden geçti ve kabuk, tek bir gerçek bilgisayarda açık bir Plasma oturumunun içinde çalıştırıldı. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
+> Bu bölüm **deneme aşamasında**. Sanal ekranda otomatik testlerden geçti ve kabuk, tek bir gerçek bilgisayarda açık bir Plasma oturumunun içinde kullanılıyor. Gerçek bir bilgisayarda oturum açarak henüz denenmedi; birden çok ekran, dizüstü bilgisayarlar ve uyku modu da denenmedi. Günlük masaüstün Plasma olarak kalsın. Avela'nın kabuğu üst üste üç kez çökerse Plasma'nın panelleri kendiliğinden geri gelmeli.
 
 <table>
 <tr>
@@ -186,13 +160,27 @@ Super tuşuna bas: bütün programlar ve tek bir arama kutusu.
 </tr>
 </table>
 
-Oturumda ayrıca şunlar var:
+**Her gün**
 
 - **Dock önizlemeleri:** bir programın pencereleri, simgesinin üstünde canlı görünür. Plasma'da sabitlediğin programlar da birlikte gelir.
-- **Telefonun:** KDE Connect ile pil, bildirimler ve dosyalar kontrol panelinde.
+- **Kontrol paneli:** ağ, Bluetooth, her programın ses düzeyi, parlaklık, müzik, odaklanma sayacı ve oyun modu.
+- **Piller:** fare, klavye ve kulaklık, bilgisayara bildiriyorsa, ne kadar dolu olduğunu barda gösterir.
+- **Pano:** Super+V daha önce kopyaladıklarını geri getirir. Oturumu kapatınca unutulur.
+- **Telefonun:** KDE Connect ile pil, bildirimler ve dosyalar.
+
+**Bilgisayarının bakımı**
+
+- **Sorun ne?** Ses yok, internet yok, bilgisayar yavaş: neyin çalışmadığını seç. Avela bakar ve şimdi ne yapman gerektiğini sade bir dille söyler.
+- **Güncellemeler:** neyin beklediği, hepsi için tek düğme ve sistemin anlık görüntü alıyorsa geri dönüş yolu.
+- **Programlar:** neler kurulu, birini kaldırınca yanında neler gider, geride ne kalır.
+- **Windows programları:** bir .exe açınca Avela, Linux sürümü olup olmadığını ya da onu neyin çalıştırabileceğini söyler.
 - **Yedekleme:** kişisel klasörünün başka bir diskte kopyaları; eski sürümleri geri getirebilirsin. Bu bölüm yeni, bu yüzden önemli dosyalarının şimdilik ikinci bir kopyasını da sakla.
+
+**Senin görünümün**
+
+- **Yüzeyler:** cam, kumlu cam ya da düz; arkasının ne kadar görüneceğine sen karar verirsin.
 - **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde su, sis, yağmur ve ışık ya da senin bir videon. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
-- **Görünümünü paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
+- **Paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
 > [!NOTE]
 > `--session` ve `--login` içeren komutlar Avela'yı `main` dalından indirir. Bu bölüm oraya ulaşınca çalışırlar.
@@ -213,7 +201,23 @@ Sonra oturumu kapatıp **Avela**'yı seç. İstersen önce bir göz at:
 
 Güncellemek için kurulum komutunu yeniden çalıştır. Açık olan oturum, yeniden giriş yapana kadar kendi sürümünde kalır. Yalnızca bu bölümü kaldırmak için `~/.local/share/avela-source/uninstall.sh --session` çalıştır.
 
-Plasma'nın panellerine göre henüz olmayanlar: Plasma araç takımları, birden çok panel ve etkinlikler. Takvim hava durumunu Open-Meteo'dan alır, ama yalnızca sen bir şehir seçtikten sonra.
+Plasma'nın panellerine göre henüz olmayanlar: Plasma araç takımları, birden çok panel ve etkinlikler. Takvim hava durumunu Open-Meteo'dan alır.
+
+<details>
+<summary><b>Bir kez parolanı isteyenler</b></summary>
+<br>
+
+Bazı işleri yalnızca bilgisayarın yöneticisi yapabilir. Avela'nın her biri için küçük bir parçası var ve sen kurmadıkça hiçbiri kurulu değildir. İlk ikisi gerektiğinde ayarlar sana komutu gösterir.
+
+| Parça | Ne için? |
+| :-- | :-- |
+| `sudo /usr/share/avela/session/root/setup` | güncellemeleri ayarlardan kurmak |
+| `sudo /usr/share/avela/session/remove/setup` | programları ayarlardan kaldırmak |
+| `sudo /usr/share/avela/session/charge/setup` | Linux'un tanımadığı birkaç kablosuz alıcının pilini okumak |
+
+İlk ikisi her işlemde parolanı sorar. Bir parçayı geri almak için sonuna `--remove` ekle; masaüstünün kendisini kaldırmadan önce yap bunu.
+
+</details>
 
 <details>
 <summary><b>Giriş ekranı ve kilit ekranı</b></summary>
@@ -236,6 +240,56 @@ Hiç giriş yapamazsan: Ctrl+Alt+F3'e bas, orada giriş yap, `sudo /var/lib/avel
 
 </details>
 
+<a id="colours"></a>
+
+## Her şey tek renkte
+
+<p align="center">
+  <img src="docs/images/colours.gif" alt="Aynı masaüstü dört renk arasında değişiyor" width="100%">
+</p>
+
+Ayarlardan bir renk seç; pencereler, paneller, klasörler, dosya simgeleri, Konsole ve
+btop birlikte değişsin. Paletten al, kendi rengini karıştır ya da Avela duvar kâğıdına uysun.
+Varsayılan renk tabii ki avokado 🥑
+
+<p align="center">
+  <img src="docs/palette.svg" alt="Palet: Avokado, Çayır, Tereyağı, Kahve, Kiremit, Gül, Lavanta, Gökyüzü, Deniz ve Taş" width="640">
+</p>
+
+<a id="commands"></a>
+
+## Komutlar
+
+Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsan ya da öğrenmek istiyorsan:
+
+| Komut | Ne yapar? |
+| :-- | :-- |
+| <code>avela settings</code> | ayarları açar |
+| <code>avela bar full&#124;hidden</code> | üst bar: hep görünür ya da gerekene kadar gizli |
+| <code>avela dock always&#124;away&#124;hidden</code> | dock: hep görünür, pencerelere yer açar ya da gerekene kadar gizli |
+| <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
+| <code>avela color style drawn&#124;gloss&#124;matte</code> | simgelerin çizim tarzı |
+| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | başlat düğmesindeki işaret |
+| <code>avela color auto</code> | rengi duvar kâğıdından alır |
+| <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
+
+Bar, dock ve hava komutları Plasma'nın üstündeki Avela içindir; kendi masaüstünde bunlar yalnızca ayarlardadır. Terminal `avela` komutunu bulamazsa `~/.local/bin/avela` yaz.
+
+<a id="safety"></a>
+
+## Neyi değiştirir, nasıl geri alınır?
+
+- **Önce sorar.** `--yes` kullanmadıkça paketler ve paneller yalnızca sen evet deyince değişir.
+- **Ev klasöründe kalır.** Parolanı yalnızca paket yöneticisi ister. [Kendi başına masaüstü](#session) ve giriş ekranı sisteme de dosya kopyalar, ama yalnızca sen kurarsan.
+- **Kendi hâlindedir.** Hesap yok, takip yok. Plasma'nın üstünde, kurulumdan sonra internete bağlanmaz. Kendi masaüstünde üç şey için bağlanır, onlar da sen istersen: bir şehir seçtiysen hava durumu, güncellemelere bakmak ve "Sorun ne?" sayfasındaki internet kontrolü.
+- **Geri alınır.** Kaldırma betiği eski panellerini, duvar kâğıdını ve görünümünü geri getirir. Kurulan paketler sen kaldırana kadar kalır.
+
+**Güncellemek** için kurulum komutunu yeniden çalıştır. **Kaldırmak** için:
+
+```sh
+~/.local/share/avela-source/uninstall.sh     # ya da kendi indirdiğin klasörde ./uninstall.sh
+```
+
 <a id="questions"></a>
 
 ## Sorular
@@ -243,13 +297,19 @@ Hiç giriş yapamazsan: Ctrl+Alt+F3'e bas, orada giriş yap, `sudo /var/lib/avel
 <details>
 <summary><b>Bu bir Linux dağıtımı mı?</b></summary>
 <br>
-Hayır. Zaten kullandığın KDE Plasma'nın üstüne kurulan bir katman.
+Hayır. Zaten kullandığın KDE Plasma'nın üstüne ya da yanına ikinci bir masaüstü olarak kurulur.
+</details>
+
+<details>
+<summary><b>Kendi pencere yöneticisi var mı?</b></summary>
+<br>
+Hayır. Hem Plasma'nın üstünde hem Avela'nın kendi masaüstünde pencereleri KDE'nin KWin'i yönetir. Başlık çubukları, döşeme, pencere kuralları ve kısayollar senin ayarladığın gibi kalır.
 </details>
 
 <details>
 <summary><b>Normal KDE temalarını ve widget'larını kullanabilir miyim?</b></summary>
 <br>
-Evet. Bu hâlâ Plasma: widget ekle, panelleri taşı, temayı değiştir.
+Plasma'nın üstünde evet: widget ekle, panelleri taşı, temayı değiştir. Avela'nın kendi masaüstünde Plasma widget'larına henüz yer yok.
 </details>
 
 <details>
@@ -270,9 +330,19 @@ Better Blur DX her yeni Plasma sürümü için yeniden derlenmeli. <code>paru -S
 Türkçe, İngilizce ve Danca. Yeni bir dil, <code>shell/I18n.js</code> içinde bir sütun daha demek.
 </details>
 
+<a id="contributing"></a>
+
 ## Katkıda bulun
 
 Fikirler, hata bildirimleri, çeviriler ve kod katkıları beklenir; programcı olman gerekmez. Formlar İngilizce ama Türkçe yazabilirsin. Her değişiklik eklenmeden önce proje sahibi tarafından incelenir.
+
+Avela daha genç, yani tek bir kişi bile çok şey değiştirebilir. En çok bunlar işe yarar:
+
+- **Linux'ta yeniysen:** nerede takıldığını yaz. Bunu senden iyi kimse göremez.
+- **Dizüstün, birden çok ekranın ya da AMD veya Intel ekran kartın varsa:** dene ve ne olduğunu anlat.
+- **Başka bir dil biliyorsan:** çeviri, bir sütun kelimeden ibaret.
+- **Çiziyor ya da tasarlıyorsan:** simgeler, duvar kâğıtları ve bir şeyi kolaylaştıracak fikirler.
+- **QML, Python ya da kabuk betiği yazıyorsan:** açık bir konuyu seç ya da kendi fikrinle gel.
 
 - [Sorun bildir](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Öneride bulun](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
@@ -286,6 +356,7 @@ Avela başkalarının emeği üzerinde duruyor. Bu projelerin arkasındaki herke
 | Proje | Ne için? |
 | :-- | :-- |
 | [KDE Plasma ve Breeze](https://kde.org/plasma-desktop/) | masaüstünün kendisi ve eksikleri tamamlayan simgeler |
+| [Quickshell](https://quickshell.org) | Avela'nın kendi masaüstü bununla yazıldı |
 | [Darkly](https://github.com/Bali10050/Darkly) | uygulama stili ve pencere çerçeveleri |
 | [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx) | pencerelerin arkasındaki bulanıklık |
 | [btop](https://github.com/aristocratos/btop) | sistem izleyici |

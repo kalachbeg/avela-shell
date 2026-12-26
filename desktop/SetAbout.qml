@@ -7,6 +7,7 @@ import "I18n.js" as T
 // How the computer is doing, and what is in it.
 SetPage {
     id: pg
+    readonly property string repo: "https://github.com/kalachbeg/avela-shell"
     property var list: []
     property var info: ({})
     property string mood: "calm"
@@ -28,7 +29,7 @@ SetPage {
     Rectangle {
         Layout.fillWidth: true; implicitHeight: 148; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .22) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .26) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
-        SystemMascot { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 112; height: 112; mood: pg.mood; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: T.tr("The mascot of Avela") }
+        SystemMascot { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 112; height: 112; mood: pg.mood; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: title }
         Column {
             anchors { left: face.right; leftMargin: 20; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } spacing: 2
             Text { width: parent.width; text: SetWho.host; color: Theme.dim; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
@@ -66,5 +67,12 @@ SetPage {
                 }
             }
         }
+    }
+    SetCard { icon: "help-about"; title: "Avela"; sub: T.tr("Free software, open to everyone")
+        SetLine { text: T.tr("Made by"); sub: "Kalach (aka Manjaro)" }
+        SetLine { text: T.tr("Source code"); sub: pg.repo.replace("https://", "")
+            SetPill { text: T.tr("Open on GitHub"); onHit: Quickshell.execDetached(["xdg-open", pg.repo]) } }
+        SetLine { text: T.tr("Something does not work?"); sub: T.tr("Write what happened, an idea is welcome too")
+            SetPill { text: T.tr("Report a problem"); onHit: Quickshell.execDetached(["xdg-open", pg.repo + "/issues"]) } }
     }
 }
