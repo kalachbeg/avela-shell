@@ -32,6 +32,7 @@ ShellRoot {
     TrayMenu {}
     DockMenu {}
     DeskPopup {}
+    WidgetGallery {}
     BackupWatch {}
     SystemGlass {}
     Moods {}

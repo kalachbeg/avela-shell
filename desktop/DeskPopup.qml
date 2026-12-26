@@ -22,7 +22,7 @@ PanelWindow {
 
     Component { id: menu; FocusScope {
         readonly property Item face: list.face
-        PadMenu { id: list; blurred: pop.still; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open) Ui.close() }) }
+        PadMenu { id: list; blurred: pop.still; onOpenChanged: if (!open) Qt.callLater(() => { if (Desk.mode === "menu" && !list?.open && Ui.popup === "desk") Ui.close() }) }
         Item { focus: true; Keys.onPressed: e => { list.key(e); e.accepted = true } }
         Component.onCompleted: list.show(Desk.data.point, Desk.data.entries, !!Desk.data.byKey)
     } }
