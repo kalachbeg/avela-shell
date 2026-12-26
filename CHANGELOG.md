@@ -14,12 +14,14 @@ The first numbered version. It is being tried on the branch `standalone`.
 - A new logo.
 - "What is wrong?" looks after sound, internet and speed, and says in plain words what to do.
 - Updates, removing programs, backups and help with programs for Windows in the settings.
+- The top bar can make way for a window that fills the screen, as the dock does; at the top edge it comes back and the window moves down for it.
 - Batteries of mouse, keyboard and headset in the bar.
 
 **Repaired**
 
 - Text on dark accent colours can be read (#5).
 - The icons change on other distributions than Arch, too (#2).
+- The hidden top bar trembled or left again at once when the pointer came to it.
 - Snow and rain fall on every screen (#6).
 - The control panel on Plasma can be used with the keyboard and a screen reader (#4).
 

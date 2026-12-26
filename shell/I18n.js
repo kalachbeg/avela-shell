@@ -888,6 +888,7 @@ const table = {
     "Your programs are ready": ["Dine programmer er klar", "Programların hazır"],
     "Dock": ["Dock", "Dock"],
     "Makes way": ["Viger", "Yol verir"],
+    "Makes way when a window fills the screen. Rest the pointer at the top edge and it comes, and the window moves down for it.": ["Viger, når et vindue fylder skærmen. Hold musen ved den øverste kant, så kommer den, og vinduet rykker ned.", "Pencere ekranı kaplayınca gizlenir. Fareyi üst kenarda tutunca gelir ve pencereyi aşağı iter."],
     "Makes way when a window needs the space. The screen edge brings it back.": ["Viger, når et vindue skal bruge pladsen. Skærmkanten henter den frem.", "Pencereye yer gerekince aşağı iner. Fare ekran kenarına gelince geri çıkar."],
     "Add": ["Tilføj", "Ekle"],
     "Avela uses NetworkManager. Once it is started, cables and networks appear here.": ["Avela bruger NetworkManager. Når den er startet, dukker kabler og netværk op her.", "Avela, NetworkManager kullanır. Başlatılınca kablolar ve ağlar burada görünür."],
