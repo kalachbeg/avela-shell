@@ -30,7 +30,9 @@ Singleton {
         { id: "apps", name: T.tr("Programs"), icon: "kmenuedit", first: "m", sizes: { s: [2, 2], m: [4, 1], l: [4, 2] }, looks: [["names", T.tr("With names")], ["icons", T.tr("Only icons"), { s: [2, 2], m: [3, 1], l: [4, 1] }], ["open", T.tr("Without a card"), { s: [2, 2], m: [4, 1], l: [6, 1] }]] },
         { id: "games", name: T.tr("Games"), icon: "applications-games", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [4, 2] }, looks: [["shelf", T.tr("Covers"), { s: [2, 2], m: [4, 2], l: [6, 2] }], ["list", T.tr("List"), { s: [2, 2], m: [3, 2], l: [3, 3] }], ["last", T.tr("Played last"), { m: [3, 2] }]] },
         { id: "commits", name: T.tr("Commits"), icon: "kdevelop", first: "l", sizes: { s: [2, 2], m: [4, 2], l: [6, 2] }, looks: [["grid", T.tr("Year")], ["number", T.tr("Today"), { s: [2, 2], m: [3, 2] }]] },
-        { id: "code", name: T.tr("Projects"), icon: "folder", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["list", T.tr("Card")], ["open", T.tr("One project"), { s: [3, 1], m: [4, 1] }]] }
+        { id: "code", name: T.tr("Projects"), icon: "folder", first: "m", sizes: { s: [2, 2], m: [3, 2], l: [3, 3] }, looks: [["list", T.tr("Card")], ["open", T.tr("One project"), { s: [3, 1], m: [4, 1] }]] },
+        { id: "cat", name: T.tr("Cat"), icon: "clock", bare: true, first: "m", sizes: { s: [2, 2], m: [3, 3] }, looks: [["sit", T.tr("With numbers")], ["dial", T.tr("With hands")]] },
+        { id: "plant", name: T.tr("Plant"), icon: "preferences-desktop-wallpaper", bare: true, first: "s", sizes: { s: [2, 2], m: [3, 3] }, looks: [["flower", T.tr("Flower")], ["cactus", T.tr("Cactus")]] }
     ]
     readonly property var tones: [["accent", T.tr("Accent")], ["ink", T.tr("Quiet")], ["warm", T.tr("Warm")], ["cool", T.tr("Cool")], ["rose", T.tr("Rose")]]      // the colour of what stands out
     readonly property var grounds: [["none", T.tr("None")], ["glass", T.tr("Glass")], ["solid", T.tr("Solid")], ["tint", T.tr("Coloured")]]
