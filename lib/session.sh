@@ -24,6 +24,7 @@ if [ "$what" = off ]; then
   fi
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
   session/motion.sh off || true; session/glass.sh off || true
+  keys=; if [ -e "$state/shortcuts.json" ] && ! python3 -I session/shortcuts.py linux >/dev/null 2>&1; then keys=1; fi
   # a shell that was kept for every login
   for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf avela-color.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
   for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d avela-color.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
@@ -34,6 +35,7 @@ if [ "$what" = off ]; then
   systemctl --user daemon-reload 2>/dev/null || true; kbuildsycoca6 >/dev/null 2>&1 || true
   if [ -z "$stays" ]; then say "The Avela session is removed. Plasma was not changed."
   else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away: $PWD/uninstall.sh --session once more, by somebody whose password sudo accepts."; fi
+  if [ -n "$keys" ]; then note "Your shortcuts are still those of Windows: KDE only takes them back while it is running. Log in to Plasma and run: python3 -I $PWD/session/shortcuts.py linux"; fi
   note "Installed packages stay, and so do your own notes, folders and settings of Avela in ~/.config (avela-*)."
   exit 0
 fi

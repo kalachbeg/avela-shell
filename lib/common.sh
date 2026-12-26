@@ -45,6 +45,20 @@ forget_colours() {
   done
   rm -f "$data/org.kde.syntax-highlighting/themes/avela.theme"; rmdir -p --ignore-fail-on-non-empty "$data/org.kde.syntax-highlighting/themes" 2>/dev/null || true
 }
+# what the colour engine writes for the first time is noted, so that it can be taken away again
+note_new() {
+  local f; [ ! -e "$state/new-files" ] || return 0; mkdir -p "$state"
+  for f in gtk-3.0/noctalia.css gtk-4.0/noctalia.css fastfetch/config.jsonc btop/themes/avela.theme avela-color.json; do [ -e "$HOME/.config/$f" ] || echo "$f"; done > "$state/new-files"
+}
+forget_new() {
+  local f btop=$HOME/.config/btop/btop.conf
+  if [ -s "$state/fastfetch.last" ] && ! cmp -s "$state/fastfetch.last" "$HOME/.config/fastfetch/config.jsonc"; then sed -i '/^fastfetch/d' "$state/new-files" 2>/dev/null || true; fi      # yours by now
+  while IFS= read -r f; do case $f in gtk-?.0/noctalia.css|fastfetch/config.jsonc|btop/themes/avela.theme|avela-color.json) rm -f "$HOME/.config/$f"; rmdir -p --ignore-fail-on-non-empty "$HOME/.config/${f%/*}" 2>/dev/null || true ;; esac; done < <(cat "$state/new-files" 2>/dev/null)
+  if grep -qs '^color_theme = .*themes/avela\.theme"' "$btop"; then
+    if [ "$(wc -l < "$btop")" -le 2 ]; then rm -f "$btop"; rmdir "${btop%/*}/themes" "${btop%/*}" 2>/dev/null || true      # just as the installer wrote it
+    else sed -i --follow-symlinks 's/^color_theme = .*/color_theme = "Default"/' "$btop"; fi
+  fi
+}
 # takes away what session/prepare and the colour engine gave this user, when Avela on Plasma is not installed
 drop_look() {
   local f kde=$HOME/.config/kdeglobals
@@ -57,16 +71,29 @@ P
   fi
   restore_keys
   if [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Avela'" ]; then gsettings reset org.gnome.desktop.interface icon-theme || true; fi
-  if [ -s "$state/fastfetch.last" ] && ! cmp -s "$state/fastfetch.last" "$HOME/.config/fastfetch/config.jsonc"; then sed -i '/^fastfetch/d' "$state/new-files" 2>/dev/null || true; fi      # yours by now
-  forget_colours      # first, or the folders below are not empty yet
-  while IFS= read -r f; do case $f in gtk-?.0/noctalia.css|fastfetch/config.jsonc|btop/themes/avela.theme|avela-color.json) rm -f "$HOME/.config/$f"; rmdir -p --ignore-fail-on-non-empty "$HOME/.config/${f%/*}" 2>/dev/null || true ;; esac; done < <(cat "$state/new-files" 2>/dev/null)
+  forget_colours; forget_names      # first, or the folders below are not empty yet
+  forget_new
   if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors"; rmdir "$HOME/.icons" 2>/dev/null || true; fi
-  rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors" "${HOME:?}/.local/state/avela"
+  rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors"
+  if [ -e "$state/shortcuts.json" ]; then find "$state" -mindepth 1 -maxdepth 1 ! -name shortcuts.json -exec rm -rf {} +; else rm -rf "${HOME:?}/.local/state/avela"; fi      # the keys from before could not be given back yet
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
   rm -f "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg      # those of earlier versions
   forget_files
   (cd "$data" && rmdir -p --ignore-fail-on-non-empty flatpak/exports/share/applications 2>/dev/null) || true      # made for programs that never came
+}
+# KDE and GTK have written the names of our themes and keys into files of their own, and never take them out
+forget_names() {
+  local f k
+  for f in "$HOME/.gtkrc-2.0" "$HOME"/.config/gtk-{3,4}.0/settings.ini "$HOME/.config/xsettingsd/xsettingsd.conf"; do
+    [ ! -f "$f" ] || sed -i --follow-symlinks -E '/^(gtk-(icon|cursor)-theme-name|Net\/IconThemeName|Gtk\/CursorThemeName)[ =]+"?Avela(-cursors)?"?$/d' "$f"
+  done
+  if [ "$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null)" = "'Avela-cursors'" ]; then gsettings reset org.gnome.desktop.interface cursor-theme || true; fi
+  f=$HOME/.config/kdedefaults/kdeglobals; [ ! -f "$f" ] || sed -i --follow-symlinks -E '/^(ColorScheme=AvelaMat2?|Theme=Avela)$/d' "$f"
+  if [ -f "$HOME/.config/kscreenlockerrc" ]; then for k in Picture Sign Name Surface Clear Grain; do kwriteconfig6 --file kscreenlockerrc --group Greeter --group LnF --group General --key "avela$k" --delete; done; fi
+  if ! python3 -I session/shortcuts.py forget >/dev/null 2>&1; then      # nobody looks after the keys just now
+    for f in "$HOME/.config/kglobalshortcutsrc" "$HOME/.local/state/kglobalshortcutsstaterc"; do [ ! -f "$f" ] || sed -i --follow-symlinks '/^\[avela\]$/,/^\[/{/^\[avela\]$/d;/^\[/!d}' "$f"; done
+  fi
 }
 # the entries that open our own kinds of files, and what the two lists of them are made into
 forget_files() {

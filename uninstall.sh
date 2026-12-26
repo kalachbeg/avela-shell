@@ -30,12 +30,13 @@ if [ -e "$state/panels-before" ] && grep -q '^plugin=avela\.' "$appletsrc" 2>/de
   systemctl --user stop plasma-plasmashell; kquitapp6 plasmashell 2>/dev/null; sleep 1      # it would write its own version over the file
   cp "$state/panels-before" "$HOME/.config/panels-before-avela.bak"; cp "$state/panels-before" "$appletsrc"; again=1
 fi
+forget_new
 rm -rf "${data:?}/avela" "${data:?}/icons/Avela" "${data:?}/icons/Avela-cursors" "${data:?}/plasma/desktoptheme/avela" "${HOME:?}/.local/state/avela"
 if [ -L "$HOME/.icons/Avela-cursors" ]; then rm -f "$HOME/.icons/Avela-cursors"; rmdir "$HOME/.icons" 2>/dev/null; fi
 for n in launcher launchpad controlpanel trash desktops windowtitle load; do rm -rf "${data:?}/plasma/plasmoids/avela.$n"; done
-rm -f "$HOME/.local/bin/avela" "$HOME"/.config/systemd/user/avela-{color.path,color.service,weather.service,sound@.service} "$HOME"/.config/{avelarc,avela-color.json}
+rm -f "$HOME/.local/bin/avela" "$HOME"/.config/systemd/user/avela-{color.path,color.service,weather.service,sound@.service} "$HOME"/.config/{avelarc,avela-color.json,btop/themes/avela.theme}
 rm -f "$data"/applications/{avela-settings,local.avela.qml}.desktop "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/wallpapers/avela-{glass-dark,glass-light,ridges,dunes,waves}.jpg "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg "$data"/icons/hicolor/scalable/apps/avela-{settings,start,trash,trash-full}.svg
-forget_files; forget_colours
+forget_files; forget_colours; forget_names
 systemctl --user daemon-reload; kbuildsycoca6 >/dev/null 2>&1
 if [ $again = 1 ]; then systemctl --user start plasma-plasmashell; echo "Your last Avela panels are in ~/.config/avela-panels.bak"; fi
 echo "Avela is removed."
