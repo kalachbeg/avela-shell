@@ -1,6 +1,7 @@
 # Shared by install.sh and uninstall.sh.
 : "${HOME:?}"
 data=$HOME/.local/share app=$HOME/.local/share/avela state=$HOME/.local/state/avela saved=$HOME/.local/state/avela/before.tsv
+command -v qdbus6 >/dev/null || ! command -v qdbus-qt6 >/dev/null || qdbus6() { qdbus-qt6 "$@"; }      # its name in Fedora
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }
 # root starts nothing that lies in your folder: it gets a copy that only root can change, and runs that.   by_root "PARTS TO COPY" PROGRAM ARGUMENTS...

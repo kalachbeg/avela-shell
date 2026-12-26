@@ -23,7 +23,7 @@ recipe() {      # sets: from, at (the exact state of the release), v, like (the 
   esac
 }
 # the release, and what it was built against: KWin takes effects only from its own version, Quickshell uses the inner parts of Qt
-made_for() { local q; if [ "$1" = quickshell ]; then q=$(QT_QPA_PLATFORM=offscreen qml6 --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+'); echo "$v+qt$q"; else echo "$v+plasma$(plasma_version)"; fi; }
+made_for() { local q; if [ "$1" = quickshell ]; then q=$(QT_QPA_PLATFORM=offscreen "$(command -v qml6 || command -v qml-qt6)" --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+'); echo "$v+qt$q"; else echo "$v+plasma$(plasma_version)"; fi; }
 installed_as() { case $tool in apt-get) dpkg-query -W -f '${Version}' "$1" 2>/dev/null ;; *) rpm -q --qf '%{VERSION}' "$1" 2>/dev/null | grep -v ' ' ;; esac; }
 good() {
   local own; own=$(installed_as "avela-$1" || true); [ -z "$own" ] || { [ "$own" = "$(made_for "$1")" ]; return; }

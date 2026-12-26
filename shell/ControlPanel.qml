@@ -80,7 +80,7 @@ Item {
     function run(c) { sh.connectSource(c + " #" + (++serial)) }
     function act(key, value) { ui = Object.assign({}, ui, { [key]: value }); pending++; sh.connectSource(share + "avela/bin/avela " + key + " " + value + " #act" + (++serial)) }
     function refresh() { run(share + "avela/bin/avela status"); picker.refresh() }
-    function open(cmd) { run((/^(qdbus6|loginctl)/.test(cmd) ? "" : "systemd-run --user --collect --quiet ") + cmd); root.done() }     // outside this process, so it outlives the panel
+    function open(cmd) { run((/^(busctl|loginctl)/.test(cmd) ? "" : "systemd-run --user --collect --quiet ") + cmd); root.done() }     // outside this process, so it outlives the panel
     function toggleNight() { run("kwriteconfig6 --notify --file kwinrc --group NightColor --key Active " + !night); ui = Object.assign({}, ui, { night: String(!night) }) }
     onActiveChanged: if (active) { now = new Date(); refresh() }
 
@@ -214,8 +214,8 @@ Item {
             Round { icon: "audio-card-symbolic"; tip: T.tr("Sound settings"); onHit: root.open("systemsettings kcm_pulseaudio") }
             Item { Layout.fillWidth: true }
             Round { icon: "system-lock-screen-symbolic"; tip: T.tr("Lock"); onHit: root.open("loginctl lock-session") }
-            Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); onHit: root.open("qdbus6 org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptReboot") }
-            Round { icon: "system-shutdown-symbolic"; tip: T.tr("Shut down"); onHit: root.open("qdbus6 org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptShutDown") }
+            Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); onHit: root.open("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot") }
+            Round { icon: "system-shutdown-symbolic"; tip: T.tr("Shut down"); onHit: root.open("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown") }
         }
     }
 }

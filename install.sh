@@ -57,7 +57,8 @@ elif [ $packages = 1 ]; then
   note "Avela does not know the package manager of this system. Checking what you have instead."
 fi
 
-lack=(); for c in python3 magick qml6 qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
+lack=(); command -v qml6 qml-qt6 >/dev/null || lack+=(qml6)
+for c in python3 magick qdbus6 kreadconfig6 kwriteconfig6 plasma-apply-colorscheme; do command -v "$c" >/dev/null || lack+=("$c"); done
 [ ${#lack[@]} = 0 ] || { echo "Missing programs: ${lack[*]}" >&2; exit 1; }
 case $HOME in *[[:space:]]*) echo "Avela does not support a home folder with spaces in its path." >&2; exit 1 ;; esac
 [ "${XDG_DATA_HOME:-$data}" = "$data" ] && [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { echo "Avela needs the default folders ~/.local/share and ~/.config" >&2; exit 1; }

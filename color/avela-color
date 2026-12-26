@@ -485,7 +485,7 @@ def tell_terminals(ground,ink):
     """Konsole reads its colours only once: gives open windows that use Avela's profile the new ground and text; the rest comes with the next window"""
     code='\x1b]11;%s\a\x1b]10;%s\a'%tuple(hx([x/255 for x in v]) for v in (ground,ink)); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
     if KEEP or not any(read(f'/proc/{p}/comm').strip()=='konsole' for p in os.listdir('/proc') if p.isdigit()): return
-    ask=lambda *a:(subprocess.run(['qdbus6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
+    ask=lambda *a:(subprocess.run([shutil.which('qdbus6') or 'qdbus-qt6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
     try:
         for s in [x for x in ask() if x.startswith('org.kde.konsole')]:
             for q in [x for x in ask(s) if x.startswith('/Sessions/')]:

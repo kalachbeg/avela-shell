@@ -14,11 +14,21 @@ case $tool in
       libnotify-bin kde-cli-tools libglib2.0-bin wl-clipboard xdg-utils procps pipewire pipewire-pulse wireplumber fonts-noto-core)
     nice=(network-manager plasma-nm bluez bluedevil upower power-profiles-daemon brightnessctl ddcutil bubblewrap kde-spectacle dolphin konsole kate ark gwenview) ;;
   dnf)
-    on_plasma=(python3 python3-gobject ImageMagick libwebp-tools librsvg2-tools qt6-qtdeclarative-devel qt6-qttools kf6-kconfig layer-shell-qt kf6-kirigami kf6-bluez-qt libksysguard plasma5support qt6-qtmultimedia qt6-qtimageformats qt6-qtsvg
-      plasma-workspace plasma-desktop plasma-pa plasma-nm bluedevil powerdevil plasma-systemsettings kscreen)
+    on_plasma=(python3 python3-gobject ImageMagick libwebp-tools librsvg2-tools qt6-qtdeclarative-devel qt6-qttools kf6-kconfig layer-shell-qt kf6-kirigami kf6-bluez-qt libksysguard plasma5support qt6-qtmultimedia
+      qt6-qtimageformats qt6-qtsvg plasma-workspace plasma-desktop plasma-pa plasma-nm bluedevil powerdevil plasma-systemsettings kscreen)
     apps=(dolphin konsole kate ark gwenview okular spectacle plasma-discover btop fastfetch jetbrains-mono-fonts)
-    on_its_own=(); nice=() ;;
-  zypper) on_plasma=() apps=() on_its_own=() nice=() ;;
+    on_its_own=(kwin plasma-workspace plasma-desktop plasma-integration plasma-systemsettings kscreen powerdevil polkit-kde pam-kwallet xdg-desktop-portal-kde xdg-desktop-portal-gtk kscreenlocker
+      python3 python3-gobject ImageMagick libwebp-tools librsvg2-tools xcursorgen qt6-qtdeclarative-devel qt6-qttools kf6-kconfig layer-shell-qt kf6-kirigami kpipewire qt6-qtmultimedia qt6-qtimageformats qt6-qtsvg qt6-qtwayland
+      libnotify kde-cli-tools glib2 wl-clipboard xdg-utils procps-ng pipewire pipewire-pulseaudio wireplumber google-noto-sans-fonts)
+    nice=(NetworkManager plasma-nm bluez bluedevil upower brightnessctl ddcutil bubblewrap spectacle dolphin konsole kate ark gwenview) ;;
+  zypper)
+    on_plasma=(python3 python3-gobject ImageMagick libwebp-tools rsvg-convert qt6-declarative-tools qt6-tools-qdbus kf6-kconfig layer-shell-qt6-imports kf6-kirigami-imports kf6-bluez-qt-imports libksysguard6-imports
+      plasma5support6 qt6-multimedia-imports qt6-imageformats libQt6Svg6 plasma6-workspace plasma6-desktop plasma6-pa plasma6-nm bluedevil6 powerdevil6 systemsettings6 kscreen6)
+    apps=(dolphin konsole kate ark gwenview okular spectacle discover6 btop fastfetch jetbrains-mono-fonts)
+    on_its_own=(kwin6 plasma6-workspace plasma6-desktop plasma6-integration-plugin systemsettings6 kscreen6 powerdevil6 polkit-kde-agent-6 pam_kwallet6 xdg-desktop-portal-kde6 xdg-desktop-portal-gtk
+      python3 python3-gobject ImageMagick libwebp-tools rsvg-convert xcursorgen qt6-declarative-tools qt6-tools-qdbus kf6-kconfig layer-shell-qt6-imports kf6-kirigami-imports kpipewire6-imports qt6-multimedia-imports
+      qt6-imageformats libQt6Svg6 qt6-wayland libnotify-tools kde-cli-tools6 glib2-tools wl-clipboard xdg-utils procps pipewire pipewire-pulseaudio wireplumber google-noto-sans-fonts)
+    nice=(NetworkManager plasma6-nm bluez bluedevil6 upower brightnessctl ddcutil bubblewrap spectacle dolphin konsole kate ark gwenview) ;;
 esac
 
 lacking() {

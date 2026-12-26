@@ -6,6 +6,8 @@
 D=~/.local/share/avela/shell; C=~/.config/avelarc
 get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
 put() { kwriteconfig6 --file "$C" --group UI --key "$1" "$2"; }
+command -v qdbus6 >/dev/null || ! command -v qdbus-qt6 >/dev/null || qdbus6() { qdbus-qt6 "$@"; }      # the names in Fedora
+qml=$(command -v qml6 || command -v qml-qt6)
 plasma() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1" >/dev/null; }
 once() { mkdir -p ~/.local/state/avela; exec 9>~/.local/state/avela/switch.lock; flock -w 10 9; }   # one change at a time (avelarc.lock is taken by KConfig itself)
 # Avela's own shell draws this desktop: its choices lie in a file of its own, which it follows by itself
@@ -52,7 +54,7 @@ case "$1 $2" in
 "bar full"|"bar away"|"bar hidden") once; bar "$2" ;;
 "weather off") once; put Weather off; systemctl --user disable --now avela-weather.service 2>/dev/null ;;
 "weather snow"|"weather rain") once; put Weather "$2"; systemctl --user enable avela-weather.service 2>/dev/null; systemctl --user restart avela-weather.service ;;
-"weather run") w=$(get Weather snow); exec /usr/bin/qml6 $D/Weather.qml -- "$w" ;;
+"weather run") w=$(get Weather snow); exec "$qml" $D/Weather.qml -- "$w" ;;
 "status ") printf '{"bar":"%s","dock":"%s","weather":"%s","night":"%s"}\n' "$(get Bar full)" "$(get Dock always)" "$(get Weather off)" "$(kreadconfig6 --file kwinrc --group NightColor --key Active --default false)" ;;
 "shell "*) s=$(dirname "$(dirname "$(readlink -f "$0")")")/session/shell.sh; [ -x "$s" ] || s=/usr/share/avela/session/shell.sh; [ -x "$s" ] || { echo "This copy of Avela has no shell of its own." >&2; exit 1; }; exec "$s" "${@:2}" ;;
 "all ") exec python3 -I $D/settings.py ;;
@@ -68,7 +70,7 @@ case "$1 $2" in
     quickshell ipc -p "$AVELA_DIR/desktop/settings.qml" call settings open "${2:-look}" >/dev/null 2>&1 || AVELA_PAGE=${2:-look} exec quickshell -n -p "$AVELA_DIR/desktop/settings.qml"
     exit
   fi
-  exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 /usr/bin/qml6 $D/Settings.qml ;;
+  exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 "$qml" $D/Settings.qml ;;
 "exe "*) d=$(dirname "$(dirname "$(readlink -f "$0")")"); AVELA_FILE=$(realpath -- "$2") exec quickshell -p "$d/desktop/exe.qml" ;;      # a program for Windows was opened
 *) echo "avela status | bar full|away|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | look save|open|back | settings | shell on|off|status | pet" >&2; exit 1 ;;
 esac
