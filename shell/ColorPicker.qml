@@ -14,6 +14,8 @@ ColumnLayout {
     property color fg: Kirigami.Theme.textColor
     property color dim: Qt.alpha(fg, .68)
     property color accent: Qt.darker(Kirigami.Theme.focusColor, 1.12)
+    readonly property color dark: { const l = bright(accent) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     property var st: ({ mode: "", accent: "", pick: 0, colors: [], palette: [], custom: "#d3b492" })
     property int pending: 0
     property int serial: 0
@@ -51,7 +53,7 @@ ColumnLayout {
         color: on ? f.accent : tm.containsMouse ? Qt.alpha(f.fg, .2) : Qt.alpha(f.fg, .12)
         Behavior on color { ColorAnimation { duration: 120 } }
         activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: text; Accessible.checked: on; Keys.onSpacePressed: hit(); border.width: activeFocus ? 2 : 0; border.color: f.fg
-        Text { id: tt; anchors.centerIn: parent; text: tab.text; color: tab.on ? "#1b1815" : f.fg; font.pixelSize: f.big ? 13 : 11; font.weight: Font.DemiBold }
+        Text { id: tt; anchors.centerIn: parent; text: tab.text; color: tab.on ? f.dark : f.fg; font.pixelSize: f.big ? 13 : 11; font.weight: Font.DemiBold }
         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!tab.on) tab.hit() }
     }
 
@@ -74,18 +76,22 @@ ColumnLayout {
                     required property var modelData
                     readonly property bool current: f.st.mode === "auto" ? f.st.pick === modelData.i : Qt.colorEqual(f.st.lastPalette ?? "#000001", modelData.c)
                     Layout.fillWidth: true; Layout.fillHeight: true
-                    Rectangle { anchors.centerIn: parent; width: f.dot + 7; height: width; radius: width / 2; color: "transparent"; border.width: 2; border.color: sw.modelData.c; visible: sw.current }
+                    function take() { if (sw.current) return; if (f.st.mode === "auto") f.choose("auto", String(sw.modelData.i), { pick: sw.modelData.i }); else f.choose("palette", sw.modelData.c, { lastPalette: sw.modelData.c }) }
+                    activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: modelData.n; Accessible.checkable: true; Accessible.checked: current; Accessible.onPressAction: take(); Keys.onSpacePressed: take(); Keys.onReturnPressed: take()
+                    Rectangle { anchors.centerIn: parent; width: f.dot + 7; height: width; radius: width / 2; color: "transparent"; border.width: 2; border.color: sw.activeFocus ? f.fg : sw.modelData.c; visible: sw.current || sw.activeFocus }
                     Rectangle { anchors.centerIn: parent; width: f.dot - (sw.current ? 2 : 0); height: width; radius: width / 2; color: sw.modelData.c; scale: sm.containsMouse && !sw.current ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 90 } } }
-                    MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: if (!sw.current) { if (f.st.mode === "auto") f.choose("auto", String(sw.modelData.i), { pick: sw.modelData.i }); else f.choose("palette", sw.modelData.c, { lastPalette: sw.modelData.c }) } }
-                    QQC2.ToolTip.text: modelData.n; QQC2.ToolTip.visible: sm.containsMouse; QQC2.ToolTip.delay: 600
+                    MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sw.take() }
+                    QQC2.ToolTip.text: modelData.n; QQC2.ToolTip.visible: sm.containsMouse || sw.activeFocus; QQC2.ToolTip.delay: 600
                 }
             }
         }
         RowLayout {
             anchors.fill: parent; spacing: 8; visible: f.st.mode === "custom"
             Rectangle {
-                id: bar; Layout.fillWidth: true; Layout.leftMargin: 2; implicitHeight: 20; radius: 10
+                id: bar; Layout.fillWidth: true; Layout.leftMargin: 2; implicitHeight: 20; radius: 10; border { width: activeFocus ? 2 : 0; color: f.fg }
+                function by(d) { f.hue = Math.max(0, Math.min(.999, f.hue + d)); f.chooseCustom() }
+                activeFocusOnTab: true; Accessible.role: Accessible.Slider; Accessible.name: T.tr("Colour"); Accessible.description: Math.round(f.hue * 360) + "°"; Accessible.onIncreaseAction: by(.03); Accessible.onDecreaseAction: by(-.03)
+                Keys.onRightPressed: by(.03); Keys.onUpPressed: by(.03); Keys.onLeftPressed: by(-.03); Keys.onDownPressed: by(-.03)
                 gradient: Gradient { orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Qt.hsla(0, f.sat, .7, 1) } GradientStop { position: .17; color: Qt.hsla(.17, f.sat, .7, 1) } GradientStop { position: .33; color: Qt.hsla(.33, f.sat, .7, 1) }
                     GradientStop { position: .5; color: Qt.hsla(.5, f.sat, .7, 1) } GradientStop { position: .67; color: Qt.hsla(.67, f.sat, .7, 1) } GradientStop { position: .83; color: Qt.hsla(.83, f.sat, .7, 1) } GradientStop { position: 1; color: Qt.hsla(1, f.sat, .7, 1) } }

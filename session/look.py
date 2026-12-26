@@ -15,7 +15,7 @@ HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.dirname(os.path.r
 PREFS = HOME + '/.config/avela-shell.json'; WIDGETS = HOME + '/.config/avela/widgets.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
 OWN = HERE + '/assets/wallpapers/avela-glass-dark.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
-SHELL = {'bar': ('full', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'clear', 'noisy', 'plain')}
+SHELL = {'bar': ('full', 'away', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'clear', 'noisy', 'plain')}
 SHARES = {'clear': 1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
 OWNED = ('notes', 'photo')      # widgets with something of one's own in them: they never go into a file, and stay whatever look is put on
 PARTS = ('folders', 'icons', 'text', 'terminal', 'surface'); HEX = r'#[0-9a-f]{6}'
@@ -129,7 +129,7 @@ def check(d):
     return r
 def info(path):
     d, i = load(path); st = status(); p = d.pop('picture', None); r = dict(d, id=i, picture='')
-    for k, known in (('style', st['styles']), ('mark', st['marks']), ('coat', ['plain', 'glass', 'ice', 'clear'])):
+    for k, known in (('style', st['styles']), ('mark', st['marks']), ('coat', ['icons', 'colour', 'light', 'dark', 'plain', 'glass', 'ice', 'clear'])):
         if r.get(k) not in known or r.get(k) == 'own': r.pop(k, None)
     if p:
         small = draw('jpeg:', p, '1280x1280')

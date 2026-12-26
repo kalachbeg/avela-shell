@@ -35,7 +35,7 @@ PanelWindow {
     Component.onCompleted: cards = server.trackedNotifications.values.slice().reverse()
     Column {
         id: list; x: root.around; y: root.above; width: 360; opacity: root.away ? 0 : 1; Behavior on opacity { Glide { duration: Theme.quick } } onImplicitHeightChanged: root.fit()
-        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } Item { id: fall; required property var modelData; property Item face: said; width: list.width; implicitHeight: said.height + 8; CrashCard { id: said; behind: root.under; modelData: fall.modelData; width: parent.width } } }
+        Repeater { model: ScriptModel { values: Crash.list; objectProp: "id" } Item { id: fall; required property var modelData; property Item face: news; width: list.width; implicitHeight: news.height + 8; CrashCard { id: news; behind: root.under; modelData: fall.modelData; width: parent.width } } }
         Repeater {
             model: ScriptModel { values: root.cards }
             Item {

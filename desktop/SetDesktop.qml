@@ -9,11 +9,11 @@ SetPage {
     readonly property int cols: wide < 480 ? 2 : 3
     component Tiles: GridLayout { Layout.fillWidth: true; columns: pg.cols; columnSpacing: 10; rowSpacing: 10; uniformCellWidths: true }
 
-    SetCard { icon: "preferences-desktop-plasma"; title: T.tr("Top bar"); sub: T.tr("Hidden appears when the pointer reaches the screen edge.")
-        Tiles { columns: 2; Repeater { model: [["full", T.tr("Always")], ["hidden", T.tr("Hidden")]]; SetTile {
+    SetCard { icon: "preferences-desktop-plasma"; title: T.tr("Top bar"); sub: T.tr("Makes way when a window fills the screen. Rest the pointer at the top edge and it comes, and the window moves down for it.")
+        Tiles { columns: 3; Repeater { model: [["full", T.tr("Always")], ["away", T.tr("Makes way")], ["hidden", T.tr("Hidden")]]; SetTile {
             id: edge; required property var modelData
             group: T.tr("Top bar"); text: modelData[1]; on: Prefs.bar === modelData[0]; tall: 76; onHit: Prefs.set("bar", modelData[0])
-            SetDesk { width: parent.width; bar: edge.modelData[0] } } } } }
+            SetDesk { width: parent.width; bar: edge.modelData[0]; filled: bar === "away" } } } } }
     SetCard { icon: "avela-start"; title: T.tr("Dock"); sub: T.tr("Makes way when a window needs the space. The screen edge brings it back.")
         Tiles { columns: 3; Repeater { model: [["always", T.tr("Always")], ["away", T.tr("Makes way")], ["hidden", T.tr("Hidden")]]; SetTile {
             id: way; required property var modelData

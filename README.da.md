@@ -18,11 +18,12 @@
   <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst og et filvindue imellem" width="100%">
-  <br><sub>Navnet, filerne og enhederne på billederne er opdigtede.</sub>
+  <img src="docs/images/desktop.png" alt="Avela-skrivebordet: en smal linje øverst, en dock nederst, en terminal og sne foran baggrunden" width="100%">
+  <br><sub>Et rigtigt skrivebord, som det bruges hver dag.</sub>
 </p>
 
 <p align="center">
@@ -126,7 +127,11 @@ Sådan er Avela på dit Plasma:
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i tre stilarter: håndtegnet, blank og mat. Startknappen har fem tegn at vælge imellem, og der er fem baggrunde, fra en rude af glas til klitter ved solopgang.
+**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%">
+</p>
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
@@ -138,6 +143,10 @@ Vælg **Avela** på loginskærmen, så får du en skal, der er skrevet til det: 
 
 > [!WARNING]
 > Denne del er **eksperimentel**. Den har bestået automatiske test på en virtuel skærm, og skallen er i brug på én rigtig computer, slået til i en kørende Plasma-session. Den er endnu ikke prøvet som login på en rigtig computer, og flere skærme, bærbare og dvale er ikke afprøvet. Behold Plasma som dit daglige skrivebord. Hvis Avelas skal fejler tre gange i træk, bør Plasmas paneler komme tilbage af sig selv.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Launchpad åbner over skrivebordet og lukker igen" width="100%">
+</p>
 
 <table>
 <tr>
@@ -152,9 +161,9 @@ Klik på uret, og se vejret, dine planer, noter og notifikationer.
 Tryk på Super, og få alle programmer og ét søgefelt.
 </td>
 <td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Velkomstvindue" width="100%"><br>
-<b>Velkomst</b><br>
-Første start spørger om din farve, dine ikoner og din baggrund.
+<img src="docs/images/session-settings.png" alt="Indstillinger, siden med farver og ikoner" width="100%"><br>
+<b>Indstillinger</b><br>
+Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 </td>
 </tr>
 </table>
@@ -182,7 +191,13 @@ Første start spørger om din farve, dine ikoner og din baggrund.
 - **Del det:** farver, ikoner og baggrund i én fil. Du ser en andens udseende, før du tager det i brug, og du kan gå tilbage til dit eget.
 
 > [!NOTE]
-> Kommandoerne med `--session` og `--login` henter Avela fra grenen `main`. De virker, når denne del er kommet med der.
+> Kommandoerne med `--session` og `--login` henter Avela fra grenen `main`. De virker, når denne del er kommet med der. Indtil da kan du hente selve grenen:
+>
+> ```sh
+> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
+> cd avela-shell
+> ./install.sh --session
+> ```
 
 Sådan installerer du den på et Arch-baseret system. Den spørger, før den installerer pakker:
 
@@ -267,8 +282,8 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela bar full&#124;hidden</code> | toplinje: altid synlig eller skjult, til du skal bruge den |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: altid synlig, gør plads til vinduer eller skjult, til du skal bruge den |
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
-| <code>avela color style drawn&#124;gloss&#124;matte</code> | hvordan ikonerne er tegnet |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | tegnet på startknappen |
+| <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
+| <code>avela color mark system&#124;avela&#124;own</code> | tegnet på startknappen; `system` er tegnet for din distribution |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 
@@ -345,8 +360,11 @@ Avela er stadig ungt, så én person kan gøre en stor forskel. Det her hjælper
 
 - [Meld et problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Foreslå noget](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Vejledninger i små trin, i wikien (på engelsk)](https://github.com/kalachbeg/avela-shell/wiki)
 - [Spørg, eller vis dit skrivebord](https://github.com/kalachbeg/avela-shell/discussions)
 - [Guide til bidrag (på engelsk)](CONTRIBUTING.md)
+
+Avela er gratis og bliver ved med at være det. Gør den din dag lidt bedre, kan du [give en kop kaffe](https://buymeacoffee.com/kalach) ☕
 
 ## Tak til
 

@@ -18,11 +18,12 @@
   <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-777b22?style=for-the-badge&amp;labelColor=1c1b15">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-777b22?style=for-the-badge&amp;labelColor=1c1b15"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom and a file window in between" width="100%">
-  <br><sub>The name, files and devices in these pictures are made up.</sub>
+  <img src="docs/images/desktop.png" alt="The Avela desktop: a slim bar at the top, a dock at the bottom, a terminal and snow in front of the wallpaper" width="100%">
+  <br><sub>A real desktop, as it is used every day.</sub>
 </p>
 
 <p align="center">
@@ -126,7 +127,11 @@ This is Avela on your Plasma:
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
 - **Launchpad:** Every program, full screen, one click from the dock.
 
-**Make it yours.** Icons come in three styles: hand-drawn, glossy and matte. The start button has five signs to pick from, and there are five wallpapers, from a pane of glass to dunes at sunrise.
+**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. There are also five wallpapers, from a pane of glass to dunes at sunrise.
+
+<p align="center">
+  <img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%">
+</p>
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
@@ -138,6 +143,10 @@ Choose **Avela** on the login screen and you get a shell written for it: the bar
 
 > [!WARNING]
 > This part is **experimental**. It has passed automatic tests on a virtual screen, and one real computer uses the shell, switched on inside a running Plasma session. It has not yet been tried as a login on a real computer, and several screens, laptops and standby are untested. Keep Plasma as your daily desktop. If Avela's shell fails three times in a row, Plasma's panels should come back by themselves.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The launchpad opens over the desktop and closes again" width="100%">
+</p>
 
 <table>
 <tr>
@@ -152,9 +161,9 @@ Click the clock for the weather, your plans, notes and notifications.
 Press Super for every program and one search field.
 </td>
 <td width="33%" valign="top">
-<img src="docs/images/session-welcome.png" alt="Welcome window" width="100%"><br>
-<b>Welcome</b><br>
-The first start asks for your colour, icons and wallpaper.
+<img src="docs/images/session-settings.png" alt="Settings, the page for colours and icons" width="100%"><br>
+<b>Settings</b><br>
+Colours, icons, devices and the rest of the computer in one window, with a search field.
 </td>
 </tr>
 </table>
@@ -182,7 +191,13 @@ The first start asks for your colour, icons and wallpaper.
 - **Share it:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
 
 > [!NOTE]
-> The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there.
+> The commands with `--session` and `--login` download Avela from the `main` branch. They work once this part has arrived there. Until then, take the branch itself:
+>
+> ```sh
+> git clone -b standalone https://github.com/kalachbeg/avela-shell.git
+> cd avela-shell
+> ./install.sh --session
+> ```
 
 Install it on an Arch-based system. It asks before it installs packages:
 
@@ -268,7 +283,7 @@ You never need them, everything is in the settings window. If you prefer the ter
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | which pack of icons |
-| <code>avela color mark pear&#124;fold&#124;block&#124;leaf</code> | the sign on the start button |
+| <code>avela color mark system&#124;avela&#124;own</code> | the sign on the start button; `system` is the one of your distribution |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 
@@ -345,8 +360,11 @@ Avela is still young, so one person can make a real difference. This helps most:
 
 - [Report a problem](https://github.com/kalachbeg/avela-shell/issues/new?template=bug.yml)
 - [Suggest something](https://github.com/kalachbeg/avela-shell/issues/new?template=idea.yml)
+- [Guides in small steps, in the wiki](https://github.com/kalachbeg/avela-shell/wiki)
 - [Ask, or show your desktop](https://github.com/kalachbeg/avela-shell/discussions)
 - [Contribution guide](CONTRIBUTING.md)
+
+Avela is free and stays free. If it makes your day a little nicer, you can [buy me a coffee](https://buymeacoffee.com/kalach) ☕
 
 ## Credits
 

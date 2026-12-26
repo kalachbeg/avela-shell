@@ -19,8 +19,9 @@ IconImage {
     // a path may come from any program: only ordinary files are opened, a pipe would block every picture after it
     readonly property bool path: /^(\/|file:)/.test(name)
     property bool ordinary: false
-    onNameChanged: ordinary = false
-    LazyLoader { active: icon.path && !icon.ordinary; Process { running: true; command: ["test", "-f", decodeURIComponent(icon.name.replace(/^file:\/\//, ""))]; onExited: code => icon.ordinary = code === 0 } }
+    property bool other: false      // another path: the question is asked again, also when the first one led nowhere
+    onNameChanged: { ordinary = false; other = true; Qt.callLater(() => { if (icon) icon.other = false }) }
+    LazyLoader { active: icon.path && !icon.ordinary && !icon.other; Process { running: true; command: ["test", "-f", decodeURIComponent(icon.name.replace(/^file:\/\//, ""))]; onExited: code => icon.ordinary = code === 0 } }
     // icons by name only in the main thread: KDE's icon loader is not made for two, a change of the colours broke it and the shell with it
     readonly property bool file: path && ordinary
     readonly property real shown: Math.max(implicitSize, width)      // some fill a place instead of having a size

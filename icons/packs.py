@@ -1,16 +1,16 @@
-"""Build the packs of icons out of the pictures in packs/: normal, light, dark, and glass in three kinds: clear (smooth), sharp (in steps) and line (no plate, only the drawing).
+"""Build the packs of icons out of the pictures in packs/: normal, light, dark, and three without colour: clear (glass), paper (cut out of card, no plate) and line (no plate, only the drawing).
 usage: packs.py <output folder>
 gives <folder>/styles/<pack>/masters/<kind>/scalable    folders, devices, settings, files
       <folder>/styles/<pack>/tint                       the folders as pictures, for the colour engine to turn
       <folder>/brands/<pack>/{16,18,...,48,scalable}     programs and settings, for each size they are shown at, and above
-Glass is drawn for every size by itself, or its fine rim would break up: glass/<pack>-<size>.webp has all signs side by side, 16 in a row, in the order of glass/glass.txt.
-In sharp a step is one pixel, the others have two for each. Folders, devices and files of sharp and line are the ones of clear.
+These three are drawn for every size by themselves, or their fine rims would break up: glass/<pack>-<size>.webp has all signs side by side, 16 in a row, in the order of glass/glass.txt.
+Each pixel of the screen has two in them. Folders, devices and files of paper and line are the ones of clear.
 packs/names.txt has a line for every picture: its kind, its file and the other names it goes by.
 The pictures end up inside SVG files: that way a name keeps its place in the theme whatever it is drawn with."""
 import base64,glob,os,shutil,subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/packs'
-PACKS=('normal','light','dark','clear','sharp','line'); GLASS=PACKS[3:]
+PACKS=('normal','light','dark','clear','paper','line'); GLASS=PACKS[3:]
 KINDS=('places','devices','preferences','apps','mimes')
 SIZES=(16,18,20,22,24,26,28,30,32,40,48); SHARE={18:20,22:24,26:30,28:30,40:48}; BIG=192; STYLE=128      # in the colour packs some sizes use the pictures of the next one, they have no fine rim; pictures hold twice the pixels that are shown, so that every one is made of whole ones
 BIN=('avela-trash','avela-trash-full')      # the bin of the dock lies on a plate like the programs; glass has it drawn, in the other packs the colour engine makes it
@@ -30,8 +30,8 @@ def pictures(files,to,px,*how):
     os.makedirs(to,exist_ok=True); subprocess.run(['magick','mogrify','-path',to,'-format','png','-filter','Lanczos','-resize',f'{px}x{px}',*how,'-define','png:exclude-chunks=date,time','-strip',*files],check=True)
 def signs(p,s,to,which,px):
     """cut the glass signs of one size out of their picture"""
-    order=open(SRC+'/glass/glass.txt').read().split(); c=s*(1 if p=='sharp' else 2); os.makedirs(to,exist_ok=True)
-    subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp','-crop',f'{c}x{c}','+repage',*(['-filter','Point' if p=='sharp' else 'Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip',f'{to}/%d.cut.png'],check=True)
+    order=open(SRC+'/glass/glass.txt').read().split(); c=2*s; os.makedirs(to,exist_ok=True)
+    subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip',f'{to}/%d.cut.png'],check=True)
     for i,k in enumerate(order):
         if k in which: os.rename(f'{to}/{i}.cut.png',f'{to}/{k}.png')
     for f in glob.glob(to+'/*.cut.png'): os.remove(f)
@@ -64,7 +64,7 @@ def pack(p,out,known):
     if p not in GLASS or p=='clear':
         pictures([f for k,f in sorted(files.items()) if k not in BIN],tmp,BIG)
         if p=='clear': signs(p,48,tmp,BIN,BIG)
-    else: signs(p,48 if p=='sharp' else 96,tmp,want,BIG)
+    else: signs(p,96,tmp,want,BIG)
     write(f'{br}/scalable',want.items())
     for s in SIZES:
         if p not in GLASS and s in SHARE: os.symlink(str(SHARE[s]),f'{br}/{s}'); continue
@@ -72,7 +72,7 @@ def pack(p,out,known):
         if p in GLASS: signs(p,s,small,[*want,'plate'],2*s)
         else: pictures(sorted(glob.glob(tmp+'/*.png')),small,2*s)
         write(f'{br}/{s}',want.items(),small)
-        if p in GLASS and p!='line': shutil.copy(small+'/plate.png',f'{br}/{s}/plate.png')
+        if p=='clear': shutil.copy(small+'/plate.png',f'{br}/{s}/plate.png')
     shutil.rmtree(tmp)
     pictures([f'{SRC}/{look}/plate.webp'],br,BIG)
     if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp'],br,BIG)      # white, for the colour engine
@@ -87,4 +87,4 @@ if __name__=='__main__':
     for d in ('styles','brands'): os.makedirs(f'{out}/{d}',exist_ok=True)
     with ThreadPoolExecutor(3) as e: print(sum(e.map(lambda p: pack(p,out,known),PACKS)),'drawings in',len(PACKS),'packs')
     for d in ('styles','brands'):       # packs of an earlier version
-        for old in ('matte','gloss','drawn','glass'): shutil.rmtree(f'{out}/{d}/{old}',ignore_errors=True)
+        for old in ('matte','gloss','drawn','glass','sharp'): shutil.rmtree(f'{out}/{d}/{old}',ignore_errors=True)

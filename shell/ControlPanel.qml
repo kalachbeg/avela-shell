@@ -93,7 +93,8 @@ Item {
         id: chip
         property string text; property bool on: false
         signal hit()
-        implicitWidth: ct.implicitWidth + 22; implicitHeight: 26; radius: 13
+        implicitWidth: ct.implicitWidth + 22; implicitHeight: 26; radius: 13; border { width: activeFocus ? 2 : 0; color: root.fg }
+        activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: text; Accessible.checkable: true; Accessible.checked: on; Accessible.onPressAction: hit(); Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
         color: on ? root.accent : cm.containsMouse ? Qt.alpha(root.fg, .2) : Qt.alpha(root.fg, .12)
         Behavior on color { ColorAnimation { duration: 120 } }
         Text { id: ct; anchors.centerIn: parent; text: chip.text; color: chip.on ? root.dark : root.fg; font.pixelSize: 11; font.weight: Font.DemiBold }
@@ -104,7 +105,10 @@ Item {
         id: tile
         property string icon; property string title; property string sub; property bool on: false; property bool usable: true
         signal toggled(); signal more()
-        Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16
+        Layout.fillWidth: true; Layout.preferredHeight: 58; radius: 16; border { width: activeFocus ? 2 : 0; color: root.fg }
+        function flip() { if (usable) toggled() }
+        activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: title; Accessible.description: sub; Accessible.checkable: true; Accessible.checked: on
+        Accessible.onPressAction: flip(); Accessible.onToggleAction: flip(); Keys.onSpacePressed: flip(); Keys.onReturnPressed: flip(); Keys.onEnterPressed: flip(); Keys.onMenuPressed: more()
         color: on ? root.accent : Qt.alpha(root.fg, .12)
         opacity: usable ? 1 : .45
         Behavior on color { ColorAnimation { duration: 140 } }
@@ -120,23 +124,27 @@ Item {
 
     component Bar: Item {
         id: bar
-        property string icon; property real value: 0; property bool muted: false; property bool clickable: false
+        property string icon; property string name; property real value: 0; property bool muted: false; property bool clickable: false
         signal moved(real v); signal iconClicked()
         Layout.fillWidth: true; Layout.preferredHeight: 36
         readonly property real shown: drag.pressed ? drag.v : value
+        function by(d) { moved(Math.max(0, Math.min(1, value + d))) }
+        activeFocusOnTab: true; Accessible.role: Accessible.Slider; Accessible.name: name; Accessible.description: Math.round(shown * 100) + "%" + (muted ? ", " + T.tr("Muted") : ""); Accessible.onIncreaseAction: by(.05); Accessible.onDecreaseAction: by(-.05)
+        Keys.onRightPressed: by(.05); Keys.onUpPressed: by(.05); Keys.onLeftPressed: by(-.05); Keys.onDownPressed: by(-.05); Keys.onSpacePressed: if (clickable) iconClicked()
         Rectangle {
             id: track; anchors.fill: parent; radius: 12; color: Qt.alpha(root.fg, .12); clip: true
             Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? Qt.alpha(root.fg, .3) : root.accent }
         }
         Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: bar.icon; isMask: true; color: bar.muted ? root.fg : root.dark }
         Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? root.dark : root.fg; font.pixelSize: 12; font.features: { "tnum": 1 } }
+        Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border { width: bar.activeFocus ? 2 : 0; color: root.fg } }
         MouseArea {
             id: drag; anchors.fill: parent; property real v: 0; property int sum: 0; property bool onIcon: false
             function at(x) { return Math.max(0, Math.min(1, x / width)) }
             onPressed: e => { onIcon = bar.clickable && e.x < 34; v = onIcon ? bar.value : at(e.x); if (!onIcon) bar.moved(v) }
             onPositionChanged: e => { if (!onIcon) { v = at(e.x); bar.moved(v) } }
             onReleased: if (onIcon) bar.iconClicked()
-            onWheel: e => { sum += e.angleDelta.y; const n = Math.trunc(sum / 120); if (n) { sum -= n * 120; bar.moved(Math.max(0, Math.min(1, bar.value + n * .05))) } }      // touchpads send many small steps
+            onWheel: e => { sum += e.angleDelta.y; const n = Math.trunc(sum / 120); if (n) { sum -= n * 120; bar.by(n * .05) } }      // touchpads send many small steps
         }
     }
 
@@ -144,10 +152,11 @@ Item {
         id: rb
         property string icon; property string tip
         signal hit()
-        width: 36; height: 36; radius: 18; color: rm.containsMouse ? Qt.alpha(root.fg, .2) : Qt.alpha(root.fg, .12)
+        width: 36; height: 36; radius: 18; color: rm.containsMouse ? Qt.alpha(root.fg, .2) : Qt.alpha(root.fg, .12); border { width: activeFocus ? 2 : 0; color: root.fg }
+        activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: tip; Accessible.onPressAction: hit(); Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
         Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: rb.icon; isMask: true; color: root.fg }
         MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: rb.hit() }
-        QQC2.ToolTip.text: rb.tip; QQC2.ToolTip.visible: rm.containsMouse; QQC2.ToolTip.delay: 600
+        QQC2.ToolTip.text: rb.tip; QQC2.ToolTip.visible: rm.containsMouse || rb.activeFocus; QQC2.ToolTip.delay: 600
     }
 
     ColumnLayout {
@@ -163,11 +172,11 @@ Item {
             Tile { icon: "redshift-status-on-symbolic"; title: T.tr("Night light"); on: root.night; sub: on ? T.tr("Warmer colours") : T.tr("Off"); onToggled: root.toggleNight(); onMore: root.open("systemsettings kcm_nightlight") }
         }
 
-        Bar { visible: !!root.sink; icon: root.volIcon; clickable: true; value: root.sink ? root.sink.volume / Vol.PulseAudio.NormalVolume : 0; muted: root.sink?.muted ?? false; onMoved: v => root.setVol(root.sink, v); onIconClicked: root.sink.muted = !root.sink.muted }
-        Bar { visible: !!root.source; icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: root.source ? root.source.volume / Vol.PulseAudio.NormalVolume : 0; muted: root.source?.muted ?? false; onMoved: v => root.setVol(root.source, v); onIconClicked: root.source.muted = !root.source.muted }
+        Bar { visible: !!root.sink; name: T.tr("Volume"); icon: root.volIcon; clickable: true; value: root.sink ? root.sink.volume / Vol.PulseAudio.NormalVolume : 0; muted: root.sink?.muted ?? false; onMoved: v => root.setVol(root.sink, v); onIconClicked: root.sink.muted = !root.sink.muted }
+        Bar { visible: !!root.source; name: T.tr("Microphone"); icon: muted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; clickable: true; value: root.source ? root.source.volume / Vol.PulseAudio.NormalVolume : 0; muted: root.source?.muted ?? false; onMoved: v => root.setVol(root.source, v); onIconClicked: root.source.muted = !root.source.muted }
         Repeater {
             model: bri.displays
-            Bar { required property var model; icon: "video-display-brightness"; value: model.maxBrightness > 0 ? model.brightness / model.maxBrightness : 0; onMoved: v => bri.setBrightness(model.displayName, Math.max(1, Math.round(v * model.maxBrightness))) }
+            Bar { required property var model; icon: "video-display-brightness"; name: T.tr("Brightness"); value: model.maxBrightness > 0 ? model.brightness / model.maxBrightness : 0; onMoved: v => bri.setBrightness(model.displayName, Math.max(1, Math.round(v * model.maxBrightness))) }
         }
 
         Rectangle {
@@ -202,7 +211,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true; spacing: 8
             Round { icon: "configure-symbolic"; tip: T.tr("Settings"); onHit: root.open(root.share + "avela/bin/avela settings") }
-            Round { icon: "audio-card"; tip: T.tr("Sound settings"); onHit: root.open("systemsettings kcm_pulseaudio") }
+            Round { icon: "audio-card-symbolic"; tip: T.tr("Sound settings"); onHit: root.open("systemsettings kcm_pulseaudio") }
             Item { Layout.fillWidth: true }
             Round { icon: "system-lock-screen-symbolic"; tip: T.tr("Lock"); onHit: root.open("loginctl lock-session") }
             Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); onHit: root.open("qdbus6 org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptReboot") }

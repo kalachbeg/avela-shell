@@ -41,6 +41,12 @@ journalctl --user -u avela-shell -f             # messages from the shell
 
 It is young. Save your work before the second way, and say in the pull request which of them you used.
 
+Before you send it, let the check run. It takes a few seconds:
+
+```sh
+python3 .github/check.py
+```
+
 **Good to know**
 
 - Calm first: no neon, no fast movement, one clear choice per row. New things look like their neighbours.
@@ -68,4 +74,4 @@ It is young. Save your work before the second way, and say in the pull request w
 | `systemd` | user services |
 | `assets`, `docs` | logo and wallpapers; pictures for the README |
 
-Please be kind and patient, above all with beginners. Insults and harassment are removed.
+Please be kind and patient, above all with beginners. [How we treat each other](CODE_OF_CONDUCT.md) says the rest.

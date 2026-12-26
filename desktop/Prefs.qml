@@ -39,7 +39,7 @@ Singleton {
         onLoadFailed: ready = true
         JsonAdapter {
             id: store
-            property string bar: "full"          // full, hidden
+            property string bar: "full"          // full, away, hidden
             property string dock: "away"         // always, away (while a window fills the screen), hidden
             property bool previews: true         // pictures of the windows above the dock
             property bool magnify: false         // icons in the dock grow under the pointer

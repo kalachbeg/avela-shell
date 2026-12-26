@@ -19,6 +19,8 @@ Window {
     readonly property color fg: Kirigami.Theme.textColor
     readonly property color dim: Qt.alpha(fg, .65)
     readonly property color accent: Qt.darker(Kirigami.Theme.focusColor, 1.12)
+    readonly property color dark: { const l = bright(accent) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     readonly property color card: Qt.alpha(fg, .06)
     color: bg
 
@@ -66,12 +68,12 @@ Window {
     component Switch: Rectangle { id: sw; property bool on; property bool usable: true; signal hit()
         implicitWidth: 46; implicitHeight: 26; radius: 13; opacity: usable ? 1 : .4; color: on ? win.accent : Qt.alpha(win.fg, .2); Behavior on color { ColorAnimation { duration: 130 } }
         activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.checked: on; Keys.onSpacePressed: if (usable) hit(); border.width: activeFocus ? 2 : 0; border.color: win.fg
-        Rectangle { x: sw.on ? 23 : 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: sw.on ? "#1b1815" : win.fg; Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } } }
+        Rectangle { x: sw.on ? 23 : 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: sw.on ? win.dark : win.fg; Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } } }
         MouseArea { anchors.fill: parent; enabled: sw.usable; cursorShape: Qt.PointingHandCursor; onClicked: sw.hit() } }
     component Pill: Rectangle { id: pl; property string text; property bool on: false; signal hit()
         implicitWidth: pt.implicitWidth + 28; implicitHeight: 32; radius: 16; color: on ? win.accent : pm.containsMouse ? Qt.alpha(win.fg, .18) : Qt.alpha(win.fg, .1); Behavior on color { ColorAnimation { duration: 120 } }
         activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); border.width: activeFocus ? 2 : 0; border.color: win.fg
-        Text { id: pt; anchors.centerIn: parent; text: pl.text; color: pl.on ? "#1b1815" : win.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
+        Text { id: pt; anchors.centerIn: parent; text: pl.text; color: pl.on ? win.dark : win.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
         MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pl.hit() } }
     component Choice: RowLayout { id: ch; property var model: []; property string value; signal pick(string v); spacing: 6
         Repeater { model: ch.model; Pill { required property var modelData; text: modelData[1]; on: ch.value === modelData[0]; onHit: if (!on) ch.pick(modelData[0]) } } }

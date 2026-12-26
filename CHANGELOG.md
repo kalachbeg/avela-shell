@@ -1,0 +1,30 @@
+# What is new
+
+The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
+
+## Coming in 0.1
+
+The first numbered version. It is being tried on the branch `standalone`.
+
+**New**
+
+- A desktop of its own, next to Plasma on the login screen: bar, dock, launchpad, control panel, notifications, settings and lock screen. KWin manages the windows.
+- Six packs of icons: in colour, light, dark, clear glass, paper and a fine outline, for nearly 300 programs and games. Small sizes have drawings of their own.
+- The start button shows the sign of your own distribution; 26 are in the box. It can look like the icons beside it, and then follows their pack.
+- A new logo.
+- "What is wrong?" looks after sound, internet and speed, and says in plain words what to do.
+- Updates, removing programs, backups and help with programs for Windows in the settings.
+- The top bar can make way for a window that fills the screen, as the dock does; at the top edge it comes back and the window moves down for it.
+- Batteries of mouse, keyboard and headset in the bar.
+
+**Repaired**
+
+- Text on dark accent colours can be read (#5).
+- The icons change on other distributions than Arch, too (#2).
+- The hidden top bar trembled or left again at once when the pointer came to it.
+- Snow and rain fall on every screen (#6).
+- The control panel on Plasma can be used with the keyboard and a screen reader (#4).
+
+**Gone**
+
+- The first try on Hyprland, with its title bars in C++.
