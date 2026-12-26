@@ -2,9 +2,9 @@
 
 The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
 
-## Coming in 0.1
+## 0.1, 26 December 2026
 
-The first numbered version. It is being tried on the branch `standalone`.
+The first numbered version.
 
 **New**
 
