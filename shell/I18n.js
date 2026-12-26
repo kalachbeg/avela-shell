@@ -3,6 +3,7 @@
 const columns = { da: 0, tr: 1 }
 const table = {
     "%1 more": ["%1 mere", "%1 tane daha"],
+    "%1 of them, from %2 to %3": ["%1 i alt, fra %2 til %3", "%1 işaret: %2, %3 ve diğerleri"],
     "%1 parts have a colour of their own": ["%1 dele har deres egen farve", "%1 bölümün kendi rengi var"],
     "1 hour": ["1 time", "1 saat"],
     "A big collection of programs for Linux": ["En stor samling af programmer til Linux", "Linux için büyük bir program koleksiyonu"],
@@ -373,6 +374,7 @@ const table = {
     "Show in the top bar": ["Vis i den øverste linje", "Üst çubukta göster"],
     "Show widgets": ["Vis widgets", "Widget'ları göster"],
     "Shown when you log in and on the lock screen": ["Vises, når du logger ind, og på låseskærmen", "Girişte ve kilit ekranında görünür"],
+    "Signs of other systems": ["Tegn fra andre systemer", "Diğer sistemlerin işaretleri"],
     "Small": ["Lille", "Küçük"],
     "Small pictures in messages show as empty boxes.": ["Små billeder i beskeder vises som tomme firkanter.", "Mesajlardaki küçük resimler boş kutu olarak görünür."],
     "Soft": ["Blød", "Yumuşak"],
@@ -434,6 +436,7 @@ const table = {
     "The service is from an older Avela": ["Tjenesten er fra en ældre Avela", "Hizmet eski bir Avela'dan kalma"],
     "The service is gone.": ["Tjenesten er væk.", "Hizmet kaldırıldı."],
     "The shop and library for games": ["Butik og bibliotek til spil", "Oyun mağazası ve kitaplığı"],
+    "The sign in the bar, the dock and the terminal": ["Tegnet i bjælken, i docken og i terminalen", "Çubuktaki, dock'taki ve terminaldeki işaret"],
     "The small pictures in messages": ["De små billeder i beskeder", "Mesajlardaki küçük resimler"],
     "The test page is on its way.": ["Testsiden er på vej.", "Deneme sayfası yolda."],
     "The two new passwords are not the same.": ["De to nye adgangskoder er ikke ens.", "İki yeni parola aynı değil."],
@@ -923,7 +926,6 @@ const table = {
     "The clock in the bar opens it": ["Uret i bjælken åbner den", "Çubuktaki saat onu açar"],
     "The picture behind everything": ["Billedet bag det hele", "Her şeyin arkasındaki resim"],
     "The same with and without the cable": ["Det samme med og uden kabel", "Kablo takılıyken de değilken de aynı"],
-    "The sign in the bar and in the dock": ["Tegnet i bjælken og i docken", "Çubuktaki ve dock'taki işaret"],
     "This computer has no Bluetooth, or its service is not running. A small USB adapter also works.": ["Maskinen har ikke Bluetooth, eller tjenesten kører ikke. En lille USB-adapter virker også.", "Bu bilgisayarda Bluetooth yok veya hizmeti çalışmıyor. Küçük bir USB adaptör de olur."],
     "This is how it looks": ["Sådan ser det ud", "Böyle görünüyor"],
     "Try another word, such as colour, sound or mouse.": ["Prøv et andet ord, for eksempel farve, lyd eller mus.", "Başka bir sözcük dene, örneğin renk, ses veya fare."],

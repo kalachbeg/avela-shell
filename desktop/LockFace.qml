@@ -285,7 +285,7 @@ Item {
         Choice { id: users; anchors { top: swap.bottom; topMargin: 6; horizontalCenter: parent.horizontalCenter } transformOrigin: Item.Top; rows: face.people; current: face.person; onPicked: i => face.pickUser(i) }
     }
 
-    Icon { visible: face.sign !== ""; opacity: .8 * face.shown; implicitSize: face.px(28); name: face.sign; anchors { left: parent.left; bottom: parent.bottom; margins: face.px(40) } }
+    Icon { visible: face.sign !== ""; opacity: .8 * face.shown; implicitSize: 30 * Math.max(1, Math.round(face.px(30) / 30)); name: face.sign; anchors { left: parent.left; bottom: parent.bottom; margins: face.px(40) } }
     // only on the login screen: which desktop to start, and the power buttons
     Glass {
         id: bar
