@@ -15,6 +15,9 @@ Item {
     readonly property color dark: { const l = bright(fill) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }
     function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     readonly property color fill: Qt.darker(accent, 1.12)
+    readonly property color solid: fill      // the buttons are not of glass here
+    readonly property bool glassy: false
+    readonly property color shine: "transparent"
     readonly property color soft: material.hushed
     readonly property color base: dark_(pal.window) ? pal.window : turned && dark_(pal.windowText) ? pal.windowText : "#1a1915"
     readonly property color line: Qt.alpha(ink, .13)
