@@ -76,7 +76,7 @@ ShellRoot {
             WlrLayershell.keyboardFocus: modelData === Quickshell.screens[0] ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
-            color: "#1b1a19"
+            color: Theme.base
             Timer { interval: 400; running: win.backingWindowVisible; onTriggered: root.shown = true }
             LockFace {
                 id: face; anchors.fill: parent; login: true

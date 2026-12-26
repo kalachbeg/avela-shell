@@ -13,7 +13,7 @@ GridLayout {
             id: way
             required property var modelData
             readonly property var c: Colours.looks[modelData[0]] ?? null
-            readonly property color ground: c?.surface ?? "#1b1a19"
+            readonly property color ground: c?.surface ?? Theme.base
             group: T.tr("Colours"); text: T.tr(modelData[1]); on: Colours.st.tones === modelData[0]; onHit: Colours.mix(modelData[0]); brief: f.brief; tall: Math.round(width * (f.brief ? .62 : .58)); opacity: c ? 1 : .4; enabled: c !== null
             Rectangle {
                 id: pic

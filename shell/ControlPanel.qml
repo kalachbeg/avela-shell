@@ -126,7 +126,7 @@ Item {
         readonly property real shown: drag.pressed ? drag.v : value
         Rectangle {
             id: track; anchors.fill: parent; radius: 12; color: Qt.alpha(root.fg, .12); clip: true
-            Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? "#5c5148" : root.accent }
+            Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? Qt.alpha(root.fg, .3) : root.accent }
         }
         Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: bar.icon; isMask: true; color: bar.muted ? root.fg : root.dark }
         Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? root.dark : root.fg; font.pixelSize: 12; font.features: { "tnum": 1 } }

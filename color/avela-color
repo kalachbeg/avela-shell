@@ -89,7 +89,7 @@ def mixes(mode,c):
     """every look the wallpaper, or the chosen colour, can have"""
     if mode=='auto': return tones.of_picture(c['scene'],c['pick']) if c['scene'] else {}
     x=c['custom'] if mode=='custom' else c['lastPalette']; r=tones.of_colour(x)
-    if x==AVO: r['natural']={'accent':AVO,**follows(AVO)}      # mixed by hand
+    if x==AVO: r['natural']={'accent':AVO,**follows(AVO),'surface':'#1a1915'}      # mixed by hand, on the ground that belongs to it
     return r
 def toned(c):
     """the tones in use; nothing when it is one colour for everything, or the default green"""

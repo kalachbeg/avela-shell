@@ -20,7 +20,7 @@ Singleton {
     readonly property color soft: material.hushed
     // the engine notes what the shell shows at once; the programs get it a moment later through the scheme
     readonly property color base: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && Math.max(m[1], m[2], m[3]) < 90 ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }      // text is light, so never a light scheme
-    readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: theme.base; ink: theme.ink; soft: "#b3a99d" }
+    readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: theme.base; ink: theme.ink; soft: Qt.tint(theme.base, Qt.alpha(theme.ink, .69)) }
     readonly property color surface: material.surface
     readonly property color edge: material.edge      // the line around a surface
     readonly property real grain: material.grain     // of Grain.qml, 0 for none

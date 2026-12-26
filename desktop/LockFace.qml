@@ -61,7 +61,7 @@ Item {
         Ring {}
     }
 
-    Rectangle { anchors.fill: parent; color: "#1b1a19" }
+    Rectangle { anchors.fill: parent; color: Theme.base }
     Item {      // the picture, blurred at a low resolution and stretched: the same softness on every screen
         id: soft; anchors.fill: parent
         Item {
@@ -76,7 +76,7 @@ Item {
     Rectangle {     // darker, most at the edges, so that light text can be read on any picture
         id: veil; anchors.fill: parent
         readonly property real a: .37 + .27 * face.light
-        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha("#191817", veil.a + .07) } GradientStop { position: .5; color: Qt.alpha("#191817", veil.a) } GradientStop { position: 1; color: Qt.alpha("#191817", veil.a + .09) } }
+        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.base, veil.a + .07) } GradientStop { position: .5; color: Qt.alpha(Theme.base, veil.a) } GradientStop { position: 1; color: Qt.alpha(Theme.base, veil.a + .09) } }
     }
     Canvas {
         id: probe; width: 16; height: 16; opacity: 0

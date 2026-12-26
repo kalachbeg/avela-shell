@@ -49,7 +49,7 @@ PanelWindow {
                         onClicked: Windows.goTo(modelData)
                         Rectangle {
                             id: dot; anchors.centerIn: parent; width: cell.on ? 26 : 8; height: 8; radius: 4
-                            color: cell.on ? Theme.accent : cell.containsMouse ? "#e4dacd" : "#968877"
+                            color: cell.on ? Theme.accent : cell.containsMouse ? Theme.ink : Theme.soft
                             Behavior on width { Glide {} }
                             Behavior on color { Tint {} }
                         }
