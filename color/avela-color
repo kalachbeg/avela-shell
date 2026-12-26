@@ -21,7 +21,7 @@ avela-color status         state as JSON
 avela-color wallpaper      the wallpaper as a picture file
 avela-color login [file]   give the login screen the same colours and wallpaper
 """
-import base64, colorsys, fcntl, functools, glob, json, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
+import base64, colorsys, fcntl, functools, glob, hashlib, json, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zlib
 sys.dont_write_bytecode=True
 import tones
 H=os.path.expanduser; D=os.path.dirname(os.path.realpath(__file__)); ST=H('~/.local/state/avela'); ICON=H('~/.local/share/icons/Avela'); MASTER=H('~/.local/share/avela/icons/masters')
@@ -496,8 +496,13 @@ def facts(t,one,two):
     d.setdefault('display',{}).setdefault('color',{}).setdefault('title','38;2;'+';'.join(str(round(v)) for v in one))
     return json.dumps(d,indent=2,ensure_ascii=False)+'\n'
 def tell_terminals(ground,ink):
-    """Konsole reads its colours only once: gives open windows that use Avela's profile the new ground and text; the rest comes with the next window"""
-    code='\x1b]11;%s\a\x1b]10;%s\a'%tuple(hx([x/255 for x in v]) for v in (ground,ink)); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
+    """gives open Konsole windows that use Avela's profile the new colours"""
+    # it keeps every scheme it has read, so open windows get the same one under a new name: the ground, how clear it is and its grain change at once
+    d=H('~/.local/share/konsole'); t=read(d+'/AvelaMat.colorscheme'); now='AvelaMat-'+hashlib.sha1(t.encode()).hexdigest()[:8]
+    for f in os.listdir(d) if t else []:
+        if re.fullmatch(r'AvelaMat-[0-9a-f]{8}\.colorscheme',f) and f!=now+'.colorscheme': os.remove(f'{d}/{f}')
+    if t: put(f'{d}/{now}.colorscheme',t)
+    code='\x1b]50;ColorScheme=%s\a\x1b]11;%s\a\x1b]10;%s\a'%(now,*(hx([x/255 for x in v]) for v in (ground,ink))); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
     if KEEP or not any(read(f'/proc/{p}/comm').strip()=='konsole' for p in os.listdir('/proc') if p.isdigit()): return
     ask=lambda *a:(subprocess.run([shutil.which('qdbus6') or 'qdbus-qt6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
     try:

@@ -18,7 +18,7 @@ Item {
             readonly property Item body: stroke
             readonly property Item toy: thing.item
             readonly property alias who: pet
-            onGapChanged: Qt.callLater(() => { for (let i = 0; i < little.count; i++) little.itemAt(i).x = little.itemAt(i).goal() })
+            onGapChanged: Qt.callLater(() => { for (let i = 0; i < (little?.count ?? 0); i++) { const c = little.itemAt(i); if (c?.goal) c.x = c.goal() } })
             property bool behind: false      // the young still have a way to go
             function follow() { let more = false; for (let i = 0; i < little.count; i++) more = little.itemAt(i).step() || more; return more }
             anchors.fill: parent
