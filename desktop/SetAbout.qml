@@ -71,9 +71,9 @@ SetPage {
     SetCard { icon: "help-about"; title: "Avela"; sub: T.tr("Free software, open to everyone")
         SetLine { text: T.tr("Made by"); sub: "Kalach (aka Manjaro)" }
         SetLine { text: T.tr("Source code"); sub: pg.repo.replace("https://", "")
-            SetPill { text: T.tr("Open on GitHub"); onHit: Quickshell.execDetached(["xdg-open", pg.repo]) } }
+            SetPill { text: T.tr("Open on GitHub"); onHit: Start.go(["xdg-open", pg.repo]) } }
         SetLine { text: T.tr("Something does not work?"); sub: T.tr("Write what happened, an idea is welcome too")
-            SetPill { text: T.tr("Report a problem"); onHit: Quickshell.execDetached(["xdg-open", pg.repo + "/issues"]) } }
+            SetPill { text: T.tr("Report a problem"); onHit: Start.go(["xdg-open", pg.repo + "/issues"]) } }
     }
     // a window of its own asks, because this one goes away with Avela
     SetCard { visible: !Quickshell.env("AVELA_WINDOW"); icon: "edit-undo"; title: T.tr("Your desktop from before"); sub: T.tr("Avela copied it before the first change")

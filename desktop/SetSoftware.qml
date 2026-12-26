@@ -64,7 +64,7 @@ SetPage {
                 SetLine { text: rest.l.name; sub: pg.short(rest.modelData) + " · " + (rest.l.more ? T.tr("more than") + " " : "") + pg.size(rest.l.size) }
                 Flow {
                     Layout.fillWidth: true; spacing: 6
-                    SetPill { text: T.tr("Open folder"); Accessible.name: text + ": " + pg.short(rest.modelData); onHit: Quickshell.execDetached(["xdg-open", rest.modelData.slice(0, rest.modelData.lastIndexOf("/"))]) }
+                    SetPill { text: T.tr("Open folder"); Accessible.name: text + ": " + pg.short(rest.modelData); onHit: Start.go(["xdg-open", rest.modelData.slice(0, rest.modelData.lastIndexOf("/"))]) }
                     SetPill { text: T.tr("Leave it there"); Accessible.name: text + ": " + pg.short(rest.modelData); usable: !pg.busy; onHit: pg.act("leave", rest.modelData) }
                     SetSure { word: T.tr("Move to trash"); Accessible.name: text + ": " + pg.short(rest.modelData); usable: !pg.busy; onDone: pg.act("trash", rest.modelData) }
                 }

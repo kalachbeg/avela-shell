@@ -1,13 +1,21 @@
 <p align="center">
-  <a href="README.md">English</a> | <a href="README.tr.md">Türkçe</a> | <b>Dansk</b>
-</p>
-
-<p align="center">
   <img src="assets/banner.png" alt="Avela Shell. Linux, gjort enkelt og smukt." width="100%">
 </p>
 
+<div align="center">
+
+![Først åbner menuen i bjælken, så launchpad, så indstillingerne](docs/images/tour.gif)
+
+<sub>Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
+
+</div>
+
 <p align="center">
   <b>Et færdigt skrivebord med én kommando, i den farve du kan lide.</b>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.tr.md">Türkçe</a> | <b>Dansk</b>
 </p>
 
 <p align="center">
@@ -26,11 +34,6 @@
   <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
   <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
   <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/tour.webp" alt="Først åbner menuen i bjælken, så launchpad, så indstillingerne" width="100%">
-  <br><sub>Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
 </p>
 
 <a id="look"></a>

@@ -27,7 +27,7 @@ PanelWindow {
     readonly property var bt: Bluetooth.defaultAdapter
     Process { id: unblock; command: ["rfkill", "unblock", "bluetooth"]; onExited: if (win.bt) win.bt.enabled = true }
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
-    function open(...cmd) { Ui.close(); Quickshell.execDetached(cmd) }
+    function open(...cmd) { Ui.close(); Start.go(cmd) }
     function settings(page) { open(Prefs.folder + "/bin/avela", "settings", page) }
     function power(name, how) { if (sure === name) { Ui.close(); Windows.leave(how) } else sure = name }
 

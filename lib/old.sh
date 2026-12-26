@@ -67,9 +67,11 @@ close_ours() {
   done
 }
 plasmas_panels() {
-  local f=$data/plasma/shells/avela.lock; [ ! -L "$f" ] || rm -f "$f"      # the lock screen first: without this KDE shows its own
-  if [ "$(session/shell.sh status)" != off ] && ! session/shell.sh off && ! sure_of_panels; then session/shell.sh on; return 1; fi
+  local f=$data/plasma/shells/avela.lock watch=; [ ! -L "$f" ] || rm -f "$f"      # the lock screen first: without this KDE shows its own
+  ! systemctl --user is-active -q avela-color.path || watch=1; systemctl --user stop avela-color.path 2>/dev/null      # Plasma's panels would wake it, and it would paint over what comes back
+  if [ "$(session/shell.sh status)" != off ] && ! session/shell.sh off && ! sure_of_panels; then session/shell.sh on; [ -z "$watch" ] || systemctl --user start avela-color.path; return 1; fi
   session/motion.sh off || true; session/glass.sh off || true
+  [ ! -e "$state/apply.lock" ] || flock -w 60 "$state/apply.lock" true || true      # colours that are being painted end first
 }
 # there is always a panel at the end
 sure_of_panels() {

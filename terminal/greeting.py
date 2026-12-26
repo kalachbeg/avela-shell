@@ -7,23 +7,25 @@ greeting.py before         back to the sign of Avela, which greets when nothing 
 greeting.py konsole        Konsole opens with Avela's profile
 greeting.py add            a figure of your own to start from; says which file it is
 greeting.py prepare        writes everything a new terminal needs, so that it has nothing left to work out
+greeting.py machine         finds out what the computer is made of, for the next terminal
 greeting.py colour #hex    from the colour engine: the terminal has this colour now
+What is behind the text is kept in ~/.config/avela/terminal-ground.json, the colour engine reads it.
 Your choice is kept in ~/.config/avela/terminal.json; without that file nothing here is used and the terminal greets with the sign of Avela.
 """
 import json, locale, os, re, shlex, subprocess, sys, tempfile
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import figures as F, news
-HOME, STATE = F.HOME, F.STATE; KEPT = HOME + '/.config/avela/terminal.json'
+HOME, STATE = F.HOME, F.STATE; KEPT = HOME + '/.config/avela/terminal.json'; LOOK = HOME + '/.config/avela/terminal-ground.json'
 KONSOLE = HOME + '/.local/share/konsole'; PROFILE = KONSOLE + '/Avela.profile'; START = KONSOLE + '/avela-terminal'; TEMPLATES = os.path.dirname(F.HERE) + '/color/templates'
-FACTS = 'hello system kernel uptime memory disk battery updates weather time'.split()
+FACTS = 'hello system kernel desktop windows shell terminal icons packages screen processor graphics memory disk uptime battery updates time dots'.split()
+SLOW = {'system': 'System', 'kernel': 'Kernel', 'desktop': 'Desktop', 'windows': 'Windows', 'icons': 'Icons', 'packages': 'Packages', 'screen': 'Screen', 'processor': 'Processor', 'graphics': 'Graphics'}      # what fastfetch finds out, and its name in Avela's list
 CHOICE = {'greeting': ('pet', 'none'), 'size': ('small', 'large'), 'drawing': ('points', 'letters'), 'movement': ('off', 'once', 'long')}
-FRESH = {'greeting': 'pet', 'figure': 'avocado', 'size': 'small', 'drawing': 'points', 'colours': 'follow', 'movement': 'once', 'facts': 'hello system uptime memory updates weather time'.split(), 'hello': '', 'name': True, 'tip': True}
-WORDS = {'system': ('System', 'System', 'Sistem'), 'kernel': ('Kernel', 'Kerne', 'Çekirdek'), 'uptime': ('Running', 'Tændt i', 'Açık'), 'memory': ('Memory', 'Hukommelse', 'Bellek'), 'disk': ('Disk', 'Disk', 'Disk'), 'battery': ('Battery', 'Batteri', 'Pil'),
-    'updates': ('Updates', 'Opdateringer', 'Güncelleme'), 'weather': ('Weather', 'Vejr', 'Hava'), 'time': ('Time', 'Tid', 'Saat'), 'tip': ('Tip', 'Tip', 'İpucu'), 'left': ('free', 'ledig', 'boş'), 'days': ('d', 'd', 'gün'), 'hours': ('h', 't', 'sa'), 'minutes': ('min', 'min', 'dk'),
+FRESH = {'greeting': 'pet', 'figure': 'avocado', 'size': 'small', 'drawing': 'points', 'colours': 'follow', 'movement': 'once', 'facts': 'hello system uptime memory updates time'.split(), 'hello': '', 'name': True, 'tip': True}
+WORDS = {'system': ('System', 'System', 'Sistem'), 'kernel': ('Kernel', 'Kerne', 'Çekirdek'), 'desktop': ('Desktop', 'Skrivebord', 'Masaüstü'), 'windows': ('Windows', 'Vinduer', 'Pencereler'), 'shell': ('Shell', 'Skal', 'Kabuk'), 'terminal': ('Terminal', 'Terminal', 'Terminal'), 'icons': ('Icons', 'Ikoner', 'Simgeler'), 'packages': ('Packages', 'Pakker', 'Paketler'),
+    'screen': ('Screen', 'Skærm', 'Ekran'), 'processor': ('Processor', 'Processor', 'İşlemci'), 'graphics': ('Graphics', 'Grafik', 'Ekran kartı'), 'dots': ('Colours', 'Farver', 'Renkler'), 'uptime': ('Running', 'Tændt i', 'Açık'), 'memory': ('Memory', 'Hukommelse', 'Bellek'), 'disk': ('Disk', 'Disk', 'Disk'), 'battery': ('Battery', 'Batteri', 'Pil'),
+    'updates': ('Updates', 'Opdateringer', 'Güncelleme'), 'time': ('Time', 'Tid', 'Saat'), 'tip': ('Tip', 'Tip', 'İpucu'), 'left': ('free', 'ledig', 'boş'), 'days': ('d', 'd', 'gün'), 'hours': ('h', 't', 'sa'), 'minutes': ('min', 'min', 'dk'),
     'one update': ('1 is waiting', '1 venter', '1 tane bekliyor'), 'more updates': ('%s are waiting', '%s venter', '%s tane bekliyor'), 'hello1': ('Good morning', 'Godmorgen', 'Günaydın'), 'hello2': ('Good afternoon', 'Goddag', 'İyi günler'), 'hello3': ('Good evening', 'Godaften', 'İyi akşamlar'),
     'date': ('%H:%M, %A %-d %B', '%H:%M, %A den %-d. %B', '%H:%M, %-d %B %A')}
-SKY = {0: ('clear', 'klart', 'açık'), 1: ('mostly clear', 'mest klart', 'az bulutlu'), 2: ('partly cloudy', 'delvis skyet', 'parçalı bulutlu'), 3: ('overcast', 'overskyet', 'kapalı'), 48: ('fog', 'tåge', 'sisli'), 55: ('drizzle', 'støvregn', 'çisenti'), 65: ('rain', 'regn', 'yağmur'),
-    77: ('snow', 'sne', 'kar'), 82: ('showers', 'byger', 'sağanak'), 86: ('snow showers', 'snebyger', 'kar sağanağı'), 99: ('thunderstorm', 'tordenvejr', 'fırtına')}
 def word(k): return WORDS[k][F.LANGS.index(F.language())]
 
 def put(path, text):
@@ -48,6 +50,25 @@ def tidy(d, base=FRESH):
         elif k == 'facts' and isinstance(v, list): r[k] = [f for f in dict.fromkeys(x for x in v if isinstance(x, str)) if f in FACTS]
         elif k == 'hello' and isinstance(v, str): r[k] = F.plain(v).strip()[:60]
     return r
+def machine():
+    """what takes too long while a terminal opens: written down for the next one. Your own fastfetch list decides how a line reads, where it has that line"""
+    import time
+    def ask(*a):
+        try: return subprocess.run(a, capture_output=True, text=True, timeout=8, stdin=subprocess.DEVNULL).stdout
+        except (OSError, subprocess.TimeoutExpired): return ''
+    r = {}; mine = re.sub(r'\x1b\[[\d;?]*[A-Za-z]', '  ', ask('fastfetch', '--pipe', '--logo', 'none'))
+    for k, name in SLOW.items():
+        if m := re.search(rf'(?m)^{name}(?: {{2,}}|: )(\S.*)$', mine): r[k] = m[1]
+    try: found = {m['type']: m.get('result') for m in json.loads(ask('fastfetch', '--format', 'json', '-s', 'de:wm:icons:packages:display:cpu:gpu') or '[]')}
+    except (ValueError, TypeError, KeyError): found = {}
+    one = lambda k: (lambda v: (v[0] if v else {}) if isinstance(v, list) else v if isinstance(v, dict) else {})(found.get(k)); join = lambda *a: ' '.join(str(x) for x in a if x)
+    out = one('Display').get('output') or {}; rate = out.get('refreshRate') or 0; packs = one('Packages')
+    rest = {'desktop': join(one('DE').get('prettyName'), one('DE').get('version')), 'windows': one('WM').get('prettyName'), 'icons': re.sub(r' \[.*', '', one('Icons').get('icons1') or ''), 'processor': one('CPU').get('cpu') or (re.search(r'(?m)^model name\s*:\s*(.+)$', F.read('/proc/cpuinfo')) or ['', ''])[1],
+        'packages': ', '.join(f'{v} ({k})' for k, v in packs.items() if k != 'all' and isinstance(v, int) and v), 'graphics': one('GPU').get('name'), 'screen': f"{out['width']}x{out['height']}" + (f', {round(rate)} Hz' if rate else '') if out.get('width') and out.get('height') else ''}
+    for k, v in rest.items(): r.setdefault(k, v or '')
+    sh = os.environ.get('SHELL') or '/bin/sh'; number = lambda t: (re.search(r'\d+(?:\.\d+)+', t) or [''])[0]; name = os.path.basename(sh)
+    r['shell'] = join(name, number(ask(sh, '--version')) if name in ('fish', 'bash', 'zsh') else ''); r['terminal'] = join('Konsole', number(ask('konsole', '--version')))
+    put(STATE + '/machine', ''.join(f'm_{k}={shlex.quote(F.plain(v).strip()[:80])}\n' for k, v in r.items() if v) + f"m_made={time.strftime('%d%H')} m_release={shlex.quote(os.uname().release)}\n")
 def figure(name): return F.load(name) or F.load('avocado')
 def me():
     import pwd
@@ -69,17 +90,17 @@ def plan(fig, pics, kind, colours, depth, night, long):
 def prepare():
     if not chosen(): return
     st = kept(); fig = figure(st['figure']); base = F.terminal(); q = shlex.quote; os.makedirs(STATE, exist_ok=True)
-    labels = {f: word(f) for f in st['facts'] if f != 'hello'}; far = max(map(len, labels.values()), default=0) + 2
+    labels = {f: word(f) for f in st['facts'] if f not in ('hello', 'dots')}; far = max(map(len, labels.values()), default=0) + 2
     for name, drawing, depth in (('full', st['drawing'], 24), ('256', st['drawing'], 256), ('letters', 'letters', 256), ('plain', 'letters', 0)):
         kind, pics = F.pictures(fig, st['size'], drawing); c = F.palette(fig, st['colours'], kind, base); out = []
         for part in ('day', 'night'):
             stay, moves = plan(fig, pics, kind, c, depth, part == 'night', st['movement'] == 'long'); put(f'{STATE}/{name}-{part}', moves)
             out.append(f'{part}=' + q('\n'.join(F.line(r, depth, False) for r in stay)))
         strong = F.paint(F.seen(c['a'], base[1], 4.5), None, depth); bold = strong.replace('[0;', '[0;1;'); end = '\x1b[0m' if depth else ''
-        out += [f'w={len(stay[0])} h={len(stay)} c0={q(end)} c1={q(strong)} c2={q(bold)}', 'blank=' + q(' ' * len(stay[0])), 'l_hello=', *(f'l_{f}={q(t.ljust(far))}' for f, t in labels.items())]
+        out += [f'w={len(stay[0])} h={len(stay)} c0={q(end)} c1={q(strong)} c2={q(bold)}', 'blank=' + q(' ' * len(stay[0])), 'l_hello=', 'l_dots=', 'dots=' + q('  '.join((f'\x1b[3{i}m●' if depth else '●') for i in range(8)) + end), *(f'l_{f}={q(t.ljust(far))}' for f, t in labels.items())]
         put(f'{STATE}/{name}', '\n'.join(out) + '\n')
-    put(STATE + '/tips', '\n'.join(tips()) + '\n'); country = (os.environ.get('LC_ALL') or os.environ.get('LC_MEASUREMENT') or os.environ.get('LANG') or '')[:5]
-    put(STATE + '/words.json', json.dumps({'one update': word('one update'), 'updates': word('more updates'), 'sky': {str(k): v[F.LANGS.index(F.language())] for k, v in SKY.items()}, 'fahrenheit': country == 'en_US'}, ensure_ascii=False)); news.main()
+    put(STATE + '/tips', '\n'.join(tips()) + '\n')
+    put(STATE + '/words.json', json.dumps({'one update': word('one update'), 'updates': word('more updates')}, ensure_ascii=False)); news.main()
     try: locale.setlocale(locale.LC_ALL, ''); point = locale.localeconv()['decimal_point']
     except locale.Error: point = '.'
     one = hellos(st); own = fig['own'] and F.files().get(st['figure']) or ''; lang = next((os.environ[k] for k in ('LC_ALL', 'LC_MESSAGES', 'LANG') if os.environ.get(k)), '')
@@ -106,9 +127,20 @@ def konsole():
     wire(); key('konsolerc', 'Desktop Entry', 'DefaultProfile', 'Avela.profile')
 def font():
     m = re.search(r'(?m)^Font=([^,\n]+),([\d.]+)', F.read(PROFILE)); return (m[1], round(float(m[2]))) if m else ('monospace', 11)
+def look(d=None):
+    """what is behind the text: follow (as the desktop), glass, noisy, matte, clear or plain, how much shows through and how strong the grain is"""
+    r = {'kind': 'follow', 'clear': .7, 'grain': .5}
+    try: old = json.loads(F.read(LOOK))
+    except ValueError: old = {}
+    for x in (old, d):
+        for k, v in (x if isinstance(x, dict) else {}).items():
+            if k == 'kind' and v in ('follow', 'glass', 'noisy', 'matte', 'clear', 'plain'): r[k] = v
+            elif k in ('clear', 'grain') and isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1: r[k] = round(v, 2)
+    return r
 def change(d):
     wire(); f, n = font()
-    if set(d) - {'font', 'fontSize'}: put(KEPT, json.dumps(tidy(d, kept()), ensure_ascii=False, indent=1) + '\n'); prepare()      # another font alone does not call the figure
+    if isinstance(d.get('look'), dict): put(LOOK, json.dumps(look(d['look'])) + '\n'); subprocess.run([os.path.dirname(F.HERE) + '/color/avela-color', 'again', 'terminal'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if set(d) - {'font', 'fontSize', 'look'}: put(KEPT, json.dumps(tidy(d, kept()), ensure_ascii=False, indent=1) + '\n'); prepare()      # another font alone does not call the figure
     if isinstance(d.get('font'), str) and re.fullmatch(r'[^,\n\[\]=]{1,60}', d['font']): f = d['font']
     if isinstance(d.get('fontSize'), int) and 6 <= d['fontSize'] <= 32: n = d['fontSize']
     if (f, n) != font(): key(PROFILE, 'Appearance', 'Font', f'{f},{n},-1,5,400,0,0,0,0,0,0,0,0,0,0,1')
@@ -144,10 +176,12 @@ def now():
     r['time'] = time.strftime(word('date')); t = F.read(STATE + '/news'); f = lambda k: (lambda m: ' '.join(shlex.split(m[1])) if m else '')(re.search(rf'(?m)^{k}=(.*)$', t))
     for s in listed('/sys/class/power_supply'):
         if s.startswith('BAT'): r['battery'] = F.read(f'/sys/class/power_supply/{s}/capacity').strip() + '%'
-    r['updates'] = f('updates'); r['weather'] = f(time.strftime('sky%d%H')); h = time.localtime().tm_hour; r['hello'] = hellos(kept())[0 if 5 <= h < 12 else 1 if 12 <= h < 18 else 2]; return r
+    if not os.path.exists(STATE + '/machine'): machine()
+    t += '\n' + F.read(STATE + '/machine'); r |= {k: v for k in [*SLOW, 'shell', 'terminal'] if (v := f('m_' + k))}; r['dots'] = '●  ' * 8
+    r['updates'] = f('updates'); h = time.localtime().tm_hour; r['hello'] = hellos(kept())[0 if 5 <= h < 12 else 1 if 12 <= h < 18 else 2]; return r
 def state():
     st = kept(); f, n = font(); lang = F.LANGS.index(F.language()); got = [(a, F.load(a)) for a in F.files()]
-    return {'chosen': chosen(), 'st': st, 'figures': [{'name': a, 'title': b['title'], 'own': b['own']} for a, b in got if b], 'broken': [a for a, b in got if not b],
+    return {'chosen': chosen(), 'st': st, 'look': look(), 'figures': [{'name': a, 'title': b['title'], 'own': b['own']} for a, b in got if b], 'broken': [a for a, b in got if not b],
         'facts': [[x, WORDS[x][lang] if x in WORDS else ''] for x in FACTS if x != 'battery' or any(p.startswith('BAT') for p in listed('/sys/class/power_supply'))], 'now': now(), 'tips': tips(), 'words': {k: word(k) for k in WORDS},
         'fonts': fonts(), 'font': f, 'fontSize': n, **dict(zip(('main', 'ground', 'ink'), F.terminal())), 'konsole': key('konsolerc', 'Desktop Entry', 'DefaultProfile') == 'Avela.profile', 'greeter': greeters(), 'folder': F.THEIRS}
 def figures():
@@ -170,6 +204,7 @@ def main(a):
     elif a == ['konsole']: konsole(); say(state())
     elif a == ['add']: say({'name': add()})
     elif a == ['prepare']: prepare()
+    elif a == ['machine']: machine()
     elif len(a) == 2 and a[0] == 'colour' and re.fullmatch(r'#[0-9a-f]{6}', a[1]): put(STATE + '/colour', a[1] + '\n'); prepare()
     else: sys.exit(__doc__)
 if __name__ == '__main__': main(sys.argv[1:])

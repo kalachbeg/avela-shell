@@ -96,7 +96,7 @@ SetPage {
                 Text { Layout.fillWidth: true; visible: text !== ""; text: found.r.hint ? pg.words(found.r.hint, found.r.args) : ""; color: Theme.dim; font.pixelSize: 12; wrapMode: Text.Wrap; textFormat: Text.PlainText }
             }
             SetPill { visible: !!found.fix; Layout.maximumWidth: pg.wide * .45; clip: true; text: found.fix ? pg.words(found.fix.text, found.r.args) : ""; on: true; usable: !pg.mending && !ask.running; onHit: pg.fix(found.topic, found.fix.do) }
-            SetPill { visible: !!found.r.page; readonly property string name: pg.names[found.r.page] ?? ""; text: T.tr("Show"); Accessible.name: T.tr("Show") + ": " + name; onHit: Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", found.r.page]) }
+            SetPill { visible: !!found.r.page; readonly property string name: pg.names[found.r.page] ?? ""; text: T.tr("Show"); Accessible.name: T.tr("Show") + ": " + name; onHit: Start.go([Prefs.folder + "/bin/avela", "settings", found.r.page]) }
         }
         SetWait { visible: SetHelp.admin.working && pg.mending === found.topic && !!found.r.admin?.length; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
         SetWays {
@@ -127,7 +127,7 @@ SetPage {
                     snapshots: ["document-open-recent", T.tr("Snapshots of the system"), T.tr("They keep older versions and may take much room. The program that makes them shows how much.")] })[modelData.kind] ?? ["", "", ""]
                 icon: says[0]; text: says[1]; sub: says[2]
                 Text { visible: big.modelData.size > 0; text: Qt.locale().formattedDataSize(big.modelData.size, 1, Locale.DataSizeSIFormat); color: Theme.dim; font.pixelSize: 13 }
-                SetPill { visible: big.modelData.path !== ""; text: T.tr("Show"); Accessible.name: T.tr("Show") + ": " + big.text; onHit: Quickshell.execDetached(["xdg-open", big.modelData.path]) }
+                SetPill { visible: big.modelData.path !== ""; text: T.tr("Show"); Accessible.name: T.tr("Show") + ": " + big.text; onHit: Start.go(["xdg-open", big.modelData.path]) }
                 SetSure { visible: big.modelData.kind === "trash"; word: T.tr("Empty it"); usable: !SetHelp.doctor.working; onDone: pg.fix("disk", ["trash"]) }
             }
         }

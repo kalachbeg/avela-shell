@@ -61,7 +61,7 @@ QtObject {
     // kept from the moment it opened: the next panel may already have its own
     property bool bare: false
     property var from: [0, 0]
-    readonly property real edge: bare ? 0 : 44
-    readonly property real first: bare ? 0 : 8
+    readonly property real edge: bare ? 0 : Ui.bars[place?.name]?.low ?? 44
+    readonly property real first: bare ? 0 : Ui.bars[place?.name]?.side ?? 8
     readonly property real last: win.width - first
 }

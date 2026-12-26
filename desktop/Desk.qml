@@ -169,17 +169,17 @@ Singleton {
         if (state.clip) l.push({ text: T.tr("Cut"), icon: "edit-cut-symbolic", run: () => take(ids) }, { text: T.tr("Copy"), icon: "edit-copy-symbolic", run: () => clip(ids) })
         if (one) l.push({ text: T.tr("Rename"), icon: "document-edit-symbolic", run: () => rename(one.id) })
         l.push({ text: T.tr("Move to trash"), icon: "user-trash-symbolic", run: () => trash(ids) })
-        if (one && state.about) l.push(null, { text: T.tr("Properties"), icon: "document-properties-symbolic", run: () => Quickshell.execDetached(["kioclient", "openProperties", one.uri]) })
+        if (one && state.about) l.push(null, { text: T.tr("Properties"), icon: "document-properties-symbolic", run: () => Start.go(["kioclient", "openProperties", one.uri]) })
         show("menu", { point: p, entries: l, byKey: byKey }, screen)
     }
     function menuHere(p, cell, screen, main) {
-        const l = [], settings = page => Quickshell.execDetached([Prefs.folder + "/bin/avela", "settings", page])
+        const l = [], settings = page => Start.go([Prefs.folder + "/bin/avela", "settings", page])
         if (main && on) {
             l.push({ text: T.tr("New folder"), icon: "folder-new-symbolic", run: () => make("folder", T.tr("New folder"), cell) }, { text: T.tr("New text file"), icon: "document-new-symbolic", run: () => make("text", T.tr("New text file") + ".txt", cell) })
             if (state.clip) l.push({ text: T.tr("Paste"), icon: "edit-paste-symbolic", run: () => paste(cell) })
             if (undoes) l.push({ text: T.tr("Undo") + ": " + undoes, icon: "edit-undo-symbolic", run: () => undo() })
             l.push(null, { text: T.tr("Open the folder"), icon: "document-open-folder-symbolic", run: () => work(["open", folder]) })
-            if (state.terminal) l.push({ text: T.tr("Terminal here"), icon: "utilities-terminal-symbolic", run: () => Quickshell.execDetached({ command: ["konsole"], workingDirectory: decode(folder.slice(7)) }) })
+            if (state.terminal) l.push({ text: T.tr("Terminal here"), icon: "utilities-terminal-symbolic", run: () => Start.go(["konsole"], decode(folder.slice(7))) })
             l.push(null, { text: T.tr("Sort by name"), icon: "view-sort-ascending-symbolic", run: () => sort(false) }, { text: T.tr("Sort by type"), icon: "view-sort-symbolic", run: () => sort(true) }, null)
         }
         l.push({ text: T.tr("Add widget"), icon: "list-add-symbolic", run: () => Ui.toggle("widgets", screen) })

@@ -17,7 +17,7 @@ FILES = ['.config/' + n for n in '''kdeglobals kwinrc kwinrulesrc plasmarc plasm
   kwriterc katerc mimeapps.list gtkrc gtkrc-2.0 Trolltech.conf kwinoutputconfig.json btop/btop.conf btop/themes/avela.theme fastfetch/config.jsonc xsettingsd/xsettingsd.conf
   kdedefaults/kdeglobals kdedefaults/kwinrc kdedefaults/plasmarc kdedefaults/kcminputrc kdedefaults/ksplashrc kdedefaults/kscreenlockerrc kdedefaults/package'''.split()] + [PANELS] + [
   f'.config/gtk-{v}.0/{n}' for v in (3, 4) for n in ('settings.ini', 'gtk.css', 'gtk-dark.css', 'colors.css', 'window_decorations.css', 'avela.css', 'noctalia.css')] + [
-  '.gtkrc-2.0', '.icons/default/index.theme', '.local/bin/avela', '.local/state/kglobalshortcutsstaterc', '.config/autostart/*.desktop', '.local/share/konsole/*', '.local/share/color-schemes/*.colors',
+  '.gtkrc-2.0', '.icons/default/index.theme', '.local/bin/avela', '.local/state/kglobalshortcutsstaterc', '.config/autostart/*.desktop', '.local/share/konsole/*', '.local/share/org.kde.syntax-highlighting/themes/avela.theme', '.local/share/color-schemes/*.colors',
   '.config/avelarc', '.config/avela-*.json', '.config/avela/**',      # and what was set up in Avela, for its updates
   '.local/state/avela/motion.tsv', '.local/state/avela/glass.tsv']      # what kwinrc said before the shell that runs now, else its copy could not be put right
 OWN = r'\.config/(avelarc$|avela-[^/]*\.json$|avela/)|\.local/bin/avela$'
