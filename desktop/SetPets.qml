@@ -34,4 +34,5 @@ SetCard {
     Yard { place: "dock"; text: T.tr("On the dock") }
     SetLine { visible: Pets.dock.length > 0; text: T.tr("Size"); SetChoice { model: [["", T.tr("Medium")], ["large", T.tr("Large")]]; value: Pets.large ? "large" : ""; onPick: v => Pets.set("large", v === "large") } }
     Yard { place: "bar"; text: T.tr("In the top bar") }
+    SetLine { visible: Pets.dock.length + Pets.bar.length > 0; text: T.tr("Toys"); sub: T.tr("Each has something of its own to play with"); SetSwitch { name: T.tr("Toys"); on: Pets.toys; onHit: Pets.set("toys", !on) } }
 }

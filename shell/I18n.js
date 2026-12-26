@@ -1011,6 +1011,8 @@ const table = {
     "Wallpaper": ["Fra baggrund", "Duvar kâğıdı"],
     "Wallpaper image": ["Baggrundsbillede", "Duvar kâğıdı resmi"],
     "Warmer colours": ["Varmere farver", "Daha sıcak renkler"],
+    "Toys": ["Legetøj", "Oyuncaklar"],
+    "Each has something of its own to play with": ["Hver har noget at lege med", "Her birinin kendi oyuncağı var"],
     "Little animals": ["Små dyr", "Küçük hayvanlar"],
     "They play, walk and sleep on the dock or in the top bar. Click one to stroke it, or its toy to throw it.": ["De leger, går og sover på docken eller i topbjælken. Klik på et for at ae det, eller på dets legetøj for at kaste det.", "Dock'un üstünde ya da üst çubukta oynar, yürür ve uyurlar. Sevmek için birine, fırlatmak için oyuncağına tıkla."],
     "On the dock": ["På docken", "Dock'un üstünde"],

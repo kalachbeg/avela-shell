@@ -12,6 +12,7 @@ Singleton {
     readonly property var dock: tidy(store.dock)
     readonly property var bar: tidy(store.bar)
     readonly property bool large: store.large
+    readonly property bool toys: store.toys
     function tidy(l) { const r = []; for (const n of l ?? []) if (all.some(a => a[0] === n) && !r.includes(n) && r.length < most) r.push(n); return r }
     function name(id) { return all.find(a => a[0] === id)?.[1] ?? "" }
     function set(key, value) { store[key] = value; file.writeAdapter() }
@@ -23,6 +24,6 @@ Singleton {
     Timer { interval: 60; repeat: true; running: root.ears > 0; onTriggered: root.tick() }
     FileView {
         id: file; path: Quickshell.env("HOME") + "/.config/avela/pets.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
-        JsonAdapter { id: store; property var dock: []; property var bar: []; property bool large: false }
+        JsonAdapter { id: store; property var dock: []; property var bar: []; property bool large: false; property bool toys: true }
     }
 }

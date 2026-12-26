@@ -28,7 +28,7 @@ Item {
                 MouseArea { id: stroke; x: 5 * pet.k; y: 5 * pet.k; width: 24 * pet.k; height: 18 * pet.k; cursorShape: Qt.PointingHandCursor; onClicked: pet.stroke() }
                 onStepped: home.behind = home.follow()
             }
-            Loader { id: thing; y: yard.height - 14 * yard.k; active: !!yard.toys[home.modelData]; sourceComponent: PetToy { parent: home; y: yard.height - height; kind: yard.toys[home.modelData] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
+            Loader { id: thing; y: yard.height - 14 * yard.k; active: Pets.toys && !!yard.toys[home.modelData]; sourceComponent: PetToy { parent: home; y: yard.height - height; kind: yard.toys[home.modelData] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
             // two ducklings go after the duck and stop when they have caught up
             Repeater {
                 id: little; model: home.modelData === "duck" ? 2 : 0
