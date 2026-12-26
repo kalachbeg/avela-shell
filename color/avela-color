@@ -302,9 +302,15 @@ def steps(svg,N):
     """the pixels a sign of one colour fills when it is N of them wide"""
     r=subprocess.run(['magick','-background','none','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
     return {(x,y) for y in range(N) for x in range(N) if r[y*N+x]>=128} if len(r)==N*N else set()
+PANEL=[205,202,204]      # what a light bar and dock look like where the wallpaper behind them is dark
+def seen(v):
+    """as dark as it has to be to stand out from a light panel; it stays as muted as it was"""
+    L,C,h=tones.lch(hx([x/255 for x in v]))
+    while contrast(v,PANEL)<3 and L>0: L-=.01; v=ints(tones.tone(L,C,h))
+    return v
 def shine(one,two,light):
     """the colours of the edge from one corner to the other, and where the light falls on it; darker on a light ground"""
-    if LIGHT: one,two=(mix([40,30,60],v,.38) for v in (one,two)); return (one,two),(one,two)
+    if LIGHT: one,two=(seen(mix([40,30,60],v,.38)) for v in (one,two)); return (one,two),(one,two)
     return (one,two),(mix([255]*3,one,light),mix([255]*3,two,light))
 def thin(one,two): return (.2,.1) if one==two else (.46,.34)      # how much of its colour the inside keeps
 def stepped(svg,one,two,light,N=20,colour=''):
@@ -346,6 +352,7 @@ def start_sign(mark,acc,coat='plain',N=20):
     if mark=='system': mark=system() or 'avela'
     own=tpl(f'marks/{mark}-{N}.svg')      # a drawing for just this size, when the large one would blur
     svg=swap(mapper(acc)[0])(read(OWNMARK) if mark=='own' else own or tpl(f'marks/{mark}.svg'))
+    if LIGHT and coat=='plain' and (mark in SYSTEMS or mark=='avela'): svg=re.sub(r'fill="(#[0-9a-fA-F]{6})"',lambda m:f'fill="{hx([x/255 for x in seen(ints(m[1]))])}"',svg)      # a pale colour would be lost
     if mark not in SYSTEMS: return coated(svg,acc,coat,N)
     how,bold=SYSTEMS[mark][1:3]; bold*=not own; one,two=glassed(acc,coat); light=.18 if coat=='glass' else .5; colour=re.search(r'fill="([^"]+)"',svg)[1] if coat=='plain' else ''
     if how=='grid' or how=='steps' and not colour: return stepped(svg,one,two,light,N,colour) or svg
