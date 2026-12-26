@@ -38,7 +38,7 @@ PanelWindow {
     Component.onCompleted: Ui.bars = Object.assign({}, Ui.bars, { [screen.name]: bar })
     Component.onDestruction: if (Ui.bars[screen?.name] === bar) delete Ui.bars[screen.name]
     readonly property var hung: Ui.hung && !Ui.hung.bare && Ui.hung.win.screen === screen ? Ui.hung.form : null
-    Variants { model: Game.on || bar.screen !== Quickshell.screens[0] ? [] : Pets.hang; PetHang { required property string modelData; below: bar; kind: modelData } }
+    Variants { model: Game.on || bar.screen !== Quickshell.screens[0] ? [] : Animals.hang; PetHang { required property string modelData; below: bar; kind: modelData } }
     HoverHandler { id: over; onHoveredChanged: { late.stop(); soon.stop(); if (!hovered) late.restart(); else if (bar.away) soon.restart(); else bar.held = true } }
     Timer { id: soon; interval: 140; onTriggered: bar.held = true }      // the pointer that only passes by on its way to a tab or a close button does not call it
     Timer { id: late; interval: 700; onTriggered: bar.held = false }
@@ -46,8 +46,8 @@ PanelWindow {
     Edge {
         id: face; x: bar.side; y: bar.away ? 2 - height : bar.side; width: bar.width - 2 * x; height: 36; radius: Theme.radius * (1 - bar.fill); color: bar.tone; rim { room: 8; shade: m.shade * (1 - bar.fill); rind: m.rind * (1 - bar.fill); rim: m.rim * (1 - bar.fill); edge: Qt.alpha(m.edge, m.edge.a * (1 - bar.fill)) } readonly property var m: Theme.material; place: Qt.point(x, y); opacity: bar.away ? 0 : 1; from: bar.hung ? bar.hung.gapFrom - x : 0; to: bar.hung ? bar.hung.gapTo - x : 0
         Loader {
-            active: Pets.bar.length > 0 && !Game.on && bar.screen === Quickshell.screens[0]; anchors.fill: parent
-            sourceComponent: PetYard { names: Pets.bar; k: 1; awake: !bar.away && !Ui.locked && Theme.pace > 0 && PowerProfiles.profile !== PowerProfile.PowerSaver; gaps: [[near.x + near.width + 14, middle.x - 10], [sky.x + sky.width + 14, far.x - 14]] }
+            active: Animals.bar.length > 0 && !Game.on && bar.screen === Quickshell.screens[0]; anchors.fill: parent
+            sourceComponent: PetYard { names: Animals.bar; k: 1; awake: !bar.away && !Ui.locked && Theme.pace > 0 && PowerProfiles.profile !== PowerProfile.PowerSaver; gaps: [[near.x + near.width + 14, middle.x - 10], [sky.x + sky.width + 14, far.x - 14]] }
         }
         Row {
             id: near

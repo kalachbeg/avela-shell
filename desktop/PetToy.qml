@@ -44,7 +44,7 @@ Item {
         width: toy.width; height: toy.height; y: -toy.lift; clip: true
         // a ball turns around its own middle, which is not the middle of the picture
         transform: Rotation { origin { x: 6 * toy.k; y: 8 * toy.k } angle: toy.rolls ? Math.round(toy.turn / (6 * toy.k)) * 90 : 0 }
-        Image { x: -toy.frame * toy.width; width: toy.width * 13; height: toy.height; source: Pets.sheet("toys"); smooth: false }
+        Image { x: -toy.frame * toy.width; width: toy.width * 13; height: toy.height; source: Animals.sheet("toys"); smooth: false }
     }
     MouseArea { x: 0; y: 2 * toy.k; width: 12 * toy.k; height: 12 * toy.k; enabled: toy.bites < 4; cursorShape: Qt.PointingHandCursor; onClicked: e => { toy.hit(e.x < width / 2 ? 1 : -1, toy.kind === "carrot" || toy.kind === "apple" ? 1.5 : 6); if (toy.kind === "wings") toy.lift = 12 * toy.k; toy.thrown() } }
 }

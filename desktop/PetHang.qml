@@ -9,7 +9,7 @@ PanelWindow {
     required property var below      // TopBar.qml
     required property string kind
     readonly property bool widow: kind === "widow"
-    readonly property int k: Pets.large ? 3 : 2
+    readonly property int k: Animals.large ? 3 : 2
     readonly property int tall: (widow ? 20 : 64) * k
     readonly property int most: widow ? 110 * k : tall      // how far down it comes
     readonly property bool there: !below.away && !Ui.locked && !Windows.filled(screen)
@@ -55,7 +55,7 @@ PanelWindow {
     Item {
         id: body; property int at: 0
         y: Math.round(win.down) - win.tall; width: win.width; height: win.tall; clip: true
-        Image { x: -body.at * win.width; width: win.width * (win.widow ? 2 : 8); height: win.tall; source: Pets.sheet(win.kind); smooth: false }
+        Image { x: -body.at * win.width; width: win.width * (win.widow ? 2 : 8); height: win.tall; source: Animals.sheet(win.kind); smooth: false }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.swaying = false; win.fast = true; win.goal = 0; wait.stop() } }
     }
 }

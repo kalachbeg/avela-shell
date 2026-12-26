@@ -28,7 +28,7 @@ Item {
 
     Item {
         y: -pet.up; width: pet.width; height: pet.height; clip: true; transform: Scale { origin.x: pet.width / 2; xScale: pet.side }
-        Image { x: -pet.frame * pet.width; width: pet.width * 8; height: pet.height; source: Pets.sheet(pet.kind); smooth: false }
+        Image { x: -pet.frame * pet.width; width: pet.width * 8; height: pet.height; source: Animals.sheet(pet.kind); smooth: false }
     }
 
     function late() { const h = Moment.date().getHours(); return h >= 23 || h < 6 }

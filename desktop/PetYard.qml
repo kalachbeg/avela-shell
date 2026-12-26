@@ -28,7 +28,7 @@ Item {
                 MouseArea { id: stroke; x: 5 * pet.k; y: 5 * pet.k; width: 24 * pet.k; height: 18 * pet.k; cursorShape: Qt.PointingHandCursor; onClicked: pet.stroke() }
                 onStepped: home.behind = home.follow()
             }
-            Loader { id: thing; y: yard.height - 14 * yard.k; active: Pets.toys && !!yard.toys[Pets.family(home.modelData)]; sourceComponent: PetToy { parent: home; y: yard.height - height; kind: yard.toys[Pets.family(home.modelData)] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
+            Loader { id: thing; y: yard.height - 14 * yard.k; active: Animals.toys && !!yard.toys[Animals.family(home.modelData)]; sourceComponent: PetToy { parent: home; y: yard.height - height; kind: yard.toys[Animals.family(home.modelData)] ?? ""; k: yard.k; from: home.gap[0]; to: home.gap[1]; awake: yard.awake } }
             // two ducklings go after the duck and stop when they have caught up
             Repeater {
                 id: little; model: home.modelData === "duck" ? 2 : 0
@@ -41,7 +41,7 @@ Item {
                     function step() { const d = goal() - x, s = (Math.abs(d) > 16 * yard.k ? 2.6 : 1.35) * yard.k; if (Math.abs(d) < s) { beat = 0; return false } turned = d < 0; x += d < 0 ? -s : s; beat++; return true }
                     transform: Scale { origin.x: chick.width / 2; xScale: chick.turned ? -1 : 1 }
                     Component.onCompleted: x = goal()
-                    Image { x: -(10 + Math.floor(chick.beat / 2) % 3) * chick.width; width: chick.width * 13; height: chick.height; source: Pets.sheet("toys"); smooth: false }
+                    Image { x: -(10 + Math.floor(chick.beat / 2) % 3) * chick.width; width: chick.width * 13; height: chick.height; source: Animals.sheet("toys"); smooth: false }
                 }
             }
             PetClock { running: home.behind && yard.awake && pet.mode !== "walk"; onTick: home.behind = home.follow() }

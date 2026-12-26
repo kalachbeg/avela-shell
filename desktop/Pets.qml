@@ -2,33 +2,37 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "I18n.js" as T
 
-// The little animals: which there are, and which ones were let out, on the dock or in the top bar. Kept in ~/.config/avela/pets.json; without any nothing of them is loaded.
+// The figure of the terminal and how it greets. terminal/greeting.py keeps the choice; it is asked only when something here is on show.
 Singleton {
     id: root
-    readonly property var cats: [["cat", T.tr("Orange")], ["british-cat", T.tr("British Shorthair")], ["scottish-cat", T.tr("Scottish Fold")], ["tuxedo-cat", T.tr("Tuxedo")], ["black-cat", T.tr("Black")], ["grey-cat", T.tr("Grey tabby")], ["siamese-cat", T.tr("Siamese")], ["calico-cat", T.tr("Calico")], ["white-cat", T.tr("White")]]
-    readonly property var others: [["dog", T.tr("Dog")], ["husky-dog", T.tr("Grey dog")], ["black-dog", T.tr("Black dog")], ["fox", T.tr("Fox")], ["rabbit", T.tr("Rabbit")], ["brown-rabbit", T.tr("Brown rabbit")], ["duck", T.tr("Duck")], ["penguin", T.tr("Penguin")], ["hedgehog", T.tr("Hedgehog")]]
-    readonly property var hangers: [["widow", T.tr("Black widow")], ["mamba", T.tr("Black mamba")]]
-    readonly property var all: [...cats, ...others]
-    readonly property var hang: hangers.map(h => h[0]).filter(h => (store.hang ?? []).includes(h))      // from the top bar
-    function family(id) { return id.split("-").pop() }      // a breed plays as its kind does
-    readonly property int most: 5      // in one place
-    readonly property var dock: tidy(store.dock)
-    readonly property var bar: tidy(store.bar)
-    readonly property bool large: store.large
-    readonly property bool toys: store.toys
-    function tidy(l) { const r = []; for (const n of l ?? []) if (all.some(a => a[0] === n) && !r.includes(n) && r.length < most) r.push(n); return r }
-    function name(id) { return [...all, ...hangers].find(a => a[0] === id)?.[1] ?? "" }
-    function set(key, value) { store[key] = value; file.writeAdapter() }
-    function turn(place, id) { const l = root[place]; set(place, l.includes(id) ? l.filter(x => x !== id) : [...l, id].slice(-most)) }
-    function sheet(id) { return "file://" + Prefs.folder + "/assets/pets/" + id + ".png" }
-    // one clock for all that moves of them, sixteen steps a second: five animals cost the pictures of one. Without anybody listening it stands still.
-    property int ears: 0
-    signal tick()
-    Timer { interval: 60; repeat: true; running: root.ears > 0; onTriggered: root.tick() }
-    FileView {
-        id: file; path: Quickshell.env("HOME") + "/.config/avela/pets.json"; watchChanges: true; printErrors: false; onFileChanged: reload()
-        JsonAdapter { id: store; property var dock: []; property var bar: []; property var hang: []; property bool large: false; property bool toys: true }
+    property var st: ({})      // its answer: figures, facts, fonts, colours of the terminal
+    property var drawn: ({})      // name -> { small, large } with every pose and its colours
+    property var asked: ({})      // what was clicked, until the helper has it
+    readonly property var kept: Object.assign({}, st.st ?? {}, asked)
+    readonly property var list: st.figures ?? []
+    readonly property string figure: kept.figure ?? "avocado"
+    readonly property string greeting: st.chosen || asked.greeting ? kept.greeting ?? "none" : "before"      // before: nothing was chosen, the sign of Avela greets
+    signal added(string file)
+    function cmd(...a) { return ["python3", "-I", Prefs.folder + "/terminal/greeting.py", ...a] }
+    function set(key, value) {
+        if (key === "greeting" && value === "before") { asked = {}; queue.push(["before"]) }
+        else { asked = Object.assign({}, asked, { [key]: value }); const last = queue[queue.length - 1]; if (last?.[0] === "set") last[1] = JSON.stringify(Object.assign(JSON.parse(last[1]), { [key]: value })); else queue.push(["set", JSON.stringify({ [key]: value })]) }
+        next()
     }
+    function run(what) { queue.push([what]); next() }
+    function look() { if (!queue.some(q => q[0] === "state")) queue.push(["state"], ["figures"]); next() }
+    property var queue: []
+    property var now: null
+    function next() { if (now || !queue.length) return; now = queue.shift(); work.exec(cmd(...now)) }
+    function take(text) {
+        let d; try { d = JSON.parse(text) } catch (e) { return console.warn("terminal:", e) }
+        if (now[0] === "figures") drawn = d
+        else if (now[0] === "add") { set("figure", d.name); look(); added(st.folder + "/" + d.name + ".txt") }
+        else { st = d; if (!queue.length) asked = {}; if (now[0] === "set" && /"(drawing|colours)"/.test(now[1])) queue.push(["figures"]) }
+    }
+    Process { id: work; stdout: StdioCollector { onStreamFinished: { root.take(text); root.now = null; root.next() } } }
+    Connections { target: Theme; function onPainted() { later.restart() } }
+    Timer { id: later; interval: 700; onTriggered: root.look() }      // the engine tells the terminal last
+    Component.onCompleted: look()
 }
