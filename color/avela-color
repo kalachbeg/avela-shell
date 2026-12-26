@@ -427,7 +427,9 @@ def paint_icons(folders,own,style):
             else: png.append(subprocess.Popen(['magick',src,'-modulate',f'{light*100:.0f},{k*100:.0f},{100+((dh+180)%360-180)/1.8:.1f}','-strip',dst]))
     for p in png: p.wait()
     paint_style(folders,own,style)
-    if not folders: brands(style)
+    if not folders:
+        brands(style); t=read(f'{ICON}/Style/apps/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
+        if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
         for f in ('avela-trash.svg','avela-trash-full.svg'): put(H('~/.local/share/icons/hicolor/scalable/apps/')+f,style!='matte' and read(f'{ICON}/Style/places/scalable/user{f[5:]}') or sub(tpl('hicolor/'+f)))
 def paint_signs(text):
