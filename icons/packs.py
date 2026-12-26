@@ -78,7 +78,9 @@ def pack(p,out,known):
         if p not in GLASS and s in SHARE: os.symlink(str(SHARE[s]),f'{br}/{s}'); continue
         small=f'{tmp}/{s}'
         if p in GLASS: signs(p,s,small,[*want,'plate'],2*s)
-        else: pictures(sorted(glob.glob(tmp+'/*.png')),small,2*s)
+        else:
+            pictures(sorted(glob.glob(tmp+'/*.png')),small,2*s); simple=[f for f in sorted(glob.glob(f'{SRC}/{p}/small/*.webp')) if s<=32 and OWN not in files.get(os.path.basename(f)[:-5],'')]
+            if simple: pictures(simple,small,2*s)      # without the fine lines, which only blur at this size
         write(f'{br}/{s}',want.items(),small)
         if p=='clear': shutil.copy(small+'/plate.png',f'{br}/{s}/plate.png')
     shutil.rmtree(tmp)
