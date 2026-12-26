@@ -45,7 +45,8 @@ X
 # A screen that stays black must not wait for ever: without a sign of life it is ended, and after a few tries
 # greetd gives up and the login screen from before comes back (see system.sh).
 watch() {
-  local i all; for ((i = 0; i < wait; i++)); do sleep 1; [ ! -e "$AVELA_READY" ] || { rm -f "$HOME/.black"; return 0; }; kill -0 "$1" 2>/dev/null || return 0; done
+  local i all; [ ! -e "$HOME/.black" ] || wait=12      # black before: by now everything is in memory and must be quick
+  for ((i = 0; i < wait; i++)); do sleep 1; [ ! -e "$AVELA_READY" ] || { rm -f "$HOME/.black"; return 0; }; kill -0 "$1" 2>/dev/null || return 0; done
   touch "$HOME/.black"
   echo "The login screen did not come up in $wait seconds." | systemd-cat -t avela-login -p err
   all=$(pgrep -P "$1" -x 'kwin_wayland|dbus-daemon'); kill -TERM $all; sleep 3; kill -KILL $all "$1" 2>/dev/null

@@ -32,7 +32,8 @@ ShellRoot {
         stdout: StdioCollector { onStreamFinished: root.others = text.split("\n").map(l => l.split(":")).filter(p => p.length === 7 && p[2] >= 1000 && p[2] < 60000 && !/(nologin|false)$/.test(p[6]))
             .map(p => ({ name: p[0], full: p[4].split(",")[0], avatar: "" })) }
     }
-    function nextUser(step) { if (busy || people.length < 2) return; last.user = people[(person + step + people.length) % people.length].name; memory.writeAdapter(); wrong = false; message = ""; emptied() }
+    function pickUser(index) { if (busy || !people[index]) return; last.user = people[index].name; memory.writeAdapter(); wrong = false; message = ""; emptied() }
+    function pickSession(index) { last.session = sessions[index]?.name ?? ""; memory.writeAdapter() }
     Loader { id: keys; source: "KeyState.qml" }      // KDE tells; without its parts the screen works, only the signs are missing
 
     // tells session/avela-login that this screen works: it is shown, somebody can log in and there is something to start
@@ -49,13 +50,13 @@ ShellRoot {
     }
     readonly property int chosen: Math.max(0, [last.session || who.session, "Avela", "Plasma (Wayland)"].map(n => sessions.findIndex(s => s.name === n)).find(i => i >= 0) ?? 0)
 
-    function fail(text) { busy = false; secret = ""; wrong = true; message = text ?? ""; emptied() }
+    function fail(text) { busy = false; secret = ""; wrong = true; message = text || message; emptied() }      // what was said before counts: "locked for 10 minutes"
     function submit(password) { if (busy || user === "") return; busy = true; wrong = false; message = ""; secret = password; Greetd.createSession(user) }
     Connections {
         target: Greetd
         function onAuthMessage(message, error, responseRequired, echoResponse) {
             if (responseRequired) { Greetd.respond(root.secret); root.secret = "" }
-            else { if (message) root.message = message; Greetd.respond("") }
+            else { if (message) root.message += (root.message ? "\n" : "") + message; Greetd.respond("") }
         }
         function onAuthFailure(message) { root.fail("") }
         function onError(error) { if (root.busy) root.fail(error) }      // the answer to a cancelled try is no news
@@ -82,14 +83,14 @@ ShellRoot {
             LockFace {
                 id: face; anchors.fill: parent; login: true
                 picture: who.picture ? "file://" + root.own(who.picture) : ""; user: root.user; fullName: root.people[root.person]?.full ?? ""; avatar: root.people[root.person]?.avatar ?? ""
-                art: root.folder + "/assets"; sign: root.own(who.sign) || root.folder + "/color/templates/marks/pear.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.length
+                art: root.folder + "/assets"; sign: root.own(who.sign) || root.folder + "/color/templates/marks/pear.svg"; caps: keys.item?.caps ?? false; layout: keys.item?.layout ?? ""; people: root.people.map(p => p.full || p.name); person: root.person
                 busy: root.busy; wrong: root.wrong; message: root.message
                 sessions: root.sessions.map(s => s.name); session: root.chosen
                 onSubmit: password => root.submit(password)
                 onNextLayout: keys.item?.next()
-                onNextUser: step => root.nextUser(step)
+                onPickUser: index => root.pickUser(index)
                 onEdited: { root.wrong = false; root.message = "" }
-                onSessionChanged: { const s = root.sessions[session]; if (s && session !== root.chosen) { last.session = s.name; memory.writeAdapter() } }
+                onPickSession: index => root.pickSession(index)
                 onPower: what => Quickshell.execDetached(["systemctl", what])
                 Component.onCompleted: focusInput()
                 Connections { target: root; function onEmptied() { face.clear(); face.focusInput() } }

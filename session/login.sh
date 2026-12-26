@@ -108,7 +108,6 @@ failed() {
   local now t n=0 keep=''; now=$(date +%s)
   for t in $(cat "$R$own/failures" 2>/dev/null) $now; do if [ $((now - t)) -lt 300 ]; then keep="$keep $t"; n=$((n + 1)); fi; done
   echo $keep > "$R$own/failures"
-  [ ! -e "$R$own/home/.black" ] || n=$((n + 1))      # it stayed black for half a minute: twice is enough
   if [ $n -ge 3 ] || [ ! -s "$R$own/failures" ] || [ "$(units show -p Result --value greetd.service)" = start-limit-hit ]; then off now
   else echo "Avela's login screen ended without a login ($n of 3)."; fi
 }
