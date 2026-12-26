@@ -6,7 +6,7 @@ if len(sys.argv)<2: sys.exit(__doc__)
 import brand,brand_packs
 import brand_web,brand_dev,brand_office,brand_media,brand_games,brand_tools
 import apps,colour
-OURS=set(apps.A)|set(colour.Z)|{x for v in apps.ALIAS.values() for x in v}      # what the desktop draws itself (files, settings, Discover ...) keeps the style's own picture in the chosen colour
+OURS=set(apps.A)|set(colour.Z)|{x for k,v in apps.ALIAS.items() if k in apps.A for x in v}      # what the desktop draws itself (files, settings, Discover ...) keeps the style's own picture in the chosen colour
 OUT=os.path.abspath(sys.argv[1]); n=0
 for pack in brand_packs.PACKS:
     shutil.rmtree(f'{OUT}/{pack}',ignore_errors=True)

@@ -16,7 +16,7 @@ Singleton {
     property var asked: []
     readonly property var every: UPower.devices.values.filter(d => d.ready && d.isPresent && !d.isLaptopBattery && d.percentage > 0 && types.has(d.type))
         .map(d => ({ kind: types.get(d.type), name: d.model, charge: Math.round(d.percentage * 100), charging: d.state === UPowerDeviceState.Charging, off: false }))
-        .concat(asked).map(d => Object.assign({ icon: kinds[d.kind][0], title: kinds[d.kind][1], sign: sign("avela-charge-" + d.kind, kinds[d.kind][0]), level: level(d.charge, d.charging ? "-charging" : ""), text: !d.guess ? d.charge + "%" : d.charging ? T.tr("Charging") : T.tr("Measuring") }, d))      // guess: on the cable some tell more than there is
+        .concat(asked).map(d => Object.assign({ icon: kinds[d.kind][0], title: kinds[d.kind][1], sign: sign("avela-charge-" + d.kind, kinds[d.kind][0]), level: level(d.charge, d.charging ? "-charging" : ""), text: !d.guess ? d.charge + "%" : d.charging ? T.tr("Charging") : "~" + d.charge + "%" }, d))      // guess: on the cable some tell more than there is
     readonly property var all: every.filter(d => !d.off)      // switched on
     // our own sign, or the usual one while the icons were painted by an older Avela
     function sign(own, usual) { return (Quickshell.hasThemeIcon(own + "-symbolic") ? own : usual) + "-symbolic" }
