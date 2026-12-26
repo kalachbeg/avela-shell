@@ -2,37 +2,48 @@ import QtQuick
 import QtQuick.Layouts
 import "I18n.js" as T
 
-// The little animals: a click lets one out, another one calls it back.
-SetCard {
-    id: card
-    icon: "avela-start"; title: T.tr("Little animals"); sub: T.tr("They play, walk and sleep on the dock or in the top bar. Click one to stroke it, or its toy to throw it.")
-    component Yard: ColumnLayout {
-        id: yard
-        property string place
+// Your pet: who walks where. A click lets one out, another one calls it back.
+SetPage {
+    id: pg
+    property string place: "dock"
+    component Tile: Rectangle {
+        id: one
+        property string kind
         property string text
-        Layout.fillWidth: true; spacing: 8
-        SetLine { text: yard.text; sub: Pets[yard.place].map(Pets.name).join(", ") || T.tr("Nobody yet") }
-        Flow {
-            Layout.fillWidth: true; spacing: 8
-            Repeater {
-                model: Pets.all
-                Rectangle {
-                    id: one; required property var modelData
-                    readonly property bool on: Pets[yard.place].includes(modelData[0])
-                    width: 84; height: 72; radius: 14; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
-                    Behavior on color { Tint {} }
-                    activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: yard.text + ", " + modelData[1]; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: hit()
-                    function hit() { Pets.turn(yard.place, modelData[0]) }
-                    Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
-                    Pet { anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 14; y: 2; kind: one.modelData[0]; sample: true; k: 2 }
-                    Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 } text: one.modelData[1]; color: Theme.ink; font.pixelSize: 11 }
-                    MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: one.hit() }
-                }
-            }
+        property bool on: false
+        property bool hanging: false
+        signal hit()
+        width: 104; height: 84; radius: 14; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
+        Behavior on color { Tint {} }
+        activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: text; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: hit()
+        Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
+        Loader { active: !one.hanging; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 12; y: 6; sourceComponent: Pet { kind: one.kind; sample: true; k: 2 } }
+        Item {
+            visible: one.hanging; clip: true; anchors.horizontalCenter: parent.horizontalCenter; width: one.kind === "widow" ? 48 : 40; height: 60
+            Image { visible: one.hanging; y: one.kind === "widow" ? 14 : -4; width: one.kind === "widow" ? 96 : 320; height: one.kind === "widow" ? 40 : 64; source: one.hanging ? Pets.sheet(one.kind) : ""; smooth: false }
+            Rectangle { visible: one.kind === "widow"; x: 23; width: 1; height: 18; color: Theme.dim }
         }
+        Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 7 } width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: one.text; color: Theme.ink; font.pixelSize: 11 }
+        MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: one.hit() }
     }
-    Yard { place: "dock"; text: T.tr("On the dock") }
-    SetLine { visible: Pets.dock.length > 0; text: T.tr("Size"); SetChoice { model: [["", T.tr("Medium")], ["large", T.tr("Large")]]; value: Pets.large ? "large" : ""; onPick: v => Pets.set("large", v === "large") } }
-    Yard { place: "bar"; text: T.tr("In the top bar") }
-    SetLine { visible: Pets.dock.length + Pets.bar.length > 0; text: T.tr("Toys"); sub: T.tr("Each has something of its own to play with"); SetSwitch { name: T.tr("Toys"); on: Pets.toys; onHit: Pets.set("toys", !on) } }
+    component Tiles: Flow {
+        id: tiles; property var kinds: []
+        Layout.fillWidth: true; spacing: 8
+        Repeater { model: tiles.kinds; Tile { required property var modelData; kind: modelData[0]; text: modelData[1]; on: Pets[pg.place].includes(kind); onHit: Pets.turn(pg.place, kind) } }
+    }
+
+    SetCard { icon: "preferences-desktop-emoticons"; title: T.tr("Who keeps you company?"); sub: T.tr("They play, walk and sleep. Click one to stroke it, or its toy to throw it.")
+        SetLine { text: T.tr("Where"); sub: Pets[pg.place].map(Pets.name).join(", ") || T.tr("Nobody yet"); SetChoice { model: [["dock", T.tr("On the dock")], ["bar", T.tr("In the top bar")]]; value: pg.place; onPick: v => pg.place = v } }
+        SetLine { text: T.tr("Cats") }
+        Tiles { kinds: Pets.cats }
+        SetLine { text: T.tr("Other animals"); sub: T.tr("Up to five in one place; the first one goes home when another comes") }
+        Tiles { kinds: Pets.others }
+    }
+    SetCard { icon: "preferences-desktop-emoticons"; title: T.tr("Hanging from the top bar"); sub: T.tr("They come down, look around and go up again. A click sends them up at once.")
+        Flow { Layout.fillWidth: true; spacing: 8; Repeater { model: Pets.hangers; Tile { required property var modelData; hanging: true; kind: modelData[0]; text: modelData[1]; on: Pets.hang.includes(kind); onHit: Pets.set("hang", on ? Pets.hang.filter(h => h !== kind) : [...Pets.hang, kind]) } } }
+    }
+    SetCard {
+        SetLine { text: T.tr("Toys"); sub: T.tr("Each has something of its own to play with"); SetSwitch { name: T.tr("Toys"); on: Pets.toys; onHit: Pets.set("toys", !on) } }
+        SetLine { text: T.tr("Size"); SetChoice { model: [["", T.tr("Medium")], ["large", T.tr("Large")]]; value: Pets.large ? "large" : ""; onPick: v => Pets.set("large", v === "large") } }
+    }
 }

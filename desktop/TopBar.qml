@@ -38,6 +38,7 @@ PanelWindow {
     Component.onCompleted: Ui.bars = Object.assign({}, Ui.bars, { [screen.name]: bar })
     Component.onDestruction: if (Ui.bars[screen?.name] === bar) delete Ui.bars[screen.name]
     readonly property var hung: Ui.hung && !Ui.hung.bare && Ui.hung.win.screen === screen ? Ui.hung.form : null
+    Variants { model: Game.on || bar.screen !== Quickshell.screens[0] ? [] : Pets.hang; PetHang { required property string modelData; below: bar; kind: modelData } }
     HoverHandler { id: over; onHoveredChanged: { late.stop(); soon.stop(); if (!hovered) late.restart(); else if (bar.away) soon.restart(); else bar.held = true } }
     Timer { id: soon; interval: 140; onTriggered: bar.held = true }      // the pointer that only passes by on its way to a tab or a close button does not call it
     Timer { id: late; interval: 700; onTriggered: bar.held = false }

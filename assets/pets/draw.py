@@ -4,16 +4,25 @@
 Every animal looks to the right. A sheet is one row of pictures, all of one size and standing on the lower edge:
 walk 1-4, sit, sit with closed eyes, sleep, sleep breathing in. A letter is a colour, a dot is nothing; the dark line around it is made here.
 """
-import os
+import math, os, re
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); W, H = 30, 22
 COATS = {      # a main, d darker, h lighter, c light parts, p nose and inner ear, o beak and feet, e eye, s stripes
     'cat': dict(a='#eda35a', d='#c97c38', h='#f8bd7c', c='#fff1dc', p='#e88a8f', e='#2c2230', s='#cf7f3a'),
+    'british-cat': dict(a='#8593ad', d='#66738e', h='#9caac3', c='#93a1ba', p='#5d6884', e='#f0992e', s='#808ea8'),
+    'scottish-cat': dict(a='#cfc4b8', d='#9c8e82', h='#e4dbd0', c='#fbf7f0', p='#e79aa3', e='#c9822b', s='#ab9d90'),
+    'tuxedo-cat': dict(a='#3b3a4c', d='#2a2938', h='#4d4c61', c='#fbfbff', p='#e88a9a', e='#a6dc58', s='#3b3a4c'),
     'black-cat': dict(a='#4a4560', d='#35314a', h='#615b7b', c='#5a5473', p='#d98a99', e='#ffd75e', s='#413c56'),
     'grey-cat': dict(a='#a9b0c4', d='#7d859c', h='#c6ccdb', c='#f7f8fc', p='#e79aa3', e='#2c2c3c', s='#8a92a9'),
+    'siamese-cat': dict(a='#f1e2cb', d='#6b4c40', h='#fbf1e0', c='#6b4c40', p='#3c2a25', e='#4aa8f0', s='#ead8bd'),
+    'calico-cat': dict(a='#fdf6ec', d='#d08a4a', h='#4a4048', c='#ffffff', p='#e88a8f', e='#2c2230', s='#ea9a50'),
+    'white-cat': dict(a='#f4f2f7', d='#c4c0d0', h='#ffffff', c='#ffffff', p='#f0a3b5', e='#4a9be8', s='#ebe8f1'),
     'dog': dict(a='#d9a066', d='#8f5b34', h='#ebbb86', c='#fff3e0', p='#33262a', e='#33262a', s='#8f5b34'),
+    'husky-dog': dict(a='#6f7a90', d='#4c566b', h='#8894aa', c='#fbfcff', p='#23252f', e='#7fd0ff', s='#5d687e'),
+    'black-dog': dict(a='#4b4652', d='#35313c', h='#635d6c', c='#d39a5e', p='#1f1c24', e='#f0c070', s='#403b47'),
     'fox': dict(a='#ef7f3c', d='#b9501f', h='#ff9c5c', c='#fff5ea', p='#33262a', e='#33262a', s='#4a2f2c'),
     'rabbit': dict(a='#f3ecf4', d='#c9bcd2', h='#ffffff', c='#ffffff', p='#f0a3b5', e='#4a3550', s='#d9cde0'),
+    'brown-rabbit': dict(a='#b98a63', d='#8a6243', h='#d3a981', c='#fbeedd', p='#e8a0a5', e='#33262a', s='#a5784f'),
     'duck': dict(a='#ffd95a', d='#e0ac2c', h='#ffe88e', c='#fff3bd', p='#ff9a3c', e='#33262a', s='#f0c03c', o='#ff9a3c'),
     'penguin': dict(a='#3d4a68', d='#2b3550', h='#54648a', c='#f7f9ff', p='#ffb03c', e='#1d2233', s='#3d4a68', o='#ffa63c'),
     'hedgehog': dict(a='#8a6a55', d='#5f4638', h='#a98770', c='#f6dfc3', p='#33262a', e='#33262a', s='#6f5344'),
@@ -304,9 +313,15 @@ def picture(g, coat):
         if 0 <= x + left < W + 4 and 0 <= y + 1 < H + 2: px[x + left, y + 1] = rgb(coat.get(c, coat['a'])) + (255,)
     return im
 BODY = {'cat': (CAT, CATSIT, CATSLEEP), 'dog': (DOG, DOGSIT, DOGSLEEP), 'fox': (FOX, FOXSIT, FOXSLEEP), 'rabbit': (RABBIT, RABBITSIT, RABBITSLEEP), 'hedgehog': (HEDGEHOG, HEDGESIT, HEDGESLEEP), 'duck': (DUCK, DUCK, DUCKSLEEP), 'penguin': (PENGUIN, PENGUIN, PENGUINSLEEP)}
+def own(name, art):
+    """what else makes a breed than its colours"""
+    r = rows(art); ears = lambda a, b: [r[0].replace('a...a', a), r[1].replace('aa.aa', b), *r[2:]]
+    if name == 'scottish-cat': r = ears('.....', 'daaad')      # folded ears
+    if name == 'siamese-cat': r = [re.sub('^[.a]{1,3}', lambda m: m[0].replace('a', 'd'), x) if y < 6 and len(r[0]) == 23 else x for y, x in enumerate(ears('d...d', 'dd.dd'))]      # dark ears and tail
+    return '\n'.join(r)
 def sheet(name):
     global BIRD
-    coat = COATS[name]; form = name.split('-')[-1]; walk, sit, sleep = BODY[form]; out = []
+    coat = COATS[name]; form = name.split('-')[-1]; walk, sit, sleep = (own(name, t) for t in BODY[form]); out = []
     if form in LEGS:
         for f in range(4): out.append(paint(walk, coat, f % 2 if form != 'rabbit' else (0, 2, 3, 1)[f], LEGS[form], f))
     else:
@@ -415,6 +430,82 @@ def toys():
     im = Image.new('RGBA', (14 * len(out), 14))
     for i, t in enumerate(out): im.paste(t, (i * 14, 0))
     return im
+# what hangs from the bar. A black widow with her legs wide and drawn in, 24 by 20
+WIDOW = ['''
+...k................k...
+..k...k..........k...k..
+.k...k............k...k.
+.k..k....aaaaaa....k..k.
+.k..k...aahhaaaa...k..k.
+..k..kkaahhaaaaaakk..k..
+...kk..aahaaaaaaa..kk...
+.....k.aaaarrraaa.k.....
+......kaaaaarraaak......
+.......aaaaaraaaa.......
+..kkkk.aaaaarraaa.kkkk..
+.k....kkaaarrraakk....k.
+k...kk..aaaaaaaa..kk...k
+k..k..k..aaaaaa..k..k..k
+.k.k...k..bbbb..k...k.k.
+..k.k..kkbbbbbbkk..k.k..
+....k...bbebbebb...k....
+.....k...bbbbbb...k.....
+..........f..f..........''', '''
+........................
+....kk............kk....
+...k..k..........k..k...
+..k..k...aaaaaa...k..k..
+..k..k..aahhaaaa..k..k..
+..k...kaahhaaaaaak...k..
+...kkk.aahaaaaaaa.kkk...
+.....k.aaaarrraaa.k.....
+......kaaaaarraaak......
+.......aaaaaraaaa.......
+...kkk.aaaaarraaa.kkk...
+..k...kkaaarrraakk...k..
+..k..kk.aaaaaaaa.kk..k..
+..k.k..k.aaaaaa.k..k.k..
+...k...k..bbbb..k...k...
+...k...kkbbbbbbkk...k...
+....k...bbebbebb...k....
+.........bbbbbb.........
+..........f..f..........''']
+def widow():
+    im = Image.new('RGBA', (48, 20)); px = im.load(); c = dict(a='#2b2834', h='#6a6480', r='#ef3b3b', b='#3a3645', e='#ff8a7a', k='#2b2834', f='#8d86a3'); rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    for n, art in enumerate(WIDOW):
+        for y, r in enumerate(rows(art)):
+            for x, q in enumerate(r):
+                if q != '.': px[n * 24 + x, y] = rgb(c[q]) + (255,)
+        # a thin light edge, or she would be lost on a dark picture
+        g = {(x, y) for x in range(24) for y in range(20) if px[n * 24 + x, y][3] == 255}
+        for x, y in g:
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if q not in g and 0 <= q[0] < 24 and 0 <= q[1] < 20: px[n * 24 + q[0], q[1]] = (150, 142, 176, 120)
+    return im
+# a black mamba, hanging down and swaying: eight pictures of 40 by 64, the tongue is out in two of them
+def mamba():
+    im = Image.new('RGBA', (320, 64)); rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)); back, side, belly, edge = map(rgb, ('#3f4356', '#565b73', '#a9aec4', '#17181f'))
+    for n in range(8):
+        a = n / 8 * 2 * math.pi; g = {}; last = None
+        for i in range(400):
+            t = i / 399; y = t * 50; x = 20 + (3 + 7 * t) * math.sin(t * 7.2 + .55 * math.sin(a)) * min(1, t * 5) + 3.2 * t * math.sin(a); wide = 2.9 - 1.1 * t ** 3
+            for dx in range(-4, 5):
+                q = dx - (x - round(x))
+                if abs(q) <= wide: g[round(x) + dx, round(y)] = belly if q > wide * .45 else side if q < -wide * .4 and round(y) % 4 < 2 else back
+            last = x, y
+        x, y = round(last[0]), round(last[1]); look = 1 if math.sin(a + .6) >= 0 else -1
+        for hy, row in enumerate(('..hhhh...', '.hhhhhhh.', 'hhhhhehhh', 'hhhhhhhhh', '.hhhhhhhb', '..bbbbbb.')):
+            for hx, q in enumerate(row):
+                if q != '.': g[x + look * (hx - 3), y + hy - 2] = {'h': back, 'b': belly, 'e': rgb('#ffd34d')}[q]
+        for (px_, py) in list(g):
+            for q in ((px_ + 1, py), (px_ - 1, py), (px_, py + 1), (px_, py - 1)):
+                if q not in g and q[1] >= 0: g[q] = edge
+        if n in (1, 5):
+            for hx, hy in ((7, 3), (8, 3), (9, 2), (9, 4)): g[x + look * hx, y + hy - 2] = rgb('#ff4f64')
+        for (qx, qy), c in g.items():
+            if 0 <= qx < 40 and 0 <= qy < 64: im.putpixel((n * 40 + qx, qy), c + (255,))
+    return im
 if __name__ == '__main__':
     for n in COATS: sheet(n).save(f'{HERE}/{n}.png', optimize=True)
     toys().save(f'{HERE}/toys.png', optimize=True)
+    widow().save(f'{HERE}/widow.png', optimize=True); mamba().save(f'{HERE}/mamba.png', optimize=True)
