@@ -9,7 +9,7 @@ by_root() {
   trap 'broken=1' INT TERM      # the copy goes away first, also when this is broken off
   d=$("${root[@]}" mktemp -d "${R:-}/usr/share/avela-copy.XXXXXX") && [ -n "$d" ] || { trap - INT TERM; return 1; }
   tar -c "${parts[@]}" | "${root[@]}" tar -x --no-same-owner --no-same-permissions -C "$d" && "${root[@]}" "$d/$1" "${@:2}" || r=$?
-  "${root[@]}" rm -r -- "${d:?}"; trap - INT TERM; [ -z "$broken" ] || exit 130
+  "${root[@]}" rm -r -- "${d:?}" < /dev/null; trap - INT TERM; [ -z "$broken" ] || exit 130
   return $r
 }
 everything="assets bin color desktop icons lib lockscreen session shell terminal uninstall.sh"

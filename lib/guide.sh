@@ -27,7 +27,7 @@ step() {
   if [ "$id" = packages ]; then printf '%s%s\n\n' "$at" "$says"; "$@"; r=$?; echo      # fetching shows by itself how far it is
   else
     if [ -n "$live" ]; then ( while :; do for a in . .. ... ''; do printf '\r%s%s %-3s' "$at" "$says" "$a"; sleep .5; done; done ) & turning=$!; else printf '%s%s\n' "$at" "$says"; fi
-    printf '\n== %s\n' "$id" >> "$log"; "$@" >> "$log" 2>&1; r=$?
+    printf '\n== %s\n' "$id" >> "$log"; "$@" < /dev/null >> "$log" 2>&1; r=$?      # a question would only be seen in the log, and wait for ever
     if [ -n "$turning" ]; then kill "$turning" 2>/dev/null; wait "$turning" 2>/dev/null; turning=; printf '\r\033[K'; fi
   fi
   if [ $r = 0 ]; then printf '%s%s %s%s%s\n' "$at" "$says" "$green" "$good" "$plain"; ready+="$id "; [ "$what" = off ] || keep; return 0; fi

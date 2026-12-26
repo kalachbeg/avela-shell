@@ -18,12 +18,12 @@ what=${1:-} first= folder= why= later= had=; shift || true
 # ---- a copy of the program, outside of all that goes away
 copied() {
   local d; [ "$PWD" != "$copy" ] || return 0
-  mkdir -p "$work" || return 1; [ ! -d "$copy" ] || rm -r -- "$copy" || return 1
+  mkdir -p "$work" || return 1; [ ! -d "$copy" ] || rm -r -- "$copy" < /dev/null || return 1
   mkdir -p "$copy/assets/wallpapers" && for d in uninstall.sh lib session bin color desktop shell terminal; do [ ! -e "$d" ] || cp -r "$d" "$copy/" || return 1; done
   for d in assets/wallpapers/*.jpg; do [ ! -e "$d" ] || : > "$copy/$d"; done      # only their names are asked for
   d=$PWD; [ "$d" != "$(readlink -f "$R/usr/share/avela")" ] || d=$R/usr/share/avela; echo "$d" > "$work/from"      # where Avela lies for good, also after an update
 }
-tidy() { cd / || return; if [ -e "$work/job" ]; then set -- "$copy"; else set -- "$work"; fi; [ ! -d "$1" ] || rm -r -- "$1"; }      # what did not come to its end stays noted
+tidy() { cd / || return; if [ -e "$work/job" ]; then set -- "$copy"; else set -- "$work"; fi; [ ! -d "$1" ] || rm -r -- "$1" < /dev/null; }      # what did not come to its end stays noted
 end() { now end done; rm -f "$again" "$work/job"; systemctl --user is-active -q avela-old-window.service || tidy; }      # else the window does it when it is closed
 busy() { systemctl --user is-active -q avela-old.service; }
 background() { systemd-run --user --quiet --collect --unit="$1" "--setenv=PATH=$PATH" ${R:+"--setenv=AVELA_ROOT=$R"} "${@:2}" 2>/dev/null || setsid -f "${@:2}" < /dev/null > /dev/null 2>&1; }
@@ -76,7 +76,7 @@ sure_of_panels() {
   local n i u f=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc; [ -n "$(login)" ] || return 0
   for i in 1 2 3; do
     systemctl --user is-active -q plasma-plasmashell || { systemctl --user reset-failed plasma-plasmashell 2>/dev/null; systemctl --user start plasma-plasmashell; }
-    for ((u = 0; u < 60; u++)); do n=$(script 'print(panels().length)' 2>/dev/null) && [[ $n =~ ^[0-9]+$ ]] && break; n=; sleep .5; done
+    for ((u = 0; u < 60; u++)); do n=$(script 'print(panels().length)' 2>/dev/null) && [[ $n =~ ^[0-9]+$ ]] && break; n=; ! systemctl --user is-failed -q plasma-plasmashell || break; sleep .5; done
     [ -z "$n" ] || break
     if [ $i = 2 ] && [ -e "$f" ]; then mv "$f" "$f.does-not-start"; later+=" file"; fi      # Plasma does not come up with it and makes a new one; the copy has it too
     systemctl --user stop plasma-plasmashell

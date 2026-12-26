@@ -22,8 +22,9 @@ FILES = ['.config/' + n for n in '''kdeglobals kwinrc kwinrulesrc plasmarc plasm
   '.local/state/avela/motion.tsv', '.local/state/avela/glass.tsv']      # what kwinrc said before the shell that runs now, else its copy could not be put right
 OWN = r'\.config/(avelarc$|avela-[^/]*\.json$|avela/)|\.local/bin/avela$'
 OURS = OWN + r'|\.local/share/(avela/|konsole/(Avela\.profile|AvelaMat\.colorscheme|avela-terminal)$|color-schemes/AvelaMat2?\.colors$)|\.local/state/avela/'      # not of the old desktop, also when that was copied beside a switched off Avela
+# flatpak would make an empty place for programs in a home that has none, just by being asked
 LISTS = {'packages.txt': (['pacman', '-Q'], ['dpkg-query', '-W'], ['rpm', '-qa']), 'packages-chosen.txt': (['pacman', '-Qqe'], ['apt-mark', 'showmanual']), 'packages-aur.txt': (['pacman', '-Qqm'],),
-         'flatpaks.txt': (['flatpak', 'list', '--app', '--columns=application,version,origin'],), 'services.txt': (['systemctl', 'list-unit-files', '--state=enabled', '--no-legend', '--plain'],),
+         'flatpaks.txt': (['flatpak', 'list', *([] if os.path.exists(HOME + '/.local/share/flatpak/repo') else ['--system']), '--app', '--columns=application,version,origin'],), 'services.txt': (['systemctl', 'list-unit-files', '--state=enabled', '--no-legend', '--plain'],),
          'services-own.txt': (['systemctl', '--user', 'list-unit-files', '--state=enabled', '--no-legend', '--plain'],), 'gtk-settings.txt': (['dconf', 'dump', GTK],)}
 # bars, docks and the like that would lie over Avela's, or answer in its place
 BARS = set('''latte-dock plank cairo-dock docky polybar waybar eww ags agsv1 tint2 conky nwg-dock nwg-panel ironbar sfwbar yambar quickshell qs noctalia noctalia-shell dms caelestia hyprpanel xfce4-panel lxqt-panel
