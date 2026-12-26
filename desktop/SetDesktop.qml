@@ -48,6 +48,7 @@ SetPage {
         }
     }
     SetCard { SetLine { icon: "user-desktop"; text: T.tr("Icons on the desktop"); sub: T.tr("The files and programs in your desktop folder"); SetSwitch { name: T.tr("Icons on the desktop"); on: Prefs.icons; onHit: Prefs.set("icons", !on) } } }
+    SetWidgets {}
     SetCard { icon: "weather"; title: T.tr("Weather on the desktop"); sub: T.tr("Falls quietly behind the windows")
         Tiles { columns: 3; Repeater { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; SetTile {
             id: sky; required property var modelData
