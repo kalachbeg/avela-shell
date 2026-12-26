@@ -282,9 +282,9 @@ def mapper1(x,acc):
     return hx(colorsys.hls_to_rgb((h+h1-h0)%1,l,min(1,s*min(1.35,s1/s0))))
 rx=re.compile('|'.join(FAMILY),re.I)
 def swap(M): return lambda t:rx.sub(lambda m:M[m[0].lower()],t)
-def stepped(svg,one,two,light):
+def stepped(svg,one,two,light,N=20):
     """a sign of one colour in small steps, like the big one in the terminal: a bright edge, and inside it you look through"""
-    N=20; r=subprocess.run(['magick','-background','none','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
+    r=subprocess.run(['magick','-background','none','svg:-','-resize','400x400','-trim','+repage','-resize',f'{N-2}x{N-2}','-gravity','center','-extent',f'{N}x{N}','-alpha','extract','-depth','8','gray:-'],input=svg.encode(),capture_output=True).stdout
     if len(r)!=N*N or max(r)<128: return ''
     full={(x,y) for y in range(N) for x in range(N) if r[y*N+x]>=128}; has=lambda x,y:(x,y) in full
     kinds={'pane':[],'edge':[],'lit':[]}
@@ -299,7 +299,7 @@ def stepped(svg,one,two,light):
     dim=lambda v:mix([40,30,60],v,.38)      # on a light ground the edge is darker
     c=lambda v:hx([q/255 for q in v]); fade=lambda n,a,b,o,q:f'<linearGradient id="avela-{n}" gradientUnits="userSpaceOnUse" x1="1" y1="1" x2="{N-1}" y2="{N-1}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}"><defs>'+fade('pane',one,two,.46,.34)+(fade('edge',dim(one),dim(two),1,1)+fade('lit',dim(one),dim(two),1,1) if LIGHT else fade('edge',one,two,1,1)+fade('lit',mix([255]*3,one,light),mix([255]*3,two,light),1,1))+'</defs>'+''.join(f'<path d="{way(v)}" fill="url(#avela-{k})"/>' for k,v in kinds.items() if v)+'</svg>'
-def coated(svg,acc,coat):
+def coated(svg,acc,coat,px=20):
     """a sign as a pane of glass or a piece of ice: a bright edge, thin inside, and it goes over into a colour close by"""
     if coat=='plain' or not (box:=re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"',svg)): return svg
     h,l,s=colorsys.rgb_to_hls(*rgb(acc)); near=.17 if .4<h<.95 else .06; two=colorsys.hls_to_rgb((h+max(-near,min(near,.58-h)))%1,max(.55,l),min(1,s*1.15)); two=[x*255 for x in two]; one=mix([255]*3,ints(acc),.12)
@@ -308,7 +308,7 @@ def coated(svg,acc,coat):
     svg=re.sub(r'="#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"',r'="#\1\1\2\2\3\3"',svg); x,y,w,hh=map(float,box.groups()); c=lambda v:hx([q/255 for q in v]); edge=.55 if coat=='glass' else .8
     fade=lambda n,a,b,o,q:f'<linearGradient id="{n}" gradientUnits="userSpaceOnUse" x1="{x+w*.1:g}" y1="{y+hh*.1:g}" x2="{x+w*.9:g}" y2="{y+hh*.9:g}"><stop offset="0" stop-color="{c(a)}" stop-opacity="{o}"/><stop offset="1" stop-color="{c(b)}" stop-opacity="{q}"/></linearGradient>'
     defs='<defs>'+fade('avela-pane',one,two,.82,.62)+fade('avela-edge',mix([255]*3,one,edge),mix([255]*3,two,edge*.45),1,1)+'</defs>'; colours={v.lower() for v in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"',svg)}
-    if len(colours)==1 and (small:=stepped(svg,one,two,.18 if coat=='glass' else .5)): return small
+    if len(colours)==1 and (small:=stepped(svg,one,two,.18 if coat=='glass' else .5,px)): return small
     if len(colours)==1: svg=re.sub(r'fill="#[0-9a-fA-F]{3,6}"',f'fill="url(#avela-pane)" stroke="url(#avela-edge)" stroke-width="{w*.013:.2g}" stroke-linejoin="round"',svg)
     else:      # a drawing: its dark outline is the edge, and what is inside lets light through
         dark=min(colours,key=lambda v:sum(ints(v))) if colours else ''
@@ -320,6 +320,8 @@ def paint_start(acc,mark,coat='plain',*_):
         flat=swap(mapper(acc)[0])(read(OWNMARK) if m=='own' else tpl(f'marks/{m}.svg'))
         for k in COATS: put(f'{ST}/marks/{m}'+('' if k=='plain' else '-'+k)+'.svg',coated(flat,acc,k))
     put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start.svg'),read(f'{ST}/marks/{mark}'+('' if coat=='plain' else '-'+coat)+'.svg'))
+    # the dock shows it at 30 px: a drawing of 20 steps would fall between the pixels
+    put(H('~/.local/share/icons/hicolor/scalable/apps/avela-start-dock.svg'),coated(swap(mapper(acc)[0])(read(OWNMARK) if mark=='own' else tpl(f'marks/{mark}.svg')),acc,coat,30))
 def sign(acc):
     """the start sign for the terminal, two points of the template in each letter"""
     a=ints(acc); ink={'a':a,'h':mix([255]*3,a,.35),'d':mix([0]*3,a,.28),'l':[93,125,46],'c':[240,231,148],'b':[150,95,55],'k':[205,160,120]}; rows=tpl('terminal-sign.txt').split(); out=''
