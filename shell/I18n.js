@@ -1366,7 +1366,6 @@ const table = {
     "Share this look": ["Del dette udseende", "Bu görünümü paylaş"],
     "Share your look": ["Del dit udseende", "Görünümünü paylaş"],
     "Show the password": ["Vis adgangskoden", "Parolayı göster"],
-    "Surfaces": ["Flader", "Yüzeyler"],
     "Text always stays readable": ["Teksten kan altid læses", "Yazılar hep okunur kalır"],
     "That password is not right. Try again.": ["Adgangskoden passer ikke. Prøv igen.", "Parola doğru değil. Yeniden dene."],
     "The colours could not be applied.": ["Farverne kunne ikke bruges.", "Renkler uygulanamadı."],
