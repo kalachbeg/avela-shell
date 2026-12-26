@@ -58,6 +58,21 @@ Item {
             Rectangle { width: 66 * desk.u; height: 5 * desk.u; radius: height / 2; anchors.verticalCenter: parent.verticalCenter; color: Qt.alpha(Theme.ink, .15); Rectangle { width: parent.width * .6; height: parent.height; radius: height / 2; color: desk.tint } }
         }
     }
+    Pane {      // a terminal over its corner
+        id: term
+        readonly property color line: Colours.st.parts?.terminal || Colours.st.follow?.terminal || desk.tint
+        visible: desk.window && desk.fine; radius: 6 * desk.u; x: 296 * desk.u; y: 132 * desk.u; width: 136 * desk.u; height: 82 * desk.u; color: Qt.darker(Theme.base, 1.35)
+        Row { anchors { right: parent.right; rightMargin: 6 * desk.u } y: 6 * desk.u; spacing: 4 * desk.u; Repeater { model: 3; Rectangle { required property int index; width: 4 * desk.u; height: width; radius: width / 2; color: index === 2 ? desk.tint : Qt.alpha(Theme.ink, .35) } } }
+        Column {
+            x: 9 * desk.u; y: 18 * desk.u; spacing: 6 * desk.u
+            Repeater { model: [[14, 34], [48, 30], [30, 54], [14, 0]]
+                Row { id: said; required property var modelData; required property int index; readonly property bool ask: index % 3 === 0; spacing: 5 * desk.u
+                    Text { visible: said.ask; text: "\u203a"; color: term.line; font.pixelSize: Math.max(6, 10 * desk.u); font.weight: Font.Bold; height: 5 * desk.u; verticalAlignment: Text.AlignVCenter }
+                    Rectangle { visible: !said.ask; anchors.verticalCenter: parent.verticalCenter; width: said.modelData[0] * desk.u; height: 3 * desk.u; radius: height / 2; color: Colours.st.parts?.folders || Colours.st.follow?.folders || desk.tint }
+                    Rectangle { visible: said.index < 3; anchors.verticalCenter: parent.verticalCenter; width: said.modelData[1] * desk.u; height: 3 * desk.u; radius: height / 2; color: Qt.alpha(Theme.ink, .6) }
+                    Rectangle { visible: said.index === 3; anchors.verticalCenter: parent.verticalCenter; width: 5 * desk.u; height: 9 * desk.u; color: term.line } } }
+        }
+    }
     Pane {      // the bar
         x: 5 * desk.u; width: parent.width - 2 * x; height: 15 * desk.u; radius: 5 * desk.u; y: (desk.bar === "hidden" ? -10 : 5) * desk.u
         Behavior on y { Glide {} }

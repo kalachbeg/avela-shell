@@ -21,6 +21,8 @@ Item {
     readonly property color fg: Kirigami.Theme.textColor
     readonly property color dim: Qt.alpha(fg, .68)
     readonly property color accent: Qt.darker(Kirigami.Theme.focusColor, 1.12)
+    readonly property color dark: { const l = bright(accent) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
 
     // ---- sound
     readonly property var sink: Vol.PreferredDevice.sink
@@ -94,7 +96,7 @@ Item {
         implicitWidth: ct.implicitWidth + 22; implicitHeight: 26; radius: 13
         color: on ? root.accent : cm.containsMouse ? Qt.alpha(root.fg, .2) : Qt.alpha(root.fg, .12)
         Behavior on color { ColorAnimation { duration: 120 } }
-        Text { id: ct; anchors.centerIn: parent; text: chip.text; color: chip.on ? "#1f1a16" : root.fg; font.pixelSize: 11; font.weight: Font.DemiBold }
+        Text { id: ct; anchors.centerIn: parent; text: chip.text; color: chip.on ? root.dark : root.fg; font.pixelSize: 11; font.weight: Font.DemiBold }
         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: chip.hit() }
     }
 
@@ -107,11 +109,11 @@ Item {
         opacity: usable ? 1 : .45
         Behavior on color { ColorAnimation { duration: 140 } }
         Rectangle { anchors.fill: parent; radius: 16; color: "#ffffff"; opacity: ma.containsMouse && tile.usable ? .06 : 0 }
-        Kirigami.Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: tile.icon; isMask: true; color: tile.on ? "#1f1a16" : root.fg }
+        Kirigami.Icon { id: ic; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: tile.icon; isMask: true; color: tile.on ? root.dark : root.fg }
         Column {
             anchors.left: ic.right; anchors.leftMargin: 11; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-            Text { width: parent.width; text: tile.title; color: tile.on ? "#1f1a16" : root.fg; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
-            Text { width: parent.width; text: tile.sub; color: tile.on ? "#3b3027" : root.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { width: parent.width; text: tile.title; color: tile.on ? root.dark : root.fg; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { width: parent.width; text: tile.sub; color: tile.on ? Qt.alpha(root.dark, .8) : root.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => { if (e.button === Qt.RightButton) tile.more(); else if (tile.usable) tile.toggled() } }
     }
@@ -126,8 +128,8 @@ Item {
             id: track; anchors.fill: parent; radius: 12; color: Qt.alpha(root.fg, .12); clip: true
             Rectangle { height: parent.height; radius: 12; width: Math.max(36, parent.width * Math.min(1, bar.shown)); color: bar.muted ? "#5c5148" : root.accent }
         }
-        Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: bar.icon; isMask: true; color: bar.muted ? root.fg : "#1f1a16" }
-        Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? "#1f1a16" : root.fg; font.pixelSize: 12; font.features: { "tnum": 1 } }
+        Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: bar.icon; isMask: true; color: bar.muted ? root.fg : root.dark }
+        Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.shown * 100) + "%"; color: bar.shown > .88 && !bar.muted ? root.dark : root.fg; font.pixelSize: 12; font.features: { "tnum": 1 } }
         MouseArea {
             id: drag; anchors.fill: parent; property real v: 0; property int sum: 0; property bool onIcon: false
             function at(x) { return Math.max(0, Math.min(1, x / width)) }

@@ -8,14 +8,18 @@ Singleton {
     id: theme
     readonly property string home: Quickshell.env("HOME")
     readonly property color accent: store.accent
-    readonly property color ink: { const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#f7f5f1" }
+    readonly property color ink: { if (store.shell?.ink) return store.shell.ink; const m = store.parts?.text ? scheme.text().match(/\[Colors:Window\][^\[]*?ForegroundNormal=(\d+),(\d+),(\d+)/) : null; return m ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#f7f5f1" }
     readonly property bool oneClick: /^\[KDE\]\n(?:(?!\[).*\n)*?SingleClick=true/m.test(scheme.text())      // files open with one click
     signal painted()      // new colours are in place, the icons too
+    signal chosen()       // someone made a choice, here or in another program
+    signal foreign()      // KDE's settings gave the programs another accent than ours
     readonly property color dim: Qt.alpha(ink, material.quiet)
-    readonly property color dark: "#1f1a16"      // text on the accent
+    readonly property color dark: { const l = bright(fill) + .05; return l / (bright("#1f1a16") + .05) >= (bright("#f7f5f1") + .05) / l ? "#1f1a16" : "#f7f5f1" }      // text on the accent, the one that is easier to read
+    function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     readonly property color fill: Qt.darker(accent, 1.12)
     readonly property color soft: material.hushed
-    readonly property color base: { const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && Math.max(m[1], m[2], m[3]) < 90 ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }      // text is light, so never a light scheme
+    // the engine notes what the shell shows at once; the programs get it a moment later through the scheme
+    readonly property color base: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && Math.max(m[1], m[2], m[3]) < 90 ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : "#1a1915" }      // text is light, so never a light scheme
     readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: theme.base; ink: theme.ink; soft: "#b3a99d" }
     readonly property color surface: material.surface
     readonly property color edge: material.edge      // the line around a surface
@@ -38,7 +42,8 @@ Singleton {
         path: home + "/.config/avela-color.json"
         watchChanges: true; printErrors: false
         onFileChanged: reload()
-        JsonAdapter { id: store; property string accent: "#c6c452"; property var parts: ({}) }
+        onLoaded: theme.chosen()
+        JsonAdapter { id: store; property string accent: "#c6c452"; property var parts: ({}); property var shell: ({}) }
     }
-    FileView { id: scheme; onTextChanged: painted(); path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
+    FileView { id: scheme; onTextChanged: { painted(); const m = text().match(/\[Colors:Selection\][^\[]*?DecorationFocus=(\d+),(\d+),(\d+)/); if (m && !Qt.colorEqual(Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1), accent)) foreign() } path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }
