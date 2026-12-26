@@ -5,7 +5,7 @@ Out: {"key": action, "component", "down": true, "screen"}   and   {"osd": method
 Actions of the component "plasmashell" are Plasma's own (the start menu on Meta, the clipboard on Meta+V): they are answered here only while Plasma's shell does not run.
 "from": a program of KDE that has the key by itself (systemsettings.desktop on Meta+I), with /action when it is not the one that starts it. It is borrowed while the shell runs and given back afterwards; who has chosen other keys keeps them.
 The keys are let go when the shell closes the pipe."""
-import json, os, sys
+import json, os, signal, sys
 from gi.repository import Gio, GLib
 
 KEYS = {k: 0x01000000 + v for k, v in dict(Escape=0, Tab=1, Backtab=2, Backspace=3, Return=4, Enter=5, Insert=6, Delete=7, Pause=8, Print=9, Home=0x10, End=0x11, Left=0x12, Up=0x13, Right=0x14, Down=0x15,
@@ -118,6 +118,7 @@ def line(fd, cond):
         try: register(json.loads(s))
         except (ValueError, KeyError, TypeError) as e: print('not understood:', e, file=sys.stderr)
     return True
+signal.signal(signal.SIGTERM, lambda *a: loop.quit())      # at the logout everything is ended at once, the keys still go back
 GLib.io_add_watch(0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, line)
 try: loop.run()
 except KeyboardInterrupt: pass
