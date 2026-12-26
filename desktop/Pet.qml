@@ -72,6 +72,7 @@ Item {
         rounds--; pause(300, 800)
     }
     Component.onCompleted: { if (!sample) x = inside(from + spot * (to - from) - width / 2); turned = !sample && Math.random() < .5; pause(300, 2500) }
+    onToyChanged: if (!toy && game) rest()
     onAwakeChanged: if (awake) next(); else { if (game === "carry") toy.lift = 0; game = ""; if (mode === "walk") mode = "sit"; wait.stop() }
     onToChanged: x = inside(x)
     onFromChanged: x = inside(x)
