@@ -6,6 +6,10 @@ if len(sys.argv)<2: sys.exit(__doc__)
 from glossm import svg,retint
 STYLE=sys.argv[2] if len(sys.argv)>2 else 'gloss'; gloss=importlib.import_module(STYLE); WORD={'gloss':'Glossy','glass':'Glass'}[STYLE]
 OUT=os.path.abspath(sys.argv[1]); T,MS=OUT+'/Avela-'+STYLE.capitalize(),OUT+'/masters'
+import brand_set; SIGNS=brand_set.drawings(STYLE)      # the signs of the settings are the same drawings in every style, and only they have these names
+for q in gloss.SETS.values():
+    for k in SIGNS: q.pop(k,None)
+gloss.SETS.setdefault('preferences',{}).update(SIGNS)
 for q in (T,MS): shutil.rmtree(q,ignore_errors=True)
 CTX={'places':'Places','mimes':'MimeTypes','devices':'Devices','apps':'Applications','preferences':'Categories'}; n=0
 for d,icons in gloss.SETS.items():

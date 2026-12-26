@@ -1,7 +1,7 @@
 """Build the Avela icon theme."""
 import json,os,re,shutil,subprocess,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-import apps,sys_,pref,panel,tray,actions,colour as c2
+import apps,sys_,pref,panel,tray,actions,brand_set,colour as c2
 from fit16 import fit
 from lib import svg
 OWN=os.path.expanduser('~/.local/share/avela/icons')      # this user's part: toned logos, and the masters for the colour engine
@@ -14,6 +14,9 @@ def al(d,a):
             if not x.endswith('-x') and x not in r: r[x]=d[k]
     return r
 sets={'places':{**al(sys_.PL,sys_.PLA),**c2.P2},'mimes':{**sys_.M,**c2.M2},'devices':{**c2.D2,**al(sys_.D,sys_.DA)},'apps':{**c2.Z,**al(apps.A,apps.ALIAS)},'preferences':{**c2.S2,**al(pref.X,pref.XA)},'emblems':c2.E,'weather':c2.V}
+SIGNS=brand_set.drawings('matte'); sets['preferences'].update(SIGNS)      # the signs of the settings, one family in the chosen colour
+for d in ('devices','apps'):       # a few of these names were drawn among the devices and programs, and those folders are searched first
+    for k in SIGNS: sets[d].pop(k,None)
 for k in sets['places']:       # small folder signs for every special folder
     if k.startswith('folder') and k+'-symbolic' not in panel.N: actions.A.setdefault(k+'-symbolic',actions.FOL)
 BOX={'emblems':22}         # drawn on this grid, the others on 48
@@ -53,6 +56,8 @@ for d in sets:
         if k not in seen: put(f'{d}/scalable',k,svg(v,BOX.get(d,48)))
 TINT=lambda v:re.sub(r'(<[^>]*fill="none"[^>]*stroke="currentColor") class="ColorScheme-Text',r'\1 class="ColorScheme-Text stroke foreground-stroke transparent-fill',v.replace('="currentColor"','="currentColor" class="ColorScheme-Text"'))      # the last three tell GTK that these are lines, or it fills them
 def line(v,n,at=0): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{at} {at} {n} {n}" width="{n}" height="{n}"><style id="current-color-scheme" type="text/css">.ColorScheme-Text {{ color: #f0eae2; }}</style><g class="ColorScheme-Text" color="#f0eae2">{TINT(v)}</g></svg>'
+for p in [f'{N}/Style/{d}/scalable/{k}.svg' for d in ('devices','apps') for k in SIGNS]:       # what was copied under a name that is a sign now would be found before the sign
+    if os.path.lexists(p): os.remove(p)
 for d,s in(('status',panel.N),('actions',actions.A)):
     for n in(16,18,20,22): os.makedirs(f'{N}/{d}/{n}')
     small={v:panel.S.get(v) or fit(v) for v in set(s.values())}

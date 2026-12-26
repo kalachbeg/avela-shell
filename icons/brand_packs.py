@@ -9,8 +9,10 @@ from glossm import f,p,s,g,lg,rg
 def rgb(c): return [int(c[i:i+2],16) for i in (0,2,4)]
 def hx(v): return '%02x%02x%02x'%tuple(max(0,min(255,round(x))) for x in v)
 def mix(a,b,t): return hx([x+(y-x)*t for x,y in zip(rgb(a),rgb(b))])
-def lite(c,t): return mix(c,'ffffff',t)
-def deep(c,t): return mix(c,'000000',t)
+FAM=G.FAMILY       # the shades the colour engine turns: what is drawn in them stays in them, lit or shaded, or a part would keep its brown
+def kin(c,v): return min(FAM,key=lambda q:sum((x-y)**2 for x,y in zip(rgb(q),rgb(v)))) if c in FAM else v
+def lite(c,t): return kin(c,mix(c,'ffffff',t))
+def deep(c,t): return kin(c,mix(c,'000000',t))
 def lum(c): return sum(w*x/255 for w,x in zip((.2126,.7152,.0722),rgb(c)))
 def hls(c): return colorsys.rgb_to_hls(*[x/255 for x in rgb(c)])
 def of(h,l,s_): return hx([x*255 for x in colorsys.hls_to_rgb(h,max(0,min(1,l)),max(0,min(1,s_)))])
@@ -52,7 +54,7 @@ def col(l,tone=None): return paint(l['c'],tone,'w' in l)
 SMALL=1.16      # at 16 px the plate fills the picture and the mark its plate
 # ---------- matte
 def m_tone(c):
-    h,l,s_=hls(c); return mix(of(h,.05+l*.885,s_*.9),'a88560',.05)
+    h,l,s_=hls(c); return c if c in FAM else mix(of(h,.05+l*.885,s_*.9),'a88560',.05)
 M_PLATE=squircle(4,4,40,40,11.5); S_PLATE=squircle(3,3,42,42,11.5); S_IN=squircle(3.75,3.75,40.5,40.5,10.8)
 def matte(b,small=False):
     pc=b['plate']; k=.4*b['k']*(SMALL if small else 1); P=S_PLATE if small else M_PLATE; side=p(P,lg('fff@.07 000@.1',0,0,1,0))
@@ -112,6 +114,7 @@ def d_tones(c):
     h,l,s_=hls(c)
     if l>.88 and s_<.4: return DR.CREAM
     if l<.14: return DR.CHAR
+    if c in FAM: return ('#'+lite(c,.24),'#'+c,'#'+deep(c,.24))
     q=mix(of(h,.12+l*.76,s_*.82),'c9a86a',.1); return ('#'+lite(q,.24),'#'+q,'#'+deep(q,.24))
 def d_plate(n):
     """a block cut by hand: no two quite alike"""
