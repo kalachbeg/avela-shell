@@ -28,6 +28,7 @@ Item {
     property bool awake: login      // after switching on somebody sits there, after locking nobody
     property bool open: false       // no password is asked for: Enter is enough
     signal submit(string password)
+    signal arrived()        // the pointer came to this screen, while another one is typed on
     signal edited()
     signal power(string what)
     signal nextLayout()
@@ -41,14 +42,16 @@ Item {
     property bool plain: false    // the password can be read
     property bool hint: false     // Enter without a password
     property int misses: 0        // wrong ones in a row
+    property bool leaving: false
     property real shown: 0
     property real there: awake && here ? 1 : 0
     property real veil: .5        // how much the picture is darkened
     readonly property string said: message !== "" ? message : wrong ? T.tr("That password is not right. Try again.") : hint ? T.tr("Type your password") : ""
-    readonly property string advice: wrong && misses > 1 && layout !== "" ? T.tr("The keyboard is set to %1").replace("%1", layout) : ""      // the usual reason when it goes wrong again and again
+    readonly property string advice: wrong && message === "" && misses > 1 && layout !== "" ? T.tr("The keyboard is set to %1").replace("%1", layout) : ""      // the usual reason when it goes wrong again and again
     readonly property bool typing: field.text !== ""
     readonly property string mood: busy ? "busy" : wrong ? "hot" : "calm"
     readonly property color bad: "#ffa396"
+    readonly property color ground: Qt.alpha(Theme.base, Math.min(.88, .34 + veil * .8))      // under what is typed or pressed: the brighter the picture, the more solid
     readonly property string name: fullName || user
     // Enter in an empty field is mostly a slip, and a few wrong tries lock a user out for minutes. Pressed again it counts, for users without a password.
     function send() { if (busy) return; if (typing || open || hint) { hint = false; submit(field.text) } else hint = true }
@@ -60,7 +63,9 @@ Item {
     onOpenChanged: if (open) wake()
     onBusyChanged: if (busy) plain = false
     onUserChanged: misses = 0
+    onLeavingChanged: shown = leaving ? 0 : 1
     onSureChanged: if (sure) calm.restart()
+    onHereChanged: { clear(); hint = false; sure = ""; users.on = false; desks.on = false; focusInput() }
     onAwakeChanged: if (!awake) { clear(); hint = false; sure = ""; users.on = false; desks.on = false; focusInput() }
     onSaidChanged: if (said && here) note.Accessible.announce(said + " " + advice, Accessible.Assertive)
     onCapsChanged: if (caps && awake && here) note.Accessible.announce(T.tr("Caps Lock is on"), Accessible.Assertive)
@@ -100,7 +105,7 @@ Item {
         function toggle() { if (on) close(); else { on = true; view.currentIndex = current; view.forceActiveFocus() } }
         function close() { on = false; face.focusInput() }
         function pick(i) { close(); if (i !== current) picked(i) }
-        z: 5; backdrop: soft; tint: Qt.alpha(Theme.base, .84); width: face.px(250); height: view.height + 12
+        z: 5; backdrop: soft; tint: Qt.alpha(Theme.base, Math.max(.84, face.ground.a)); width: face.px(250); height: view.height + 12
         visible: up > 0; opacity: up; scale: .97 + .03 * up
         Appear on up {}
         ListView {
@@ -142,20 +147,26 @@ Item {
     }
     Canvas {        // the brightest spot decides how dark it has to be: there too the text needs 4.5 to 1
         id: probe; width: 16; height: 9; opacity: 0
+        property int tries: 0
+        Timer { id: again; interval: 150; onTriggered: probe.requestPaint() }
+        function light(r, g, b) { const f = v => v <= .04 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
         onPaint: {
             if (pic.status !== Image.Ready) return
-            const c = getContext("2d"); c.drawImage(pic, 0, 0, 16, 9)
-            const d = c.getImageData(0, 0, 16, 9).data; let top = 0
-            for (let i = 0; i < d.length; i += 4) top = Math.max(top, (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255)
-            face.veil = Math.max(.16, (top - .4) / (top - .08))
+            const c = getContext("2d"); c.clearRect(0, 0, 16, 9); c.drawImage(pic, 0, 0, 16, 9)
+            const d = c.getImageData(0, 0, 16, 9).data, spots = []; let most = 0
+            for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250) { const one = [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; if (light(...one) >= most) { most = light(...one); spots[0] = one } }
+            if (!spots.length) { if (tries++ < 12) again.start(); return }      // not drawn yet; until then the middle value stays
+            const ink = light(Theme.ink.r, Theme.ink.g, Theme.ink.b); let a = .16
+            while (a < .8 && (ink + .05) / (light(...spots[0].map((v, i) => v * (1 - a) + [.086, .082, .078][i] * a)) + .05) < 5) a += .02
+            face.veil = a
         }
     }
     Image { anchors.fill: parent; source: "assets/grain.png"; fillMode: Image.Tile; smooth: false }      // fine grain against stripes in the soft colours
     MouseArea {
         anchors.fill: parent; hoverEnabled: true; cursorShape: face.awake ? Qt.ArrowCursor : Qt.BlankCursor
         property point from: Qt.point(-1, -1)      // a mouse that only trembles wakes nobody
-        onPositionChanged: mouse => { if (face.awake) nap.restart(); else if (from.x < 0) from = Qt.point(mouse.x, mouse.y); else if (Math.abs(mouse.x - from.x) + Math.abs(mouse.y - from.y) > 30) { from = Qt.point(-1, -1); face.wake() } }
-        onClicked: { face.sure = ""; users.on = false; desks.on = false; face.wake(); face.focusInput() }
+        onPositionChanged: mouse => { if (face.awake && face.here) nap.restart(); else if (from.x < 0) from = Qt.point(mouse.x, mouse.y); else if (Math.abs(mouse.x - from.x) + Math.abs(mouse.y - from.y) > 30) { from = Qt.point(-1, -1); if (face.here) face.wake(); else face.arrived() } }
+        onClicked: { face.sure = ""; users.on = false; desks.on = false; if (!face.here) face.arrived(); face.wake(); face.focusInput() }
     }
 
     Column {        // in the upper half; higher and smaller when the field needs the place
@@ -228,7 +239,7 @@ Item {
 
         Glass {
             id: pill; anchors { left: parent.left; right: parent.right; top: who.bottom; topMargin: face.px(22) } height: face.px(52); radius: height / 2
-            backdrop: soft; tint: Qt.alpha(Theme.base, .5)
+            backdrop: soft; tint: face.ground
             Rectangle { anchors.fill: parent; radius: pill.radius; color: Qt.alpha(Theme.ink, .08); border { width: 1; color: face.wrong ? face.bad : Qt.alpha(Theme.accent, field.activeFocus ? .65 : 0); Behavior on color { Tint {} } } }
             TextInput {
                 id: field; anchors { left: parent.left; leftMargin: face.px(22); right: signs.left; rightMargin: face.px(8); top: parent.top; bottom: parent.bottom } verticalAlignment: TextInput.AlignVCenter
@@ -280,7 +291,7 @@ Item {
         Column {
             id: note; anchors { top: pill.bottom; topMargin: face.px(16); horizontalCenter: parent.horizontalCenter } width: face.px(520); spacing: face.px(8)
             Accessible.role: Accessible.AlertMessage; Accessible.name: face.said + " " + face.advice
-            Text { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: face.said; color: face.wrong ? face.bad : Theme.ink; font { pixelSize: face.px(15); weight: Font.Medium } wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
+            Text { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: face.said; color: Theme.ink; font { pixelSize: face.px(15); weight: Font.Medium } wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText }
             Text { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: face.advice; color: Theme.ink; font.pixelSize: face.px(14); wrapMode: Text.Wrap; textFormat: Text.PlainText }
             Row {
                 visible: face.caps; anchors.horizontalCenter: parent.horizontalCenter; spacing: face.px(7)
@@ -295,7 +306,7 @@ Item {
     // only on the login screen: which desktop to start, and the power buttons
     Glass {
         id: bar
-        backdrop: soft; visible: face.login && opacity > 0; enabled: face.here; opacity: face.shown * face.there; radius: height / 2; width: row.width + face.px(16); height: face.px(52); tint: Qt.alpha(Theme.base, .5)
+        backdrop: soft; visible: face.login && opacity > 0; enabled: face.here; opacity: face.shown * face.there; radius: height / 2; width: row.width + face.px(16); height: face.px(52); tint: face.ground
         anchors { right: parent.right; bottom: parent.bottom; margins: face.px(28) }
         Row {
             id: row; anchors.centerIn: parent; spacing: face.px(6)
