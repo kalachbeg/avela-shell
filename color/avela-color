@@ -640,11 +640,12 @@ def brands(style):
         p=f'{ICON}/{link}'; to=f'{os.path.dirname(STYLES)}/{d}/{style}'
         if os.path.isdir(os.path.dirname(to)) and os.path.islink(p) and os.readlink(p)!=to: os.symlink(to,p+'.new'); os.replace(p+'.new',p)
 def on_glass(d,c,**what):
-    """things on a dark glass plate in this colour, 384 px: name -> PNG. The hub of the gear is grey in its picture and takes the colour too."""
-    L,C,h=tones.lch(c); C=.02 if C<.02 else max(.05,min(.15,C)); t=lambda l,k: tones.tone(l,C*k,h); d+='/layers/'; r={}
+    """things on a lively plate, 384 px: name -> PNG. The gear stands on this colour, the bin on its neighbour, so that the two are told apart; the hub is grey in its picture and takes the colour too."""
+    _,C,h=tones.lch(c); C=.012 if C<.02 else max(.17,min(.23,C*1.7)); d+='/layers/'; r={}; hub=f'{tones.tone(.25,min(C,.12),h+16)},{tones.tone(.97,min(C,.16)*.9,h)}'
     for n,parts in what.items():
-        on=[x for p in parts for x in (['(',f'{d}{p}.png',*(['-channel','RGB','+level-colors',f'{t(.24,.6)},{t(.96,1.2)}','+channel'] if p=='hub' else []),')','-composite'])]
-        q=subprocess.run(['magick','-size','384x384',f'gradient:{t(.40,.95)}-{t(.165,.42)}','(',d+'form.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-compose','over',*on,d+'rim.png','-composite','-strip','PNG32:-'],capture_output=True)
+        on=[x for p in parts for x in (['(',f'{d}{p}.png',*(['-channel','RGB','+level-colors',hub,'+channel'] if p=='hub' else []),')','-composite'])]
+        top,low=(tones.tone(.74,C*.86,h-14),tones.tone(.50,C,h+16)) if 'gear' in parts else (tones.tone(.76,C*.86,h+48),tones.tone(.55,C,h+20))
+        q=subprocess.run(['magick','-size','384x384',f'gradient:{top}-{low}','(',d+'form.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-compose','over',*on,d+'rim.png','-composite','-strip','PNG32:-'],capture_output=True)
         if not q.returncode: r[n]=q.stdout
     return r
 def smaller(png,px): return subprocess.run(['magick','PNG:-','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:-'],input=png,capture_output=True).stdout
