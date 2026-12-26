@@ -13,7 +13,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/packs'
 PACKS=('normal','light','dark','clear','paper','line'); GLASS=PACKS[3:]
 KINDS=('places','devices','preferences','apps','mimes')
 SIZES=(16,18,20,22,24,26,28,30,32,40,48); SHARE={18:20,22:24,26:30,28:30,40:48}; BIG=192; STYLE=128      # in the colour packs some sizes use the pictures of the next one, they have no fine rim; pictures hold twice the pixels that are shown, so that every one is made of whole ones
-BIN=('avela-trash','avela-trash-full')      # the bin of the dock lies on a plate like the programs; glass and the coloured pack have it drawn, in the other two the colour engine makes it
+BIN=('avela-trash','avela-trash-full')      # the bin of the dock lies on a plate like the programs; glass has it drawn, in the other packs the colour engine makes it
 OWN=os.path.expanduser('~/.config/avela/icons')      # pictures of yours for the coloured pack: <name of the program>.png or .webp, square
 COLOURS={'black':'#2b2b30','grey':'#7d7d86','white':'#d9d9df','blue':'#2f6be6','cyan':'#1aa5bd','green':'#3f9d4c','yellow':'#e0a812','orange':'#e8701f','red':'#d63a44','magenta':'#c93f9c','violet':'#7341b9','brown':'#8d6242'}      # folder-red and the like
 def names():
@@ -66,12 +66,11 @@ def pack(p,out,known):
         shutil.rmtree(tmp)
     want=dict(known['programs']); files={k:f"{src('programs')}/{k}.webp" for k in want}
     for k,v in known['preferences'].items(): want.setdefault(k,v); files.setdefault(k,f"{src('preferences')}/{k}.webp")
-    if p in GLASS or p=='normal': want.update({k:() for k in BIN})
+    if p in GLASS: want.update({k:() for k in BIN})
     if p=='normal':
-        files.update({k:f'{SRC}/normal/{k}.webp' for k in BIN})
         for k in files: files[k]=next((f for f in (f'{OWN}/{k}.png',f'{OWN}/{k}.webp') if os.path.isfile(f)),files[k])
     if p not in GLASS or p=='clear':
-        pictures([f for k,f in sorted(files.items()) if p=='normal' or k not in BIN],tmp,BIG)
+        pictures([f for k,f in sorted(files.items()) if k not in BIN],tmp,BIG)
         if p=='clear': signs(p,48,tmp,BIN,BIG)
     else: signs(p,96,tmp,want,BIG)
     write(f'{br}/scalable',want.items())
@@ -84,6 +83,7 @@ def pack(p,out,known):
         if p=='clear': shutil.copy(small+'/plate.png',f'{br}/{s}/plate.png')
     shutil.rmtree(tmp)
     pictures([f'{SRC}/{look}/plate.webp'],br,BIG)
+    if p=='normal': pictures(sorted(glob.glob(f'{SRC}/normal/layers/*.webp')),br+'/layers',384)      # its bin and its settings take the colour of the desktop
     if p in ('light','dark'): pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp'],br,BIG)      # white, for the colour engine
     for d in (st,br):
         to=d[:-4]; shutil.rmtree(to+'.old',ignore_errors=True)

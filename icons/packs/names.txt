@@ -390,6 +390,7 @@ preferences preferences-avela-doctor
 preferences preferences-scroll preferences-avela-input preferences-desktop-mouse preferences-desktop-peripherals
 preferences preferences-avela-look preferences-desktop-plasma-theme preferences-desktop-theme-applications preferences-desktop-theme-global preferences-desktop-theme preferences-gtk-config
 preferences preferences-avela-network preferences-system-network-dsl preferences-system-network-ethernet preferences-system-network-wakeonlan preferences-system-network
+preferences preferences-avela-pets preferences-desktop-pets
 preferences preferences-avela-phone preferences-kde-connect
 preferences preferences-avela-power preferences-system-power-management
 preferences preferences-avela-printers preferences-devices-printer preferences-devices-scanner

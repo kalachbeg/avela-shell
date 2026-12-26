@@ -499,7 +499,7 @@ def tell_terminals(ground,ink):
     """Konsole reads its colours only once: gives open windows that use Avela's profile the new ground and text; the rest comes with the next window"""
     code='\x1b]11;%s\a\x1b]10;%s\a'%tuple(hx([x/255 for x in v]) for v in (ground,ink)); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
     if KEEP or not any(read(f'/proc/{p}/comm').strip()=='konsole' for p in os.listdir('/proc') if p.isdigit()): return
-    ask=lambda *a:(subprocess.run(['qdbus6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
+    ask=lambda *a:(subprocess.run([shutil.which('qdbus6') or 'qdbus-qt6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
     try:
         for s in [x for x in ask() if x.startswith('org.kde.konsole')]:
             for q in [x for x in ask(s) if x.startswith('/Sessions/')]:
@@ -639,11 +639,30 @@ def brands(style):
     for link,d in (('Brand','brands'),('Plate','plates')):
         p=f'{ICON}/{link}'; to=f'{os.path.dirname(STYLES)}/{d}/{style}'
         if os.path.isdir(os.path.dirname(to)) and os.path.islink(p) and os.readlink(p)!=to: os.symlink(to,p+'.new'); os.replace(p+'.new',p)
+def on_glass(d,c,**what):
+    """things on a dark glass plate in this colour, 384 px: name -> PNG. The hub of the gear is grey in its picture and takes the colour too."""
+    L,C,h=tones.lch(c); C=.02 if C<.02 else max(.05,min(.15,C)); t=lambda l,k: tones.tone(l,C*k,h); d+='/layers/'; r={}
+    for n,parts in what.items():
+        on=[x for p in parts for x in (['(',f'{d}{p}.png',*(['-channel','RGB','+level-colors',f'{t(.24,.6)},{t(.96,1.2)}','+channel'] if p=='hub' else []),')','-composite'])]
+        q=subprocess.run(['magick','-size','384x384',f'gradient:{t(.40,.95)}-{t(.165,.42)}','(',d+'form.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite','-compose','over',*on,d+'rim.png','-composite','-strip','PNG32:-'],capture_output=True)
+        if not q.returncode: r[n]=q.stdout
+    return r
+def smaller(png,px): return subprocess.run(['magick','PNG:-','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:-'],input=png,capture_output=True).stdout
+def settings_sign(c):
+    """the settings of the coloured pack go with the desktop, in every size they lie ready in"""
+    b=os.path.dirname(STYLES)+'/brands/normal'; png=on_glass(b,c,s=('gear','hub')).get('s') if os.path.isdir(b+'/layers') else None
+    for n in os.listdir(b) if png else ():
+        p=f'{b}/{n}/avela-settings.svg'
+        if os.path.islink(f'{b}/{n}') or not os.path.isfile(p): continue
+        t=framed(smaller(png,192 if n=='scalable' else 2*int(n)))
+        if t!=read(p): put(p,t)
 def bins(c,style):
     """the bin of the dock, on a plate like the programs beside it"""
     b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
     if all(r.values()): return r
-    d=f'{b}/{style}'; h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
+    d=f'{b}/{style}'
+    if style=='normal': return {n:framed(smaller(p,120)) for n,p in on_glass(d,c,**{'avela-trash':('bin',),'avela-trash-full':('bin-full',)}).items()}
+    h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
     # white on a tile: bright in this colour, dark on the same dark one as the programs
     tile=[d+'/plate.png']
     if style=='light': tile=['-size','192x192',f'gradient:{at(l+.06)}-{at(l-.14)}','(',d+'/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite']
@@ -674,7 +693,7 @@ def paint_icons(folders,own,style):
     for p in png: p.wait()
     paint_style(folders,own,style)
     if not folders:
-        brands(style); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
+        brands(style); settings_sign(LEAF if c==AVO and not mine else c); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
         if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
         made=bins(LEAF if c==AVO and not mine else c,style)
