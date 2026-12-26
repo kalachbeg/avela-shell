@@ -115,7 +115,7 @@ MouseArea {
         }
     }
     DeskItem {      // more files than places
-        visible: view.on && Desk.more > 0; x: Desk.px(Desk.room - 1) + 5; y: Desk.py(Desk.room - 1) + 4; width: view.cw - 10; height: view.ch - 8
+        visible: view.on && Desk.more > 0; x: Desk.px(Desk.end) + 5; y: Desk.py(Desk.end) + 4; width: view.cw - 10; height: view.ch - 8
         it: ({ id: "", what: "folder", name: T.tr("%1 more").replace("%1", Desk.more) }); onClicked: Desk.work(["open", Desk.folder])
     }
     Rectangle { visible: view.band.width > 3 || view.band.height > 3; x: view.band.x; y: view.band.y; width: view.band.width; height: view.band.height; radius: 6; color: Qt.alpha(Theme.accent, .18); border { width: 1; color: Qt.alpha(Theme.accent, .8) } }

@@ -23,7 +23,7 @@ if [ "$what" = off ]; then
     fi
   fi
   if systemctl --user is-active -q avela-shell.service 2>/dev/null; then session/shell.sh off; fi
-  session/motion.sh off || true
+  session/motion.sh off || true; session/glass.sh off || true
   # a shell that was kept for every login
   for f in avela-shell.service avela-shell-back.service plasma-core.target.wants/avela-shell.service plasma-plasmashell.service.d/avela.conf avela-weather.service.d/avela.conf avela-color.service.d/avela.conf plasma-kwin_wayland.service.d/avela.conf; do rm -f "$conf/systemd/user/$f"; done
   for d in plasma-core.target.wants plasma-plasmashell.service.d avela-weather.service.d avela-color.service.d plasma-kwin_wayland.service.d; do rmdir "$conf/systemd/user/$d" 2>/dev/null || true; done
@@ -33,7 +33,7 @@ if [ "$what" = off ]; then
   if [ ! -e "$state/installed" ]; then drop_look; fi      # else they belong to Avela on Plasma too
   systemctl --user daemon-reload 2>/dev/null || true; kbuildsycoca6 >/dev/null 2>&1 || true
   if [ -z "$stays" ]; then say "The Avela session is removed. Plasma was not changed."
-  else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away, as administrator: sudo $PWD/session/system.sh remove"; fi
+  else say "Your own part of Avela is removed. Plasma was not changed."; note "One step takes the rest away: $PWD/uninstall.sh --session once more, by somebody whose password sudo accepts."; fi
   note "Installed packages stay, and so do your own notes, folders and settings of Avela in ~/.config (avela-*)."
   exit 0
 fi

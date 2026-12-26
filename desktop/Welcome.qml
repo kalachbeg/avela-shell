@@ -62,7 +62,7 @@ PanelWindow {
 
     // ---- how it was before, for those who only wanted to look
     property var before: null
-    readonly property var kept: ["bar", "dock", "weather", "fall", "surface", "clear", "grain", "wallpaper"]
+    readonly property var kept: ["bar", "dock", "weather", "fall", "surface", "pane", "clear", "grain", "wallpaper"]
     readonly property var tones: ["mode", "pick", "lastPalette", "custom", "parts", "style", "mark", "tones"]
     function now() { const f = (o, l) => l.reduce((r, k) => { r[k] = o[k]; return r }, {}); return { prefs: f(Prefs, kept), colour: f(Colours.st, tones) } }
     function remember() { if (open && !before) before = now() }
@@ -102,7 +102,7 @@ PanelWindow {
             width: room + Math.round(side * wide); height: Math.min(root.height - 136, 640)      // bar and dock stay in sight
             x: Math.round((root.width - width) / 2 * wide + Math.max(12, Math.min(72, (root.width - room) * .05)) * (1 - wide)); anchors.verticalCenter: parent.verticalCenter; opacity: win.shown; scale: .94 + .06 * win.shown
             Accessible.role: Accessible.Dialog; Accessible.name: T.tr("Welcome")
-            Surface { anchors.fill: parent; radius: 28; color: Qt.alpha(Theme.base, Theme.over(.93)) }
+            Surface { anchors.fill: parent; radius: 28; behind: Theme.material.mix(Behind.at(win.screen, card.x, card.y, card.width, card.height), Theme.base, .3) }
             ClippingRectangle {
                 id: pane; width: Math.round(card.side * card.wide); height: parent.height; visible: width > 0; topLeftRadius: 28; bottomLeftRadius: 28; color: "transparent"
                 Item {      // folds away towards the text, itself it does not change

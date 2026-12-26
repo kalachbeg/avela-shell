@@ -98,7 +98,11 @@ PanelWindow {
         y: dock.above + (dock.away ? 62 : 0)
         visible: y < dock.above + 61
         Behavior on y { NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
-        Surface { id: face; x: dock.warp(dock.start - 10); width: dock.warp(dock.end + 10) - x; height: 52 }
+        Surface {
+            id: face; x: dock.warp(dock.start - 10); width: dock.warp(dock.end + 10) - x; height: 52; rim.room: 8
+            behind: Behind.at(dock.screen, dock.start - 10, dock.screen.height - 60, dock.end - dock.start + 20, 52)
+            Behavior on color { Tint {} }
+        }
         component Spot: DockButton {
             property int place      // counted from the left
             property real rest: place * 60
@@ -120,7 +124,7 @@ PanelWindow {
                 name: entry?.name || modelData.windows[0]?.title || modelData.id; tip: modelData.windows.length && Prefs.previews ? "" : name
                 place: 1 + dock.shown.slice(0, index).filter(a => !a.gone).length
                 gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
-                icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active)
+                icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active); waits: Unread.inApp(modelData.id)
                 readonly property string where: place + " " + dock.count + " " + dock.width + modelData.windows.map(w => w.id)
                 readonly property Item nest: Item { parent: nests; x: it.place * 60; width: 60; height: 52 }
                 onWhereChanged: Qt.callLater(dock.homes)

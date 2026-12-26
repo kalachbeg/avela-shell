@@ -168,7 +168,7 @@ SetPage {
         Words { text: T.tr("Avela can show you the updates. To install them it needs a small part that belongs to the administrator.") }
         SetNote { text: T.tr(pg.wrong) }
         SetWait { visible: SetHelp.admin.working; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
-        SetWays { visible: !SetHelp.admin.working; word: T.tr("Set it up"); command: "sudo " + Prefs.folder + "/session/root/setup"; about: T.tr("sudo means: with the rights of the administrator. setup copies two files to where only the administrator can change them."); onDone: { pg.wrong = ""; SetHelp.admin.run(["add", "updates"]) } }
+        SetWays { visible: !SetHelp.admin.working; word: T.tr("Set it up"); command: Prefs.folder + "/session/part.sh add updates"; about: T.tr("part.sh gives the administrator a copy of two files and puts them where nobody else can change them. sudo asks for your password first."); onDone: { pg.wrong = ""; SetHelp.admin.run(["add", "updates"]) } }
     }
     SetCard {
         icon: "view-pim-news"; title: T.tr("News about updates"); sub: T.tr("From archlinux.org, in English. Read it before you install."); visible: (pg.d.news ?? []).length > 0 && !pg.busy

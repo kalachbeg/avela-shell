@@ -135,7 +135,7 @@ back() {
 off() {
   stop_timer
   to_plasma || die "Plasma's panels did not start. Try: systemctl --user restart plasma-plasmashell"
-  "$dir/session/motion.sh" off      # after a crash of the whole computer nobody has done it
+  "$dir/session/motion.sh" off; "$dir/session/glass.sh" off      # after a crash of the whole computer nobody has done it
   no_units "$run/systemd/user"; no_units "$conf/systemd/user"; ctl daemon-reload
   say "Plasma's panels are back."
 }
@@ -165,7 +165,7 @@ wait_bar() {
 }
 # the shell's helpers share its session id, programs it started have their own
 sweep() {      # the main process is gone by now and systemd no longer tells its number, so "wait" has noted it
-  "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1
+  "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1; "$dir/session/glass.sh" off </dev/null >/dev/null 2>&1
   local s p; s=$(cat "$run/avela/pid" 2>/dev/null); [[ $s =~ ^[0-9]+$ ]] && [ "$s" -gt 1 ] || return 0
   : > "$run/avela/pid"
   for p in $(pgrep -s "$s"); do ! grep -qs '/avela-shell\.service$' "/proc/$p/cgroup" || kill "$p" 2>/dev/null; done; return 0

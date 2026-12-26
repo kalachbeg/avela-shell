@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import "I18n.js" as T
 
 // A program for Windows was opened (AVELA_FILE): what it is and what can be done with it. It starts nothing without a click.
@@ -34,7 +35,9 @@ ShellRoot {
     component Say: Text { Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 13; lineHeight: 1.15; visible: text !== ""; Accessible.role: Accessible.StaticText; Accessible.name: text }
     FloatingWindow {
         id: win
-        implicitWidth: 560; implicitHeight: Math.min(720, body.implicitHeight + 48); minimumSize: Qt.size(420, 300); title: T.tr("Program for Windows"); color: Qt.alpha(Theme.base, 1)
+        implicitWidth: 560; implicitHeight: Math.min(720, body.implicitHeight + 48); minimumSize: Qt.size(420, 300); title: T.tr("Program for Windows"); color: Theme.surface; surfaceFormat.opaque: false
+        BackgroundEffect.blurRegion: Region { width: Theme.sheer ? win.width : 0; height: win.height }
+        Grain { anchors.fill: parent }
         onClosed: Qt.quit()
         Shortcut { sequences: ["Escape"]; onActivated: Qt.quit() }
         Flickable {

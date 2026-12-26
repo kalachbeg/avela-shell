@@ -8,7 +8,7 @@ ColumnLayout {
     WelcomeIcons { Layout.fillWidth: true; Layout.fillHeight: true; Layout.maximumHeight: 250 }
     SetLine {
         icon: "preferences-desktop-theme"; text: T.tr("Glass"); sub: T.tr("Bar, dock and menus let the wallpaper shine through, softly blurred.")
-        SetSwitch { name: T.tr("Glass"); on: Prefs.surface !== "plain"; onHit: Prefs.set("surface", on ? "plain" : "glass") }
+        SetSwitch { name: T.tr("Glass"); on: Prefs.surface !== "plain"; onHit: Prefs.setAll(on ? { pane: Prefs.surface, surface: "plain" } : { surface: Prefs.pane }) }
     }
     Item { Layout.fillHeight: true }
 }

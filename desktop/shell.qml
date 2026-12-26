@@ -32,7 +32,9 @@ ShellRoot {
     TrayMenu {}
     DockMenu {}
     DeskPopup {}
+    WidgetGallery {}
     BackupWatch {}
+    SystemGlass {}
     Moods {}
     Binding { target: Colours; property: "keeper"; value: true }
 }

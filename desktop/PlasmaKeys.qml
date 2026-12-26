@@ -11,7 +11,6 @@ Scope {
     Hotkey { name: "control panel"; text: T.tr("Control panel"); keys: ["Meta+A"]; onHit: Ui.toggle("control", Windows.screen) }
     Hotkey { name: "messages"; text: T.tr("Calendar and messages"); keys: ["Meta+N"]; onHit: Ui.toggle("history", Windows.screen) }
     Hotkey { name: "search"; text: T.tr("Search"); keys: ["Meta+S"]; onHit: Ui.toggle("launchpad", Windows.screen) }
-    Hotkey { name: "run"; text: T.tr("Search and start"); keys: ["Meta+R"]; from: "org.kde.spectacle.desktop/RecordRegion"; onHit: Ui.toggle("launchpad", Windows.screen) }      // recording keeps Meta+Shift+R
     Hotkey { name: "task manager"; text: T.tr("What the computer is doing"); keys: ["Ctrl+Shift+Escape"]; onHit: Ui.toggle("system", Windows.screen) }
     Hotkey { owner: "plasmashell"; name: "toggle do not disturb"; text: T.tr("Do not disturb"); onHit: Prefs.set("quiet", !Prefs.quiet) }
     Connections { target: Hotkeys; function onAsked(what, a) {

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The shell's ear on KDE's D-Bus. Quickshell cannot be called over D-Bus itself, so this small program (python-gobject) listens for it.
 In, one JSON line each:  {"component", "action", "keys": ["Meta+V"], "title", "group"}     a global shortcut; what the user set in KDE's settings wins over "keys"
-Out: {"key": action, "component", "down": true, "screen"}   and   {"osd": method, "args": [...]}   {"call": method, "args": [...]}
+Out: {"key": action, "component", "down": true, "screen"}   and   {"osd": method, "args": [...]}   {"call": method, "args": [...]}   {"badge": desktop file, "count": 5}      how much waits in a program; null: it has ended
 Actions of the component "plasmashell" are Plasma's own (the start menu on Meta, the clipboard on Meta+V): they are answered here only while Plasma's shell does not run.
 "from": a program of KDE that has the key by itself (systemsettings.desktop on Meta+I), with /action when it is not the one that starts it. It is borrowed while the shell runs and given back afterwards; who has chosen other keys keeps them.
 The keys are let go when the shell closes the pipe."""
-import json, os, sys
+import json, os, signal, sys
 from gi.repository import Gio, GLib
 
 KEYS = {k: 0x01000000 + v for k, v in dict(Escape=0, Tab=1, Backtab=2, Backspace=3, Return=4, Enter=5, Insert=6, Delete=7, Pause=8, Print=9, Home=0x10, End=0x11, Left=0x12, Up=0x13, Right=0x14, Down=0x15,
@@ -95,6 +95,24 @@ def let_go(only=None):
             try: call(*ACCEL, 'setInactive', '(as)', [c, a, c, a])
             except GLib.Error: pass
 
+# Programs tell docks how much waits in them, each time only what is new about it. Whoever ends takes its number along.
+badges, watched = {}, {}
+def badge(b, sender, path, iface, name, args):
+    if args.get_type_string() != '(sa{sv})': return
+    uri, new = args.unpack(); app = uri.removeprefix('application://').removesuffix('.desktop')
+    if not 0 < len(app) < 200 or not {'count', 'count-visible'} & set(new): return      # only how far a download is
+    if sender not in watched:
+        if len(watched) > 200: return
+        watched[sender] = b.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus', 'NameOwnerChanged', '/org/freedesktop/DBus', sender, 0, ended)
+    d = badges.setdefault((sender, app), {'count': 0, 'count-visible': True}); d.update((k, new[k]) for k in d if isinstance(new.get(k), int))
+    tell(badge=app, count=max(0, d['count']) if d['count-visible'] else 0)
+def ended(b, sender, path, iface, name, args):
+    who, _, owner = args.unpack()
+    if owner or who not in watched: return
+    b.signal_unsubscribe(watched.pop(who))
+    for k in [k for k in badges if k[0] == who]: del badges[k]; tell(badge=k[1], count=None)
+bus.signal_subscribe(None, 'com.canonical.Unity.LauncherEntry', 'Update', None, None, 0, badge)
+
 def answer(kind):
     def f(c, sender, path, iface, method, args, inv): tell(**{kind: method, 'args': args.unpack()}); inv.return_value(None)
     return f
@@ -118,6 +136,7 @@ def line(fd, cond):
         try: register(json.loads(s))
         except (ValueError, KeyError, TypeError) as e: print('not understood:', e, file=sys.stderr)
     return True
+signal.signal(signal.SIGTERM, lambda *a: loop.quit())      # at the logout everything is ended at once, the keys still go back
 GLib.io_add_watch(0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, line)
 try: loop.run()
 except KeyboardInterrupt: pass
