@@ -207,7 +207,7 @@ Item {
             Image { id: photo; anchors.fill: parent; visible: false; source: face.avatar === "" ? "" : face.avatar[0] === "/" ? "file://" + face.avatar : face.avatar; sourceSize: Qt.size(256, 256); fillMode: Image.PreserveAspectCrop; mipmap: true; layer.enabled: true }
             Rectangle { id: round; anchors.fill: parent; radius: head.radius; visible: false; layer.enabled: true }
             MultiEffect { anchors.fill: parent; visible: photo.status === Image.Ready; source: photo; maskEnabled: true; maskSource: round; maskThresholdMin: .5; maskSpreadAtMin: 1 }
-            Logo { anchors.centerIn: parent; width: face.px(70); visible: photo.status !== Image.Ready; tone: face.mood === "hot" ? Theme.bad : Theme.accent; awake: face.mood === "busy" && Theme.pace > 0; pace: 4 }
+            Loader { anchors.centerIn: parent; active: photo.status !== Image.Ready; sourceComponent: Logo { width: face.px(70); tone: face.mood === "hot" ? Theme.bad : Theme.accent; awake: face.mood === "busy" && Theme.pace > 0; pace: 4 } }
             Rectangle { anchors.fill: parent; radius: head.radius; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.ink, .3) } }
         }
         Text {
@@ -285,7 +285,7 @@ Item {
         Choice { id: users; anchors { top: swap.bottom; topMargin: 6; horizontalCenter: parent.horizontalCenter } transformOrigin: Item.Top; rows: face.people; current: face.person; onPicked: i => face.pickUser(i) }
     }
 
-    Icon { visible: face.sign !== ""; opacity: .8 * face.shown; implicitSize: face.px(28); name: face.sign; anchors { left: parent.left; bottom: parent.bottom; margins: face.px(40) } }
+    Icon { visible: face.sign !== ""; opacity: .8 * face.shown; implicitSize: 30 * Math.max(1, Math.round(face.px(30) / 30)); name: face.sign; anchors { left: parent.left; bottom: parent.bottom; margins: face.px(40) } }
     // only on the login screen: which desktop to start, and the power buttons
     Glass {
         id: bar

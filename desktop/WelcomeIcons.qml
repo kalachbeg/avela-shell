@@ -12,7 +12,7 @@ Item {
     property int across: 2      // pictures side by side, and their size where there is room for it
     property int size: 48
     Repeater {
-        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Smooth glass"), T.tr("Clear with round edges")], ["sharp", T.tr("Sharp glass"), T.tr("Clear in small steps")], ["line", T.tr("Drawing"), T.tr("Clear without a tile")]].filter(s => f.st.styles.includes(s[0]))
+        model: [["normal", T.tr("Colourful"), T.tr("Each in its own colours")], ["light", T.tr("Bright"), T.tr("Colours on white")], ["dark", T.tr("Dark"), T.tr("Colours on black")], ["clear", T.tr("Glass"), T.tr("Clear with round edges")], ["paper", T.tr("Paper"), T.tr("Cut out of white card")], ["line", T.tr("Drawing"), T.tr("Clear without a tile")]].filter(s => f.st.styles.includes(s[0]))
         Rectangle {
             id: one
             required property var modelData
@@ -29,7 +29,7 @@ Item {
             Grid {
                 anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - 74 - height) / 2) + 6; columns: f.across; spacing: f.size > 40 ? 14 : 9; scale: over.pressed ? .96 : 1; Behavior on scale { Glide {} }
                 Repeater {
-                    model: ["org.kde.dolphin", "firefox", "steam", "preferences-avela-look"].map(n => `brands/%/${one.fit > 32 ? "mid" : "dock"}/${n}`)
+                    model: ["org.kde.dolphin", "firefox", "steam", "preferences-avela-look"].map(n => `brands/%/${one.fit > 32 ? 48 : 30}/${n}`)
                     Image {
                         id: pic
                         required property string modelData

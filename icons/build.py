@@ -4,6 +4,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import apps,sys_,pref,panel,tray,actions,brand_set,colour as c2
 from fit16 import fit
 from lib import svg
+from packs import SIZES
 OWN=os.path.expanduser('~/.local/share/avela/icons')      # this user's part: the masters for the colour engine, the other styles, the marks of programs
 T=os.path.expanduser('~/.local/share/icons/Avela'); N=T+'.new'; shutil.rmtree(N,ignore_errors=True)
 def al(d,a):
@@ -47,12 +48,13 @@ try: now=json.load(open(os.path.expanduser('~/.config/avela-color.json'))).get('
 except (OSError,ValueError): now=None
 now=now if os.path.isdir(f'{OWN}/brands/{now}') else 'clear' if now=='glass' else 'normal'
 os.symlink(f'{OWN}/brands/{now}',N+'/Brand'); os.symlink(f'{OWN}/plates/{now}',N+'/Plate')      # the colour engine turns these to the chosen style
-dirs=[(f'Brand/{s}','Applications') for s in ('small','dock','mid','scalable')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'Plate/{s}','Applications') for s in ('small','dock','mid','scalable')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
+dirs=[(f'Brand/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'Plate/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
 more='Conflux,' if any(os.path.isdir(d+'/icons/Conflux') for d in (os.path.expanduser('~/.local/share'),'/usr/share')) else ''      # for what we have no picture of, when it is here
 o='[Icon Theme]\nName=Avela\nComment=The icons of the Avela desktop\nInherits='+more+'breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
     if d[-3:] in('/16','/18','/20'): o+=f'\n[{d}]\nContext={c}\nSize={d[-2:]}\nType=Fixed\n'; continue
-    if d.startswith(('Brand','Plate')): o+=f'\n[{d}]\nContext={c}\n'+({'small':'Size=24\nMinSize=8\nMaxSize=24','dock':'Size=32\nMinSize=25\nMaxSize=32','mid':'Size=48\nMinSize=33\nMaxSize=48','scalable':'Size=64\nMinSize=49\nMaxSize=1024'}[d[6:]])+'\nType=Scalable\n'; continue
+    if d.startswith(('Brand','Plate')):
+        s=d[6:]; low,high=(SIZES[-1]+1,1024) if s=='scalable' else (([7]+list(SIZES))[SIZES.index(int(s))]+1,s); o+=f'\n[{d}]\nContext={c}\nSize={64 if s=="scalable" else s}\nMinSize={low}\nMaxSize={high}\nType=Scalable\n'; continue
     o+=f'\n[{d}]\nContext={c}\nSize={22 if d.endswith("/22") else 64 if d.startswith('Style') else 48}\nMinSize=8\nMaxSize=1024\nType=Scalable\n'
 if os.path.isdir(T+'/Style'): shutil.copytree(T+'/Style',N+'/Style',symlinks=True,dirs_exist_ok=True)      # until the colour engine paints them anew: a program that looks in between would remember that they are missing
 for d,_ in STYLE:       # what an earlier version drew and the packs do not have would stay in its old look for ever

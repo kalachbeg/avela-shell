@@ -36,7 +36,7 @@ SetPage {
             visible: !pg.narrow; anchors { left: shot.right; leftMargin: 24; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 14
             Text { text: T.tr("This is how it looks"); color: Theme.ink; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.Wrap; Layout.bottomMargin: 2 }
             Fact { name: T.tr("Colours"); text: pg.colourName; Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: pg.tint; Behavior on color { Tint { duration: Theme.settle } } } }
-            Fact { name: T.tr("Icon style"); text: T.tr({ light: "Bright", dark: "Dark", clear: "Smooth glass", sharp: "Sharp glass", line: "Drawing" }[pg.st.style] ?? "Colourful"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
+            Fact { name: T.tr("Icon style"); text: T.tr({ light: "Bright", dark: "Dark", clear: "Glass", paper: "Paper", line: "Drawing" }[pg.st.style] ?? "Colourful"); Icon { anchors.centerIn: parent; implicitSize: 28; name: "folder" } }
             Fact { name: T.tr("Wallpaper image"); text: Picture.title(Picture.file); ClippingRectangle { anchors.centerIn: parent; width: 30; height: 30; radius: 8; color: "transparent"; Image { anchors.fill: parent; source: Picture.source; sourceSize: Qt.size(480, 0); asynchronous: true; fillMode: Image.PreserveAspectCrop } } }
         }
     }
@@ -52,29 +52,7 @@ SetPage {
         icon: "preferences-desktop-icons"; title: T.tr("Icon style"); sub: T.tr("Folders take on your colour, programs keep their own."); visible: pg.st.styles.length > 1
         WelcomeIcons { Layout.fillWidth: true; Layout.preferredHeight: pg.narrow ? 440 : 290; lines: pg.narrow ? 3 : 2; across: 4; size: 30; spacing: 10 }
     }
-    SetCard { icon: "avela-start"; title: T.tr("Start button"); sub: T.tr("The sign in the bar and in the dock"); visible: pg.st.marks.length > 1
-        SetLine { text: T.tr("Made of"); sub: T.tr("Glass and ice let what lies behind shine through")
-            Repeater { model: [["plain", "Solid"], ["glass", "Glass"], ["ice", "Ice"], ["clear", "See-through"]]; SetPill { required property var modelData; text: T.tr(modelData[1]); on: pg.st.coat === modelData[0]; onHit: Colours.coat(modelData[0]) } } }
-        Flow {
-            Layout.fillWidth: true; spacing: 10
-            Repeater {
-                model: pg.st.marks
-                Rectangle {
-                    id: mk
-                    required property string modelData
-                    required property int index
-                    readonly property bool on: pg.st.mark === modelData
-                    width: 86; height: 86; radius: 18; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
-                    Behavior on color { Tint {} }
-                    activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Start button") + " " + (index + 1); Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
-                    Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
-                    function pick() { if (!on) Colours.mark(modelData) }
-                    Icon { anchors.centerIn: parent; implicitSize: 52; name: Theme.home + "/.local/state/avela/marks/" + mk.modelData + pg.tail + ".svg"; scale: over.containsMouse ? 1.08 : 1; Behavior on scale { Glide {} } }
-                    MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mk.pick() }
-                }
-            }
-        }
-    }
+    SetSigns {}
     SetShare { id: share; onSeen: pg.show(share, true) }
     SetCard { icon: "preferences-desktop-animations"; title: T.tr("Movement"); visible: SetKde.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetKde.s.animations; onHit: SetKde.set("animations", !on) } } }
 }

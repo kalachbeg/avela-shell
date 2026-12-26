@@ -103,7 +103,7 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
                 Round { icon: "configure-symbolic"; tip: T.tr("Settings"); onHit: win.settings("look") }
-                Round { icon: "audio-card"; tip: T.tr("Sound settings"); onHit: win.settings("sound") }
+                Round { icon: "audio-card-symbolic"; tip: T.tr("Sound settings"); onHit: win.settings("sound") }
                 Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: win.sure ? win.sure + "?" : ""; color: Theme.accent; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Round { icon: "system-lock-screen-symbolic"; tip: T.tr("Lock"); onHit: Ui.lock() }
                 Round { icon: "system-reboot-symbolic"; tip: T.tr("Restart"); armed: win.sure === tip; onHit: win.power(tip, "logoutAndReboot") }

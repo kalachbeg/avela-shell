@@ -2,7 +2,7 @@
 // What people type when they look for a page of the settings, in the words they know from elsewhere: English, Danish and Turkish side by side,
 // because many mix them. The search of the start menu and that of the settings both ask here.
 const words = {
-    look: "theme, dark mode, light mode, style, personalize, personalise, customize, color, transparent, glass, blur, tema, mørk, lys tilstand, tilpas, gennemsigtig, karanlık, koyu, açık mod, kişiselleştir, renk, saydam, cam, bulanık",
+    look: "theme, logo, distro, start sign, dark mode, light mode, style, personalize, personalise, customize, color, transparent, glass, blur, tema, mørk, lys tilstand, tilpas, gennemsigtig, karanlık, koyu, açık mod, kişiselleştir, renk, saydam, cam, bulanık",
     wallpaper: "background, desktop picture, photo, baggrund, skrivebordsbaggrund, tapet, arka plan, duvar kağıdı, masaüstü resmi",
     desktop: "taskbar, task bar, panel, start menu, notification, blue light, night mode, proceslinje, værktøjslinje, startmenu, besked, meddelelse, natlys, görev çubuğu, başlat menüsü, bildirim, mavi ışık, gece ışığı, gece modu",
     programs: "default app, open with, browser, standardprogram, standardapp, åbn med, varsayılan, birlikte aç, tarayıcı",
