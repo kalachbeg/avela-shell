@@ -77,6 +77,30 @@ Renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi; 300'e yakın program ve 
 Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar. Beklerken hareket ederler; eğlenceli olanlar okun yanında da biraz kıpırdar.
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/widgets.webp" alt="Birçok tasarım ve renkte saat, hava durumu, hafta, not ve sistem widget'ları" width="100%"><br>
+<b>Widget'lar</b><br>
+Afiş gibi bir saatten saati bilen bir kediye kadar yirmi üç çeşit. Doğrudan masaüstünde yerleştirirsin. Sen eklemeden hiçbiri gelmez.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/wallpapers.webp" alt="Gezgin ve avokadosuyla sekiz duvar kâğıdı, biri dört ayrı renkte" width="100%"><br>
+<b>Hareket eden duvar kâğıtları</b><br>
+Yağmur, sis, ateş böcekleri ve rüzgârda yapraklar, her biri dokuz renkte. Tam ekran pencerelerin arkasında, oyunda ve pilde dururlar.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/pets.webp" alt="Dock'un üstünde kedi, köpek, tilki ve diğerleri" width="100%"><br>
+<b>Evcil hayvanın</b><br>
+Kediler, köpekler, tilki, tavşanlar, ördek, penguen ve kirpi istersen dock'ta ya da üst barda yaşar. Oynar, uyur ve sevilmekten hoşlanırlar.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/folders.webp" alt="İçindeki resimleri gösteren klasörler" width="100%"><br>
+<b>İçini gösteren klasörler</b><br>
+En çok üç resim ya da film, klasörün ön yüzünün arkasında durur.
+</td>
+</tr>
 </table>
 
 ## Avela nedir?
@@ -178,6 +202,7 @@ Görseller [sayfanın üst kısmında](#look).
 **Her gün**
 
 - **Dock önizlemeleri:** bir programın pencereleri, simgesinin üstünde canlı görünür. Plasma'da sabitlediğin programlar da birlikte gelir.
+- **Kendi sıran:** dock'ta bir programı basılı tut ve istediğin yere bırak.
 - **Kontrol paneli:** ağ, Bluetooth, her programın ses düzeyi, parlaklık, müzik, odaklanma sayacı ve oyun modu.
 - **Piller:** fare, klavye ve kulaklık, bilgisayara bildiriyorsa, ne kadar dolu olduğunu barda gösterir.
 - **Pano:** Super+V daha önce kopyaladıklarını geri getirir. Oturumu kapatınca unutulur.
