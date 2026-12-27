@@ -17,7 +17,7 @@ OWN = HERE + '/assets/wallpapers/avela-glass-dark.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
 SHELL = {'bar': ('full', 'away', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'clear', 'noisy', 'plain')}
 SHARES = {'clear': 1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
-OWNED = ('notes', 'photo')      # widgets with something of one's own in them: they never go into a file, and stay whatever look is put on
+OWNED = ('notes', 'photo', 'countdown', 'todo', 'world', 'text', 'apps', 'commits', 'code', 'games')      # widgets with something of one's own in them: they never go into a file, and stay whatever look is put on
 PARTS = ('folders', 'icons', 'text', 'terminal', 'surface'); HEX = r'#[0-9a-f]{6}'
 class Bad(Exception): pass
 BROKEN = 'This is not a look of Avela, or it is broken.'
@@ -70,6 +70,7 @@ def widget(e):
     place = lambda p: [p[0], p[1]] if isinstance(p, list) and len(p) == 2 and p[0] in ('a', 'm', 'z') and type(p[1]) is int and abs(p[1]) < 10000 else ['m', 0]
     if not all(isinstance(e.get(k), str) and re.fullmatch('[a-z]{1,20}', e[k]) for k in ('kind', 'look', 'size')) or e['kind'] in OWNED: return None
     r = {'kind': e['kind'], 'look': e['look'], 'size': e['size'], 'screen': clean(e['screen']) if isinstance(e.get('screen'), str) else '', 'x': place(e.get('x')), 'y': place(e.get('y'))}
+    r.update({k: e[k] for k in ('face', 'tone', 'ground') if isinstance(e.get(k), str) and re.fullmatch('[a-z]{1,20}', e[k])})
     return dict(r, **{k: e[k] for k in ('plate', 'seconds') if type(e.get(k)) is bool})
 def widgets(l): return [w for w in map(widget, l[:60] if isinstance(l, list) else []) if w]
 def lay(new):

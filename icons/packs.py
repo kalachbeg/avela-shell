@@ -13,7 +13,8 @@ HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/packs'
 PACKS=('normal','light','dark','clear','paper','line'); GLASS=PACKS[3:]
 KINDS=('places','devices','preferences','apps','mimes')
 SIZES=(16,18,20,22,24,26,28,30,32,40,48); SHARE={18:20,22:24,26:30,28:30,40:48}; BIG=192; STYLE=128      # in the colour packs some sizes use the pictures of the next one, they have no fine rim; pictures hold twice the pixels that are shown, so that every one is made of whole ones
-BIN=('avela-trash','avela-trash-full')      # the bin of the dock lies on a plate like the programs; glass has it drawn, in the other packs the colour engine makes it
+BIN=('avela-trash','avela-trash-full')      # the bin of the dock; glass has one of its own, the packs in colour have a bucket (bin.webp)
+OWN=os.path.expanduser('~/.config/avela/icons')      # pictures of yours for the coloured pack: <name of the program>.png or .webp, square
 COLOURS={'black':'#2b2b30','grey':'#7d7d86','white':'#d9d9df','blue':'#2f6be6','cyan':'#1aa5bd','green':'#3f9d4c','yellow':'#e0a812','orange':'#e8701f','red':'#d63a44','magenta':'#c93f9c','violet':'#7341b9','brown':'#8d6242'}      # folder-red and the like
 def names():
     r={}
@@ -35,11 +36,11 @@ def signs(p,s,to,which,px):
     """cut the glass signs of one size out of their picture"""
     order=open(SRC+'/glass/glass.txt').read().split(); c=2*s; os.makedirs(to,exist_ok=True)
     wide,tall=map(int,subprocess.run(['magick','identify','-format','%w %h',f'{SRC}/glass/{p}-{s}.webp'],capture_output=True,text=True,check=True).stdout.split())
-    for y in range(0,tall,c):      # row by row: some distributions allow ImageMagick no more than 32 pictures at once
-        subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp[{wide}x{c}+0+{y}]','+repage','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip','-scene',str(y//c*(wide//c)),f'{to}/%d.cut.png'],check=True)
+    for y in range(0,tall,c):      # row by row: some distributions allow ImageMagick no more than 32 pictures at once, and no %d in a name
+        subprocess.run(['magick',f'{SRC}/glass/{p}-{s}.webp[{wide}x{c}+0+{y}]','+repage','-crop',f'{c}x{c}','+repage',*(['-filter','Lanczos','-resize',f'{px}x{px}'] if c!=px else []),'-define','png:exclude-chunks=date,time','-strip','-scene',str(y//c*(wide//c)),f'{to}/cut.png'],check=True)
     for i,k in enumerate(order):
-        if k in which: os.rename(f'{to}/{i}.cut.png',f'{to}/{k}.png')
-    for f in glob.glob(to+'/*.cut.png'): os.remove(f)
+        if k in which: os.rename(f'{to}/cut-{i}.png',f'{to}/{k}.png')
+    for f in glob.glob(to+'/cut-*.png'): os.remove(f)
 def pack(p,out,known):
     tmp=f'{out}/styles/.{p}'; n=0; shutil.rmtree(tmp,ignore_errors=True)
     look='clear' if p in GLASS else p; src=lambda k: next(d for d in (f'{SRC}/{x}/{k}' for x in (p,look,'normal')) if os.path.isdir(d))      # white paper is white in the light pack too
@@ -66,6 +67,8 @@ def pack(p,out,known):
     want=dict(known['programs']); files={k:f"{src('programs')}/{k}.webp" for k in want}
     for k,v in known['preferences'].items(): want.setdefault(k,v); files.setdefault(k,f"{src('preferences')}/{k}.webp")
     if p in GLASS: want.update({k:() for k in BIN})
+    if p=='normal':
+        for k in files: files[k]=next((f for f in (f'{OWN}/{k}.png',f'{OWN}/{k}.webp') if os.path.isfile(f)),files[k])
     if p not in GLASS or p=='clear':
         pictures([f for k,f in sorted(files.items()) if k not in BIN],tmp,BIG)
         if p=='clear': signs(p,48,tmp,BIN,BIG)
@@ -75,12 +78,14 @@ def pack(p,out,known):
         if p not in GLASS and s in SHARE: os.symlink(str(SHARE[s]),f'{br}/{s}'); continue
         small=f'{tmp}/{s}'
         if p in GLASS: signs(p,s,small,[*want,'plate'],2*s)
-        else: pictures(sorted(glob.glob(tmp+'/*.png')),small,2*s)
+        else:
+            pictures(sorted(glob.glob(tmp+'/*.png')),small,2*s); simple=[f for f in sorted(glob.glob(f'{SRC}/{p}/small/*.webp')) if s<=32 and OWN not in files.get(os.path.basename(f)[:-5],'')]
+            if simple: pictures(simple,small,2*s)      # without the fine lines, which only blur at this size
         write(f'{br}/{s}',want.items(),small)
         if p=='clear': shutil.copy(small+'/plate.png',f'{br}/{s}/plate.png')
     shutil.rmtree(tmp)
     pictures([f'{SRC}/{look}/plate.webp'],br,BIG)
-    if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp',*([f'{SRC}/normal/bin-ground.webp'] if p=='normal' else [])],br,BIG)      # white, for the colour engine; the colourful one has a ground of its own
+    if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp'],br,BIG)      # the same bucket in all three
     for d in (st,br):
         to=d[:-4]; shutil.rmtree(to+'.old',ignore_errors=True)
         if os.path.exists(to): os.rename(to,to+'.old')

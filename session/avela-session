@@ -28,7 +28,9 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
 fi
 
 unset QT_QPA_PLATFORM; export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
-if [ -e "$HOME/.local/state/avela/off" ]; then unset AVELA_DIR; exec /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland; fi      # switched off in the settings: Plasma as it was, until "Avela" in the start menu switches it on
+# every distribution keeps this helper of Plasma in another place
+bus=(); for f in /usr/lib/plasma-dbus-run-session-if-needed /usr/libexec/plasma-dbus-run-session-if-needed /usr/lib/*/libexec/plasma-dbus-run-session-if-needed; do [ ! -x "$f" ] || { bus=("$f"); break; }; done
+if [ -e "$HOME/.local/state/avela/off" ]; then unset AVELA_DIR; exec "${bus[@]}" startplasma-wayland; fi      # switched off in the settings: Plasma as it was, until "Avela" in the start menu switches it on
 "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
 # from here on it is a Plasma login like any other; the units see from the note that Avela draws it
 if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --default true)" = true ] && "$AVELA_DIR/session/shell.sh" units; then
@@ -43,4 +45,4 @@ if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --defau
   while IFS= read -r n; do case $n in */*|.*|"") ;; *.service) mkdir -p "$run/systemd/user"; [ -e "$run/systemd/user/$n" ] || ln -s /dev/null "$run/systemd/user/$n" ;; esac; done < <(cat "$HOME/.config/avela/rest" 2>/dev/null)
   systemctl --user daemon-reload || echo "The service manager did not answer, so Plasma starts with its own panels." >&2
 else echo "Avela's shell cannot be started here, so Plasma starts with its own panels." >&2; fi
-exec systemd-cat -t avela-session /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland      # messages: journalctl --user -u avela-shell, and journalctl -t avela-session
+exec systemd-cat -t avela-session "${bus[@]}" startplasma-wayland      # messages: journalctl --user -u avela-shell, and journalctl -t avela-session

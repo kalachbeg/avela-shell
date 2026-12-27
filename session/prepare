@@ -33,7 +33,7 @@ update-desktop-database -q "$data/applications" 2>/dev/null
 if [ -z "${AVELA_KEEP_LOOK:-}" ]; then
 if ! grep -qs '^DefaultProfile=' "$HOME/.config/konsolerc"; then printf 'konsolerc\tDesktop Entry\tDefaultProfile\t\n' >> "$state/before.tsv"; kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Avela.profile 2>/dev/null; fi
 # programs get the same look, but only where you have not chosen one
-python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" /usr/lib/qt6/plugins/styles/darkly6.so "$state/before.tsv" <<'P'
+python3 -I - "$HOME/.config/kdeglobals" "$data/color-schemes/AvelaMat.colors" "$(. "$src/lib/common.sh"; qt_plugins)/styles/darkly6.so" "$state/before.tsv" <<'P'
 import configparser,os,sys
 def load(p):
     c=configparser.RawConfigParser(strict=False,delimiters=('=',),comment_prefixes=('#',),interpolation=None); c.optionxform=str
@@ -61,6 +61,7 @@ if str({x:dict(k[x]) for x in k})!=before:
 P
 fi
 AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
+(. "$src/lib/common.sh"; folder_pictures "$src")      # only with our icons
 # our pointer, once, and only where you have not chosen one
 if [ ! -e "$state/pointer" ] && [ -e "$data/icons/Avela-cursors/index.theme" ]; then
   [ -n "${AVELA_KEEP_LOOK:-}" ] || grep -qs '^cursorTheme=' "$HOME/.config/kcminputrc" || { printf 'kcminputrc\tMouse\tcursorTheme\t\n' >> "$state/before.tsv"; kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Avela-cursors; }

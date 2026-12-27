@@ -9,7 +9,7 @@
 # How far it is stands in ~/.cache/avela-old/now. Broken off by a logout or a power cut, it goes on at the next login.
 set -uo pipefail
 cd "$(dirname "$(dirname "$(readlink -f "$0")")")" || exit 1
-. lib/common.sh; . lib/words.sh
+. lib/common.sh; . lib/words.sh; . lib/packages.sh
 work=$HOME/.cache/avela-old; copy=$work/program again=$HOME/.config/autostart/avela-old.desktop entry=$data/applications/avela-on.desktop off=$state/off
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}; R=${AVELA_ROOT:-}
 units=(avela-color.path avela-weather.service avela-sound@eq.service avela-sound@mic.service)
@@ -39,7 +39,7 @@ note_job() { mkdir -p "$work" "${again%/*}"; printf '%s\n' "what=$what" "first=$
   printf '[Desktop Entry]\nType=Application\nName=Avela\nExec=%s go-on\nOnlyShowIn=KDE;\n' "$copy/lib/old.sh" > "$again"; }
 read_job() {
   local k v; packages=(); while IFS='=' read -r k v; do case $k=$v in
-    what=back|what=away) what=$v ;; had=plasma) had=$v ;; package=[a-z0-9@_]*) [[ $v = *[!a-z0-9@._+-]* ]] || packages+=("$v") ;;
+    what=back|what=away) what=$v ;; had=plasma) had=$v ;; package=[A-Za-z0-9@_]*) [[ $v = *[!A-Za-z0-9@._+-]* ]] || packages+=("$v") ;;
     first="$HOME"/Avela-backup/20[0-9]*|folder="$HOME"/Avela-backup/20[0-9]*) [[ $v = */../* ]] || [ ! -d "$v" ] || printf -v "$k" %s "$v" ;;
   esac; done < "$work/job" && [ "$what" != go-on ]
 }
@@ -178,7 +178,7 @@ away() {
   if [ -z "$folder" ]; then ! others || fail "$(w "Somebody else on this computer is using Avela right now. When they have logged out, try again." "En anden på denne computer bruger Avela lige nu. Prøv igen, når vedkommende har logget ud." "Bu bilgisayarda başka biri şu an Avela'yı kullanıyor. O çıkış yapınca yeniden dene.")" copy; fi
   copy_now remove || fail "$why" copy
   [ ! -e "$state/installed" ] || had=plasma
-  for p in "${packages[@]}"; do ! pacman -Qq -- "$p" > /dev/null 2>&1 || list+=("$p"); done; packages=("${list[@]}")
+  for p in "${packages[@]}"; do if [ -n "$tool" ]; then [ -n "$(lacking "$p")" ]; else ! pacman -Qq -- "$p" > /dev/null 2>&1; fi || list+=("$p"); done; packages=("${list[@]}")
   if [ -n "$(session/system.sh left)" ] || [ -e "$R/etc/plasmalogin.conf.d/avela.conf" ] || [ ${#packages[@]} -gt 0 ]; then
     now password working; if ! password; then now password refused; rm -f "$again"; exit 1; fi
   fi
@@ -203,7 +203,7 @@ packages=()
 case $what in
   start) case ${1:-} in back|away) if busy; then exit 0; fi; copied || exit 1; what=$1; now copy working; background avela-old.service "$copy/lib/old.sh" "$@" ;; *) exit 1 ;; esac ;;
   back) copied && cd "$copy" && resume back && back ;;
-  away) packages=("$@"); for a in "$@"; do [[ $a = [a-z0-9@_]* && $a != *[!a-z0-9@._+-]* ]] || exit 1; done; copied && cd "$copy" && resume away && away ;;
+  away) packages=("$@"); for a in "$@"; do [[ $a = [A-Za-z0-9@_]* && $a != *[!A-Za-z0-9@._+-]* ]] || exit 1; done; copied && cd "$copy" && resume away && away ;;
   on) on; r=$?; tidy; exit $r ;;
   go-on) if ! read_job; then rm -f "$again"; exit 0; fi
     for ((i = 0; i < 60; i++)); do [ -z "$(login)" ] || systemctl --user is-active -q plasma-plasmashell || systemctl --user is-active -q avela-shell || { sleep .5; continue; }; break; done; "$what" ;;

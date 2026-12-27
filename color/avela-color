@@ -196,7 +196,7 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    return next((f for f in (H('~/.local/share/wallpapers/avela-night-forest.jpg'),D+'/../assets/wallpapers/avela-glass-dark.jpg') if own and os.path.isfile(f)),'')      # who had the night forest from before keeps it
+    f=D+'/../assets/wallpapers/avela-glass-dark.jpg'; return f if own and os.path.isfile(f) else ''
 def scene(f):
     """the colours in the wallpaper; of a film those of a picture from its start"""
     if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
@@ -499,7 +499,7 @@ def tell_terminals(ground,ink):
     """Konsole reads its colours only once: gives open windows that use Avela's profile the new ground and text; the rest comes with the next window"""
     code='\x1b]11;%s\a\x1b]10;%s\a'%tuple(hx([x/255 for x in v]) for v in (ground,ink)); put(ST+'/terminal-colours',code)      # for new tabs of an old window, see templates/avela-terminal
     if KEEP or not any(read(f'/proc/{p}/comm').strip()=='konsole' for p in os.listdir('/proc') if p.isdigit()): return
-    ask=lambda *a:(subprocess.run(['qdbus6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
+    ask=lambda *a:(subprocess.run([shutil.which('qdbus6') or 'qdbus-qt6',*a],capture_output=True,text=True,timeout=2).stdout or '').split()
     try:
         for s in [x for x in ask() if x.startswith('org.kde.konsole')]:
             for q in [x for x in ask(s) if x.startswith('/Sessions/')]:
@@ -639,17 +639,15 @@ def brands(style):
     for link,d in (('Brand','brands'),('Plate','plates')):
         p=f'{ICON}/{link}'; to=f'{os.path.dirname(STYLES)}/{d}/{style}'
         if os.path.isdir(os.path.dirname(to)) and os.path.islink(p) and os.readlink(p)!=to: os.symlink(to,p+'.new'); os.replace(p+'.new',p)
-def bins(c,style):
-    """the bin of the dock, on a plate like the programs beside it"""
-    b=os.path.dirname(STYLES)+'/brands'; r={n:read(f'{b}/{style}/scalable/{n}.svg') for n in ('avela-trash','avela-trash-full')}
-    if all(r.values()): return r
-    d=f'{b}/{style}'; h,l,s=colorsys.rgb_to_hls(*rgb(c)); at=lambda v: hx(colorsys.hls_to_rgb(h,v,min(1,s*1.05))); l=max(.42,min(.62,l))
-    # white on a tile: colourful in all colours, bright in this colour, dark on the same dark one as the programs
-    tile=[d+('/bin-ground.png' if style=='normal' else '/plate.png')]
-    if style=='light': tile=['-size','192x192',f'gradient:{at(l+.06)}-{at(l-.14)}','(',d+'/plate.png','-alpha','extract',')','-alpha','off','-compose','CopyOpacity','-composite']
-    for n in ('','-full'):
-        q=subprocess.run(['magick',*tile,'(',f'{d}/bin{n}.png',')','-gravity','center','-compose','over','-composite','-filter','Lanczos','-resize','60x60','-strip','PNG32:-'],capture_output=True)
-        if not q.returncode: r['avela-trash'+n]=framed(q.stdout)
+def bins(style):
+    """the bin of the dock: a bucket of frosted glass, or a picture of your own; the glass packs have one of theirs"""
+    b=f'{os.path.dirname(STYLES)}/brands/{style}'; r={}
+    for n,f in (('avela-trash','bin'),('avela-trash-full','bin-full')):
+        for src in (H(f'~/.config/avela/icons/{n}.png'),f'{b}/{f}.png'):
+            if r.get(n) or not os.path.isfile(f'{b}/{f}.png') or not os.path.isfile(src): continue
+            q=subprocess.run(['magick',src,'-filter','Lanczos','-resize','60x60','-strip','PNG32:-'],capture_output=True)      # twice the 30 of the dock
+            if not q.returncode: r[n]=framed(q.stdout)
+        r[n]=r.get(n) or read(f'{b}/scalable/{n}.svg')
     return r
 def paint_icons(folders,own,style):
     """the folders, or everything else that is drawn"""
@@ -677,7 +675,7 @@ def paint_icons(folders,own,style):
         brands(style); t=read(f'{ICON}/Brand/scalable/avela-settings.svg'); p=H('~/.local/share/icons/hicolor/scalable/apps/avela-settings.svg')
         if t and os.path.exists(p) and t!=read(p): put(p,t)      # the copy that programs with another icon theme find
     if folders:
-        made=bins(LEAF if c==AVO and not mine else c,style)
+        made=bins(style)
         for n in ('avela-trash','avela-trash-full'): put(H(f'~/.local/share/icons/hicolor/scalable/apps/{n}.svg'),made.get(n) or sub(tpl(f'hicolor/{n}.svg')))
 def paint_signs(text):
     """the thin signs of the bar; KDE programs give them their text colour themselves, others take what is in the file"""
@@ -722,6 +720,11 @@ def switch_icons():
     if t and t[1].strip()=='breeze-dark' and os.path.exists(mark): run('kwriteconfig6','--notify','--file','kdeglobals','--group','Icons','--key','Theme','Avela')      # an older version was broken off in between
     elif not t or t[1].strip()!='Avela': return
     if os.path.exists(mark): os.remove(mark)
+    try: kept=read(H('~/.cache/avela-folders')).split(); os.remove(H('~/.cache/avela-folders'))      # folders with pictures in them were kept in the old colour
+    except OSError: kept=[]
+    for f in kept:
+        for d in ('normal','large','x-large','xx-large'):
+            if re.fullmatch('[0-9a-f]{32}',f) and os.path.exists(H(f'~/.cache/thumbnails/{d}/{f}.png')): os.remove(H(f'~/.cache/thumbnails/{d}/{f}.png'))
     for g in ('0','2'): run('dbus-send','--session','--type=signal','/KIconLoader','org.kde.KIconLoader.iconChanged','int32:'+g)      # the desktop's and the toolbars'
     put(ST+'/painted',str(time.time()))      # Avela's shell reads its icons again
     for f in ('~/.config/gtk-3.0/settings.ini','~/.config/gtk-4.0/settings.ini'):

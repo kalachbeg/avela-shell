@@ -2,6 +2,30 @@
 
 The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
 
+## 0.2, 27 December 2026
+
+**New**
+
+- Widgets can be arranged right on the desktop: "Edit widgets" in the right-click menu or in the settings, a long press, or the small handle on a widget. Drag to move, pull the corner for the size, and choose design, lettering, colour and ground in the panel beside it. With duplicate, remove and undo, and all of it with the keyboard too.
+- Many new designs for the widgets: a poster clock, a sign of dots, capsules, cut and sliced letters, square dials, the weather through the day, the week, a tall panel for the system with curves, a record, a wide player and more.
+- Eight letterings and eight colours for widgets, also soft ones; a widget can stand on nothing, on glass, on a solid or on a coloured ground.
+- The gallery is larger, can be searched, and shows every design as it will look.
+- Fourteen more kinds of widgets: the date, a greeting with your name, a countdown, the year in dots, a world clock, a list of things to do, sun and moon, your own words in large letters, programs, games, commits, projects, a cat that knows the time and a plant that grows with the day. The menu of each says what it shows.
+- They ask before they look: the widget for games reads the files of Steam or Lutris only after you have chosen one, projects and commits only the folders you pick, and GitHub is asked only for a name you type in yourself, every few hours. Lists, names and folders never go into a look that you share.
+- A new desktop starts without widgets: what is there is what you put there. The ones you already have keep their design, place and size.
+- Folders show what is in them the way real ones do: up to three pictures or films stand inside, behind the front of the folder, instead of lying on top of it.
+- Your pet, a page of its own in the settings: nine cats from orange to Scottish Fold and tuxedo, dogs, a fox, rabbits, a duck with her young, a penguin and a hedgehog live on the dock or in the top bar. Each has something to play with, from a ball of wool to an apple. They sit down, sleep more at night, and like to be stroked. A black widow or a black mamba can hang from the top bar. All of them stay at home until you let one out.
+- Eight more wallpapers with Avela's traveller, and all of them move: rain, water, mist, fireflies, leaves on the wind.
+- Every wallpaper of Avela comes in nine colours. Skin and lamplight stay as they are.
+- The programs in the dock change places: hold one, or pull it, and put it where you want it. Programs that are open but not pinned move too, and the dock remembers.
+
+**Better**
+
+- The bin of the coloured, the light and the dark icons is a bucket of frosted glass, and you see what is in it. The settings are a gear folded from ribbons, on blue. The terminal has a new sign, Discord is red, GitHub purple, and Claude goes from black to its orange.
+- A picture in `~/.config/avela/icons`, named like the program (or `avela-trash`), takes the place of its icon in the coloured pack.
+- The widgets that were there are set more carefully. A widget moves after a shorter drag, and pulls less towards the lines around it.
+- A new installation opens on the dark glass again and not on the night forest.
+
 ## 0.1, 26 December 2026
 
 The first numbered version.

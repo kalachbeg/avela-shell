@@ -14,7 +14,7 @@ PanelWindow {
     // away: it slides below the edge and leaves two pixels there; the pointer on them brings it back
     readonly property bool full: Windows.filled(screen)
     readonly property bool free: Prefs.dock === "hidden" || (Prefs.dock === "away" && full)
-    readonly property bool away: free && !held && !peek.visible && Ui.popup !== "dock"
+    readonly property bool away: free && !held && !carrying && !peek.visible && Ui.popup !== "dock"
     readonly property rect ledge: away ? Qt.rect(0, 0, 0, 0) : Qt.rect(start - 10, screen.height - 60, end - start + 20, 52)      // on the screen, for the rain
     property bool held: false
     HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
@@ -26,6 +26,7 @@ PanelWindow {
     color: "transparent"
 
     LazyLoader { active: Mood.dock && !Game.on; DockLogo { below: dock } }
+    LazyLoader { active: Animals.dock.length > 0 && !Game.on && dock.screen === Quickshell.screens[0]; PetDock { below: dock } }
     Binding { target: Ui; property: "padX"; value: dock.start + 30 }
 
     DockPreview { id: peek; screen: dock.screen; apps: dock.apps; left: 0 }
@@ -36,7 +37,7 @@ PanelWindow {
         const starts = new Set(Windows.starting.map(id => DesktopEntries.heuristicLookup(id)?.id ?? id))
         for (const w of Windows.list) { const n = name(w); if (!open[n]) open[n] = []; open[n].push(w) }
         for (const id of starts) if (!open[id] && DesktopEntries.applications.values.some(a => a.id === id)) open[id] = []
-        return [...Pins.ids.filter(id => open[id] || DesktopEntries.applications.values.some(a => a.id === id)), ...Object.keys(open).filter(id => !Pins.ids.includes(id))]
+        return Pins.sorted([...Pins.ids.filter(id => open[id] || DesktopEntries.applications.values.some(a => a.id === id)), ...Object.keys(open).filter(id => !Pins.ids.includes(id))])
             .map(id => ({ id: id, windows: open[id] ?? [], starting: starts.has(id), gone: false }))
     }
     // the same with those that just left: they shrink away while the others move together
@@ -58,8 +59,21 @@ PanelWindow {
     Behavior on end { enabled: dock.settled; Glide {} }
     component Glide: NumberAnimation { duration: Theme.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
 
+    // ---- a program that is held goes along with the pointer, the others make room for it; where it is let go it stays
+    property string carrying: ""
+    property var order: []      // the ids from the left, as long as one is carried
+    property real hand: 0       // the left edge of the carried one
+    function lift(it) { peek.hush(it); if (Ui.popup === "dock") Ui.popup = ""; hand = it.x; order = apps.map(a => a.id); carrying = it.modelData.id }
+    function carry(x) {
+        hand = Math.max(start + 60, Math.min(start + (count - 2) * 60, x))
+        const l = order.filter(id => id !== carrying), to = Math.round((hand - start) / 60) - 1
+        if (order.indexOf(carrying) !== to) { l.splice(to, 0, carrying); order = l }
+    }
+    function drop(here) { if (here && String(order) !== String(apps.map(a => a.id))) Pins.arrange(order); carrying = ""; order = [] }
+    onCountChanged: if (carrying) drop(false)      // another one came or left meanwhile
+
     // ---- icons under the pointer grow, if wanted. The spot under the pointer stays where it is, everything else makes room to both sides
-    property real swell: Prefs.magnify && over.hovered && !away && Theme.pace ? 1 : 0
+    property real swell: Prefs.magnify && over.hovered && !away && !carrying && Theme.pace ? 1 : 0
     Behavior on swell { Glide { duration: Theme.ms(180) } }
     property real spot: 0
     Binding { target: dock; property: "spot"; value: over.point.position.x; when: Prefs.magnify && over.hovered; restoreMode: Binding.RestoreNone }
@@ -123,7 +137,14 @@ PanelWindow {
                 required property int index
                 readonly property var entry: dock.entry(modelData.id)
                 name: entry?.name || modelData.windows[0]?.title || modelData.id; tip: modelData.windows.length && Prefs.previews ? "" : name
-                place: 1 + dock.shown.slice(0, index).filter(a => !a.gone).length
+                place: 1 + (dock.carrying ? Math.max(0, dock.order.indexOf(modelData.id)) : dock.shown.slice(0, index).filter(a => !a.gone).length)
+                movable: !modelData.gone; carried: dock.carrying === modelData.id; z: carried || back.running ? 1 : 0
+                property real slip: 0      // let go: from the hand to its place
+                NumberAnimation { id: back; target: it; property: "slip"; to: 0; duration: Theme.ms(200); easing.type: Easing.OutCubic }
+                x: (carried ? dock.hand : dock.warp(dock.start + rest)) + slip
+                onLift: { back.stop(); slip = 0; dock.lift(this) }
+                onCarry: x => dock.carry(mapToItem(body, x, 0).x - from)
+                onDrop: here => { const at = x; dock.drop(here); slip = at - dock.warp(dock.start + rest); back.restart() }
                 gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
                 icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active); waits: Unread.inApp(modelData.id)
                 readonly property string where: place + " " + dock.count + " " + dock.width + modelData.windows.map(w => w.id)

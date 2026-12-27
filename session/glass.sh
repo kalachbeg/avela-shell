@@ -5,7 +5,7 @@
 set -u
 here=$(dirname "$(readlink -f "$0")"); . "$here/../lib/common.sh" || exit 1
 saved=$state/glass.tsv      # a list of its own, as in motion.sh
-plugins=/usr/lib/qt6/plugins changed=0 kwin=0
+plugins=$(qt_plugins) changed=0 kwin=0
 
 kwin() { [[ $(busctl --user --auto-start=no --timeout=3 call org.kde.KWin /Effects org.kde.kwin.Effects "$1" s "$2" 2>/dev/null) = *true* ]]; }
 enabled() { [ "$(kreadconfig6 --file kwinrc --group Plugins --key "$1Enabled" --default "$2")" = true ]; }

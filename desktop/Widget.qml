@@ -10,10 +10,15 @@ Item {
     property bool seen: true         // somebody can see it: only then anything is asked or counted
     property bool sample: false      // in the gallery: with an example when there is nothing to show
     property bool plate: true        // it stands on a plate, not right on the wallpaper
+    property string ground: "glass"  // none, glass, solid or tint: a coloured sheet
     property color ink: Theme.ink
     property color dim: Theme.dim
     property color tint: Theme.accent
     property color back: Theme.base  // the colour below
+    // the lettering: what the user chose, or what the design wants. face("serif") in a design says its own wish
+    function face(wish) { return Faces.family(it.face ?? wish ?? "plain") }
+    function weight(wish) { return Faces.weight(it.face ?? wish ?? "plain") }
+    function axes(wish, weight) { return Faces.axes(it.face ?? wish ?? "plain", weight) }
     property string words            // what a screen reader says
     property var more: []            // its own lines in the menu
     property bool busy: false        // has the keyboard for itself

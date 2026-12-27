@@ -13,7 +13,7 @@ link() {
   mkdir -p "${to%/*}"; ln -sfn "$src/lockscreen" "$to"
 }
 whole() {
-  local f=$src/lockscreen/contents/lockscreen/LockScreen.qml lint=/usr/lib/qt6/bin/qmllint
+  local f=$src/lockscreen/contents/lockscreen/LockScreen.qml lint=/usr/lib/qt6/bin/qmllint; [ -x $lint ] || lint=/usr/lib64/qt6/bin/qmllint
   [ -s "$f" ] && [ -s "$src/lockscreen/metadata.json" ] || return 1
   [ ! -x $lint ] || $lint "$f" >/dev/null 2>&1
 }

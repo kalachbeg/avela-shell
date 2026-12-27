@@ -1,6 +1,7 @@
 # Shared by install.sh and uninstall.sh.
 : "${HOME:?}"
 data=$HOME/.local/share app=$HOME/.local/share/avela state=$HOME/.local/state/avela saved=$HOME/.local/state/avela/before.tsv
+command -v qdbus6 >/dev/null || ! command -v qdbus-qt6 >/dev/null || qdbus6() { qdbus-qt6 "$@"; }      # its name in Fedora
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }
 # root starts nothing that lies in your folder: it gets a copy that only root can change, and runs that.   by_root "PARTS TO COPY" PROGRAM ARGUMENTS...
@@ -73,7 +74,7 @@ take_look() {
   fi
   kept terminal || [ -n "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile)" ] || set_key konsolerc "Desktop Entry" DefaultProfile Avela.profile
   ! kept windows || return 0
-  plugins=/usr/lib/qt6/plugins; [ -d $plugins ] || plugins=$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib64/qt6/plugins)
+  plugins=$(qt_plugins)
   if [ -e "$plugins/styles/darkly6.so" ]; then
     set_key kdeglobals KDE widgetStyle Darkly
     if [ -e "$plugins/org.kde.kdecoration3/org.kde.darkly.so" ]; then set_key kwinrc org.kde.kdecoration2 library org.kde.darkly; set_key kwinrc org.kde.kdecoration2 theme Darkly; fi
@@ -86,6 +87,16 @@ take_look() {
     fi
   else set_key kwinrc Plugins blurEnabled true; fi
   qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+}
+
+# where Qt keeps its plugins; every distribution has its own place
+qt_plugins() { local d; for d in /usr/lib/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/*/qt6/plugins; do if [ -d "$d/platforms" ]; then echo "$d"; return; fi; done; echo /usr/lib/qt6/plugins; }
+# the version of Plasma that is installed, as 6.8.4; nothing without Plasma
+plasma_version() { QT_QPA_PLATFORM=offscreen kwin_wayland --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1; }
+older() { [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }      # older 6.7.4 6.8
+new_enough() {
+  local v; v=$(plasma_version || true); [ -n "$v" ] && older "$v" 6.7 || return 0
+  echo "Avela needs KDE Plasma 6.7 or newer. This computer has $v, so nothing was changed. A newer one comes with a newer version of $(. /etc/os-release; echo "${NAME:-your system}")." >&2; return 1
 }
 
 # set_key FILE GROUP KEY VALUE : change a KDE setting and remember, once, what it was
@@ -107,6 +118,24 @@ restore_keys() {
   done < "$saved"
 }
 saved_value() { awk -F'\t' -v f="$1" -v k="$2" '$1==f && $3==k {print $4; exit}' "$saved" 2>/dev/null || true; }      # nothing was noted: nothing was changed
+# the file manager shows what is in a folder: Avela's own pictures stand inside it (color/folder-picture). $1: where Avela lies
+folder_pictures() {
+  local f=dolphinrc list new; [ -x "$1/color/folder-picture" ] && ! kept icons && [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" = Avela ] || return 0
+  mkdir -p "$data/thumbnailers"; printf '[Thumbnailer Entry]\nExec="%s" %%i %%s %%o\nMimeType=inode/directory;\n' "$1/color/folder-picture" > "$data/thumbnailers/avela-folders.thumbnailer"
+  grep -qs '^Plugins=' "$HOME/.config/dolphinrc" || f=kdeglobals
+  list=$(kreadconfig6 --file $f --group PreviewSettings --key Plugins)
+  if [ -z "$list" ]; then      # nobody has chosen: all of them but text, as KDE does it
+    list=$({ for d in /usr/lib/qt6/plugins /usr/lib64/qt6/plugins "$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null)"; do ls "$d"/kf6/thumbcreator/*.so 2>/dev/null; done; ls /usr/share/thumbnailers/*.thumbnailer 2>/dev/null; } | sed 's#.*/##; s#\.[^.]*$##' | grep -vx textthumbnail | sort -u | paste -sd,)
+  fi
+  case ,$list, in *,avela-folders,*|,,) return 0 ;; *,directorythumbnail,*) ;; *) return 0 ;; esac      # who wants no pictures on folders gets none
+  new=,$list,; new=${new/,directorythumbnail,/,avela-folders,}; new=${new#,}; set_key $f PreviewSettings Plugins "${new%,}"
+}
+drop_folder_pictures() {
+  local f v; rm -f "$data/thumbnailers/avela-folders.thumbnailer"; rmdir "$data/thumbnailers" 2>/dev/null || true
+  for f in dolphinrc kdeglobals; do      # chosen again in the file manager since then
+    [ ! -f "$HOME/.config/$f" ] || sed -i --follow-symlinks '/^Plugins=/s/\bavela-folders\b/directorythumbnail/' "$HOME/.config/$f"
+  done
+}
 set_icons() { kwriteconfig6 --notify --file kdeglobals --group Icons --key Theme "$1"; for g in 0 1 2 3 4 5; do dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:$g 2>/dev/null || true; done; }      # what plasma-changeicons does; its place is not the same everywhere
 script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
 # Avela's own mouse pointers: the first one, and each of the others that was chosen once
@@ -159,12 +188,12 @@ P
   if [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Avela'" ]; then gsettings reset org.gnome.desktop.interface icon-theme || true; fi
   forget_colours; forget_names      # first, or the folders below are not empty yet
   forget_new
-  drop_pointers
+  drop_pointers; drop_folder_pictures
   rm -rf "${data:?}/avela" "${data:?}/icons/Avela"
   if [ -e "$state/shortcuts.json" ]; then find "$state" -mindepth 1 -maxdepth 1 ! -name shortcuts.json -exec rm -rf {} +; else rm -rf "${HOME:?}/.local/state/avela"; fi      # the keys from before could not be given back yet
   rm -f "$data"/color-schemes/AvelaMat{,2}.colors "$data"/konsole/{AvelaMat.colorscheme,Avela.profile,avela-terminal} "$data"/icons/hicolor/scalable/apps/avela-{settings,start,start-dock,trash,trash-full}.svg
   for f in assets/wallpapers/*.jpg; do [ ! -e "$f" ] || rm -f "$data/wallpapers/${f##*/}"; done
-  rm -f "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg      # those of earlier versions
+  rm -f "$data"/wallpapers/avela-{dark,light}.png "$data"/wallpapers/avela-{night-forest,morning-path,rainy-greenhouse,neon-rain,storm,mountain-road,ruins,club}.jpg      # also when they came with an earlier version
   forget_files
   (cd "$data" && rmdir -p --ignore-fail-on-non-empty flatpak/exports/share/applications 2>/dev/null) || true      # made for programs that never came
 }
