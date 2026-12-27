@@ -84,21 +84,9 @@ From plain black and white to a bee, a ladybird and a rocket. They move while yo
 Twenty-three kinds, from a poster clock to a cat that knows the time. Arrange them right on the desktop. None is there until you add it.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/wallpapers.webp" alt="Eight wallpapers with a traveller and her avocado, and one of them in four more colours" width="100%"><br>
-<b>Wallpapers that move</b><br>
-Rain, mist, fireflies and leaves on the wind, each in nine colours. They rest behind full windows, in games and on battery.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <img src="docs/images/pets.webp" alt="A cat, a dog, a fox and others on the dock" width="100%"><br>
 <b>Your pet</b><br>
 Cats, dogs, a fox, rabbits, a duck, a penguin and a hedgehog live on the dock or in the bar, if you want them. They play, sleep and like to be stroked.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/folders.webp" alt="Folders with the pictures that are inside them" width="100%"><br>
-<b>Folders that show what is in them</b><br>
-Up to three pictures or films stand inside the folder, behind its front.
 </td>
 </tr>
 </table>

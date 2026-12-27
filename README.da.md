@@ -84,21 +84,9 @@ Fra enkel sort og hvid til en bi, en mariehøne og en raket. De bevæger sig, me
 Treogtyve slags, fra et plakatur til en kat, der kender klokken. Du stiller dem op direkte på skrivebordet. Der er ingen, før du tilføjer dem.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/wallpapers.webp" alt="Otte baggrunde med en rejsende og hendes avocado, og en af dem i fire farver mere" width="100%"><br>
-<b>Baggrunde, der bevæger sig</b><br>
-Regn, tåge, ildfluer og blade i vinden, hver i ni farver. De hviler bag fulde vinduer, i spil og på batteri.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <img src="docs/images/pets.webp" alt="En kat, en hund, en ræv og andre på docken" width="100%"><br>
 <b>Dit kæledyr</b><br>
 Katte, hunde, en ræv, kaniner, en and, en pingvin og et pindsvin bor på docken eller i toplinjen, hvis du vil have dem. De leger, sover og kan lide at blive kælet for.
-</td>
-<td width="50%" valign="top">
-<img src="docs/images/folders.webp" alt="Mapper med de billeder, der ligger i dem" width="100%"><br>
-<b>Mapper, der viser, hvad der er i dem</b><br>
-Op til tre billeder eller film står inde i mappen, bag dens forside.
 </td>
 </tr>
 </table>
