@@ -33,8 +33,8 @@ PanelWindow {
 
     // pinned programs in their own order, then the others that are open
     readonly property var apps: {
-        const open = {}, name = w => DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId
-        const starts = new Set(Windows.starting.map(id => DesktopEntries.heuristicLookup(id)?.id ?? id))
+        const open = {}, name = w => Windows.entry(w.appId)?.id ?? w.appId
+        const starts = new Set(Windows.starting.map(id => Windows.entry(id)?.id ?? id))
         for (const w of Windows.list) { const n = name(w); if (!open[n]) open[n] = []; open[n].push(w) }
         for (const id of starts) if (!open[id] && DesktopEntries.applications.values.some(a => a.id === id)) open[id] = []
         return Pins.sorted([...Pins.ids.filter(id => open[id] || DesktopEntries.applications.values.some(a => a.id === id)), ...Object.keys(open).filter(id => !Pins.ids.includes(id))])
@@ -146,7 +146,7 @@ PanelWindow {
                 onCarry: x => dock.carry(mapToItem(body, x, 0).x - from)
                 onDrop: here => { const at = x; dock.drop(here); slip = at - dock.warp(dock.start + rest); back.restart() }
                 gone: modelData.gone; fresh: dock.settled; starting: modelData.starting && !modelData.windows.length
-                icon: entry?.icon || modelData.id; open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active); waits: Unread.inApp(modelData.id)
+                icon: entry?.icon || Windows.icon(modelData.id); open: modelData.windows.length > 0; count: modelData.windows.length; active: modelData.windows.some(w => w.active); waits: Unread.inApp(modelData.id)
                 readonly property string where: place + " " + dock.count + " " + dock.width + modelData.windows.map(w => w.id)
                 readonly property Item nest: Item { parent: nests; x: it.place * 60; width: 60; height: 52 }
                 onWhereChanged: Qt.callLater(dock.homes)

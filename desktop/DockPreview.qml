@@ -81,7 +81,7 @@ PanelWindow {
                             }
                             ClippingRectangle {
                                 id: pic; x: 8; y: 32; width: parent.width - 16; height: Math.round(width * 9 / 16); radius: 6; color: Qt.alpha(Theme.ink, .05)
-                                Icon { anchors.centerIn: parent; implicitSize: 40; name: win.entry?.icon || win.app; visible: !(live.item?.ready ?? false) }
+                                Icon { anchors.centerIn: parent; implicitSize: 40; name: win.entry?.icon || Windows.icon(win.app); visible: !(live.item?.ready ?? false) }
                                 // a window that does not want to be in pictures keeps its icon
                                 Loader { id: live; anchors.fill: parent; active: !it.modelData.secret; Component.onCompleted: setSource("DockPicture.qml", { window: it.modelData.id }) }
                             }

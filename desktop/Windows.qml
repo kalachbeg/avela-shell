@@ -18,7 +18,10 @@ Singleton {
     property var cells: []
     readonly property var list: cells.filter(c => c.real).map(c => c.it)
     readonly property var active: list.find(w => w.active) ?? null
-    readonly property string activeName: active ? DesktopEntries.heuristicLookup(active.appId)?.name || active.title : ""
+    // the program of a window. Steam calls every game's window steam_app_NUMBER, its entry in the menu only has the icon steam_icon_NUMBER
+    function entry(appId) { const n = /^steam_app_(\d+)$/.exec(appId)?.[1]; return n && DesktopEntries.applications.values.find(a => a.icon === "steam_icon_" + n) || DesktopEntries.heuristicLookup(appId) }
+    function icon(id) { return id.replace(/^steam_app_(?=\d+$)/, "steam_icon_") }      // for one without an entry
+    readonly property string activeName: active ? entry(active.appId)?.name || active.title : ""
     // the screen you work on: where the last key was pressed, else the one with the active window
     property string output: ""
     readonly property var screen: Quickshell.screens.find(s => s.name === output) ?? on(active?.area) ?? null
@@ -67,14 +70,14 @@ Singleton {
     property var begun: ({})
     // a program that runs already gets no new window when it is started again: it asks for attention with the one it has, behind the others. You wanted to see it, so it comes to the front
     function answer(w) {
-        const id = DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId
+        const id = entry(w.appId)?.id ?? w.appId
         if (!(Date.now() - begun[id] < 15000)) return
         delete begun[id]; starting = starting.filter(x => x !== id); show(w)
     }
     function starts(id) { begun[id] = Date.now(); starting = [...starting.filter(x => x !== id), id] }
     onListChanged: if (starting.length) settle()
     function settle() {
-        const ids = new Set(list.map(w => DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId)), left = starting.filter(id => !ids.has(id) && Date.now() - begun[id] < 8000)
+        const ids = new Set(list.map(w => entry(w.appId)?.id ?? w.appId)), left = starting.filter(id => !ids.has(id) && Date.now() - begun[id] < 8000)
         if (left.length !== starting.length) starting = left
     }
     Timer { interval: 1000; repeat: true; running: root.starting.length > 0; onTriggered: root.settle() }
