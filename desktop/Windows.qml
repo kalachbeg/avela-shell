@@ -45,6 +45,8 @@ Singleton {
             readonly property string id: String(model.WinIdList?.[0] ?? "")
             readonly property bool here: model.IsOnAllVirtualDesktops === true || (model.VirtualDesktops ?? []).includes(vd.currentDesktop)
             readonly property rect place: model.IsWindow === true && here && model.IsMinimized !== true ? model.Geometry : Qt.rect(0, 0, 0, 0)      // a property of its own: it changes all the time while a window is moved
+            readonly property bool calls: model.IsDemandingAttention === true
+            onCallsChanged: if (calls) Qt.callLater(root.answer, it)
             readonly property var it: ({ id: id, appId: String(model.AppId ?? "").replace(/\.desktop$/, ""), title: model.display ?? "", active: model.IsActive === true, minimized: model.IsMinimized === true,
                 filled: model.IsMaximized === true || model.IsFullScreen === true, full: model.IsFullScreen === true, pid: Number(model.AppPid ?? 0), here: here, area: model.ScreenGeometry, secret: model.IsExcludedFromCapture === true })
         }
@@ -63,6 +65,12 @@ Singleton {
     // ---- programs that were started and have no window yet, by their id; whoever starts one says so. At most eight seconds
     property var starting: []
     property var begun: ({})
+    // a program that runs already gets no new window when it is started again: it asks for attention with the one it has, behind the others. You wanted to see it, so it comes to the front
+    function answer(w) {
+        const id = DesktopEntries.heuristicLookup(w.appId)?.id ?? w.appId
+        if (!(Date.now() - begun[id] < 15000)) return
+        delete begun[id]; starting = starting.filter(x => x !== id); show(w)
+    }
     function starts(id) { begun[id] = Date.now(); starting = [...starting.filter(x => x !== id), id] }
     onListChanged: if (starting.length) settle()
     function settle() {
