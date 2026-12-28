@@ -2,39 +2,36 @@
   <img src="assets/banner.png" alt="Avela. Make yourself at home. The dock with a cat, a fox, a duck and a penguin on it." width="100%">
 </p>
 
-<div align="center">
-
-![Avela on a desktop in daily use: widgets, the menu of the bar, the calendar, and wallpapers that give the whole desktop their colours](docs/images/tour.gif)
-
-<sub>Taken on the desktop its maker uses every day. The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
-
-</div>
-
-<p align="center">
-  <b>A finished desktop from one command, in the colour you like.</b>
-</p>
+<h3 align="center">A finished desktop from one command, in the colour you like.</h3>
 
 <p align="center">
   <b>English</b> | <a href="README.tr.md">Türkçe</a> | <a href="README.da.md">Dansk</a>
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Kubuntu, Arch and more" src="https://img.shields.io/badge/Linux-Kubuntu%20%C2%B7%20Arch-2f6be6?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
+  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-2639bd?style=flat&amp;labelColor=141d5e">
+  <img alt="Debian and Arch families" src="https://img.shields.io/badge/Linux-Debian%20%C2%B7%20Arch-3247cc?style=flat&amp;labelColor=141d5e">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-3f5ae2?style=flat&amp;labelColor=141d5e"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-4a66ec?style=flat&amp;labelColor=141d5e"></a>
 </p>
 
 <p align="center">
-  <a href="#look"><kbd>&nbsp;Look&nbsp;</kbd></a>&nbsp;
-  <a href="#install"><kbd>&nbsp;Install&nbsp;</kbd></a>&nbsp;
-  <a href="#tour"><kbd>&nbsp;Tour&nbsp;</kbd></a>&nbsp;
-  <a href="#session"><kbd>&nbsp;Avela&nbsp;session&nbsp;</kbd></a>&nbsp;
-  <a href="#commands"><kbd>&nbsp;Commands&nbsp;</kbd></a>&nbsp;
-  <a href="#safety"><kbd>&nbsp;Safety&nbsp;</kbd></a>&nbsp;
-  <a href="#questions"><kbd>&nbsp;Questions&nbsp;</kbd></a>
+  <a href="#look">Look</a> &nbsp;·&nbsp;
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#tour">Tour</a> &nbsp;·&nbsp;
+  <a href="#session">Avela&nbsp;session</a> &nbsp;·&nbsp;
+  <a href="#commands">Commands</a> &nbsp;·&nbsp;
+  <a href="#safety">Safety</a> &nbsp;·&nbsp;
+  <a href="#questions">Questions</a>
 </p>
+
+<div align="center">
+
+![Avela on a desktop in daily use: widgets, the menu of the bar, the calendar, and wallpapers that give the whole desktop their colours](docs/images/tour.gif)
+
+<sub>The pictures show <a href="#session">Avela's own desktop</a>, which is still experimental. On your Plasma it looks much the same.</sub>
+
+</div>
 
 <a id="look"></a>
 
@@ -72,7 +69,7 @@ Colours, icons, devices and the rest of the computer in one window, with a searc
 Colourful, bright, dark, glass, paper and fine line, with nearly 300 programs and games drawn for them.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.webp" alt="Twelve of the mouse pointers: arrow, hand and the one that waits" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="All fourteen sets of mouse pointers: arrow, hand and the one that waits" width="100%"><br>
 <b>Fourteen mouse pointers</b><br>
 From plain black and white to a bee, a ladybird and a rocket. They move while you wait, and the fun ones a little beside the arrow too.
 </td>

@@ -95,6 +95,7 @@ cp systemd/* "$HOME/.config/systemd/user/"
 cp color/templates/avela-terminal "$data/konsole/"
 # a profile from before the terminal greeting: without this line a new tab in an old window keeps the old colours
 grep -q '^Command=.' "$data/konsole/Avela.profile" || sed -i "s#^\[General\]\$#&\nCommand=$data/konsole/avela-terminal#" "$data/konsole/Avela.profile"
+grep -q '^TabActivityColor=' "$data/konsole/Avela.profile" || sed -i 's/^\[Appearance\]$/&\nTabActivityColor=150,130,190/' "$data/konsole/Avela.profile"      # without one Konsole makes the name of a renamed tab invisible
 entry() { printf '[Desktop Entry]\nType=Application\nName=Settings\nName[da]=Indstillinger\nName[tr]=Ayarlar\nExec=%s settings\nIcon=avela-settings\nCategories=Settings;\n%s\n' "$app/bin/avela" "$1"; }
 entry "StartupWMClass=local.avela.qml" > "$data/applications/avela-settings.desktop"
 entry "NoDisplay=true" > "$data/applications/local.avela.qml.desktop"       # gives the window its icon

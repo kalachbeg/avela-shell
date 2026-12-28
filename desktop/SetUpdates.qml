@@ -171,7 +171,7 @@ SetPage {
     }
 
     SetCard {      // the part that needs root is not there
-        icon: "dialog-password"; title: T.tr("Installing is not set up yet"); visible: pg.known && pg.s.pacman && !pg.s.root && pg.d.packages.length > 0
+        icon: "preferences-desktop-user-password"; title: T.tr("Installing is not set up yet"); visible: pg.known && pg.s.pacman && !pg.s.root && pg.d.packages.length > 0
         Words { text: T.tr("Avela can show you the updates. To install them it needs a small part that belongs to the administrator.") }
         SetNote { text: T.tr(pg.wrong) }
         SetWait { visible: SetHelp.admin.working; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
@@ -213,7 +213,7 @@ SetPage {
         Command { text: pg.s.helper ? pg.s.helper + " -Sua" : "" }
     }
     SetCard {
-        icon: "cpu"; title: T.tr("Firmware"); sub: T.tr("Software inside your devices"); visible: pg.d.firmware.length > 0
+        icon: "preferences-avela-about"; title: T.tr("Firmware"); sub: T.tr("Software inside your devices"); visible: pg.d.firmware.length > 0
         Words { text: pg.d.firmware.map(p => `${p.title}  ${p.new}`).join("\n") }
         SetLine { visible: DesktopEntries.byId("org.kde.discover") !== null; text: T.tr("Install it when the computer has power and time"); SetPill { text: T.tr("Open the store"); onHit: Start.go(["plasma-discover", "--mode", "update"]) } }
         Words { color: Theme.dim; font.pixelSize: 12; text: T.tr("Or in a terminal:") }

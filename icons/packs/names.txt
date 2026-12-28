@@ -398,6 +398,7 @@ preferences preferences-avela-programs preferences-desktop-default-applications 
 preferences preferences-avela-ready
 preferences preferences-avela-screen preferences-desktop-display-randr preferences-desktop-display preferences-desktop-screensaver
 preferences preferences-avela-software
+preferences preferences-avela-remove
 preferences preferences-avela-sound preferences-desktop-multimedia preferences-desktop-sound preferences-desktop-text-to-speech
 preferences preferences-avela-terminal
 preferences preferences-releasenotes preferences-avela-updates

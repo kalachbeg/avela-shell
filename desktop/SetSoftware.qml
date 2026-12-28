@@ -76,7 +76,7 @@ SetPage {
         }
     }
     SetCard {
-        icon: "applications-other"; title: T.tr("Remove programs"); sub: !pg.looked ? T.tr("Searching") : pg.shown.length + " " + T.tr("programs")
+        icon: "preferences-avela-remove"; title: T.tr("Remove programs"); sub: !pg.looked ? T.tr("Searching") : pg.shown.length + " " + T.tr("programs")
         Flow {
             Layout.fillWidth: true; spacing: 12
             SetField { id: q; width: Math.max(200, Math.min(300, parent.width - order.whole - 12)); height: 32; icon: "search-symbolic"; hint: T.tr("Search programs"); input.Keys.onEscapePressed: text = "" }

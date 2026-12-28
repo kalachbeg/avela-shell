@@ -19,7 +19,7 @@ ColumnLayout {
                 readonly property bool matte: modelData[0] === "plain"
                 Layout.fillHeight: true; tall: height - 52; group: T.tr("Surfaces"); text: modelData[1]; on: f.plain === matte
                 onHit: Prefs.setAll(matte ? { pane: Prefs.surface, surface: "plain" } : { surface: Prefs.pane })
-                Material { id: stuff; kind: tile.matte ? "plain" : f.plain ? Prefs.pane : Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: tile.matte || Theme.black ? Theme.base : Qt.tint(Theme.base, Qt.alpha(Theme.accent, Theme.light ? .16 : .3)); ink: Theme.ink; soft: Theme.material.soft }
+                Material { id: stuff; kind: tile.matte ? "plain" : f.plain ? Prefs.pane : Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; base: tile.matte || Theme.black ? Theme.base : Qt.tint(Theme.base, Qt.alpha(Theme.accent, Theme.light ? .03 : .05)); ink: Theme.ink; soft: Theme.material.soft }
                 Image { id: wall; anchors.fill: parent; source: Picture.source; sourceSize: Qt.size(640, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true }
                 ClippingRectangle {      // a panel
                     id: pane; x: 24; width: parent.width - 48; height: Math.min(176, parent.height - 40); y: Math.round((parent.height - height) / 2); radius: Theme.radius; color: "transparent"

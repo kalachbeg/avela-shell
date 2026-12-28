@@ -38,7 +38,7 @@ QtObject {
     function apart(a, b) { const x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) }
     function tile(behind, n) { return mix(mix(base, behind, n), ink, .12) }
     function reads(ground, a) { return apart(mix(ground, ink, a), ground) >= 4.6 }
-    readonly property real cap: kind === "clear" ? .85 : .75
+    readonly property real cap: kind === "clear" ? .85 : .66
     function most(behind) {
         if (reads(tile(behind, cap), .95)) return cap
         let a = 0, b = cap; for (let i = 0; i < 7; i++) { const n = (a + b) / 2; if (reads(tile(behind, n), .95)) a = n; else b = n }

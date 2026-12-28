@@ -2,39 +2,36 @@
   <img src="assets/banner.png" alt="Avela. Føl dig hjemme. Docken med en kat, en ræv, en and og en pingvin på." width="100%">
 </p>
 
-<div align="center">
-
-![Avela på et skrivebord, der bruges hver dag: widgets, menuen i bjælken, kalenderen og baggrunde, der giver hele skrivebordet deres farver](docs/images/tour.gif)
-
-<sub>Taget på det skrivebord, som Avelas skaber bruger hver dag. Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
-
-</div>
-
-<p align="center">
-  <b>Et færdigt skrivebord med én kommando, i den farve du kan lide.</b>
-</p>
+<h3 align="center">Et færdigt skrivebord med én kommando, i den farve du kan lide.</h3>
 
 <p align="center">
   <a href="README.md">English</a> | <a href="README.tr.md">Türkçe</a> | <b>Dansk</b>
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Kubuntu, Arch and more" src="https://img.shields.io/badge/Linux-Kubuntu%20%C2%B7%20Arch-2f6be6?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
+  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-2639bd?style=flat&amp;labelColor=141d5e">
+  <img alt="Debian and Arch families" src="https://img.shields.io/badge/Linux-Debian%20%C2%B7%20Arch-3247cc?style=flat&amp;labelColor=141d5e">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-3f5ae2?style=flat&amp;labelColor=141d5e"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-4a66ec?style=flat&amp;labelColor=141d5e"></a>
 </p>
 
 <p align="center">
-  <a href="#look"><kbd>&nbsp;Billeder&nbsp;</kbd></a>&nbsp;
-  <a href="#install"><kbd>&nbsp;Installation&nbsp;</kbd></a>&nbsp;
-  <a href="#tour"><kbd>&nbsp;Rundtur&nbsp;</kbd></a>&nbsp;
-  <a href="#session"><kbd>&nbsp;Avela-session&nbsp;</kbd></a>&nbsp;
-  <a href="#commands"><kbd>&nbsp;Kommandoer&nbsp;</kbd></a>&nbsp;
-  <a href="#safety"><kbd>&nbsp;Sikkerhed&nbsp;</kbd></a>&nbsp;
-  <a href="#questions"><kbd>&nbsp;Spørgsmål&nbsp;</kbd></a>
+  <a href="#look">Billeder</a> &nbsp;·&nbsp;
+  <a href="#install">Installation</a> &nbsp;·&nbsp;
+  <a href="#tour">Rundtur</a> &nbsp;·&nbsp;
+  <a href="#session">Avela-session</a> &nbsp;·&nbsp;
+  <a href="#commands">Kommandoer</a> &nbsp;·&nbsp;
+  <a href="#safety">Sikkerhed</a> &nbsp;·&nbsp;
+  <a href="#questions">Spørgsmål</a>
 </p>
+
+<div align="center">
+
+![Avela på et skrivebord, der bruges hver dag: widgets, menuen i bjælken, kalenderen og baggrunde, der giver hele skrivebordet deres farver](docs/images/tour.gif)
+
+<sub>Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er eksperimentelt. På dit Plasma ser det næsten ens ud.</sub>
+
+</div>
 
 <a id="look"></a>
 
@@ -72,7 +69,7 @@ Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 Farverig, lys, mørk, glas, papir og fin streg, hvor næsten 300 programmer og spil er tegnet til dem.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.webp" alt="Tolv af musemarkørerne: pil, hånd og den, der venter" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="Alle fjorten sæt musemarkører: pil, hånd og den, der venter" width="100%"><br>
 <b>Fjorten musemarkører</b><br>
 Fra enkel sort og hvid til en bi, en mariehøne og en raket. De bevæger sig, mens du venter, og de sjove også lidt ved siden af pilen.
 </td>

@@ -71,7 +71,7 @@ SetPage {
         SetLine { text: T.tr("Draw your own"); sub: pg.made ? pg.made.replace(Quickshell.env("HOME"), "~") : T.tr("A text file with an example, it explains itself"); SetPill { text: T.tr("Add"); onHit: Pets.run("add") } }
         SetNote { text: pg.st.broken?.length ? T.tr("Cannot be read: %1").replace("%1", pg.st.broken.join(", ")) : "" }
     }
-    SetCard { visible: pg.pet; icon: "dialog-information"; title: T.tr("Beside the figure"); sub: T.tr("In the order you turn them on")
+    SetCard { visible: pg.pet; icon: "hwinfo"; title: T.tr("Beside the figure"); sub: T.tr("In the order you turn them on")
         Flow { Layout.fillWidth: true; spacing: 6
             Repeater { model: [...(pg.kept.facts ?? []), ...(pg.st.facts ?? []).map(f => f[0]).filter(f => !(pg.kept.facts ?? []).includes(f))]
                 SetPill { required property string modelData; text: pg.name(modelData); on: pg.kept.facts.includes(modelData); Accessible.role: Accessible.CheckBox; Accessible.checkable: true; Accessible.checked: on; onHit: Pets.set("facts", on ? pg.kept.facts.filter(f => f !== modelData) : [...pg.kept.facts, modelData]) } } }

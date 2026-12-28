@@ -102,7 +102,7 @@ SetPage {
         }
     }
     SetCard {
-        icon: "document-print"; title: T.tr("Waiting to be printed"); visible: pg.d.jobs.length > 0
+        icon: "printer"; title: T.tr("Waiting to be printed"); visible: pg.d.jobs.length > 0
         Repeater {
             model: ScriptModel { values: pg.d.jobs.map(j => j.id) }
             SetLine {

@@ -25,7 +25,7 @@ curve = f'M{pts[0][0]:.1f} {pts[0][1]:.1f}' + ''.join(
 days = (now - start) / 86400; every = next((x for x in (1, 2, 7, 14, 30, 61, 91, 182) if days / x <= 7), 365)
 first = dt.datetime.fromtimestamp(start, dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0); marks = []
 while (first := first + dt.timedelta(days=every)).timestamp() < now: marks.append(first)
-colours = ('#5a3fd8', 0), ('#2f6be6', .2), ('#17b8b4', .4), ('#f7cc2b', .62), ('#ff8330', .8), ('#f23f66', 1)
+colours = ('#4a6af0', 0), ('#7d95ff', .5), ('#c3cfff', 1)
 stops = ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for c, o in colours)
 grid = ''.join(f'<path d="M{L} {Y(v):.1f}H{W - R}"/>' for v in range(0, top + 1, step))
 text = ''.join(f'<text x="{L - 16}" y="{Y(v) + 5:.1f}" text-anchor="end">{v}</text>' for v in range(0, top + 1, step))
@@ -38,22 +38,22 @@ open(OUT, 'w').write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W
 <mask id="m"><path d="{curve}V{H - B}H{L}Z" fill="url(#f)"/></mask>
 </defs>
 <style>
-text {{ font: 16px "Adwaita Sans", Inter, -apple-system, "Segoe UI", "Noto Sans", sans-serif; fill: #9a9cab }}
+text {{ font: 16px "Adwaita Sans", Inter, -apple-system, "Segoe UI", "Noto Sans", sans-serif; fill: #a9b5ee }}
 .line {{ stroke-dasharray: 1; animation: draw 2.2s cubic-bezier(.4, 0, .2, 1) both }}
 .late {{ animation: come .6s 1.7s ease-out both }}
 @keyframes draw {{ from {{ stroke-dashoffset: 1 }} to {{ stroke-dashoffset: 0 }} }}
 @keyframes come {{ from {{ opacity: 0 }} }}
 @media (prefers-reduced-motion: reduce) {{ .line, .late {{ animation: none }} }}
 </style>
-<rect width="{W}" height="{H}" rx="28" fill="#12121b"/>
-<path d="M0-15 4.4-5 15-4 7 3.4 9.3 14 0 8.4-9.3 14-7 3.4-15-4-4.4-5Z" transform="translate({L} 71) scale(1.25)" fill="#f7cc2b" stroke="#f7cc2b" stroke-width="2" stroke-linejoin="round"/>
+<rect width="{W}" height="{H}" rx="28" fill="#141d5e"/>
+<path d="M0-15 4.4-5 15-4 7 3.4 9.3 14 0 8.4-9.3 14-7 3.4-15-4-4.4-5Z" transform="translate({L} 71) scale(1.25)" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
 <text x="{L + 34}" y="84" style="font-size: 40px; font-weight: 700; fill: #fff; letter-spacing: -1px">{len(stars)}</text>
-<text x="{L + 34 + 25 * len(str(len(stars))) + 12}" y="84" style="font-size: 22px; fill: #c9cbd8">stars</text>
+<text x="{L + 34 + 25 * len(str(len(stars))) + 12}" y="84" style="font-size: 22px; fill: #dbe2ff">stars</text>
 <g stroke="#fff" stroke-opacity=".08">{grid}</g>
 {text}
 <rect class="late" x="{L}" y="{T}" width="{W - L - R}" height="{H - T - B}" fill="url(#c)" mask="url(#m)"/>
 <path class="line" pathLength="1" d="{curve}" fill="none" stroke="url(#c)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<g class="late"><circle cx="{x:.1f}" cy="{y:.1f}" r="15" fill="#f23f66" opacity=".25"/><circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="#fff" stroke="#f23f66" stroke-width="4"/></g>
+<g class="late"><circle cx="{x:.1f}" cy="{y:.1f}" r="15" fill="#c3cfff" opacity=".3"/><circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="#fff" stroke="#5d7bff" stroke-width="4"/></g>
 </svg>
 ''')
 print(len(stars), 'stars')

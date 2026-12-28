@@ -134,7 +134,7 @@ SetPage {
         SetNote { bad: false; text: pg.room?.length === 0 ? T.tr("Nothing large was found in your folders.") : "" }
     }
     SetCard {
-        icon: "applications-other"; title: T.tr("Closed by themselves"); sub: T.tr("In the last seven days"); visible: (pg.crashes?.length ?? 0) > 0
+        icon: "preferences-avela-doctor"; title: T.tr("Closed by themselves"); sub: T.tr("In the last seven days"); visible: (pg.crashes?.length ?? 0) > 0
         Repeater {
             model: pg.crashes ?? []
             ColumnLayout {
