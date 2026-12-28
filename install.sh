@@ -132,7 +132,7 @@ if [ $layout = 1 ] && ! grep -q '^plugin=avela\.launcher$' "$appletsrc" 2>/dev/n
     script "$(cat lib/layout.js)" >/dev/null || note "The panels could not be created. Add the Avela widgets by right-clicking a panel."
     picture=1
   fi
-  if [ $picture = 1 ] && ! kept wallpaper && [ -e "$data/wallpapers/avela-ridges.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-ridges.jpg" >/dev/null || true; fi
+  if [ $picture = 1 ] && ! kept wallpaper && [ -e "$data/wallpapers/avela-folds.jpg" ]; then plasma-apply-wallpaperimage "$data/wallpapers/avela-folds.jpg" >/dev/null || true; fi
 fi
 
 [ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "normal"}' > "$HOME/.config/avela-color.json"

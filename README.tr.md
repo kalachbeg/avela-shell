@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Avela Shell. Basit ve güzel bir Linux." width="100%">
+  <img src="assets/banner.png" alt="Avela. Evindeymiş gibi hisset. Üstünde kedi, tilki, ördek ve penguen duran dock." width="100%">
 </p>
 
 <div align="center">
 
-![Yeni kurulmuş bir Kubuntu'da Avela: çubuktaki menü, takvim, başlat ekranı, ayarlar ve bütün masaüstüne rengini veren dört duvar kâğıdı](docs/images/tour.gif)
+![Her gün kullanılan bir masaüstünde Avela: widget'lar, çubuktaki menü, takvim ve bütün masaüstüne rengini veren duvar kâğıtları](docs/images/tour.gif)
 
-<sub>Yeni kurulmuş bir Kubuntu 26.10'da çekildi. Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
+<sub>Avela'yı yapanın her gün kullandığı masaüstünde çekildi. Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
 
 </div>
 
@@ -84,7 +84,7 @@ Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar. Beklerken harek
 Afiş gibi bir saatten saati bilen bir kediye kadar yirmi üç çeşit. Doğrudan masaüstünde yerleştirirsin. Sen eklemeden hiçbiri gelmez.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pets.webp" alt="Dock'un üstünde kedi, köpek, tilki ve diğerleri" width="100%"><br>
+<img src="docs/images/pets.webp" alt="Dock'un üstünde kedi, tilki, penguen ve yavrularıyla bir ördek" width="100%"><br>
 <b>Evcil hayvanın</b><br>
 Kediler, köpekler, tilki, tavşanlar, ördek, penguen ve kirpi istersen dock'ta ya da üst barda yaşar. Oynar, uyur ve sevilmekten hoşlanırlar.
 </td>
@@ -133,8 +133,8 @@ Yarıda kesilirse aynı komut kaldığı yerden devam eder. Türkçe, İngilizce
 Sonra oturumu kapat, giriş ekranındaki listeden **Avela**'yı seç ve giriş yap. İlk açılış nasıl istediğini sakin adımlarla sorar: dil, klavye, duvar kâğıdı, cam ya da mat, simgeler, programlar, evcil hayvan. Bundan sonra terminale gerek yok.
 
 <p align="center">
-<img src="docs/images/first-start.webp" alt="Yeni kurulmuş Kubuntu 26.04'te ilk açılış: bir resim seç, masaüstü renklerini ondan alsın" width="80%"><br>
-<sub>İlk açılış, yeni kurulmuş bir Kubuntu 26.04'te</sub>
+<img src="docs/images/first-start.webp" alt="Yeni kurulmuş Kubuntu 26.10'da ilk açılış: bir resim seç, masaüstü renklerini ondan alsın" width="80%"><br>
+<sub>İlk açılış, yeni kurulmuş bir Kubuntu 26.10'da</sub>
 </p>
 
 Bir betiği çalıştırmadan önce okumayı seviyorsan:

@@ -32,7 +32,7 @@ CONF=H('~/.config/avela-color.json'); BASE='#d3b492'      # colour the masters a
 # the look called Avocado, five tones: cream (folders), light olive (accent), green, dark olive, bark (surfaces)
 CREAM,OLIVE,GREEN,MOSS,BARK=('#f0d273', '#c6c452', '#87a52c', '#777b22', '#70601a')
 AVO=OLIVE      # whoever has chosen this colour gets that look, mixed by hand
-FIRST='#93b1d6'      # what Avela begins in until a wallpaper is read: the blue-grey of its first one
+FIRST='#93b1d6'      # what Avela begins in until a wallpaper is read
 PALETTE=[[FIRST,'Sky'],['#86c2bc','Sea'],['#b5a3d6','Lavender'],['#d99aa5','Rose'],['#dd9b7c','Terracotta'],['#d3b492','Coffee'],[CREAM,'Butter'],['#a9cb57','Meadow'],[OLIVE,'Avocado'],['#bdb6ae','Stone']]      # the grey one stays last
 PARTS=tones.PARTS
 INK='#f7f5f1'                 # text that follows
@@ -120,8 +120,8 @@ OWNMARK=H('~/.config/avela/hicolor/avela-start.svg')
 # signs of other systems: the name, how a small one is drawn, how many pixels bolder, and what /etc/os-release calls the system.
 # grid: only straight edges, always in whole pixels; steps: in whole pixels when it is of glass; pane: thin inside, with a bright edge;
 # badge: its first part is the pane, the others shine on it; lit: too fine for a pane, bright all over
-SYSTEMS={'archlinux':('Arch Linux','steps',0,'arch'),'manjaro':('Manjaro','grid',0,'manjaro manjaro-arm'),'endeavouros':('EndeavourOS','pane',0,'endeavouros'),'cachyos':('CachyOS','pane',0,'cachyos'),
- 'garudalinux':('Garuda','lit',1.1,'garuda'),'artixlinux':('Artix','steps',0,'artix'),'debian':('Debian','lit',1,'debian'),'ubuntu':('Ubuntu','lit',0,'ubuntu'),'linuxmint':('Linux Mint','lit',.7,'linuxmint'),
+SYSTEMS={'archlinux':('Arch Linux','pane',0,'arch'),'manjaro':('Manjaro','grid',0,'manjaro manjaro-arm'),'endeavouros':('EndeavourOS','pane',0,'endeavouros'),'cachyos':('CachyOS','pane',0,'cachyos'),
+ 'garudalinux':('Garuda','lit',1.1,'garuda'),'artixlinux':('Artix','pane',0,'artix'),'debian':('Debian','lit',1,'debian'),'ubuntu':('Ubuntu','lit',0,'ubuntu'),'linuxmint':('Linux Mint','lit',.7,'linuxmint'),
  'popos':('Pop!_OS','badge',0,'pop'),'zorin':('Zorin OS','pane',0,'zorin'),'elementary':('elementary OS','lit',1,'elementary'),'kdeneon':('KDE neon','lit',1,'neon'),'kalilinux':('Kali Linux','lit',1,'kali'),
  'mxlinux':('MX Linux','badge',0,'mx'),'deepin':('deepin','lit',.4,'deepin'),'fedora':('Fedora','badge',0,'fedora nobara'),'redhat':('Red Hat','pane',0,'rhel'),'almalinux':('AlmaLinux','lit',.4,'almalinux'),
  'rockylinux':('Rocky Linux','pane',0,'rocky'),'opensuse':('openSUSE','lit',.3,'opensuse opensuse-tumbleweed opensuse-leap opensuse-slowroll suse sles'),'nixos':('NixOS','lit',.6,'nixos'),
@@ -226,7 +226,7 @@ def wallpaper():
             c=[os.path.join(r,x) for r,_,fs in os.walk(f) for x in fs if x.lower().endswith(('.jpg','.png','.jxl','.webp'))]
             if c: return max(c,key=os.path.getsize)
         if os.path.isfile(f): return f
-    f=D+'/../assets/wallpapers/avela-ridges.jpg'; return f if os.path.isfile(f) else ''      # nobody has had a picture yet: the one Avela begins with
+    f=D+'/../assets/wallpapers/avela-folds.jpg'; return f if os.path.isfile(f) else ''      # nobody has had a picture yet: the one Avela begins with
 def scene(f):
     """the colours in the wallpaper; of a film those of a picture from its start"""
     if not f.lower().endswith(('.mp4','.webm','.mkv','.mov')): return tones.seen(f+'[0]')
@@ -481,7 +481,7 @@ def start_sign(mark,acc,coat='plain',N=20,solid=False):
         coat='clear'
     if mark not in SYSTEMS: return coated(svg,acc,coat,N,solid)
     how,bold=SYSTEMS[mark][1:3]; bold*=not own; one,two=glassed(acc,coat); light=.18 if coat=='glass' else .5; colour=re.search(r'fill="([^"]+)"',svg)[1] if coat=='plain' else ''
-    if how=='grid' or how=='steps' and not colour and N<40: return stepped(svg,one,two,light,N,colour,solid) or svg
+    if how=='grid': return stepped(svg,one,two,light,N,colour,solid) or svg
     return fitted(svg,how,bold,one,two,light,N,colour,solid)
 def small_sign(svg,one,two,light,px,solid=False):
     """a sign of one colour for so many pixels, as large as it can be: made of whole steps when all its lines run straight along the pixels, like Manjaro's; with curves or slopes it stays smooth"""

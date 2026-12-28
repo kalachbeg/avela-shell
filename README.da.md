@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Avela Shell. Linux, gjort enkelt og smukt." width="100%">
+  <img src="assets/banner.png" alt="Avela. Føl dig hjemme. Docken med en kat, en ræv, en and og en pingvin på." width="100%">
 </p>
 
 <div align="center">
 
-![Avela på en nyinstalleret Kubuntu: menuen i bjælken, kalenderen, launchpad, indstillingerne og fire baggrunde, der giver hele skrivebordet deres farver](docs/images/tour.gif)
+![Avela på et skrivebord, der bruges hver dag: widgets, menuen i bjælken, kalenderen og baggrunde, der giver hele skrivebordet deres farver](docs/images/tour.gif)
 
-<sub>Taget på en nyinstalleret Kubuntu 26.10. Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
+<sub>Taget på det skrivebord, som Avelas skaber bruger hver dag. Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
 
 </div>
 
@@ -84,7 +84,7 @@ Fra enkel sort og hvid til en bi, en mariehøne og en raket. De bevæger sig, me
 Treogtyve slags, fra et plakatur til en kat, der kender klokken. Du stiller dem op direkte på skrivebordet. Der er ingen, før du tilføjer dem.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pets.webp" alt="En kat, en hund, en ræv og andre på docken" width="100%"><br>
+<img src="docs/images/pets.webp" alt="En kat, en ræv, en pingvin og en and med ællinger på docken" width="100%"><br>
 <b>Dit kæledyr</b><br>
 Katte, hunde, en ræv, kaniner, en and, en pingvin og et pindsvin bor på docken eller i toplinjen, hvis du vil have dem. De leger, sover og kan lide at blive kælet for.
 </td>
@@ -133,8 +133,8 @@ Bliver den afbrudt, fortsætter samme kommando derfra. Den taler dansk, engelsk 
 Log så ud, vælg **Avela** på listen på loginskærmen, og log ind. Den første start spørger roligt, trin for trin, hvordan du vil have det: sprog, tastatur, baggrund, glas eller mat, ikoner, programmer, et kæledyr. Derefter er terminalen ikke nødvendig.
 
 <p align="center">
-<img src="docs/images/first-start.webp" alt="Den første start på en ny Kubuntu 26.04: vælg et billede, og skrivebordet får dets farver" width="80%"><br>
-<sub>Den første start, på en nyinstalleret Kubuntu 26.04</sub>
+<img src="docs/images/first-start.webp" alt="Den første start på en ny Kubuntu 26.10: vælg et billede, og skrivebordet får dets farver" width="80%"><br>
+<sub>Den første start, på en nyinstalleret Kubuntu 26.10</sub>
 </p>
 
 Vil du læse et script, før du kører det?

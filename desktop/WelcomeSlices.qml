@@ -21,7 +21,7 @@ FocusScope {
     Process {
         running: true; command: ["find", f.folder, "-maxdepth", "1", "-type", "f", "-name", "avela-*.jpg", "-printf", "%f\\n"]
         stdout: StdioCollector { onStreamFinished: {
-            const order = ["ridges", "stripes", "dunes", "folds", "waves", "letters", "glass-dark", "plain", "outline"], rank = n => order.indexOf(n.replace(/^avela-|\.jpg$/g, ""))
+            const order = ["folds", "stripes", "dunes", "ridges", "waves", "letters", "glass-dark", "plain", "outline"], rank = n => order.indexOf(n.replace(/^avela-|\.jpg$/g, ""))
             f.files = text.split("\n").filter(n => rank(n) >= 0).sort((a, b) => rank(a) - rank(b)).map(n => f.folder + "/" + n)
         } }
     }

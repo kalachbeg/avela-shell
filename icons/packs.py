@@ -136,7 +136,7 @@ def pack(p,out,known):
         if p=='clear': shutil.copy(f'{tmp}/{s}/plate.png',f'{br}/{s}/plate.png')
     shutil.rmtree(tmp,ignore_errors=True)
     pictures([f'{SRC}/{look}/plate.webp'],br,BIG)
-    if p not in GLASS: pictures([f'{SRC}/normal/bin.webp',f'{SRC}/normal/bin-full.webp'],br,BIG)      # the same bucket in all three
+    if p not in GLASS: pictures([f'{SRC}/{p}/bin.webp',f'{SRC}/{p}/bin-full.webp'],br,BIG)      # the same bucket in all three, whiter in light and of graphite in dark; places/user-trash is this drawing, too
     sm=little(p,out,known); ink=[]
     if p in THIN:
         for a in (br,sm) if p=='line' else (sm,): ink.append(a[:-4]+'-ink.new'); dark(a,ink[-1])
