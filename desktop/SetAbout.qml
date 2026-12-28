@@ -79,7 +79,7 @@ SetPage {
             SetPill { text: T.tr("Report a fault"); onHit: pg.follow("doctor", T.tr("Report a fault")) } }
     }
     // a window of its own asks, because this one goes away with Avela
-    SetCard { visible: !Quickshell.env("AVELA_WINDOW"); icon: "edit-undo"; title: T.tr("Your desktop from before"); sub: T.tr("Avela copied it before the first change")
+    SetCard { visible: !Quickshell.env("AVELA_WINDOW"); icon: "preferences-system-backup"; title: T.tr("Your desktop from before"); sub: T.tr("Avela copied it before the first change")
         SetLine { text: T.tr("Back to my old desktop"); sub: T.tr("Avela stays and is one click away. It tells you first what will happen")
             SetPill { text: T.tr("Go back"); onHit: Quickshell.execDetached([Prefs.folder + "/lib/old.sh", "window", "back"]) } }
         SetLine { text: T.tr("Back to my old desktop, without Avela"); sub: T.tr("Avela is taken off the computer. It asks twice")

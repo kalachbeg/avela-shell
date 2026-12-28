@@ -35,10 +35,10 @@ fi
 kind=$2 share=${3:-0}; [[ $share =~ ^[0-9]{1,2}$ ]] || exit 1
 share=$((10#$share)); ((share = share > 40 ? 40 : share))
 case $kind in      # strength, noise, colour in per cent
-  glass) blur=(10 2 180) ;;
-  clear) blur=(6 0 170) ;;
-  noisy) blur=(10 8 170) ;;
-  plain) blur=(10 2 180) share=0 ;;
+  glass) blur=(10 2 100) ;;
+  clear) blur=(6 0 110) ;;
+  noisy) blur=(10 8 100) ;;
+  plain) blur=(10 2 100) share=0 ;;
   *) exit 1 ;;
 esac
 [[ ! ${4:-} =~ ^([1-9]|1[0-5])$ ]] || blur[0]=$4
@@ -50,6 +50,10 @@ want kwinrc Plugins ${effect}Enabled true
 want kwinrc $group BlurStrength ${blur[0]}; want kwinrc $group NoiseStrength ${blur[1]}; want kwinrc $group Saturation ${blur[2]}
 if [ -e $plugins/styles/darkly6.so ]; then
   [ -n "$(kreadconfig6 --file darklyrc --group Common --key FloatingTitlebar)" ] || { want darklyrc Common FloatingTitlebar false; want darklyrc Style FloatingTitlebar false; }      # in one piece with the window
+  # tabs: the chosen one in the main colour, no box behind them. Darkly's box has hard corners as soon as a tab is dragged
+  if [ -z "$(kreadconfig6 --file darklyrc --group Style --key TabBGColor)$(kreadconfig6 --file darklyrc --group Style --key TabUseHighlightColor)" ]; then
+    want darklyrc Style AdjustToDarkThemes true; want darklyrc Style TabBGColor 0,0,0,0; want darklyrc Style TabUseHighlightColor true
+  fi
   for k in DolphinView DolphinSidebar ToolBar MenuBar TabBar Menu; do want darklyrc Style ${k}Opacity $((100 - share)); done
 fi
 if [ -e $plugins/org.kde.kdecoration3/org.kde.darkly.so ] && [ -z "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library)" ]; then      # unless others were chosen

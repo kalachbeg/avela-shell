@@ -341,3 +341,4 @@ avela-trash
 avela-trash-full
 plate
 preferences-avela-pets
+preferences-avela-remove

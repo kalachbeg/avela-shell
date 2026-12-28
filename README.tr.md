@@ -2,39 +2,36 @@
   <img src="assets/banner.png" alt="Avela. Evindeymiş gibi hisset. Üstünde kedi, tilki, ördek ve penguen duran dock." width="100%">
 </p>
 
-<div align="center">
-
-![Her gün kullanılan bir masaüstünde Avela: widget'lar, çubuktaki menü, takvim ve bütün masaüstüne rengini veren duvar kâğıtları](docs/images/tour.gif)
-
-<sub>Avela'yı yapanın her gün kullandığı masaüstünde çekildi. Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
-
-</div>
-
-<p align="center">
-  <b>Tek komutla hazır bir masaüstü, hem de istediğin renkte.</b>
-</p>
+<h3 align="center">Tek komutla hazır bir masaüstü, hem de istediğin renkte.</h3>
 
 <p align="center">
   <a href="README.md">English</a> | <b>Türkçe</b> | <a href="README.da.md">Dansk</a>
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Kubuntu, Arch and more" src="https://img.shields.io/badge/Linux-Kubuntu%20%C2%B7%20Arch-2f6be6?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
-  <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
+  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-2639bd?style=flat&amp;labelColor=141d5e">
+  <img alt="Debian and Arch families" src="https://img.shields.io/badge/Linux-Debian%20%C2%B7%20Arch-3247cc?style=flat&amp;labelColor=141d5e">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-3f5ae2?style=flat&amp;labelColor=141d5e"></a>
+  <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-4a66ec?style=flat&amp;labelColor=141d5e"></a>
 </p>
 
 <p align="center">
-  <a href="#look"><kbd>&nbsp;Görseller&nbsp;</kbd></a>&nbsp;
-  <a href="#install"><kbd>&nbsp;Kurulum&nbsp;</kbd></a>&nbsp;
-  <a href="#tour"><kbd>&nbsp;Tanıtım&nbsp;</kbd></a>&nbsp;
-  <a href="#session"><kbd>&nbsp;Avela&nbsp;oturumu&nbsp;</kbd></a>&nbsp;
-  <a href="#commands"><kbd>&nbsp;Komutlar&nbsp;</kbd></a>&nbsp;
-  <a href="#safety"><kbd>&nbsp;Güvenlik&nbsp;</kbd></a>&nbsp;
-  <a href="#questions"><kbd>&nbsp;Sorular&nbsp;</kbd></a>
+  <a href="#look">Görseller</a> &nbsp;·&nbsp;
+  <a href="#install">Kurulum</a> &nbsp;·&nbsp;
+  <a href="#tour">Tanıtım</a> &nbsp;·&nbsp;
+  <a href="#session">Avela&nbsp;oturumu</a> &nbsp;·&nbsp;
+  <a href="#commands">Komutlar</a> &nbsp;·&nbsp;
+  <a href="#safety">Güvenlik</a> &nbsp;·&nbsp;
+  <a href="#questions">Sorular</a>
 </p>
+
+<div align="center">
+
+![Her gün kullanılan bir masaüstünde Avela: widget'lar, çubuktaki menü, takvim ve bütün masaüstüne rengini veren duvar kâğıtları](docs/images/tour.gif)
+
+<sub>Görseller <a href="#session">Avela'nın kendi masaüstünden</a>, o hâlâ deneme aşamasında. Plasma'nın üstünde de çok benzer görünür.</sub>
+
+</div>
 
 <a id="look"></a>
 
@@ -72,7 +69,7 @@ Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama 
 Renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi; 300'e yakın program ve oyun bunlar için ayrı çizildi.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.webp" alt="Fare imleçlerinden on ikisi: ok, el ve bekleme imleci" width="100%"><br>
+<img src="docs/images/pointers.webp" alt="On dört fare imleci takımının hepsi: ok, el ve bekleme imleci" width="100%"><br>
 <b>On dört fare imleci</b><br>
 Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar. Beklerken hareket ederler; eğlenceli olanlar okun yanında da biraz kıpırdar.
 </td>

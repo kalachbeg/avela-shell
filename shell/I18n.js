@@ -10,7 +10,7 @@ const table = {
     "A big collection of programs for Linux": ["En stor samling af programmer til Linux", "Linux için büyük bir program koleksiyonu"],
     "A click on the letters in the bar does the same": ["Et klik på bogstaverne i bjælken gør det samme", "Çubuktaki harflere tıklamak da aynısını yapar"],
     "A file of Avela is missing.": ["En af Avelas filer mangler.", "Avela'nın bir dosyası eksik."],
-    "A colour of its own for single parts": ["En egen farve til enkelte dele", "Tek tek bölümler için ayrı renk"],
+    "Choose the colour of folders, windows, terminal and text one by one": ["Vælg farven på mapper, vinduer, terminal og tekst hver for sig", "Klasörlerin, pencerelerin, terminalin ve yazının rengini tek tek seç"],
     "A part of the print service is missing.": ["En del af printtjenesten mangler.", "Yazdırma hizmetinin bir parçası eksik."],
     "A protected way into another network": ["En beskyttet vej ind på et andet netværk", "Başka bir ağa korumalı bir yol"],
     "5 minutes, or 10 after a long time": ["5 minutter, eller 10 efter lang tid", "5 dakika, uzun çalışmadan sonra 10"],

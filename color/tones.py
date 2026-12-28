@@ -102,15 +102,15 @@ def family(look,h,c,colour=1,share=1,others=(),dark=(0,0),light=False,top=0):
         if give and top and look!='calm': L=strong(L,C*k,q,max(.42 if light else .58,L-give),min(.66 if light else .88,L+give))
         return tone(L,C*k,q)
     f=lambda L,k,q,give=0:t(L,k,q,D,.05,give)
-    L,n,i,g=dict(natural=((.76,.69,.81,.87),1.05,.7,(.205,.24)),calm=((.83,.78,.85,.88),1,.8,(.245,.2)),vivid=((.72,.68,.74,.84),1.12,1,(.2,.4)),dark=((.70,.54,.66,.82),1,.85,(.15,0)),two=((.77,.72,.80,.86),1,.75,(.205,.24)))[look]
+    L,n,i,g=dict(natural=((.76,.69,.81,.87),1.05,.7,(.205,.24)),calm=((.83,.78,.85,.88),1,.8,(.245,.2)),vivid=((.72,.68,.74,.84),1.12,1,(.2,.4)),dark=((.70,.54,.66,.82),1,.85,(.21,0)),two=((.77,.72,.80,.86),1,.75,(.205,.24)))[look]
     if light:
         L,n,i=dict(natural=((.56,.71,.76,.48),1.1,.85),calm=((.58,.74,.78,.48),1,.85),vivid=((.57,.69,.74,.48),1.15,1),dark=((.44,.55,.64,.40),1,.9),two=((.56,.70,.76,.48),1.05,.85))[look]
         lift=.07*max(0,math.cos(math.radians(h-100)))      # a dark yellow is brown
-        return dict(accent=t(L[0]+lift,1.05,h,give=.12),folders=t(L[1],n*wide,a,D,give=.08),icons=t(L[2],i*wide,b,D),text=t(.27,.22,h),terminal=t(L[3],.7,second,D),surface=tone(.955,min(.02,max(.004,C*.16))*body*sc,h))
-    if look=='dark':      # black and grey; colour only where something is chosen, switched on or speaks
-        return dict(accent=t(L[0],1,h,red=.07,give=.18),folders=tone(.56,.004,h),icons=tone(.72,.004,h),text=tone(.955,0,h),terminal=tone(.93,0,h),surface=tone(g[0],0,h))
-    deep=.062 if look=='vivid' else .022 if look=='calm' else .03
-    return dict(accent=t(L[0],1,h,red=.07,give=.18),folders=f(L[1],n*wide,a,.1),icons=f(L[2],i*wide,b),text=t(.955,.14,h),terminal=tone(L[3],min(.04,D*.5),second),surface=tone(g[0],min(deep,max(.012,C*g[1])*body*sc),s))
+        return dict(accent=t(L[0]+lift,1.05,h,give=.12),folders=t(L[1],n*wide,a,D,give=.08),icons=t(L[2],i*wide,b,D),text=tone(.27,.006,h),terminal=t(L[3],.7,second,D),surface=tone(.925,(.012 if look=='vivid' else min(.005,C*.05))*body*sc,h))
+    if look=='dark':      # near black and matt, with colour where something is chosen, switched on or speaks, and on folders and files: there the main colour, a little quieter
+        return dict(accent=t(L[0],1,h,red=.07,give=.18),folders=t(.62,.85*wide,h),icons=t(.72,.55*wide,h),text=tone(.955,0,h),terminal=tone(.93,0,h),surface=tone(g[0],0,h))
+    deep=.03 if look=='vivid' else .007      # grey with a breath of the picture: windows are not to show that they follow it, what is chosen and the folders do
+    return dict(accent=t(L[0],1,h,red=.07,give=.18),folders=f(L[1],n*wide,a,.1),icons=f(L[2],i*wide,b),text=tone(.955,.004,h),terminal=tone(L[3],min(.03 if look=='vivid' else .01,D*.5),second),surface=tone(g[0],min(deep,max(.012,C*g[1])*body*sc),s))
 def power(f,k,light=False):
     """the same family weaker or stronger, k as chosen with the slider (1: as it was mixed); text stays, grounds change least"""
     if k==1: return f

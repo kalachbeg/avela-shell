@@ -13,7 +13,7 @@ SetCard {
     Timer { id: grown; interval: 120; onTriggered: card.seen() }
     Component.onCompleted: if (it) grown.restart()
     function path(url) { return decodeURIComponent(url.toString().replace("file://", "")) }
-    icon: "document-share"; title: T.tr("Share your look"); sub: T.tr("One file with your colours, icons and wallpaper")
+    icon: "preferences-system-network-share"; title: T.tr("Share your look"); sub: T.tr("One file with your colours, icons and wallpaper")
     FileDialog { id: put; fileMode: FileDialog.SaveFile; title: T.tr("Share this look"); defaultSuffix: "avela-look"; nameFilters: [T.tr("A look of Avela") + " (*.avela-look)"]; currentFolder: Picture.link(Theme.home); selectedFile: Picture.link(Theme.home + "/" + T.tr("My look") + ".avela-look"); onAccepted: SetShared.save(card.path(selectedFile)) }
     FileDialog { id: get; title: T.tr("Open a look"); nameFilters: [T.tr("A look of Avela") + " (*.avela-look)"]; currentFolder: Picture.link(Theme.home); onAccepted: SetShared.show(card.path(selectedFile)) }
 

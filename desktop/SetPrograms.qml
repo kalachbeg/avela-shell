@@ -44,6 +44,6 @@ SetPage {
     }
     SetNote { text: T.tr(pg.error) }
     Kinds { icon: "applications-internet"; title: T.tr("Internet"); kinds: [["browser", "Browser", "internet-web-browser"], ["mail", "Mail", "internet-mail"]] }
-    Kinds { icon: "applications-utilities"; title: T.tr("Tools"); kinds: [["files", "Files", "system-file-manager"], ["terminal", "Terminal", "utilities-terminal"], ["text", "Text editor", "accessories-text-editor"]] }
+    Kinds { icon: "preferences"; title: T.tr("Tools"); kinds: [["files", "Files", "system-file-manager"], ["terminal", "Terminal", "utilities-terminal"], ["text", "Text editor", "accessories-text-editor"]] }
     Kinds { icon: "applications-multimedia"; title: T.tr("Pictures, sound and documents"); kinds: [["pictures", "Pictures", "image-x-generic"], ["music", "Music", "audio-x-generic"], ["video", "Video", "video-x-generic"], ["pdf", "PDF", "application-pdf"]] }
 }

@@ -2,6 +2,20 @@
 
 The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
 
+## 0.3.1, not released yet
+
+**Better**
+
+- In the mix "Dark", folders and files take the main colour, a little quieter, instead of staying grey. The settings say more clearly that folders, windows, terminal and text can each have a colour of their own.
+- Tabs in the terminal and the file manager: the chosen one has the main colour, and the grey box with hard corners behind a dragged tab is gone.
+- A tab of the terminal keeps its name in sight after you rename it. Konsole made the text transparent as soon as something happened in that tab.
+- The number of unread messages on an icon of the dock has the colour of its program, without a dark ring around it.
+- Rider has the black square of the JetBrains programs again, on its new colours.
+- The mix "Dark" is a matt charcoal instead of almost black, and the light ground a matt grey instead of almost white.
+- The colours still follow the wallpaper, but no longer everywhere: windows, menus, the bar and the terminal are a calm grey, with glass and without. The colour is where it tells you something: on what is chosen, on switches and on folders.
+- The bar and a window that fills the screen under it have the same calm tone, without a hard edge between them.
+- A sign of its own for "Remove programs" in all six icon packs, and drawn signs for more cards of the settings.
+
 ## 0.3, 28 December 2026
 
 **New**
