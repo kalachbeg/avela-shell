@@ -6,7 +6,7 @@ import "Sky.js" as Sky
 // The way of the sun over the town of the forecast, or the moon of tonight. All of it is calculated here.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property var town: Forecast.town ?? (sample ? { name: T.tr("Your town"), latitude: 52.5, longitude: 13.4 } : null)
     readonly property bool path: look === "arc"
@@ -15,12 +15,12 @@ Widget {
     readonly property string name: T.tr(Sky.phase(moon))
     readonly property int toFull: { const d = new Date(Sky.full(now.getTime())); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5) }
     readonly property string next: toFull === 0 ? T.tr("Full moon today") : toFull === 1 ? T.tr("Full moon tomorrow") : T.tr("Full moon in %1 days").replace("%1", toFull)
-    readonly property string long: !light ? "" : light.long === 0 ? T.tr("The sun stays down") : light.long === 1440 ? T.tr("The sun stays up") : T.tr("%1 h %2 min of daylight").replace("%1", Math.floor(light.long / 60)).replace("%2", light.long % 60)
+    readonly property string daylight: !light ? "" : light.long === 0 ? T.tr("The sun stays down") : light.long === 1440 ? T.tr("The sun stays up") : T.tr("%1 h %2 min of daylight").replace("%1", Math.floor(light.long / 60)).replace("%2", light.long % 60)
     function clock(t) { return here.toString(new Date(t), here.timeFormat(Locale.ShortFormat)) }
     uses: true
     more: parts.entries
     WidgetParts { id: parts; of: me; all: me.path ? [["light", T.tr("Length of the day")], ["times", T.tr("Sunrise and sunset")]] : [["next", T.tr("Next full moon")]]; usual: ["light", "times", "next"] }
-    words: path ? town ? (light.rise ? T.tr("Sunrise") + " " + clock(light.rise) + ", " + T.tr("Sunset") + " " + clock(light.set) + ". " : "") + long : T.tr("Choose a town") : name + ", " + next
+    words: path ? town ? (light.rise ? T.tr("Sunrise") + " " + clock(light.rise) + ", " + T.tr("Sunset") + " " + clock(light.set) + ". " : "") + daylight : T.tr("Choose a town") : name + ", " + next
     function hit() { if (!sample) Ui.toggle("history", screen) }
     Loader { anchors.fill: parent; sourceComponent: me.path ? me.town ? arc : ask : me.look === "open" ? big : side }
     Component { id: ask; Item { WidgetAsk { of: me; icon: "weather-clear"; text: T.tr("Choose a town") } } }
@@ -41,7 +41,7 @@ Widget {
         readonly property bool up: hy <= zero
         readonly property string line: heights.map((h, i) => (i ? "L" : "M") + (i / 48 * field.width).toFixed(1) + " " + at(h).toFixed(1)).join("")
         Text { id: title; x: 20; y: 15; width: parent.width - 40; text: me.town.name; color: me.ink; font.family: me.face("grotesk"); font.variableAxes: me.axes("grotesk", Font.Bold); font.pixelSize: 16; font.weight: Font.Bold; elide: Text.ElideRight; textFormat: Text.PlainText; readonly property real free: width - implicitWidth }
-        Text { visible: parts.has("light") && sky.wide && title.free > implicitWidth + 12; anchors { right: parent.right; rightMargin: 20; baseline: title.baseline } text: me.long; color: me.dim; font.pixelSize: 13 }
+        Text { visible: parts.has("light") && sky.wide && title.free > implicitWidth + 12; anchors { right: parent.right; rightMargin: 20; baseline: title.baseline } text: me.daylight; color: me.dim; font.pixelSize: 13 }
         component Way: Shape { width: field.width; height: sky.tall; preferredRendererType: Shape.CurveRenderer }
         Item {
             id: field; x: 20; y: sky.begin; width: parent.width - 40; height: sky.tall
@@ -64,7 +64,7 @@ Widget {
         }
         Time { visible: !!me.light.rise && parts.has("times"); x: 20; name: T.tr("Sunrise"); at: me.light.rise }
         Time { visible: !!me.light.set && parts.has("times"); anchors { right: parent.right; rightMargin: 20 } end: true; name: T.tr("Sunset"); at: me.light.set }
-        Text { visible: !me.light.rise; anchors { bottom: parent.bottom; bottomMargin: 18 } x: 20; width: parent.width - 40; text: me.long; color: me.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
+        Text { visible: !me.light.rise; anchors { bottom: parent.bottom; bottomMargin: 18 } x: 20; width: parent.width - 40; text: me.daylight; color: me.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
     } }
 
     component Moon: WidgetMoon { at: me.moon; south: (me.town?.latitude ?? 1) < 0; ink: me.ink; back: me.back }

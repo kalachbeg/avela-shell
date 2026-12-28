@@ -4,9 +4,9 @@
 
 <div align="center">
 
-![The panel of the bar opens, then the launchpad, then the settings](docs/images/tour.gif)
+![Avela on a freshly installed Kubuntu: the menu of the bar, the calendar, the launchpad, the settings, and four wallpapers that give the whole desktop their colours](docs/images/tour.gif)
 
-<sub>The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
+<sub>Taken on a freshly installed Kubuntu 26.10. The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
 
 </div>
 
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-2f6be6?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Kubuntu, Arch and more" src="https://img.shields.io/badge/Linux-Kubuntu%20%C2%B7%20Arch-2f6be6?style=flat-square&amp;labelColor=1b1a26">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/language-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
   <a href="https://buymeacoffee.com/kalach"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
@@ -67,13 +67,13 @@ Colours, icons, devices and the rest of the computer in one window, with a searc
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/icon-packs.png" alt="The same ten icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%"><br>
+<img src="docs/images/icon-packs.png" alt="The same eleven icons in all six packs: colourful, bright, dark, glass, paper and fine line" width="100%"><br>
 <b>Six icon packs</b><br>
 Colourful, bright, dark, glass, paper and fine line, with nearly 300 programs and games drawn for them.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.webp" alt="The twelve mouse pointers: arrow, hand and the one that waits" width="100%"><br>
-<b>Twelve mouse pointers</b><br>
+<img src="docs/images/pointers.webp" alt="Twelve of the mouse pointers: arrow, hand and the one that waits" width="100%"><br>
+<b>Fourteen mouse pointers</b><br>
 From plain black and white to a bee, a ladybird and a rocket. They move while you wait, and the fun ones a little beside the arrow too.
 </td>
 </tr>
@@ -107,7 +107,7 @@ There are two ways to use it, and you can have both:
 | :-- | :-- | :-- |
 | **What you see** | Plasma's panels, dressed as Avela | Avela's own bar, dock, launchpad, notifications and settings instead of Plasma's |
 | **Who looks after the windows** | KWin, as always | KWin, as always |
-| **How far it is** | the one to start with | experimental, and where the new things happen |
+| **How far it is** | for those who want to keep their panels | what the guide suggests, still young, and where the new things happen |
 | | [Install](#install) | [Have a look](#session) |
 
 <a id="install"></a>
@@ -116,7 +116,7 @@ There are two ways to use it, and you can have both:
 
 One command, and a guide in the terminal asks you the rest: Avela as a [desktop of its own](#session) or on the Plasma you have, which programs, which login screen.
 
-You need **KDE Plasma 6.8 or newer** on Wayland. On Arch-based systems such as CachyOS, EndeavourOS, Manjaro and Arch itself, open Konsole and paste:
+The command is the same everywhere: Kubuntu, Ubuntu, CachyOS, Manjaro, EndeavourOS, Arch. You need **KDE Plasma 6.6 or newer** on Wayland, which Kubuntu has from 26.04 on. Open Konsole, paste this and press Enter:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
@@ -130,6 +130,13 @@ The guide
 
 Broken off halfway, the same command goes on from there. It speaks English, Danish and Turkish.
 
+Then log out, choose **Avela** in the list on the login screen and log in. The first start asks how you would like it, one calm step after the other: language, keyboard, wallpaper, glass or matte, icons, programs, a pet. No terminal needed any more.
+
+<p align="center">
+<img src="docs/images/first-start.webp" alt="The first start on a fresh Kubuntu 26.04: choose a picture, and the desktop takes its colours" width="80%"><br>
+<sub>The first start, on a freshly installed Kubuntu 26.04</sub>
+</p>
+
 If you like to read a script before you run it:
 
 ```sh
@@ -139,7 +146,7 @@ cd avela-shell
 ```
 
 > [!NOTE]
-> Avela is young and has so far been used on Arch-based systems only. Elsewhere it cannot fetch packages, but it tells you what is missing. If you try it on Fedora, openSUSE or Debian, please write how it went.
+> Avela is young. It is tried on Arch-based systems and on Kubuntu 26.04 and 26.10. The installer knows Fedora, Debian and openSUSE too, but they are tried less. Something is not right? [Tell us](https://github.com/kalachbeg/avela-shell/issues), every report helps.
 
 <details>
 <summary><b>What gets installed</b></summary>
@@ -172,7 +179,7 @@ This is Avela on your Plasma:
 - **Settings:** The things people change most, on ten simple pages. The rest opens in System Settings.
 - **Launchpad:** Every program, full screen, one click from the dock.
 
-**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. The mouse pointer comes in twelve kinds: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. There are also five wallpapers, from a pane of glass to dunes at sunrise.
+**Make it yours.** Icons come in six packs: in colour, light, dark, clear glass, paper and a fine outline. Nearly 300 programs and games have a drawing of their own, and each small size is drawn for itself, so it stays sharp. The start button shows the sign of the system you run, and 26 distributions are in the box, next to Avela's own signs and any picture of yours. The mouse pointer comes in fourteen kinds: one with a leaf in your colour, black, white and clear glass, and for fun a bee, a butterfly, a ladybird, a paw, an avocado, a snowflake, a rocket and a paper plane. There are also ten wallpapers, from ridges at dawn to the sign of Avela under the stars.
 
 Also in the box: icons for folders, file types, devices and the tray, a top bar that can hide until you reach the screen edge, and slow snow or rain behind your windows if you want some weather.
 
@@ -193,8 +200,8 @@ The pictures are [at the top of this page](#look).
 - **Your own order:** hold a program in the dock and put it where you want it.
 - **Control panel:** network, Bluetooth, the volume of each program, brightness, music, a focus timer and game mode.
 - **Batteries:** mouse, keyboard and headset show in the bar how full they are, if they tell your computer.
+- **Mouse:** the speed of the wheel can be set, and the held middle button scrolls. Games and programs such as Blender keep the button for themselves.
 - **Clipboard:** Super+V brings back what you copied before. It is forgotten when you log out.
-- **Your phone:** battery, notifications and files through KDE Connect.
 
 **Looking after the computer**
 
@@ -206,11 +213,15 @@ The pictures are [at the top of this page](#look).
 
 **Your look**
 
+- **Colours from your wallpaper:** as strong as the picture has them, or as strong as you like. Take the main colour it finds, one of three suggestions, or your own. The terminal, Firefox and Helium can wear them too.
+- **Ready arrangements:** bar, dock and windows set up with one click, and one click back to your own.
+- **Windows that arrange themselves:** in halves, or one large and the others beside it. Off until you want it.
+- **Small things:** nine letterings for the clock, pictures for your account, and window buttons on the left or the right.
 - **Surfaces:** glass, noisy glass or plain, and you decide how much shows through.
-- **Moving wallpapers:** mist and light in Avela's own pictures, or a video of yours. They rest behind windows that fill the screen, in games and on battery.
+- **Moving wallpapers:** mist and light in Avela's own pictures, a video of yours, or one from Wallpaper Engine that lies on your computer. They rest behind windows that fill the screen, in games and on battery.
 - **Share it:** colours, icons and wallpaper in one file. You see a look from someone else before you put it on, and you can go back.
 
-Install it on an Arch-based system. It asks before it installs packages:
+To install only this part. It asks before it installs packages:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --session
@@ -239,6 +250,7 @@ Some things only the administrator of a computer may do. Avela has a small part 
 | `sudo /usr/share/avela/session/root/setup` | install updates from the settings |
 | `sudo /usr/share/avela/session/remove/setup` | remove programs from the settings |
 | `sudo /usr/share/avela/session/charge/setup` | read the battery of a few wireless receivers that Linux does not know |
+| `sudo /usr/share/avela/session/scroll/setup` | let the held middle mouse button scroll on by itself, as on Windows; from the next login. Comes along when you install Avela as a session |
 
 The first two ask for your password every time they do something. Add `--remove` to take a part away again, and do that before you remove the desktop itself.
 
@@ -274,12 +286,16 @@ You never need them, everything is in the settings window. If you prefer the ter
 | Command | Effect |
 | :-- | :-- |
 | <code>avela settings</code> | open the settings |
+| <code>avela wallpaper dunes</code> | one of Avela's pictures; without a name it says which one is there |
+| <code>avela doctor</code> | looks for what is wrong and says what to do |
+| <code>avela facts</code> | what helps others when you report a fault, without your name |
+| <code>avela help</code> | all commands |
 | <code>avela bar full&#124;away&#124;hidden</code> | top bar: always there, away while a window fills the screen, or hidden until needed |
 | <code>avela dock always&#124;away&#124;hidden</code> | dock: always there, making way for windows, or hidden until needed |
 | <code>avela weather off&#124;snow&#124;rain</code> | weather behind your windows |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | which pack of icons |
 | <code>avela color mark system&#124;avela&#124;own</code> | the sign on the start button; `system` is the one of your distribution |
-| <code>avela color pointer black</code> | the mouse pointer: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow or plane |
+| <code>avela color pointer black</code> | the mouse pointer: avela, black, white, glass, lily, swirl, bee, butterfly, ladybird, paw, avocado, rocket, snow or plane |
 | <code>avela color auto</code> | take the colour from the wallpaper |
 | <code>avela color custom '#8fbad6'</code> | use your own colour |
 
@@ -408,7 +424,7 @@ Avela is free and stays free. If it makes your day a little nicer, you can [buy 
 Want only a part of it? The icons and the mouse pointers have a home of their own, and work without Avela:
 
 - [Avela Icons](https://github.com/kalachbeg/avela-icons): six packs of icons
-- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): twelve sets of mouse pointers
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): fourteen sets of mouse pointers
 
 Avela stands on the work of others. Thank you to everyone behind these projects:
 

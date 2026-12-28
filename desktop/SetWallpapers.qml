@@ -5,14 +5,18 @@ import Quickshell.Io
 import Quickshell.Widgets
 import "I18n.js" as T
 
-// The picture in use, then all others in rows: Avela's own, yours, those of the system.
+// The picture in use, then all others in rows: Avela's own, videos from Wallpaper Engine, yours, those of the system.
 Item {
     id: pg
     property var head: null
     property var list: []
+    property var engine: []      // [video, small picture, name]
+    function on(p) { return p[2] ? Live.film && Live.video === p[0] : !Live.film && Picture.same(Picture.file, p[0]) }
+    function named(p) { return p[2] || Picture.title(p[0]) }
+    function take(p) { if (!p[2]) pick(p[0]); else if (!on(p)) view.headerItem.live.play(p[0]) }
     readonly property real wide: view.width - 2 * view.side
     readonly property int across: wide < 480 ? 2 : wide < 720 ? 3 : wide < 900 ? 4 : 5
-    readonly property var groups: [[T.tr("From Avela"), list.filter(p => Picture.ours(p[0])).sort((a, b) => Picture.set.indexOf(a[0].replace(/^.*\/avela-|\.jpg$/g, "")) - Picture.set.indexOf(b[0].replace(/^.*\/avela-|\.jpg$/g, "")))], [T.tr("Your pictures"), list.filter(p => p[0].startsWith(Theme.home + "/") && !Picture.ours(p[0]))], [T.tr("From the system"), list.filter(p => !p[0].startsWith(Theme.home + "/") && !Picture.ours(p[0]))]].filter(g => g[1].length)
+    readonly property var groups: [[T.tr("From Avela"), list.filter(p => Picture.ours(p[0])).sort((a, b) => Picture.set.indexOf(a[0].replace(/^.*\/avela-|\.jpg$/g, "")) - Picture.set.indexOf(b[0].replace(/^.*\/avela-|\.jpg$/g, "")))], [T.tr("From Wallpaper Engine"), engine], [T.tr("Your pictures"), list.filter(p => p[0].startsWith(Theme.home + "/") && !Picture.ours(p[0]))], [T.tr("From the system"), list.filter(p => !p[0].startsWith(Theme.home + "/") && !Picture.ours(p[0]))]].filter(g => g[1].length)
     // [title, count] or a row of pictures; only the rows in sight are made
     readonly property var rows: { const r = []; for (const [name, all] of groups) { r.push({ title: name, count: all.length }); for (let i = 0; i < all.length; i += across) r.push({ items: all.slice(i, i + across) }) } return r }
     property int row: -1      // where the keyboard is
@@ -28,6 +32,7 @@ Item {
         row = r; col = Math.min(c, rows[r].items.length - 1); view.positionViewAtIndex(r, ListView.Contain)
     }
     Process { running: true; command: ["python3", "-I", SetKde.helper, "pictures"]; stdout: StdioCollector { onStreamFinished: { try { pg.list = JSON.parse(text) } catch (e) { console.warn("pictures:", e) } } } }
+    Process { running: true; command: ["python3", "-I", SetKde.helper, "engine"]; stdout: StdioCollector { onStreamFinished: { try { pg.engine = JSON.parse(text) } catch (e) { console.warn("wallpaper engine:", e) } } } }
     FileDialog {
         id: ask; title: T.tr("Choose a picture"); nameFilters: [T.tr("Pictures") + " (*.png *.jpg *.jpeg *.webp *.jxl *.avif)"]
         currentFolder: Picture.link(Picture.file.replace(/\/[^\/]*$/, "")); onAccepted: pg.pick(decodeURIComponent(selectedFile.toString().replace("file://", "")))
@@ -41,6 +46,7 @@ Item {
         Keys.onRightPressed: pg.step(1, 0); Keys.onLeftPressed: pg.step(-1, 0); Keys.onDownPressed: pg.step(0, 1); Keys.onUpPressed: pg.step(0, -1)
         Keys.onSpacePressed: pg.press(); Keys.onReturnPressed: pg.press(); Keys.onEnterPressed: pg.press()
         header: Item {
+            property alias live: live
             width: view.width; height: top.implicitHeight + 40
             ColumnLayout {
                 id: top; x: view.side; y: 22; width: pg.wide; spacing: 14
@@ -57,9 +63,10 @@ Item {
                         SetPill { Layout.topMargin: 10; text: T.tr("Choose a file"); onHit: ask.open() }
                     }
                 }
+                SetSame { Layout.leftMargin: 14; command: Picture.ours(Picture.file) && Picture.colour === "own" ? "avela wallpaper " + Picture.base(Picture.file).slice(6, -4) : "" }
                 SetTint { visible: Picture.ours(Picture.file); onChosen: f => pg.pick(f) }
                 SetCard { SetMatch {} }
-                SetLive { onChosen: f => pg.pick(f) }
+                SetLive { id: live; onChosen: f => pg.pick(f); onTroubleChanged: if (trouble) view.positionViewAtBeginning() }
             }
         }
         delegate: Item {
@@ -78,19 +85,19 @@ Item {
                         id: cell
                         required property var modelData
                         required property int index
-                        readonly property bool on: Picture.same(Picture.file, modelData[0])
+                        readonly property bool on: pg.on(modelData)
                         readonly property bool here: view.activeFocus && pg.row === line.index && pg.col === index
                         width: line.cell - 10; height: line.height - 10; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pick()
-                        function pick() { pg.row = line.index; pg.col = index; pg.pick(modelData[0]) }
-                        Accessible.role: Accessible.RadioButton; Accessible.name: Picture.title(modelData[0]); Accessible.checkable: true; Accessible.checked: on
+                        function pick() { pg.row = line.index; pg.col = index; pg.take(modelData) }
+                        Accessible.role: Accessible.RadioButton; Accessible.name: pg.named(modelData); Accessible.checkable: true; Accessible.checked: on
                         Accessible.onPressAction: pick()
                         ClippingRectangle {
                             anchors.fill: parent; radius: 12; color: Qt.alpha(Theme.ink, .06)
-                            Image { anchors.fill: parent; source: Picture.link(cell.modelData[1]); sourceSize: Qt.size(432, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; scale: cell.containsMouse ? 1.05 : 1; Behavior on opacity { Glide { duration: Theme.quick } } Behavior on scale { Glide {} } }
+                            Image { anchors.fill: parent; source: cell.modelData[1] ? Picture.link(cell.modelData[1]) : ""; sourceSize: Qt.size(432, 0); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; scale: cell.containsMouse ? 1.05 : 1; Behavior on opacity { Glide { duration: Theme.quick } } Behavior on scale { Glide {} } }
                             Rectangle {      // its name, while the pointer is on it
                                 anchors.bottom: parent.bottom; width: parent.width; height: 40; opacity: cell.containsMouse || cell.here ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
                                 gradient: Gradient { GradientStop { position: 0; color: "#00000000" } GradientStop { position: 1; color: "#c0000000" } }
-                                Text { x: 10; anchors { bottom: parent.bottom; bottomMargin: 7 } width: parent.width - (cell.on ? 44 : 20); elide: Text.ElideRight; text: Picture.title(cell.modelData[0]); color: "#f7f5f1"; font.pixelSize: 12; textFormat: Text.PlainText }
+                                Text { x: 10; anchors { bottom: parent.bottom; bottomMargin: 7 } width: parent.width - (cell.on ? 44 : 20); elide: Text.ElideRight; text: pg.named(cell.modelData); color: "#f7f5f1"; font.pixelSize: 12; textFormat: Text.PlainText }
                             }
                         }
                         Rectangle { anchors { fill: parent; margins: cell.on || cell.here ? -3 : 0 } radius: cell.on || cell.here ? 15 : 12; color: "transparent"; border { width: cell.on || cell.here ? 2 : 1; color: cell.here ? Theme.ink : cell.on ? Theme.accent : Theme.line } }
@@ -100,6 +107,6 @@ Item {
             }
         }
     }
-    function press() { const p = rows[row]?.items?.[col]; if (p) pick(p[0]) }
+    function press() { const p = rows[row]?.items?.[col]; if (p) take(p) }
     SetScroll { view: view }
 }

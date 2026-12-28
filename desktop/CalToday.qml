@@ -6,7 +6,7 @@ Rectangle {
     id: card
     property date now
     signal opened(string day)
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     // what is over is no longer next
     readonly property var next: { const t = Cal.iso(now) + "T" + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"); return Cal.soon.find(e => !e.done && (e.allday ? e.last >= t.slice(0, 10) : e.end >= t)) ?? null }
     radius: 16; color: Theme.solid

@@ -12,7 +12,7 @@ Row {
     signal lightUp()
     signal moved(string day, int minutes)
     spacing: 6
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     function turn(n) { const t = minutes + n; moved(t < 0 || t > 1439 ? Cal.iso(Cal.shift(Cal.day(day), t < 0 ? -1 : 1)) : day, (t + 1440) % 1440) }
     // 14, 1430, 14.30, 2:30 pm
     function parse(s) {

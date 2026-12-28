@@ -10,7 +10,7 @@ if [ "${1:-}" = --inside ]; then      # started by the window's own KWin, furthe
   "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
   dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP KDE_FULL_SESSION KDE_SESSION_VERSION QT_QPA_PLATFORMTHEME AVELA_WINDOW >/dev/null 2>&1
   "$AVELA_DIR/session/motion.sh" on </dev/null >/dev/null 2>&1 &      # only in the copy of the settings
-  exec quickshell -p "$AVELA_DIR/desktop/shell.qml"
+  MALLOC_CONF=thp:never,narenas:2,background_thread:true,dirty_decay_ms:2000,muzzy_decay_ms:0 exec quickshell -p "$AVELA_DIR/desktop/shell.qml"      # memory: see shell.sh
 fi
 
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
@@ -31,7 +31,10 @@ unset QT_QPA_PLATFORM; export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
 # every distribution keeps this helper of Plasma in another place
 bus=(); for f in /usr/lib/plasma-dbus-run-session-if-needed /usr/libexec/plasma-dbus-run-session-if-needed /usr/lib/*/libexec/plasma-dbus-run-session-if-needed; do [ ! -x "$f" ] || { bus=("$f"); break; }; done
 if [ -e "$HOME/.local/state/avela/off" ]; then unset AVELA_DIR; exec "${bus[@]}" startplasma-wayland; fi      # switched off in the settings: Plasma as it was, until "Avela" in the start menu switches it on
-"$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
+# where Flatpak puts programs: known from the start, so that those fetched in the first start are in the menu at once and not only after the next login
+XDG_DATA_DIRS=${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+for d in /var/lib/flatpak/exports/share "$HOME/.local/share/flatpak/exports/share"; do case :$XDG_DATA_DIRS: in *:"$d":*|*:"$d/":*) ;; *) XDG_DATA_DIRS=$d:$XDG_DATA_DIRS ;; esac; done; export XDG_DATA_DIRS
+AVELA_QUICK=1 "$AVELA_DIR/session/prepare" || echo "Avela could not prepare everything, it starts anyway." >&2
 # from here on it is a Plasma login like any other; the units see from the note that Avela draws it
 if [ "$(kreadconfig6 --file startkderc --group General --key systemdBoot --default true)" = true ] && "$AVELA_DIR/session/shell.sh" units; then
   if [ -x "$AVELA_DIR/session/lock-screen" ]; then "$AVELA_DIR/session/lock-screen" link; fi

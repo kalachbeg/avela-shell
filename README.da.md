@@ -4,9 +4,9 @@
 
 <div align="center">
 
-![Først åbner menuen i bjælken, så launchpad, så indstillingerne](docs/images/tour.gif)
+![Avela på en nyinstalleret Kubuntu: menuen i bjælken, kalenderen, launchpad, indstillingerne og fire baggrunde, der giver hele skrivebordet deres farver](docs/images/tour.gif)
 
-<sub>Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
+<sub>Taget på en nyinstalleret Kubuntu 26.10. Billederne viser <a href="#session">Avelas eget skrivebord</a>, som stadig er <b>eksperimentelt</b>. Avela på dit Plasma ligner, men er ikke det samme.</sub>
 
 </div>
 
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-2f6be6?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Kubuntu, Arch and more" src="https://img.shields.io/badge/Linux-Kubuntu%20%C2%B7%20Arch-2f6be6?style=flat-square&amp;labelColor=1b1a26">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/sprog-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licens-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
   <a href="https://buymeacoffee.com/kalach"><img alt="Giv en kop kaffe" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
@@ -67,13 +67,13 @@ Farver, ikoner, enheder og resten af computeren i ét vindue, med et søgefelt.
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/icon-packs.png" alt="De samme ti ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%"><br>
+<img src="docs/images/icon-packs.png" alt="De samme elleve ikoner i alle seks pakker: farverig, lys, mørk, glas, papir og fin streg" width="100%"><br>
 <b>Seks ikonpakker</b><br>
 Farverig, lys, mørk, glas, papir og fin streg, hvor næsten 300 programmer og spil er tegnet til dem.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.webp" alt="De tolv musemarkører: pil, hånd og den, der venter" width="100%"><br>
-<b>Tolv musemarkører</b><br>
+<img src="docs/images/pointers.webp" alt="Tolv af musemarkørerne: pil, hånd og den, der venter" width="100%"><br>
+<b>Fjorten musemarkører</b><br>
 Fra enkel sort og hvid til en bi, en mariehøne og en raket. De bevæger sig, mens du venter, og de sjove også lidt ved siden af pilen.
 </td>
 </tr>
@@ -107,7 +107,7 @@ Du kan bruge det på to måder, og du kan godt have begge:
 | :-- | :-- | :-- |
 | **Det ser du** | Plasmas paneler, klædt på som Avela | Avelas egen toplinje, dock, launchpad, notifikationer og indstillinger i stedet for Plasmas |
 | **Hvem styrer vinduerne?** | KWin, som altid | KWin, som altid |
-| **Hvor langt er det?** | her er det bedst at begynde | eksperimentelt, og her sker det nye |
+| **Hvor langt er det?** | til dem, der vil beholde deres paneler | det, guiden foreslår, stadig ung, og her sker det nye |
 | | [Installation](#install) | [Se nærmere](#session) |
 
 <a id="install"></a>
@@ -116,7 +116,7 @@ Du kan bruge det på to måder, og du kan godt have begge:
 
 Én kommando, og en guide i terminalen spørger om resten: Avela som [sit eget skrivebord](#session) eller på det Plasma, du har, hvilke programmer og hvilken loginskærm.
 
-Du skal bruge **KDE Plasma 6.8 eller nyere** på Wayland. På Arch-baserede systemer som CachyOS, EndeavourOS, Manjaro og Arch selv åbner du Konsole og indsætter:
+Kommandoen er den samme overalt: Kubuntu, Ubuntu, CachyOS, Manjaro, EndeavourOS, Arch. Du skal bruge **KDE Plasma 6.6 eller nyere** på Wayland, og det har Kubuntu fra 26.04. Åbn Konsole, indsæt dette, og tryk på Enter:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
@@ -130,6 +130,13 @@ Guiden
 
 Bliver den afbrudt, fortsætter samme kommando derfra. Den taler dansk, engelsk og tyrkisk.
 
+Log så ud, vælg **Avela** på listen på loginskærmen, og log ind. Den første start spørger roligt, trin for trin, hvordan du vil have det: sprog, tastatur, baggrund, glas eller mat, ikoner, programmer, et kæledyr. Derefter er terminalen ikke nødvendig.
+
+<p align="center">
+<img src="docs/images/first-start.webp" alt="Den første start på en ny Kubuntu 26.04: vælg et billede, og skrivebordet får dets farver" width="80%"><br>
+<sub>Den første start, på en nyinstalleret Kubuntu 26.04</sub>
+</p>
+
 Vil du læse et script, før du kører det?
 
 ```sh
@@ -139,7 +146,7 @@ cd avela-shell
 ```
 
 > [!NOTE]
-> Avela er nyt og er indtil nu kun brugt på Arch-baserede systemer. Andre steder kan det ikke hente pakker, men det fortæller, hvad der mangler. Prøver du det på Fedora, openSUSE eller Debian, så skriv gerne, hvordan det gik.
+> Avela er ungt. Det er prøvet på Arch-baserede systemer og på Kubuntu 26.04 og 26.10. Installationen kender også Fedora, Debian og openSUSE, men de er prøvet mindre. Er der noget galt, eller har du en idé? [Skriv endelig](https://github.com/kalachbeg/avela-shell/issues), hver besked hjælper.
 
 <details>
 <summary><b>Hvad bliver installeret?</b></summary>
@@ -172,7 +179,7 @@ Sådan er Avela på dit Plasma:
 - **Indstillinger:** Det, man oftest ændrer, på ti enkle sider. Resten åbner i Systemindstillinger.
 - **Launchpad:** Alle programmer i fuld skærm, ét klik fra docken.
 
-**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Musemarkøren findes i tolv udgaver: en med et blad i din farve, sort, hvid og klart glas, og for sjov en bi, en sommerfugl, en mariehøne, en pote, en avocado, et snefnug, en raket og et papirfly. Der er også fem baggrunde, fra en rude af glas til klitter ved solopgang.
+**Gør det til dit eget.** Ikonerne findes i seks pakker: i farver, lyse, mørke, klart glas, papir og en fin streg. Næsten 300 programmer og spil har deres egen tegning, og hver lille størrelse er tegnet for sig, så den er skarp. Startknappen viser tegnet for det system, du bruger. 26 distributioner er med, ved siden af Avelas egne tegn og et billede efter eget valg. Musemarkøren findes i fjorten udgaver: en med et blad i din farve, sort, hvid og klart glas, og for sjov en bi, en sommerfugl, en mariehøne, en pote, en avocado, et snefnug, en raket og et papirfly. Der er også ti baggrunde, fra bjergrygge ved daggry til Avelas tegn under stjernerne.
 
 Der er også ikoner til mapper, filtyper, enheder og statusområdet, en toplinje, der kan gemme sig, til du rører skærmkanten, og stille sne eller regn bag vinduerne, hvis du vil have lidt vejr.
 
@@ -193,8 +200,8 @@ Billederne er [øverst på siden](#look).
 - **Din egen rækkefølge:** hold et program i docken nede, og sæt det, hvor du vil have det.
 - **Kontrolpanel:** netværk, Bluetooth, lydstyrken for hvert program, lysstyrke, musik, en fokustimer og spiltilstand.
 - **Batterier:** mus, tastatur og headset viser i toplinjen, hvor meget strøm de har, hvis de fortæller computeren det.
+- **Mus:** hjulets hastighed kan indstilles, og den midterste knap ruller, mens den holdes nede. Spil og programmer som Blender beholder knappen selv.
 - **Udklipsholder:** Super+V henter det frem, du kopierede tidligere. Det glemmes, når du logger ud.
-- **Din telefon:** batteri, notifikationer og filer gennem KDE Connect.
 
 **Hold computeren i orden**
 
@@ -206,11 +213,15 @@ Billederne er [øverst på siden](#look).
 
 **Dit udseende**
 
+- **Farver fra din baggrund:** så kraftige, som billedet har dem, eller så kraftige, du vil. Tag den hovedfarve, Avela finder, et af tre forslag eller din egen. Terminalen, Firefox og Helium kan også få dem på.
+- **Færdige opstillinger:** toplinje, dock og vinduer sat op med ét klik, og ét klik tilbage til din egen.
+- **Vinduer, der ordner sig selv:** i halvdele eller ét stort med de andre ved siden af. Slået fra, indtil du vil have det.
+- **Små ting:** ni skrifttyper til uret, billeder til din konto og vinduesknapper til venstre eller højre.
 - **Flader:** glas, kornet glas eller ensfarvet, og du bestemmer, hvor meget der skinner igennem.
-- **Levende baggrunde:** tåge og lys i Avelas egne billeder eller din egen video. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
+- **Levende baggrunde:** tåge og lys i Avelas egne billeder, din egen video eller en fra Wallpaper Engine, som ligger på din computer. De hviler bag vinduer, der fylder skærmen, i spil og på batteri.
 - **Del det:** farver, ikoner og baggrund i én fil. Du ser en andens udseende, før du tager det i brug, og du kan gå tilbage til dit eget.
 
-Sådan installerer du den på et Arch-baseret system. Den spørger, før den installerer pakker:
+Sådan installerer du kun denne del. Den spørger, før den installerer pakker:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --session
@@ -239,6 +250,7 @@ Nogle ting må kun computerens administrator. Avela har en lille del til hver, o
 | `sudo /usr/share/avela/session/root/setup` | installere opdateringer fra indstillingerne |
 | `sudo /usr/share/avela/session/remove/setup` | fjerne programmer fra indstillingerne |
 | `sudo /usr/share/avela/session/charge/setup` | læse batteriet i nogle få trådløse modtagere, som Linux ikke kender |
+| `sudo /usr/share/avela/session/scroll/setup` | lade den midterste museknap rulle videre af sig selv, mens den holdes nede, som på Windows; fra næste login. Følger med, når du installerer Avela som session |
 
 De to første beder om din adgangskode, hver gang de gør noget. Tilføj `--remove` for at fjerne en del igen, og gør det, før du fjerner selve skrivebordet.
 
@@ -279,7 +291,7 @@ Du behøver dem ikke, for det hele findes i indstillingerne. Foretrækker du ter
 | <code>avela weather off&#124;snow&#124;rain</code> | vejr bag vinduerne: fra, sne, regn |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | hvilken pakke ikoner |
 | <code>avela color mark system&#124;avela&#124;own</code> | tegnet på startknappen; `system` er tegnet for din distribution |
-| <code>avela color pointer black</code> | musemarkøren: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow eller plane |
+| <code>avela color pointer black</code> | musemarkøren: avela, black, white, glass, lily, swirl, bee, butterfly, ladybird, paw, avocado, rocket, snow eller plane |
 | <code>avela color auto</code> | tager farven fra baggrunden |
 | <code>avela color custom '#8fbad6'</code> | bruger din egen farve |
 
@@ -408,7 +420,7 @@ Avela er gratis og bliver ved med at være det. Gør den din dag lidt bedre, kan
 Vil du kun have en del af det? Ikonerne og musemarkørerne har deres eget sted og virker uden Avela:
 
 - [Avela Icons](https://github.com/kalachbeg/avela-icons): seks ikonpakker
-- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): tolv sæt musemarkører
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): fjorten sæt musemarkører
 
 Avela bygger på andres arbejde. Tak til alle bag disse projekter:
 

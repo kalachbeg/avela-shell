@@ -5,14 +5,14 @@ import Quickshell.Wayland
 import "fall"
 
 // Quiet snow or rain between the wallpaper and the windows, drawn together with the wallpaper. Never takes input.
-// Behind a window that fills the screen and on a locked one it stands still; game mode, the power saver and nobody being there end it until later.
+// Behind windows that hide the wallpaper and on a locked one it stands still; game mode, the power saver and nobody being there end it until later.
 Item {
     id: sky
     required property var screen
     property url picture
     property rect ledge
     readonly property bool wanted: Prefs.weather !== "off" && !Game.on && PowerProfiles.profile !== PowerProfile.PowerSaver && !away.isIdle
-    readonly property bool going: !Ui.locked && !Windows.filled(screen)
+    readonly property bool going: !Ui.locked && !Windows.hidden(screen)
     readonly property real amount: ({ light: .3, heavy: 1 })[Prefs.fall] ?? .55
     IdleMonitor { id: away; enabled: Prefs.weather !== "off"; timeout: Number(Quickshell.env("AVELA_AWAY")) || 300 }
     property bool up: false      // the last ones may melt away first, if somebody sees it

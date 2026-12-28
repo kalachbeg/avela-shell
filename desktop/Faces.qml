@@ -14,6 +14,7 @@ Singleton {
         { id: "tall", name: T.tr("Tall"), file: "BigShoulders", weight: 800 },
         { id: "wide", name: T.tr("Wide"), file: "Unbounded", weight: 600 },
         { id: "dots", name: T.tr("Dots"), file: "Doto", weight: 900 },
+        { id: "pixel", name: T.tr("Pixels"), file: "PixelifySans", weight: 500 },
         { id: "hand", name: T.tr("Handwriting"), file: "Caveat", weight: 600 },
         { id: "mono", name: T.tr("Terminal"), family: "JetBrains Mono", weight: 500 }
     ]

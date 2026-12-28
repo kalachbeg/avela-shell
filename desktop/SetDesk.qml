@@ -77,7 +77,7 @@ Item {
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14 * desk.u; height: 4 * desk.u; radius: height / 2; color: desk.tint }
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 4 * desk.u; height: width; radius: height / 2; color: Qt.alpha(Theme.ink, .5) }
         }
-        Text { anchors.centerIn: parent; text: Qt.locale().toString(new Date(), Qt.locale().timeFormat(Locale.ShortFormat)); color: Theme.ink; font.pixelSize: Math.max(5, 8 * desk.u); font.weight: Font.DemiBold }
+        Text { anchors.centerIn: parent; text: T.here().toString(new Date(), T.here().timeFormat(Locale.ShortFormat)); color: Theme.ink; font.pixelSize: Math.max(5, 8 * desk.u); font.weight: Font.DemiBold }
         Row { anchors { right: parent.right; rightMargin: 7 * desk.u; verticalCenter: parent.verticalCenter } spacing: 4 * desk.u; Repeater { model: 3; Rectangle { width: 5 * desk.u; height: width; radius: width / 2; color: Qt.alpha(Theme.ink, .6) } } }
     }
     Pane {      // the dock

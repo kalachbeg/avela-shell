@@ -15,7 +15,7 @@ CalCard {
         const t = field.text.trim(); if (!t) return
         field.text = ""; Cal.save({ title: t, start: day + "T00:00", allday: true })
     }
-    Text { id: head; x: 18; y: 12; width: parent.width - 100; text: Cal.big(Qt.locale().toString(Cal.day(card.day), "dddd d. MMMM")); color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
+    Text { id: head; x: 18; y: 12; width: parent.width - 100; text: Cal.big(T.here().toString(Cal.day(card.day), "dddd d. MMMM")); color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
     Text { anchors { right: parent.right; rightMargin: 18; baseline: head.baseline } text: card.list.length || ""; color: Theme.dim; font.pixelSize: 12; font.features: { "tnum": 1 } }
     SetField { id: field; x: 12; y: 40; width: parent.width - 24 - more.width - 8; icon: "list-add"; hint: T.tr("New entry"); input.maximumLength: 500; onAccepted: card.add() }
     CalChip { id: more; anchors { right: parent.right; rightMargin: 12; verticalCenter: field.verticalCenter } implicitHeight: 30; radius: 15; text: T.tr("Details"); onHit: { const t = field.text.trim(); field.text = ""; card.details(t) } }

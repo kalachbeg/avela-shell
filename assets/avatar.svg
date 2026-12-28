@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#14160c"/>
-      <stop offset="1" stop-color="#1f2311"/>
+      <stop offset="0" stop-color="#0d1118"/>
+      <stop offset="1" stop-color="#161d2a"/>
     </linearGradient>
     <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="256" cy="250" r="330">
-      <stop offset="0" stop-color="#56642c" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#56642c" stop-opacity="0"/>
+      <stop offset="0" stop-color="#3d5478" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#3d5478" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="pane" gradientUnits="userSpaceOnUse" x1="46" y1="26" x2="194" y2="214">
-      <stop offset="0" stop-color="#e6e49a" stop-opacity=".62"/>
-      <stop offset="1" stop-color="#9fcf4f" stop-opacity=".42"/>
+      <stop offset="0" stop-color="#dce6f6" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#7fa2d8" stop-opacity=".42"/>
     </linearGradient>
     <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="46" y1="26" x2="194" y2="214">
       <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
-      <stop offset="1" stop-color="#9fcf4f" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#7fa2d8" stop-opacity=".5"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#ground)"/>

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Does the package ask for the same as the installer?
+cd "$(dirname "$(dirname "$(readlink -f "$0")")")" || exit 1
+. lib/packages.sh; a=$(printf '%s\n' "${on_its_own[@]}" | sort); b=$(printf '%s\n' "${nice[@]}" | sort)
+srcdir=. pkgdir=.; . packaging/arch/PKGBUILD
+[ "$a" = "$(printf '%s\n' "${depends[@]}" | sort)" ] && [ "$b" = "$(printf '%s\n' "${optdepends[@]%%:*}" | sort)" ] || { echo "The lists differ." >&2; exit 1; }

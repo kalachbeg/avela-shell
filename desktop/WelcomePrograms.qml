@@ -21,7 +21,7 @@ ColumnLayout {
         readonly property bool usable: !there && !coming && !Get.why
         readonly property string pic: [app, modelData[1].toLowerCase()].find(i => i !== "zoom" && Quickshell.iconPath(i, true) !== "") ?? ""      // "zoom" is a magnifier everywhere
         Layout.fillWidth: true; Layout.preferredWidth: 100; implicitHeight: 54; radius: 16
-        color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse && usable ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
+        color: on ? Theme.picked : Qt.alpha(Theme.ink, over.containsMouse && usable ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
         Behavior on color { Tint {} }
         activeFocusOnTab: usable; Accessible.role: Accessible.CheckBox; Accessible.name: modelData[1]; Accessible.description: say.text; Accessible.checkable: usable; Accessible.checked: on || there; Accessible.focusable: usable; Accessible.onPressAction: hit(); Accessible.onToggleAction: hit()
         Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()
@@ -67,7 +67,7 @@ ColumnLayout {
     Text {
         Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 12; lineHeight: 1.15; Accessible.role: Accessible.StaticText; Accessible.name: text
         text: Get.why === "trial" ? T.tr("Avela is only being tried out in a window here, so nothing is installed.") : Get.why === "flatpak" ? T.tr("The part that fetches programs, Flatpak, is not on this computer yet.")
-            : f.n ? T.tr("About %1 to fetch.").replace("%1", Qt.locale().formattedDataSize(Get.size * 1e6, Get.size < 1000 ? 0 : 1, Locale.DataSizeSIFormat)) + " " + T.tr("No password is needed.") : T.tr("None is fine too: there are thousands more in the store.")
+            : f.n ? T.tr("About %1 to fetch.").replace("%1", T.here().formattedDataSize(Get.size * 1e6, Get.size < 1000 ? 0 : 1, Locale.DataSizeSIFormat)) + " " + T.tr("No password is needed.") : T.tr("None is fine too: there are thousands more in the store.")
     }
     Loader { active: Get.why === "flatpak"; visible: active; Layout.fillWidth: true; sourceComponent: SetGet { packages: "flatpak"; onHere: Get.look() } }
 }

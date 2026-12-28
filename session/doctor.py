@@ -149,7 +149,7 @@ def bluetooth():
     cards = [n for n in names(SYS + '/class/bluetooth') if re.fullmatch(r'hci\d+', n)]; b = blocked('bluetooth'); service = unit('bluetooth.service')
     if b == 'hard': return [say('bad', 'Bluetooth is switched off on the computer itself', 'Look for a switch at the side, or a key with an aerial or an aeroplane on it.')]
     if not cards and not b: return [say('info', 'No Bluetooth was found in this computer', 'A small USB adapter adds it. If it was there before, turn the computer all the way off and on again.')]
-    if service == 'missing': return [say('bad', 'The Bluetooth service is not installed', '', command='sudo pacman -Syu --needed bluez && sudo systemctl enable --now bluetooth' if shutil.which('pacman') else '', admin=['install', 'bluez'])]
+    if service == 'missing': return [say('bad', 'The Bluetooth service is not installed', '', command=('sudo pacman -Syu --needed' if shutil.which('pacman') else 'sudo apt install') + ' bluez && sudo systemctl enable --now bluetooth' if shutil.which('pacman') or shutil.which('apt-get') else '', admin=['install', 'bluez'])]
     if service and service != 'active': return [say('bad', 'The Bluetooth service is not running', '', command='sudo systemctl enable --now bluetooth', admin=['start', 'bluetooth'])]
     if b == 'soft': return [say('bad', 'Bluetooth is switched off', '', fix=('Turn Bluetooth on', 'bluetooth-on'))]
     on = [bus('/org/bluez/' + c, 'org.bluez.Adapter1', 'Powered', 'org.bluez') for c in cards]
@@ -264,6 +264,29 @@ def program(p, short):
     try: n = os.path.basename(os.readlink(f'{PROC}/{p}/exe')).replace(' (deleted)', '')
     except OSError: return short
     return short if re.match(r'(python|perl|node|electron|bash|sh|java|wine)[\d.]*', n) else n
+def written():
+    """[name, bytes, hours] of your programs that keep writing to the disk: a hundred gigabytes and more, twenty an hour. It wears an SSD out and nobody sees it"""
+    r = []; up = float((read(PROC + '/uptime').split() or ['0'])[0])
+    for p in names(PROC):
+        v = dict(re.findall(r'^(\w+): (\d+)$', read(f'{PROC}/{p}/io'), re.M)) if p.isdigit() else {}      # only your own can be read
+        n = int(v.get('write_bytes', 0)) - int(v.get('cancelled_write_bytes', 0))
+        if n < 100e9: continue
+        t = read(f'{PROC}/{p}/stat'); a = t.rfind(')'); f = t[a + 2:].split()
+        if a < 0 or len(f) < 20: continue
+        h = max(.1, (up - int(f[19]) / os.sysconf('SC_CLK_TCK')) / 3600)
+        if n / h >= 20e9: r.append((program(p, t[t.find('(') + 1:a]), n, h))
+    return sorted(r, key=lambda x: -x[1])[:3]
+def crowded():
+    """folders in yours with so many files that searching them all the time costs more than it helps"""
+    r, end = [], time.monotonic() + 4
+    for d in names(HOME):
+        p = f'{HOME}/{d}'; n = 0
+        if d[0] == '.' or os.path.islink(p) or not os.path.isdir(p): continue
+        for _, _, f in os.walk(p):
+            n += len(f)
+            if n > 50000: r.append(d); break
+            if time.monotonic() > end: return r
+    return r
 def slow():
     r = []; a, start = ticks(), time.monotonic(); time.sleep(.8); b, dt = ticks(), time.monotonic() - start; cores = os.cpu_count() or 1
     load, room = {}, {}
@@ -283,6 +306,11 @@ def slow():
     else: r.append(say('unknown', 'The memory could not be read'))
     m = re.search(r'some avg10=([\d.]+)', read(PROC + '/pressure/io'))
     if m and float(m[1]) > 40: r.append(say('warn', 'Programs are waiting for the disk', 'Something copies or reads a lot. It gets better when that is done.'))
+    for n, size, h in written():
+        a = (n, round(size / 1e9), max(1, round(h))); text = '%1 has written %2 GB to the disk in %3 h'
+        if n != 'baloo_file': r.append(say('warn', text, 'That is unusually much and wears the disk out. If you do not know why, close it and start it again.', *a)); continue
+        big = crowded() if shutil.which('balooctl6') else []
+        r.append(say('warn', text, 'It is the file search of KDE. These folders have very many files: %4. Without them it comes to rest; your files stay as they are.' if big else 'It is the file search of KDE. Files that change all the time keep it busy.', *a, ', '.join(big), fix=('Leave them out of the search', 'search-less', *big) if big else None, private=True))
     hot = []
     for h in names(SYS + '/class/hwmon'):
         d = f'{SYS}/class/hwmon/{h}'
@@ -341,6 +369,10 @@ def fix(what, *a):
         if blocked('bluetooth') == 'soft': run('rfkill', 'unblock', 'bluetooth'); time.sleep(1)
         ok = [run('busctl', '--timeout=5', '--system', 'set-property', 'org.bluez', '/org/bluez/' + c, 'org.bluez.Adapter1', 'Powered', 'b', 'true', wait=8)[0] == 0 for c in names(SYS + '/class/bluetooth') if re.fullmatch(r'hci\d+', c)]; return any(ok)
     if what == 'browser': return run('xdg-open', 'http://' + site(), wait=8)[0] in (0, None)
+    if what == 'search-less' and a:
+        if not all(x and '/' not in x and x[0] != '.' and os.path.isdir(f'{HOME}/{x}') for x in a): return False
+        ok = [run('balooctl6', 'config', 'add', 'excludeFolders', f'{HOME}/{x}', wait=30)[0] == 0 for x in a]
+        return all(ok) and run('balooctl6', 'purge', wait=60)[0] == 0      # only the index, it is made anew
     if what == 'trash': return run('ktrash6', '--empty', wait=120)[0] == 0 if shutil.which('ktrash6') else run('gio', 'trash', '--empty', wait=120)[0] == 0
     sys.exit(__doc__)
 

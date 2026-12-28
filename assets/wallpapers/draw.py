@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Draws Avela's own wallpapers, 3840x2160: the sign as a pane of glass on a dark and on a light ground, ridges, dunes and waves.
-draw.py [NAME ...]    all of them, or only the named ones. Needed only to change them; wants numpy, rsvg-convert and magick.
+"""Draws Avela's own wallpapers, 3840x2160: the sign as a pane of glass on a dark and on a light ground, ridges, dunes and waves,
+and the sign in stripes under stars, on folds of blue, in letters, in a few strokes and plain with a line of text.
+draw.py [NAME ...]    all of them, or only the named ones. Needed only to change them; wants numpy, rsvg-convert and magick, and JetBrains Mono for the letters.
 Everything is worked out in fractions and gets a fine grain before it becomes 8 bits: that is why no soft light shows steps."""
 import os, re, subprocess, sys
 import numpy as np
@@ -29,12 +30,12 @@ def shape(body):
     """what an SVG covers, as fractions"""
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{body}</svg>'
     png = subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout
-    raw = subprocess.run(['magick', 'png:-', '-alpha', 'extract', '-depth', '8', 'gray:-'], input=png, capture_output=True, check=True).stdout
+    raw = subprocess.run(['env', 'LC_ALL=C.UTF-8', 'magick', 'png:-', '-alpha', 'extract', '-depth', '8', 'gray:-'], input=png, capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(H, W).astype(np.float32) / 255
 def save(name, img):
     grain = np.random.default_rng(len(name)).normal(0, 1.25 / 255, (H, W, 1)).astype(np.float32)
     raw = (np.clip(img + grain, 0, 1) * 255 + .5).astype(np.uint8).tobytes()
-    subprocess.run(['magick', '-size', f'{W}x{H}', '-depth', '8', 'rgb:-', '-strip', '-sampling-factor', '4:4:4', '-quality', '93', f'{HERE}/avela-{name}.jpg'], input=raw, check=True)
+    subprocess.run(['env', 'LC_ALL=C.UTF-8', 'magick', '-size', f'{W}x{H}', '-depth', '8', 'rgb:-', '-strip', '-sampling-factor', '4:4:4', '-quality', '93', f'{HERE}/avela-{name}.jpg'], input=raw, check=True)
 
 def glass(img, one, two, tall=.3, thin=(.36, .2), shade=.42, shine=.1):
     """the sign as a pane, to the right of the middle where no window and no clock lies: a shadow under it, the ground lighter through it, a bright rim from the upper left"""
@@ -47,14 +48,93 @@ def glass(img, one, two, tall=.3, thin=(.36, .2), shade=.42, shine=.1):
     img = mix(img, pane, full * mix(thin[0], thin[1], way)) + (full * shine * glow(AT[0] - tall * .1, AT[1] - tall * .35, tall * .55))[..., None]
     return mix(img, mix(np.float32(1), pane, way * .75), rim * (1 - .5 * way))
 
+MONO = 'JetBrains Mono,DejaVu Sans Mono,Liberation Mono,monospace'
+def sign(tall, at=(.5, .5)):
+    """the turn that puts the sign somewhere, that tall and with its weight in the middle, and how many pixels one of its units is"""
+    k = tall * H / 200; return f'translate({W * at[0] - 121 * k:.1f} {H * at[1] - 126 * k:.1f}) scale({k:.3f})', k
+def soft(body, r): return shape(f'<filter id="s" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="{r:.2f}"/></filter><g filter="url(#s)">{body}</g>')
+def typed(rows, size, at=(.5, .5), wide=.6, high=1.18, weight=500):
+    """lines of letters, each letter set in its own cell, so that no font can move them: what they cover"""
+    w, h = size * wide, size * high; x0 = W * at[0] - w * (max(map(len, rows)) - 1) / 2; y0 = H * at[1] - h * (len(rows) - 1) / 2 + size * .36
+    esc = lambda c: {'&': '&amp;', '<': '&lt;', '>': '&gt;'}.get(c, c)
+    body = ''.join(f'<text x="{x0 + i * w:.1f}" y="{y0 + j * h:.1f}">{esc(c)}</text>' for j, row in enumerate(rows) for i, c in enumerate(row) if c != ' ')
+    return shape(f'<g font-family="{MONO}" font-size="{size:.1f}" font-weight="{weight}" text-anchor="middle">{body}</g>')
+def cells(tall, rows, at=(.5, .5), wide=.6, high=1.18):
+    """how much of each cell of such a grid the sign covers"""
+    size = tall * H / rows / high; w, h = size * wide, size * high; cols = int(tall * H / w) + 2; n = 8
+    svg = f'<path transform="translate({(cols * w - 194 * tall * H / 200) / 2 / w * n:.2f} 0) scale({n / w:.4f} {n / h:.4f}) scale({tall * H / 200:.4f}) translate(-23 -24)" d="{SIGN}"/>'
+    full = shape(svg)[:rows * n, :cols * n].reshape(rows, n, cols, n); return full.mean((1, 3)), full, size
+def stars(img, seed, n, tone='#dfe8ff'):
+    """small lights of every strength, most of them faint; a few have a soft ring"""
+    r = np.random.default_rng(seed); c = rgb(tone)
+    for x, y, b, s, t in zip(r.uniform(0, W, n), r.uniform(0, H, n), r.power(.35, n) , r.uniform(.9, 2.1, n), r.uniform(-.12, .12, (n, 3))):
+        b = .1 + .9 * b ** 3; s *= .7 + b; k = int(s * 5) + 2; i, j = int(x), int(y); a, e, f, g = max(i - k, 0), min(i + k + 1, W), max(j - k, 0), min(j + k + 1, H)
+        d = (np.arange(a, e)[None, :] - x) ** 2 + (np.arange(f, g)[:, None] - y) ** 2
+        img[f:g, a:e] += ((np.exp(-d / (s * s * .5)) + .1 * b * np.exp(-d / (s * s * 5))) * b)[..., None] * (c + t)
+    return img
+
+LINES = r"""
+          /\
+         |  \
+       , |   \
+      /| |    \
+     / | |     \
+    /  |  \     \
+   /    |  \     \
+  /    /  . \     \
+ /   ,'   |  '.    \
+/__.-   --+--  '-.__\
+          |""".split('\n')[1:]      # the sign in few strokes; a letter is as wide as its slopes need
+def stripes():
+    img = mix(mix(rgb('#0b0a1f'), rgb('#0a1230'), step(X * 2)), rgb('#06202c'), step(X * 1.6 - .55)); img = light(img, '#2a1a5c', glow(.12, .2, .5), .55); img = light(img, '#0d3a4a', glow(.9, .8, .5), .5)
+    img = light(img, '#1b2c6e', glow(.5, .47, .3), .3) * (1 - .45 * step(((X - .5) * 1.5) ** 2 + (Y - .5) ** 2 * 2))[..., None]
+    img = stars(img, 7, 2600); at, k = sign(.44, (.5, .48)); full = shape(f'<path transform="{at}" d="{SIGN}"/>'); haze = soft(f'<path transform="{at}" d="{SIGN}"/>', .028 * H)
+    way = np.clip(((X - .5) * 16 / 9 * .55 + (Y - .48)) / .44 + .5, 0, 1); tone = mix(mix(rgb('#3fe8c8'), rgb('#3f8cf0'), step(way * 2)), rgb('#7a3fe0'), step(way * 2 - 1))
+    across = (X * W * .5 + Y * H * .866) / 30; thick = .66 - .4 * way ** 1.5      # the stripes climb to the right and get thinner down there
+    band = np.clip((thick / 2 - np.abs(across - np.floor(across) - .5)) * 30 * .866 + .5, 0, 1)
+    img = img * (1 - .55 * full)[..., None] + tone * (haze * .16)[..., None]
+    return mix(img, tone, full * band)
+def folds():
+    img = mix(mix(rgb('#d5dffc'), rgb('#f1f4ff'), glow(.5, .3, .5)), rgb('#c0cefa'), step(Y * 1.4 - .5)); r = np.random.default_rng(12); x = np.linspace(0, 1, W, dtype=np.float32)
+    sheets = [(1, -.42, 1.02, '#dde5fd', '#c3d0fa', .14), (-1, -.9, .92, '#d0dbfc', '#aebff7', .18), (1, .24, .86, '#a3b8f8', '#7391f0', .3), (-1, .28, .7, '#829cf5', '#4f6ee6', .34),
+              (1, .5, .7, '#5f7eee', '#2f4bcc', .38), (-1, .52, .5, '#4260e0', '#20339f', .4), (1, .74, .5, '#2c45c2', '#151f74', .4), (-1, .8, .3, '#1d2e94', '#0d144e', .4)]
+    for side, y, reach, c, deep, shade in sheets:      # each sheet hangs in a corner: its rim starts at the side, that high, and reaches the lower edge that far in
+        t = x if side < 0 else 1 - x; p = r.uniform(0, 6.3, 2); lean = (1.06 - y) / reach
+        top = y + lean * t ** 1.25 * reach ** -.25 + .028 * np.sin(t * 5.2 + p[0]) + .014 * np.sin(t * 10.1 + p[1]); d = (Y - top[None, :]) / np.hypot(1, lean * 9 / 16)      # how deep inside the sheet
+        img = mix(img, rgb(deep), shade * np.exp(np.minimum(d, 0) / .06) * (d < 0)); tone = mix(mix(rgb(c), rgb('#b4c5ff'), .4), rgb(c), step(d / .05)); tone = mix(tone, rgb(deep), step(d / .5) * .9)
+        img = mix(img, tone, np.clip(d * H / 1.5 + .5, 0, 1))
+    at, k = sign(.36, (.5, .44)); full = shape(f'<path transform="{at}" d="{SIGN}"/>'); dark = soft(f'<path transform="translate(0 {.02 * H / k:.1f}) {at}" d="{SIGN}"/>', .022 * H / k)
+    img = mix(img, rgb('#3346a8'), .5 * dark * (1 - full)); way = np.clip(((X - .5) * 16 / 9 + (Y - .44)) / .36 / 1.3 + .5, 0, 1)
+    return mix(img, mix(rgb('#4a6af0'), rgb('#2639bd'), way), full)
+def letters():
+    img = flat('#1d1c1f'); img = light(img, '#2c2a2e', glow(.5, .47, .42), .5) * (1 - .2 * step(((X - .5) * 1.5) ** 2 + (Y - .5) ** 2 * 2))[..., None]
+    c, full, size = cells(.52, 30); rows = []; p = np.pad(c, 1); gy, gx = np.gradient(p)[0][1:-1, 1:-1] * .5, np.gradient(p)[1][1:-1, 1:-1]; inside = np.pad(c, 2) > .93
+    deep = sum(np.roll(np.roll(inside, i, 0), j, 1) for i in (-1, 0, 1) for j in (-2, -1, 0, 1, 2))[2:-2, 2:-2] == 15      # nothing but sign all around
+    for j in range(c.shape[0]):      # a letter for each cell: by how much of it the sign fills, and at the rim by the way the rim runs
+        row = ''
+        for i in range(c.shape[1]):
+            v, x, y = c[j, i], gx[j, i], gy[j, i]; up = full[j, :4, i].mean() > full[j, 4:, i].mean(); slant = abs(x) > .1 and abs(y) > .1
+            row += ' ' if v < .07 else ('s' if deep[j, i] else 'o') if v > .93 else '+' if v > .66 else ('/' if x * y > 0 else '\\') if slant and v > .25 else (':' if abs(x) > abs(y) else '-') if v > .3 else '`' if up else '.'
+        rows.append(row)
+    ink = typed(rows, size, (.5, .475), weight=700); way = np.clip((Y - .215) / .52 + (X - .5) * .25, 0, 1)
+    tone = mix(mix(rgb('#ff8a3c'), rgb('#ff5f5a'), step(way * 2)), rgb('#f0408c'), step(way * 2 - 1))
+    return mix(img, tone, ink)
+def outline():
+    img = flat('#0c0d10'); img = light(img, '#14171d', glow(.5, .48, .4), .6)
+    return mix(img, rgb('#7fd6ea'), typed(LINES, 34, (.5, .49), wide=.7, weight=400))
+def plain():
+    img = flat('#0f0a0b'); img = light(img, '#1c1012', glow(.5, .45, .45), .6) * (1 - .25 * step(((X - .5) * 1.5) ** 2 + (Y - .5) ** 2 * 2))[..., None]
+    at, k = sign(.3, (.5, .43)); img = mix(img, rgb('#ff4a3d'), shape(f'<path transform="{at}" d="{SIGN}"/>'))
+    return mix(img, rgb('#efe6e2'), typed(['no manual needed.'], 62, (.5, .68), wide=.62) * .92)
+
 def glass_dark():
-    x, y = AT; img = flat('#11130b'); img = light(img, '#3a4420', glow(x - .04, y - .02, .52)); img = light(img, '#143328', glow(.1, .95, .44), .7); img = light(img, '#4a3a18', glow(.3, .04, .36), .4)
-    img = light(img, '#56642c', glow(x, y, .2), .35) * (1 - .3 * step(((X - .5) * 1.5) ** 2 + (Y - .5) ** 2 * 2))[..., None]
-    return glass(img, '#e6e49a', '#9fcf4f')
+    x, y = AT; img = flat('#0c0f15'); img = light(img, '#263650', glow(x - .04, y - .02, .52)); img = light(img, '#1b2748', glow(.1, .95, .44), .7); img = light(img, '#3a3140', glow(.3, .04, .36), .4)
+    img = light(img, '#3d5478', glow(x, y, .2), .35) * (1 - .3 * step(((X - .5) * 1.5) ** 2 + (Y - .5) ** 2 * 2))[..., None]
+    return glass(img, '#dce6f6', '#7fa2d8')
 def glass_light():
-    x, y = AT; img = flat('#e4dfd0'); img = mix(img, rgb('#f6f3e6'), glow(x - .04, y - .02, .5)); img = mix(img, rgb('#d3dcab'), .55 * glow(.1, .96, .45)); img = mix(img, rgb('#eed3b2'), .5 * glow(.3, .04, .36))
+    x, y = AT; img = flat('#dcdfe6'); img = mix(img, rgb('#f3f5f9'), glow(x - .04, y - .02, .5)); img = mix(img, rgb('#bccbe4'), .55 * glow(.1, .96, .45)); img = mix(img, rgb('#e9d9d2'), .5 * glow(.3, .04, .36))
     img = img * (1 - .1 * step(((X - .5) * 1.5) ** 2 + (Y - .5) ** 2 * 2))[..., None]
-    return glass(img, '#a3bd4c', '#4f7d2a', thin=(.78, .7), shade=.3, shine=.1)
+    return glass(img, '#7f9fd0', '#34558c', thin=(.78, .7), shade=.3, shine=.1)
 def ridges():
     img = mix(mix(rgb('#16233c'), rgb('#3f5a80'), step(Y / .42)), rgb('#e3b999'), step((Y - .2) / .42)); img = light(img, '#ffd9a8', glow(.66, .6, .2), .5); img = light(img, '#ffe9c8', glow(.66, .6, .05), .5)
     far, near, mist = rgb('#8ea1bb'), rgb('#0d1522'), rgb('#c9b6ae'); n = 8
@@ -81,6 +161,6 @@ def waves():
         img = mix(img, c, thin * (.2 + .05 * k)); img = mix(img, mix(np.float32(1), c, .35), np.exp(-(d * wide[None, :] * H / 2.2) ** 2) * (.25 + .3 * step(.5 + .5 * line(120 + k, 3)))[None, :])
     return img * (1 - .25 * step(((X - .5) * 1.4) ** 2 + (Y - .5) ** 2 * 2))[..., None]
 
-ALL = {'glass-dark': glass_dark, 'glass-light': glass_light, 'ridges': ridges, 'dunes': dunes, 'waves': waves}
+ALL = {'glass-dark': glass_dark, 'glass-light': glass_light, 'ridges': ridges, 'dunes': dunes, 'waves': waves, 'stripes': stripes, 'folds': folds, 'letters': letters, 'outline': outline, 'plain': plain}
 if __name__ == '__main__':
     for n in sys.argv[1:] or ALL: save(n, ALL[n]())

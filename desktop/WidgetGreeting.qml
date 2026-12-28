@@ -4,7 +4,7 @@ import "I18n.js" as T
 // A word for the time of day, the name, and what day and weather it is.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property int hour: now.getHours()
     readonly property string hello: T.tr(hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening")

@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property string helper: Prefs.folder + "/session/settings.py"
-    property var s: ({ ready: false, screens: [], animations: true, speed: 0, accel: true, natural: false, touchnatural: false, touchpad: false, layout: "", layouts: "", layoutkey: "" })
+    property var s: ({ ready: false, screens: [], animations: true, pace: 1, buttons: "right", speed: 0, accel: true, natural: false, wheel: 1, touchnatural: false, touchpad: false, layout: "", layouts: "", layoutkey: "" })
     property var queue: ({})
     readonly property bool busy: apply.running || Object.keys(queue).length > 0
     function title(name) { const s = Quickshell.screens.find(s => s.name === name); return [s?.manufacturer, s?.model].filter(x => x && x !== "Unknown" && x !== "unknown").join(" ") || name }

@@ -9,16 +9,19 @@ SetPage {
     readonly property int cols: wide < 480 ? 2 : 3
     component Tiles: GridLayout { Layout.fillWidth: true; columns: pg.cols; columnSpacing: 10; rowSpacing: 10; uniformCellWidths: true }
 
+    SetArrange {}
     SetCard { icon: "preferences-desktop-plasma"; title: T.tr("Top bar"); sub: T.tr("Makes way when a window fills the screen. Rest the pointer at the top edge and it comes, and the window moves down for it.")
         Tiles { columns: 3; Repeater { model: [["full", T.tr("Always")], ["away", T.tr("Makes way")], ["hidden", T.tr("Hidden")]]; SetTile {
             id: edge; required property var modelData
             group: T.tr("Top bar"); text: modelData[1]; on: Prefs.bar === modelData[0]; tall: 76; onHit: Prefs.set("bar", modelData[0])
-            SetDesk { width: parent.width; bar: edge.modelData[0]; filled: bar === "away" } } } } }
+            SetDesk { width: parent.width; bar: edge.modelData[0]; filled: bar === "away" } } } }
+        SetSame { command: "avela bar " + Prefs.bar } }
     SetCard { icon: "avela-start"; title: T.tr("Dock"); sub: T.tr("Makes way when a window needs the space. The screen edge brings it back.")
         Tiles { columns: 3; Repeater { model: [["always", T.tr("Always")], ["away", T.tr("Makes way")], ["hidden", T.tr("Hidden")]]; SetTile {
             id: way; required property var modelData
             group: T.tr("Dock"); text: modelData[1]; on: Prefs.dock === modelData[0]; tall: 76; onHit: Prefs.set("dock", modelData[0])
             SetDesk { width: parent.width; anchors.bottom: parent.bottom; dock: way.modelData[0]; filled: dock === "away" } } } }
+        SetSame { command: "avela dock " + Prefs.dock }
         SetLine { text: T.tr("Window previews"); sub: T.tr("When the pointer rests on a program in the dock"); SetSwitch { name: T.tr("Window previews"); on: Prefs.previews; onHit: Prefs.set("previews", !on) } }
         SetLine { text: T.tr("Magnifier"); sub: T.tr("Icons in the dock grow under the pointer"); SetSwitch { name: T.tr("Magnifier"); on: Prefs.magnify; onHit: Prefs.set("magnify", !on) } }
         SetLine { text: T.tr("Programs in the dock"); sub: T.tr("Click one to take it out"); SetPill { text: T.tr("Add"); on: more.open; onHit: { more.open = !more.open; if (more.open) { find.text = ""; find.input.forceActiveFocus() } } } }
@@ -47,6 +50,8 @@ SetPage {
             delegate: SetRow { required property var modelData; width: ListView.view.width; link: true; icon: modelData.icon; text: modelData.name; onHit: Pins.toggle(modelData.id) }
         }
     }
+    SetTiles {}
+    SetGlow {}
     SetCard { SetLine { icon: "user-desktop"; text: T.tr("Icons on the desktop"); sub: T.tr("The files and programs in your desktop folder"); SetSwitch { name: T.tr("Icons on the desktop"); on: Prefs.icons; onHit: Prefs.set("icons", !on) } } }
     SetWidgets {}
     SetCard { icon: "weather"; title: T.tr("Weather on the desktop"); sub: T.tr("Falls quietly behind the windows")
@@ -54,6 +59,7 @@ SetPage {
             id: sky; required property var modelData
             group: T.tr("Weather on the desktop"); text: modelData[1]; on: Prefs.weather === modelData[0]; onHit: Prefs.set("weather", modelData[0])
             SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; weather: sky.modelData[0]; bar: "hidden"; dock: "hidden" } } } }
+        SetSame { command: "avela weather " + Prefs.weather }
         SetLine { visible: Prefs.weather !== "off"; text: T.tr("Strength"); SetChoice { model: [["light", T.tr("Light")], ["normal", T.tr("Medium")], ["heavy", T.tr("Strong")]]; value: Prefs.fall; onPick: v => Prefs.set("fall", v) } } }
     SetCard { icon: "redshift-status-on"; title: T.tr("Night light"); sub: Night.evening ? T.tr("Warmer colours from dusk to dawn") : T.tr("Warmer colours, all day")
         corner: SetSwitch { name: T.tr("Night light"); on: Prefs.night; onHit: Prefs.set("night", !on) }
@@ -65,6 +71,9 @@ SetPage {
             SetDesk { width: parent.width; anchors.verticalCenter: parent.verticalCenter; bar: "hidden"; dock: "hidden"; warm: Qt.alpha(glow.modelData[2], glow.modelData[3]) } } } } }
     SetCard { icon: "preferences-desktop-notification-bell"; title: T.tr("Notifications")
         SetLine { text: T.tr("Do not disturb"); sub: T.tr("No messages appear until you turn it off"); SetSwitch { name: T.tr("Do not disturb"); on: Prefs.quiet; onHit: Prefs.set("quiet", !on) } } }
+    SetCard { icon: "preferences-system-windows"; title: T.tr("Windows"); visible: SetKde.s.ready
+        SetLine { text: T.tr("Window buttons"); sub: T.tr("Close, minimise and maximise"); SetChoice { model: [["left", T.tr("Left")], ["right", T.tr("Right")]]; value: SetKde.s.buttons; onPick: v => SetKde.set("buttons", v) } } }
+    SetClock {}
     SetCard { icon: "weather-few-clouds"; title: T.tr("Weather in the calendar"); sub: T.tr("The clock in the bar opens it")
         SetLine { visible: !!Forecast.town; icon: "mark-location"; text: Forecast.town?.name ?? ""; sub: Forecast.town?.area ?? ""; SetPill { text: T.tr("Remove"); onHit: Forecast.forget() } SetPill { text: T.tr("Change"); on: town.open; onHit: { town.open = !town.open; if (town.open) { town.start(); town.focusField() } } } }
         SetLine { visible: !!Forecast.town; text: T.tr("Show beside the clock"); SetSwitch { name: T.tr("Show beside the clock"); on: Forecast.bar; onHit: Forecast.setBar(!Forecast.bar) } }

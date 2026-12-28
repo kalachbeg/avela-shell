@@ -20,7 +20,7 @@ KONSOLE = HOME + '/.local/share/konsole'; PROFILE = KONSOLE + '/Avela.profile'; 
 FACTS = 'hello system kernel desktop windows shell terminal icons packages screen processor graphics memory disk uptime battery updates time dots'.split()
 SLOW = {'system': 'System', 'kernel': 'Kernel', 'desktop': 'Desktop', 'windows': 'Windows', 'icons': 'Icons', 'packages': 'Packages', 'screen': 'Screen', 'processor': 'Processor', 'graphics': 'Graphics'}      # what fastfetch finds out, and its name in Avela's list
 CHOICE = {'greeting': ('pet', 'none'), 'size': ('small', 'large'), 'drawing': ('points', 'letters'), 'movement': ('off', 'once', 'long')}
-FRESH = {'greeting': 'pet', 'figure': 'avocado', 'size': 'small', 'drawing': 'points', 'colours': 'follow', 'movement': 'once', 'facts': 'hello system uptime memory updates time'.split(), 'hello': '', 'name': True, 'tip': True}
+FRESH = {'greeting': 'pet', 'figure': 'cat', 'size': 'small', 'drawing': 'points', 'colours': 'follow', 'movement': 'once', 'facts': 'hello system uptime memory updates time'.split(), 'hello': '', 'name': True, 'tip': True}
 WORDS = {'system': ('System', 'System', 'Sistem'), 'kernel': ('Kernel', 'Kerne', 'Çekirdek'), 'desktop': ('Desktop', 'Skrivebord', 'Masaüstü'), 'windows': ('Windows', 'Vinduer', 'Pencereler'), 'shell': ('Shell', 'Skal', 'Kabuk'), 'terminal': ('Terminal', 'Terminal', 'Terminal'), 'icons': ('Icons', 'Ikoner', 'Simgeler'), 'packages': ('Packages', 'Pakker', 'Paketler'),
     'screen': ('Screen', 'Skærm', 'Ekran'), 'processor': ('Processor', 'Processor', 'İşlemci'), 'graphics': ('Graphics', 'Grafik', 'Ekran kartı'), 'dots': ('Colours', 'Farver', 'Renkler'), 'uptime': ('Running', 'Tændt i', 'Açık'), 'memory': ('Memory', 'Hukommelse', 'Bellek'), 'disk': ('Disk', 'Disk', 'Disk'), 'battery': ('Battery', 'Batteri', 'Pil'),
     'updates': ('Updates', 'Opdateringer', 'Güncelleme'), 'time': ('Time', 'Tid', 'Saat'), 'tip': ('Tip', 'Tip', 'İpucu'), 'left': ('free', 'ledig', 'boş'), 'days': ('d', 'd', 'gün'), 'hours': ('h', 't', 'sa'), 'minutes': ('min', 'min', 'dk'),
@@ -69,7 +69,7 @@ def machine():
     sh = os.environ.get('SHELL') or '/bin/sh'; number = lambda t: (re.search(r'\d+(?:\.\d+)+', t) or [''])[0]; name = os.path.basename(sh)
     r['shell'] = join(name, number(ask(sh, '--version')) if name in ('fish', 'bash', 'zsh') else ''); r['terminal'] = join('Konsole', number(ask('konsole', '--version')))
     put(STATE + '/machine', ''.join(f'm_{k}={shlex.quote(F.plain(v).strip()[:80])}\n' for k, v in r.items() if v) + f"m_made={time.strftime('%d%H')} m_release={shlex.quote(os.uname().release)}\n")
-def figure(name): return F.load(name) or F.load('avocado')
+def figure(name): return F.load(name) or F.load('cat')
 def me():
     import pwd
     u = pwd.getpwuid(os.getuid()); return F.plain(u.pw_gecos.split(',')[0]).split(' ')[0][:24] or u.pw_name
@@ -97,7 +97,7 @@ def prepare():
             stay, moves = plan(fig, pics, kind, c, depth, part == 'night', st['movement'] == 'long'); put(f'{STATE}/{name}-{part}', moves)
             out.append(f'{part}=' + q('\n'.join(F.line(r, depth, False) for r in stay)))
         strong = F.paint(F.seen(c['a'], base[1], 4.5), None, depth); bold = strong.replace('[0;', '[0;1;'); end = '\x1b[0m' if depth else ''
-        out += [f'w={len(stay[0])} h={len(stay)} c0={q(end)} c1={q(strong)} c2={q(bold)}', 'blank=' + q(' ' * len(stay[0])), 'l_hello=', 'l_dots=', 'dots=' + q('  '.join((f'\x1b[3{i}m●' if depth else '●') for i in range(8)) + end), *(f'l_{f}={q(t.ljust(far))}' for f, t in labels.items())]
+        out += [f'w={len(stay[0])} h={len(stay)} c0={q(end)} c1={q(strong)} c2={q(bold)}', 'blank=' + q(' ' * len(stay[0])), 'l_hello=', 'l_dots=', 'dots=' + q('  '.join(F.paint(c, None, depth) + '●' for c in F.row(base)) + end), *(f'l_{f}={q(t.ljust(far))}' for f, t in labels.items())]
         put(f'{STATE}/{name}', '\n'.join(out) + '\n')
     put(STATE + '/tips', '\n'.join(tips()) + '\n')
     put(STATE + '/words.json', json.dumps({'one update': word('one update'), 'updates': word('more updates')}, ensure_ascii=False)); news.main()
@@ -168,7 +168,7 @@ def now():
     """what the facts say at this moment, for the picture in the settings"""
     import shutil, time
     gb = lambda n: (f'{n:.1f}' if n < 10 else str(round(n))).replace('.', ',' if F.language() != 'en' else '.')
-    m = dict(re.findall(r'(?m)^(MemTotal|MemAvailable):\s+(\d+)', F.read('/proc/meminfo'))); u = int(float((F.read('/proc/uptime') or '0').split()[0]) / 60); r = {'system': system(), 'kernel': os.uname().release, 'disk': f"{gb(shutil.disk_usage(HOME).free / 2 ** 30)} GB {word('left')}"}
+    m = dict(re.findall(r'(?m)^(MemTotal|MemAvailable):\s+(\d+)', F.read('/proc/meminfo'))); u = int(float((F.read('/proc/uptime') or '0').split()[0]) / 60); r = {'system': system(), 'kernel': os.uname().release, 'disk': f"{gb(shutil.disk_usage(HOME).free / 2 ** 30)} / {gb(shutil.disk_usage(HOME).total / 2 ** 30)} GB {word('left')}"}
     if len(m) == 2: r['memory'] = f"{gb((int(m['MemTotal']) - int(m['MemAvailable'])) / 2 ** 20)} / {gb(int(m['MemTotal']) / 2 ** 20)} GB"
     r['uptime'] = f"{u // 60} {word('hours')} {u % 60} {word('minutes')}" if u >= 60 else f"{u} {word('minutes')}"
     try: locale.setlocale(locale.LC_ALL, '')
@@ -181,7 +181,7 @@ def now():
     r['updates'] = f('updates'); h = time.localtime().tm_hour; r['hello'] = hellos(kept())[0 if 5 <= h < 12 else 1 if 12 <= h < 18 else 2]; return r
 def state():
     st = kept(); f, n = font(); lang = F.LANGS.index(F.language()); got = [(a, F.load(a)) for a in F.files()]
-    return {'chosen': chosen(), 'st': st, 'look': look(), 'figures': [{'name': a, 'title': b['title'], 'own': b['own']} for a, b in got if b], 'broken': [a for a, b in got if not b],
+    return {'chosen': chosen(), 'st': st, 'look': look(), 'figures': [{'name': a, 'title': b['title'], 'own': b['own'], 'sign': b['sign']} for a, b in got if b], 'broken': [a for a, b in got if not b],
         'facts': [[x, WORDS[x][lang] if x in WORDS else ''] for x in FACTS if x != 'battery' or any(p.startswith('BAT') for p in listed('/sys/class/power_supply'))], 'now': now(), 'tips': tips(), 'words': {k: word(k) for k in WORDS},
         'fonts': fonts(), 'font': f, 'fontSize': n, **dict(zip(('main', 'ground', 'ink'), F.terminal())), 'konsole': key('konsolerc', 'Desktop Entry', 'DefaultProfile') == 'Avela.profile', 'greeter': greeters(), 'folder': F.THEIRS}
 def figures():

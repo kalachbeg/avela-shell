@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "I18n.js" as T
 
 // The small helpers in session/ that read and change what belongs to other programs. They answer in JSON.
 // It outlives the pages, so a change is finished when you go to another one.
@@ -13,6 +14,7 @@ Singleton {
     property Helper search: Helper { name: "printers" }      // takes long, the others need not wait for it
     property Helper backup: Helper { name: "backup" }
     property Helper measure: Helper { name: "backup"; onSaid: (args, d) => { if (d.parts) root.sizes = d } }
+    property var typed: []        // what was typed on the page Command line, for the arrow up
     property var sizes: null      // what the personal folder holds; counting takes a while, so once is enough
     property Helper vpn: Helper { name: "vpn" }
     property Helper account: Helper { name: "account" }
@@ -23,6 +25,13 @@ Singleton {
     property Helper doctor: Helper { name: "doctor" }
     property Helper updates: Helper { name: "updates" }
     property Helper admin: Helper { name: "admin" }
+
+    // how this system gets a package: pacman, apt, or nothing we know
+    readonly property string packer: { const like = " " + (release.text().match(/^ID(?:_LIKE)?=.*$/gm) ?? []).join(" ").replace(/ID(_LIKE)?=|"/g, " ") + " "; return / (arch|cachyos|manjaro|endeavouros) /.test(like) ? "pacman" : / (debian|ubuntu) /.test(like) ? "apt" : "" }
+    FileView { id: release; path: "/etc/os-release"; blockLoading: true; printErrors: false }
+    readonly property var deb: ({ "cups-pdf": "printer-driver-cups-pdf", "bluez-utils": "bluez", "gst-libav": "gstreamer1.0-libav", "gst-plugins-good": "gstreamer1.0-plugins-good", "gst-plugins-bad": "gstreamer1.0-plugins-bad", "gst-plugins-ugly": "gstreamer1.0-plugins-ugly", "noto-fonts-emoji": "fonts-noto-color-emoji", "noto-fonts-cjk": "fonts-noto-cjk", "pipewire-audio": "libspa-0.2-modules", "pipewire": "libspa-0.2-modules" })
+    function fetch(names) { return packer === "pacman" ? "sudo pacman -Syu --needed " + names : packer === "apt" ? "sudo apt install " + names.split(" ").map(n => deb[n] ?? n).join(" ") : "" }
+    readonly property string says: packer === "apt" ? T.tr("sudo means: with the rights of the administrator. apt looks after the programs of the system, and install gets what is named.") : T.tr("sudo means: with the rights of the administrator. pacman looks after the programs of the system. -Syu brings everything up to date and installs what is named.")
 
     component Helper: Scope {
         id: h

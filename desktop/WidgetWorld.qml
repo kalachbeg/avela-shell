@@ -4,7 +4,7 @@ import "I18n.js" as T
 // What time it is elsewhere: up to four towns in a list, as small clocks, or one of them large.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property var zones: (it.zones ?? ["America/New_York", "Europe/London", "Asia/Tokyo", "Australia/Sydney"]).slice(0, most)
     readonly property int most: look === "open" ? 1 : look === "dials" ? ({ s: 1, m: 3, l: 4 })[size] : ({ s: 2, m: 3, l: 4 })[size]

@@ -27,7 +27,7 @@ def webp(f, out):
     with open(f, 'rb') as x: head = x.read(64)
     if head[:4] != b'RIFF' or head[8:12] != b'WEBP': return 'unreadable'
     if head[12:16] != b'VP8X' or not head[20] & 2: return 'single'
-    r = run('magick', 'webp:' + f + '[0]', '-quality', '94', 'jpg:' + out)
+    r = run('env', 'LC_ALL=C.UTF-8', 'magick', 'webp:' + f + '[0]', '-quality', '94', 'jpg:' + out)
     return '' if r and r.returncode == 0 and os.path.isfile(out) else 'unreadable'
 def still(f, keep=''):
     f = os.path.abspath(f)

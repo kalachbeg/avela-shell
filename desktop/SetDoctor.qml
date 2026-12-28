@@ -42,8 +42,8 @@ SetPage {
 
     // ---- the sign says how it went
     Rectangle {
-        Layout.fillWidth: true; implicitHeight: 128; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .22) }
-        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .26) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
+        Layout.fillWidth: true; implicitHeight: 128; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .5) }
+        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .46) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
         SystemFace { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 92; height: 92; mood: pg.open.length || pg.wrong ? "busy" : "calm"; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: title }
         Column {
             anchors { left: face.right; leftMargin: 20; right: every.left; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 3
@@ -101,7 +101,7 @@ SetPage {
         SetWait { visible: SetHelp.admin.working && pg.mending === found.topic && !!found.r.admin?.length; step: SetHelp.admin.step; word: T.tr("This takes a few seconds") }
         SetWays {
             visible: !!found.r.command && !SetHelp.admin.working; can: !!found.r.admin?.length; command: found.r.command ?? ""; about: !can ? "" : command.includes("timedatectl") ? T.tr("sudo means: with the rights of the administrator. timedatectl looks after the clock. set-ntp true lets it ask a clock on the internet.")
-                : command.includes("pacman") ? T.tr("sudo means: with the rights of the administrator. pacman -Syu brings the system up to date and installs the package, && goes on when that went well, and systemctl starts the service.") : T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.")
+                : / (pacman|apt) /.test(command) ? SetHelp.says + " " + T.tr("&& goes on when that went well, and systemctl starts the service.") : T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.")
             word: ({ install: T.tr("Install it now"), clock: T.tr("Set the clock") })[found.r.admin?.[0]] ?? T.tr("Start it now"); usable: !pg.mending && !ask.running; onDone: { pg.error = ""; pg.mending = found.topic; SetHelp.admin.run(found.r.admin) }
         }
     }
@@ -126,7 +126,7 @@ SetPage {
                 readonly property var says: ({ folder: ["folder", modelData.name, ""], trash: ["user-trash-full", T.tr("Trash"), T.tr("What is in it is gone for good once it is emptied.")], packages: ["package-x-generic", T.tr("Kept packages"), T.tr("Installed programs, kept for going back to an older version. Pamac or a terminal can clear them.")],
                     snapshots: ["document-open-recent", T.tr("Snapshots of the system"), T.tr("They keep older versions and may take much room. The program that makes them shows how much.")] })[modelData.kind] ?? ["", "", ""]
                 icon: says[0]; text: says[1]; sub: says[2]
-                Text { visible: big.modelData.size > 0; text: Qt.locale().formattedDataSize(big.modelData.size, 1, Locale.DataSizeSIFormat); color: Theme.dim; font.pixelSize: 13 }
+                Text { visible: big.modelData.size > 0; text: T.here().formattedDataSize(big.modelData.size, 1, Locale.DataSizeSIFormat); color: Theme.dim; font.pixelSize: 13 }
                 SetPill { visible: big.modelData.path !== ""; text: T.tr("Show"); Accessible.name: T.tr("Show") + ": " + big.text; onHit: Start.go(["xdg-open", big.modelData.path]) }
                 SetSure { visible: big.modelData.kind === "trash"; word: T.tr("Empty it"); usable: !SetHelp.doctor.working; onDone: pg.fix("disk", ["trash"]) }
             }
@@ -142,7 +142,7 @@ SetPage {
                 readonly property var app: DesktopEntries.byId(modelData.id)
                 Layout.fillWidth: true; spacing: 10
                 SetLine {
-                    icon: crash.app?.icon || crash.modelData.icon; text: crash.app?.name || crash.modelData.name; sub: (crash.modelData.times > 1 ? T.tr("%1 times, last").replace("%1", crash.modelData.times) + " " : "") + new Date(crash.modelData.time * 1000).toLocaleString(Qt.locale(), "ddd d MMM, HH:mm")
+                    icon: crash.app?.icon || crash.modelData.icon; text: crash.app?.name || crash.modelData.name; sub: (crash.modelData.times > 1 ? T.tr("%1 times, last").replace("%1", crash.modelData.times) + " " : "") + new Date(crash.modelData.time * 1000).toLocaleString(T.here(), "ddd d MMM, HH:mm")
                     SetPill { text: T.tr("What happened"); Accessible.name: text + ": " + (crash.app?.name || crash.modelData.name); on: crash.open; onHit: crash.open = !crash.open }
                 }
                 Text { visible: crash.open; Layout.fillWidth: true; text: T.tr(crash.modelData.why) + (crash.modelData.times > 2 ? " " + T.tr("An update or a restart of the computer may help.") : ""); color: Theme.ink; font.pixelSize: 13; wrapMode: Text.Wrap }
@@ -170,5 +170,16 @@ SetPage {
         Text { visible: pg.report; Layout.fillWidth: true; text: T.tr("Your name, your networks and the names of your devices are left out. Read it before you send it."); color: Theme.dim; font.pixelSize: 13; wrapMode: Text.Wrap }
         Paper { visible: pg.report; text: pg.paper }
         Copy { visible: pg.report; word: T.tr("Copy report"); what: pg.paper }
+    }
+    SetCard {
+        id: fault; property bool open: false; property string facts
+        icon: "tools-report-bug"; title: T.tr("Report a fault"); sub: T.tr("To the people who make Avela")
+        corner: SetPill { text: T.tr("Open the page"); on: true; onHit: Start.go(["xdg-open", "https://github.com/kalachbeg/avela-shell/issues/new"]) }
+        Text { Layout.fillWidth: true; text: T.tr("Avela is young, and faults can happen. The page opens in your browser: write what you did and what happened, an idea is welcome too. You need a free account at GitHub. Nothing is sent by itself."); color: Theme.dim; font.pixelSize: 13; wrapMode: Text.Wrap }
+        SetLine { text: T.tr("Useful facts"); sub: T.tr("Versions and the graphics driver, without your name and your files. Copy them and paste them there.")
+            SetPill { text: fault.open ? T.tr("Hide") : T.tr("Show"); Accessible.name: text + ": " + T.tr("Useful facts"); on: fault.open; onHit: { fault.open = !fault.open; if (fault.open && !fault.facts) tell.running = true } } }
+        Process { id: tell; command: ["python3", "-I", Prefs.folder + "/session/commands.py", "facts"]; stdout: StdioCollector { onStreamFinished: fault.facts = text.trim() } }
+        Paper { visible: fault.open && fault.facts !== ""; text: fault.facts }
+        Copy { visible: fault.open && fault.facts !== ""; word: T.tr("Copy the facts"); what: fault.facts }
     }
 }

@@ -4,7 +4,7 @@ import "I18n.js" as T
 // The days until something. As long as nothing was chosen it counts to New Year; a click opens the field for a name and a day.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property bool own: !!it.day
     readonly property date goal: own ? Cal.day(it.day) : new Date(now.getFullYear() + 1, 0, 1)

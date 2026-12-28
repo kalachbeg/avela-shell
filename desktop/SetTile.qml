@@ -12,7 +12,7 @@ Rectangle {
     property bool brief: false      // for little room: only the name below it
     signal hit()
     Layout.fillWidth: true; Layout.preferredWidth: 100; implicitHeight: tall + (brief ? 40 : 52); radius: 16
-    color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, area.containsMouse ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
+    color: on ? Theme.picked : Qt.alpha(Theme.ink, area.containsMouse ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
     Behavior on color { Tint {} }
     activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: (group ? group + ", " : "") + text; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: press()
     Keys.onSpacePressed: press(); Keys.onReturnPressed: press(); Keys.onEnterPressed: press()

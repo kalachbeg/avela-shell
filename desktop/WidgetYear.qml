@@ -4,7 +4,7 @@ import "I18n.js" as T
 // How far the year is: a dot for each day, three bars, or in percent.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property int year: now.getFullYear()
     readonly property int days: (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 864e5

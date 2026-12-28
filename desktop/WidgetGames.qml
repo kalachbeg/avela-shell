@@ -7,7 +7,7 @@ Widget {
     id: me
     readonly property int most: look === "shelf" ? ({ s: 1, m: 3, l: 5 })[size] : look === "last" ? 1 : ({ s: 2, m: 3, l: 5 })[size]
     readonly property var list: (sample ? [{ name: T.tr("A long journey"), minutes: 2530, last: 1 }, { name: T.tr("Small islands"), minutes: 610, last: 1 }, { name: T.tr("Night train"), minutes: 95, last: 1 }, { name: T.tr("The lighthouse"), minutes: 0, last: 1 }] : read.got ?? []).slice(0, most)
-    function hours(g) { return !g.minutes ? T.tr("Not played yet") : g.minutes < 60 ? g.minutes + " " + T.tr("min") : (g.minutes < 600 ? Qt.locale().toString(g.minutes / 60, "f", 1) : Math.round(g.minutes / 60)) + " " + T.tr("h") }
+    function hours(g) { return !g.minutes ? T.tr("Not played yet") : g.minutes < 60 ? g.minutes + " " + T.tr("min") : (g.minutes < 600 ? T.here().toString(g.minutes / 60, "f", 1) : Math.round(g.minutes / 60)) + " " + T.tr("h") }
     function when(g) { return g.last > 1e6 ? Cal.near(Cal.iso(new Date(g.last * 1000))) : "" }
     uses: true
     words: list.length ? T.tr("Games") + ": " + list.map(g => g.name).join(", ") : T.tr("Choose where your games are")

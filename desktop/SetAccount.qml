@@ -8,6 +8,7 @@ import "I18n.js" as T
 // Who you are: picture, name, password and language.
 SetPage {
     id: pg
+    function speak(l) { Prefs.set("language", ""); act(["language", l]) }      // what the first start chose for Avela alone gives way
     property var d: ({ user: "", name: "", service: true, face: false, wallet: false, languages: [], more: [], language: "", now: "" })
     property bool ready: false
     property url fresh: ""      // a picture that was chosen but is not in use yet
@@ -28,8 +29,8 @@ SetPage {
     FileDialog { id: ask; title: T.tr("Choose a picture"); nameFilters: [T.tr("Pictures") + " (*.png *.jpg *.jpeg *.webp *.jxl *.avif)"]; onAccepted: { pg.error = ""; stage.zoom = 1; stage.px = .5; stage.py = .5; pg.fresh = selectedFile } }
 
     Rectangle {
-        Layout.fillWidth: true; implicitHeight: 148; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .22) }
-        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .26) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
+        Layout.fillWidth: true; implicitHeight: 148; radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .5) }
+        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .46) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
         Rectangle {
             id: ring; x: 20; anchors.verticalCenter: parent.verticalCenter; width: 108; height: 108; radius: 54; color: "transparent"; border { width: 3; color: Qt.alpha(Theme.accent, .6) }
             ClippingRectangle {
@@ -50,6 +51,7 @@ SetPage {
         }
     }
     SetNote { text: T.tr(pg.error) }
+    SetFaces { visible: pg.fresh == "" }
     SetCard {
         visible: pg.fresh != ""; icon: "camera-photo"; title: T.tr("Picture"); sub: T.tr("Drag it until the face is in the middle")
         RowLayout {
@@ -114,8 +116,8 @@ SetPage {
     }
     SetCard {
         visible: pg.ready; icon: "preferences-desktop-locale"; title: T.tr("Language and formats"); sub: T.tr("Counts from the next time you log in")
-        SetRow { text: T.tr("Like the computer"); on: pg.d.language === ""; onHit: pg.act(["language", ""]) }
-        Repeater { model: pg.d.languages; SetRow { required property var modelData; text: modelData[1]; note: pg.d.now === modelData[0] ? T.tr("in use now") : ""; on: pg.d.language === modelData[0]; onHit: pg.act(["language", modelData[0]]) } }
+        SetRow { text: T.tr("Like the computer"); on: pg.d.language === ""; onHit: pg.speak("") }
+        Repeater { model: pg.d.languages; SetRow { required property var modelData; text: modelData[1]; note: pg.d.now === modelData[0] ? T.tr("in use now") : ""; on: pg.d.language === modelData[0]; onHit: pg.speak(modelData[0]) } }
         // not made ready on this computer yet: those Avela speaks are always on show
         Repeater { model: pg.d.more.filter(l => l[2] || tongues.all); SetRow { required property var modelData; text: modelData[1]; note: T.tr("not set up yet"); on: tongues.want === modelData[0]; onHit: { tongues.error = ""; tongues.want = on ? "" : modelData[0] } } }
         ColumnLayout {
@@ -123,7 +125,7 @@ SetPage {
             readonly property var admin: SetHelp.admin
             readonly property bool mine: admin.working && admin.now?.[0][0] === "language"
             Layout.fillWidth: true; spacing: 10; visible: pg.d.more.length > 0
-            Connections { target: tongues.admin; function onSaid(args, d) { if (args[0] !== "language") return; tongues.error = d.error ?? ""; if (!d.error) { tongues.want = ""; pg.act(["language", args[1]]) } } }
+            Connections { target: tongues.admin; function onSaid(args, d) { if (args[0] !== "language") return; tongues.error = d.error ?? ""; if (!d.error) { tongues.want = ""; pg.speak(args[1]) } } }
             SetNote { text: T.tr(tongues.error) }
             SetWait { visible: tongues.mine; step: tongues.admin.step; word: T.tr("This takes a few seconds") }
             SetWays {
@@ -134,5 +136,9 @@ SetPage {
             SetPill { text: tongues.all ? T.tr("Fewer languages") : T.tr("More languages"); onHit: tongues.all = !tongues.all }
         }
         Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: T.tr("Avela itself speaks English, Danish and Turkish."); color: Theme.dim; font.pixelSize: 12 }
+    }
+    SetCard {
+        SetLine { icon: "preferences-system-time"; text: T.tr("Date and time"); sub: T.tr("The time zone, and whether the clock sets itself"); SetPill { text: T.tr("More settings"); Accessible.name: text + ": " + T.tr("Date and time"); onHit: Quickshell.execDetached(["kcmshell6", "kcm_clock"]) } }
+        SetLine { icon: "system-users"; text: T.tr("Other people on this computer"); sub: T.tr("Give everybody a login and a desktop of their own"); SetPill { text: T.tr("More settings"); Accessible.name: text + ": " + T.tr("Other people on this computer"); onHit: Quickshell.execDetached(["kcmshell6", "kcm_users"]) } }
     }
 }

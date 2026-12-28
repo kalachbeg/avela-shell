@@ -21,7 +21,7 @@ Widget {
             id: edit
             width: view.width; height: Math.max(implicitHeight, view.height); wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: me.pen; selectionColor: me.pen; selectedTextColor: me.back; font { family: me.face(me.wish); variableAxes: me.axes(me.wish, me.wish === "plain" && !me.it.face ? Font.Normal : me.weight(me.wish)); weight: me.wish === "plain" && !me.it.face ? Font.Normal : me.weight(me.wish); pixelSize: me.px } selectByMouse: activeFocus; enabled: !me.sample; activeFocusOnTab: false
             readOnly: !activeFocus; Accessible.name: T.tr("Notes")
-            property string given: me.sample ? me.quote ? T.tr("Call grandma on Sunday") : T.tr("Milk, bread, avocados\n\nCall grandma on Sunday") : me.it.text ?? ""
+            property string given: me.sample ? me.quote ? T.tr("Call grandma on Sunday") : T.tr("Milk, bread, apples\n\nCall grandma on Sunday") : me.it.text ?? ""
             onGivenChanged: if (text !== given && !activeFocus) text = given
             Component.onCompleted: text = given
             onTextChanged: if (activeFocus) soon.restart()

@@ -10,7 +10,7 @@ WelcomeScroll {
     component Head: Text { Layout.fillWidth: true; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight; Accessible.role: Accessible.Heading; Accessible.name: text }
     component Tiles: RowLayout { spacing: 10; uniformCellSizes: true }
     ColumnLayout {
-        id: all; width: parent.width; spacing: 10
+        id: all; width: parent.width; spacing: 8
         Head { text: T.tr("Bar and dock") }
         Tiles { Repeater { model: f.ways; SetTile {
             id: way; required property var modelData
@@ -19,7 +19,7 @@ WelcomeScroll {
             SetDesk { width: parent.width; bar: way.modelData[0]; dock: way.modelData[1]; filled: dock === "away"; window: dock !== "away" }
         } } }
         Text { Layout.fillWidth: true; text: f.ways.find(w => w[0] === Prefs.bar && w[1] === Prefs.dock)?.[3] ?? T.tr("You arranged them yourself in the settings."); color: Theme.dim; font.pixelSize: 13; wrapMode: Text.Wrap }
-        Head { Layout.topMargin: 8; text: T.tr("Widgets") }
+        Head { Layout.topMargin: 6; text: T.tr("Widgets") }
         Flow { Layout.fillWidth: true; spacing: 6
             Repeater { model: Widgets.kinds.filter(k => ["clock", "calendar", "weather", "notes", "music", "system"].includes(k.id)); SetPill {
                 required property var modelData
@@ -29,6 +29,6 @@ WelcomeScroll {
             } }
         }
         Text { Layout.fillWidth: true; text: T.tr("Move them with the mouse, right click for more."); color: Theme.dim; font.pixelSize: 13; wrapMode: Text.Wrap }
-        SetLine { Layout.topMargin: 6; icon: "weather-snow"; text: T.tr("Weather on the desktop"); SetChoice { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; value: Prefs.weather; onPick: v => Prefs.set("weather", v) } }
+        SetLine { Layout.topMargin: 2; icon: "weather-snow"; text: T.tr("Weather on the desktop"); SetChoice { model: [["off", T.tr("Off")], ["snow", T.tr("Snow")], ["rain", T.tr("Rain")]]; value: Prefs.weather; onPick: v => Prefs.set("weather", v) } }
     }
 }

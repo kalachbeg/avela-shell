@@ -1,0 +1,15 @@
+#!/bin/sh
+# Puts the scrolling with the held middle button in place, or takes it away again. KWin reads it at the next login. Run as root:
+#   setup            one file, owned by root
+#   setup --remove   takes the file away
+# DESTDIR=folder in front puts it under that folder instead (for packages and tests).
+set -eu
+from=$(dirname "$(readlink -f "$0")"); to=${DESTDIR:-}
+own="-o root -g root"; [ -z "$to" ] || own=""
+[ -n "$to" ] || [ "$(id -u)" = 0 ] || { echo "This needs root. session/part.sh add scroll does it for you, session/part.sh drop scroll takes it away." >&2; exit 1; }
+d=$to/etc/libinput/plugins
+case ${1:-} in
+  "") install -d $own -m 755 "$to/etc/libinput" "$d"; install $own -m 644 "$from/60-avela-scroll.lua" "$d/60-avela-scroll.lua" ;;
+  --remove) rm -f "$d/60-avela-scroll.lua"; rmdir "$d" "$to/etc/libinput" 2>/dev/null || true ;;
+  *) sed -n '2,5p' "$0" | cut -c3-; exit 2 ;;
+esac

@@ -27,7 +27,7 @@ Item {
                 id: hit
                 required property var modelData
                 required property int index
-                width: parent.width; height: 42; radius: 12; color: f.at === index ? Qt.alpha(Theme.fill, .32) : area.containsMouse ? Qt.alpha(Theme.ink, .1) : Qt.alpha(Theme.ink, .05); border { width: activeFocus ? 2 : 0; color: Theme.ink }
+                width: parent.width; height: 42; radius: 12; color: f.at === index ? Theme.picked : area.containsMouse ? Qt.alpha(Theme.ink, .1) : Qt.alpha(Theme.ink, .05); border { width: activeFocus ? 2 : 0; color: Theme.ink }
                 activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.focusable: true; Accessible.name: modelData.name + ", " + modelData.area; Accessible.onPressAction: f.pick(index)
                 onActiveFocusChanged: if (activeFocus) f.at = index
                 Keys.onSpacePressed: f.pick(index); Keys.onReturnPressed: f.pick(index); Keys.onEnterPressed: f.pick(index)

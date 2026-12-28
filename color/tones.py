@@ -18,6 +18,17 @@ def tone(L,C,h):
         if C<=0 or all(-.0005<=q<=1.0005 for q in v): break
         C=max(0,C-.003)
     v=[max(0,min(1,q)) for q in v]; return '#%02x%02x%02x'%tuple(round(255*(12.92*q if q<=.0031308 else 1.055*q**(1/2.4)-.055)) for q in v)
+def holds(L,C,h):
+    """can the screen show this strength at this lightness?"""
+    return lch(tone(L,C,h))[1]>=C*.96-.002
+def strong(L,C,h,least,most):
+    """the lightness closest to L at which a colour keeps its strength: a strong red is darker than a soft one, a strong yellow lighter"""
+    best=(L,lch(tone(L,C,h))[1])
+    for i in range(1,31):
+        if holds(best[0],C,h): break
+        for x in (L-i*.01,L+i*.01):
+            if least<=x<=most and (v:=lch(tone(x,C,h))[1])>best[1]+.002: best=(x,v)
+    return best[0]
 def off(a,b): return (a-b+180)%360-180
 def turn(h,to,d):
     """d degrees the short way towards another hue, and never past it"""
@@ -32,27 +43,25 @@ def day(x):
     """a colour of the dark templates as it is on a light ground: what lay near the ground stays near it, what stood out stands out"""
     L,C,h=lch(x); return tone(min(.985,1.17-L) if L<.5 else max(.2,.27+(.955-L)*1.15),C,h)
 def slots(main,names,light=False):
-    """colours 1 to 6 of a terminal: red and yellow keep their meaning, the others are neighbours of the main colour, far enough apart to tell them from each other; 4, the names of folders, looks like the folders"""
-    _,C,h=lch(main); hf=lch(names)[2]; c=max(.055,min(.125,C)); k=max(.72,min(1.12,c/.09)); warm=35<h<95
-    red,gold=(22,95) if warm else (turn(25,h,5),turn(86,h,6)); others=[]      # copper needs its place between the two
-    def free(want,to,far=34):      # the nearest hue with room around it, looking first on the side of "to"
-        d=1 if off(to,want)>=0 else -1; room=lambda x: abs(off(x,red))>=far and abs(off(x,gold))>=24 and all(abs(off(x,o))>=33 for o in others)
-        x=next(x for i in range(181) for x in (want+d*i,want-d*i) if room(x))%360; others.append(x); return x
-    if warm: blue=free(hf,58); green=free(h,145,62)      # what is new never looks like an error
-    else: green=free(h,145,62); blue=free(hf,250)
-    past=lambda x: off(x,h)*off(red,h)>0 and abs(off(x,h))>abs(off(red,h))      # rather not on the other side of red
-    for _ in range(2): others.append(min((x for x in range(360) if all(abs(off(x,o))>=33 for o in others) and abs(off(x,red))>=34 and abs(off(x,gold))>=24),key=lambda x:abs(off(x,h))+20*past(x)))
-    rest=sorted(others[2:],key=lambda x:abs(off(x,195))-abs(off(x,325)))
-    if light: return {'1':(.52,.15*k,red),'2':(.52,c,green),'3':(.55,.105*k,gold),'4':(.5,c*1.1,blue),'5':(.51,c,rest[1]),'6':(.53,c*.85,rest[0])}
-    return {'1':(.72,.125*k,red),'2':(.8,c,green),'3':(.85,.1*k,gold),'4':(.74,c,blue),'5':(.76,c*.95,rest[1]),'6':(.86,c*.75,rest[0])}
+    """colours 1 to 6 of a terminal: a fan of lively neighbours around the main colour of the picture, so that they differ and still belong to it.
+    1 stays the red of errors and 3 leans to gold; the main colour itself is 5 (4 when it is blue), the folders' colour takes part when they have one"""
+    _,C,h=lch(main); _,C2,h2=lch(names); c=max(.03,min(.2,C)); k=min(1,c/.1); L=lambda a,b: b if light else a
+    fan=lambda d: h+d; far=lambda d: h2 if C2>=.04 and abs(off(h2,h))>18 else fan(d)
+    if abs(off(h,30))<55:      # a red or orange picture: ember, amber, gold, rose; no blue or violet, which it does not have
+        r={'1':(.66,.2*k+.02,25),'2':(.8,.13*k,62),'3':(.87,.13*k,88),'4':(.74,.16*k,44),'5':(.7,.17*k,8),'6':(.86,.07*k,40)}
+    else: r={'1':(.7,.16,25),'2':(.83,c,fan(-38)),'3':(.86,.11*k+.02,turn(82,h,14)),'4':(.74,c*1.1,h),'5':(.73,c,far(38)),'6':(.88,c*.6,fan(-18))}
+    return {n:(L(a,.36+(a-.66)*.7),C,h%360) for n,(a,C,h) in r.items()}
 
 # ---- what is in a picture
 def middle(some):
     """hue and strength of many points together"""
     x=sum(c*math.cos(math.radians(h)) for h,c in some); y=sum(c*math.sin(math.radians(h)) for h,c in some); return math.degrees(math.atan2(y,x))%360,math.hypot(x,y)/max(1,len(some))
+def peak(near,size):
+    """how strong a hue is where it stands out: its strongest points, enough of them to be seen at a glance"""
+    l=sorted((c for _,c in near),reverse=True)[:max(6,int(size*.002))]; return sum(l)/len(l)
 def seen(src):
-    """hues: [hue, strength, share of the picture], the most striking first; colour: how strong the whole is; dark: hue and strength of its shadows; bright and deep: how light its light places are, and its dark ones. Nothing when it cannot be read"""
-    o=subprocess.run(['magick','-define','jpeg:size=256x256',src,'-alpha','off','-colorspace','sRGB','-resize','64x64!','-depth','8','rgb:-'],capture_output=True).stdout
+    """hues: [hue, strength, share of the picture, strength of its strongest places], the most striking first; colour: how strong the whole is; dark: hue and strength of its shadows; bright and deep: how light its light places are, and its dark ones. Nothing when it cannot be read"""
+    o=subprocess.run(['env','LC_ALL=C.UTF-8','magick','-define','jpeg:size=256x256',src,'-alpha','off','-colorspace','sRGB','-sample','96x96!','-depth','8','rgb:-'],capture_output=True).stdout
     size=len(o)//3
     if not size: return {}
     lights=[]; bins=[0]*72; some=[]; shadows=[]; whole=0; known={}
@@ -61,23 +70,23 @@ def seen(src):
         if v is None: L,a,b=lab(*(x/255 for x in p)); v=known[p]=(L,math.hypot(a,b),math.degrees(math.atan2(b,a))%360)
         L,C,h=v; whole+=C; lights.append(L)
         if .08<L<.42: shadows.append((h,C))
-        if C>.022 and L>.12: some.append((h,C)); bins[int(h/5)%72]+=C**1.4*min(1,L/.45)      # hardly anyone sees colour in the dark
+        if C>.022 and L>.12: some.append((h,C)); bins[int(h/5)%72]+=C**2*min(1,L/.3)      # hardly anyone sees colour in the dark
     soft=[sum(bins[(i+d)%72]*w for d,w in ((-3,.25),(-2,.6),(-1,.9),(0,1),(1,.9),(2,.6),(3,.25))) for i in range(72)]; hues=[]
     for i in sorted(range(72),key=lambda i:-soft[i]):
         if soft[i]<=0 or soft[i]<soft[i-1] or soft[i]<soft[(i+1)%72]: continue
         near=[q for q in some if abs(off(q[0],i*5+2.5))<18]
         if len(near)<max(3,size*.0015): continue
         h=middle(near)[0]
-        if all(abs(off(h,q[0]))>=28 for q in hues): hues.append([round(h,1),round(sorted(c for _,c in near)[int(len(near)*.8)],3),round(len(near)/size,3)])
+        if all(abs(off(h,q[0]))>=28 for q in hues): hues.append([round(h,1),round(sorted(c for _,c in near)[int(len(near)*.8)],3),round(len(near)/size,3),round(peak(near,size),3)])
     d=middle(shadows) if len(shadows)>size*.06 else (0,0)
     return {'hues':hues[:6],'colour':round(whole/max(1,size),3),'dark':[round(d[0],1),round(d[1],3)],'bright':round(sorted(lights)[int(size*.85)],2),'deep':round(sorted(lights)[int(size*.15)],2)}
 
 # ---- a family
-def family(look,h,c,colour=1,share=1,others=(),dark=(0,0),light=False):
-    """a main colour and one for each part: related, never the same. h and c as in seen(), colour of the whole picture, share of this hue, the other hues in it, its shadows; light: for a light ground, the same hues deeper"""
+def family(look,h,c,colour=1,share=1,others=(),dark=(0,0),light=False,top=0):
+    """a main colour and one for each part: related, never the same. h and c as in seen(), colour of the whole picture, share of this hue, the other hues in it, its shadows; light: for a light ground, the same hues deeper; top: how strong this hue is where it stands out, the main colour is as strong"""
     grey=c<.022; far={'calm':.8,'vivid':1.5}.get(look,1)
-    if grey: h=255; C=.045 if look=='vivid' else .012
-    else: C=min(.145,(.055+.42*c)*{'calm':.6,'vivid':1.45}.get(look,1))
+    if grey: h=255; soft=C=.045 if look=='vivid' else .012
+    else: soft=min(.145,(.055+.42*c)*{'calm':.5,'vivid':1.45}.get(look,1)); C=max(soft,min(.065 if look=='calm' else .25,top*{'calm':.45,'vivid':1.2}.get(look,1)))
     def lean(d):
         d*=far; near=[abs(off(q[0],h)) for q in others if 15<=off(q[0],h)*(1 if d>0 else -1)<=60 and q[2]>=.02]      # a neighbour that is really there
         return (h+math.copysign(max(abs(d),min(near[0],abs(d)*1.5)) if near else abs(d),d))%360
@@ -87,21 +96,39 @@ def family(look,h,c,colour=1,share=1,others=(),dark=(0,0),light=False):
         other=[q for q in others if abs(off(q[0],h))>=50 and q[2]>=.004]; D=max(.05,C*.95 if other else C*.8); second=other[0][0] if other else 72 if grey or 105<h<330 else 232; a=b=second
     wide=min(1,.45+share*5); body=.5 if grey else 1 if look=='vivid' else min(1,colour/.03)      # a small red lamp in a grey street: red signs, grey folders
     s,sc=(dark[0],min(1,.35+dark[1]*22)) if dark[1]>.006 and look!='vivid' else ((h-8 if 152<h<330 else h)%360,1)      # surfaces are the shadows of the picture
-    def t(L,k,q,C=C,red=0):
-        k*=1.3-.3*min(1,abs(off(q,105))/45)      # yellow needs more to look as strong
-        return tone(L-red*max(0,math.cos(math.radians(q-20)))**2,C*k,q)
-    f=lambda L,k,q:t(L,k,q,D,.05)
-    L,n,i,g=dict(natural=((.77,.69,.81,.87),1.05,.7,(.215,.3)),calm=((.80,.73,.82,.87),1,.8,(.225,.24)),vivid=((.75,.70,.76,.86),1.12,1,(.215,.34)),dark=((.70,.54,.66,.82),1,.85,(.165,.3)),two=((.78,.73,.81,.87),1,.75,(.215,.28)))[look]
+    def t(L,k,q,C=C,red=0,give=0):
+        if C<=soft: k*=1.3-.3*min(1,abs(off(q,105))/45)      # yellow needs more to look as strong; what was measured is strong already
+        L-=red*max(0,math.cos(math.radians(q-20)))**2
+        if give and top and look!='calm': L=strong(L,C*k,q,max(.42 if light else .58,L-give),min(.66 if light else .88,L+give))
+        return tone(L,C*k,q)
+    f=lambda L,k,q,give=0:t(L,k,q,D,.05,give)
+    L,n,i,g=dict(natural=((.76,.69,.81,.87),1.05,.7,(.205,.24)),calm=((.83,.78,.85,.88),1,.8,(.245,.2)),vivid=((.72,.68,.74,.84),1.12,1,(.2,.4)),dark=((.70,.54,.66,.82),1,.85,(.15,0)),two=((.77,.72,.80,.86),1,.75,(.205,.24)))[look]
     if light:
         L,n,i=dict(natural=((.56,.71,.76,.48),1.1,.85),calm=((.58,.74,.78,.48),1,.85),vivid=((.57,.69,.74,.48),1.15,1),dark=((.44,.55,.64,.40),1,.9),two=((.56,.70,.76,.48),1.05,.85))[look]
         lift=.07*max(0,math.cos(math.radians(h-100)))      # a dark yellow is brown
-        return dict(accent=t(L[0]+lift,1.05,h),folders=t(L[1],n*wide,a,D),icons=t(L[2],i*wide,b,D),text=t(.27,.22,h),terminal=t(L[3],.7,second,D),surface=tone(.955,min(.02,max(.004,C*.16))*body*sc,h))
-    return dict(accent=t(L[0],1,h,red=.07),folders=f(L[1],n*wide,a),icons=f(L[2],i*wide,b),text=t(.955,.14,h),terminal=f(L[3],.6,second),surface=tone(g[0],min(.036,max(.012,C*g[1])*body*sc),s))
+        return dict(accent=t(L[0]+lift,1.05,h,give=.12),folders=t(L[1],n*wide,a,D,give=.08),icons=t(L[2],i*wide,b,D),text=t(.27,.22,h),terminal=t(L[3],.7,second,D),surface=tone(.955,min(.02,max(.004,C*.16))*body*sc,h))
+    if look=='dark':      # black and grey; colour only where something is chosen, switched on or speaks
+        return dict(accent=t(L[0],1,h,red=.07,give=.18),folders=tone(.56,.004,h),icons=tone(.72,.004,h),text=tone(.955,0,h),terminal=tone(.93,0,h),surface=tone(g[0],0,h))
+    deep=.062 if look=='vivid' else .022 if look=='calm' else .03
+    return dict(accent=t(L[0],1,h,red=.07,give=.18),folders=f(L[1],n*wide,a,.1),icons=f(L[2],i*wide,b),text=t(.955,.14,h),terminal=tone(L[3],min(.04,D*.5),second),surface=tone(g[0],min(deep,max(.012,C*g[1])*body*sc),s))
+def power(f,k,light=False):
+    """the same family weaker or stronger, k as chosen with the slider (1: as it was mixed); text stays, grounds change least"""
+    if k==1: return f
+    r=dict(f)
+    for p in ('accent','folders','icons','terminal','surface'):
+        L,C,h=lch(f[p])
+        if C<.008: continue      # grey stays grey
+        if p=='surface': r[p]=tone(L,min(max(C,.07),C*k),h)
+        elif p=='terminal': r[p]=tone(L,min(max(C,.08),C*k),h)
+        else: C=min(.3,C*k); r[p]=tone(strong(L,C,h,max(.4 if light else .55,L-.2),min(.7 if light else .88,L+.16)) if k>1 else L,C,h)
+    return r
 def of_picture(p,pick=0,light=False):
     """every look for what seen() found; pick: another hue of the picture as the main one"""
     q=p['hues']; m=q[min(pick,len(q)-1)] if q else [255,0,0]
-    return {n:family(n,m[0],m[1],p['colour'],m[2],[x for x in q if x is not m],p['dark'],light) for n in LOOKS}
+    return {n:family(n,m[0],m[1],p['colour'],m[2],[x for x in q if x is not m],p['dark'],light,m[3] if len(m)>3 else 0) for n in LOOKS}
 def of_colour(x,light=False):
     """every look for one chosen colour, which stays the main one in the first, on a light ground as dark as it has to be there"""
     L,C,h=lch(x); r={n:family(n,h,min(.24,max(.03,(C-.055)/.42)) if C>.022 else 0,light=light) for n in LOOKS}
-    r['natural']['accent']=x.lower() if not light or L<=.62 else tone(.62,C,h); return r
+    own=x.lower() if not light or L<=.62 else tone(.62,C,h)
+    for n in ('natural','dark','two'): r[n]['accent']=own      # what was asked for, exactly
+    return r

@@ -128,7 +128,7 @@ def used(all_, n): return n in all_ and all_[n]['from'] in ('pacman', 'aur', 'fl
 def show(all_=None):
     all_ = all_ or everything()[0]; l = [y for y in left() if not used(all_, y['id'])]; out = []      # installed again: it is in use
     for y in l: n, more = weigh(y['path']); out.append({'path': y['path'], 'name': y['name'], 'size': n, 'more': more})
-    return {'programs': sorted(({k: x[k] for k in ('id', 'name', 'icon', 'from', 'size', 'at', 'keep')} for x in all_.values()), key=lambda x: x['name'].lower()), 'left': out}
+    return {'programs': sorted(({k: x[k] for k in ('id', 'name', 'icon', 'from', 'size', 'at', 'keep')} for x in all_.values()), key=lambda x: x['name'].lower()), 'left': out, 'packages': bool(shutil.which('pacman'))}
 
 WHY = {'system': 'The computer needs this program.', 'needed': 'Another program needs this one.', 'lock': 'Another program is installing or removing something right now.', 'changed': 'Something has changed in the meantime. Look at the list again.',
        'missing': 'This program is no longer there.', 'pacman': 'The package manager could not remove it.', 'window': 'This program cannot be removed here.', 'other': 'This program did not come from a package. Remove it the way you installed it.'}

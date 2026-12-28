@@ -28,11 +28,13 @@ Singleton {
     function bright(c) { const f = x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4), q = Qt.color(c); return .2126 * f(q.r) + .7152 * f(q.g) + .0722 * f(q.b) }
     readonly property color fill: glassy ? Qt.alpha(accent, .4) : Qt.darker(accent, 1.12)
     readonly property color solid: glassy ? Qt.tint(base, fill) : fill      // the same where nothing may shine through
+    readonly property color picked: Qt.alpha(accent, light ? .2 : .32)      // the ground of what is chosen, strong enough to be the colour itself and not a pale one
     readonly property color shine: !glassy ? "transparent" : light ? Qt.darker(accent, 1.35) : Qt.lighter(accent, 1.2)      // the bright edge of the glass
     readonly property color soft: material.hushed
     // the engine notes what the shell shows at once; the programs get it a moment later through the scheme
     readonly property color ground: { if (store.shell?.base) return store.shell.base; const m = scheme.text().match(/\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)/); return m && (store.ground === "light" || Math.max(m[1], m[2], m[3]) < 90) ? Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1) : store.ground === "light" ? "#f0efea" : "#1a1915" }      // a light scheme only when it was chosen here
-    readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; blurred: !(Game.on && Game.effects); base: theme.base; ink: theme.ink; soft: Qt.tint(theme.base, Qt.alpha(theme.ink, .69)) }
+    readonly property bool black: store.tones === "dark" && store.ground !== "light"      // the mix "Dark": its glass is black, colour only where something is chosen
+    readonly property Material material: Material { kind: Prefs.surface; wish: Prefs.clear; rough: Prefs.grain; blurred: !(Game.on && Game.effects); able: Quickshell.env("AVELA_BLUR") !== "0"; base: Prefs.surface === "plain" || theme.black ? theme.base : Qt.tint(theme.base, Qt.alpha(theme.accent, theme.light ? .16 : .3)); ink: theme.ink; soft: Qt.tint(theme.base, Qt.alpha(theme.ink, .69)) }
     readonly property color surface: material.surface      // in front of anything
     function glass(behind) { return material.fill(behind) }      // in front of what is known, see Behind.qml
     readonly property color edge: material.edge      // the line around a surface; the light on it is drawn by Rim.qml
@@ -54,12 +56,13 @@ Singleton {
 
     FileView {
         path: home + "/.config/avela-color.json"
+        blockLoading: true      // the first picture already wears the colours, nothing starts in another one
         watchChanges: true; printErrors: false
         onFileChanged: reload()
         onLoaded: theme.chosen()
-        JsonAdapter { id: store; property string accent: "#c6c452"; property string coat: "plain"; property var parts: ({}); property var shell: ({}); property string ground: "dark" }
+        JsonAdapter { id: store; property string accent: "#9a9a9a"; property string coat: "plain"; property var parts: ({}); property var shell: ({}); property string ground: "dark"; property string tones: "" }
     }
     FileView { path: home + "/.local/state/avela/painted"; watchChanges: true; printErrors: false; onFileChanged: { reload(); fresh.restart() } }
     Timer { id: fresh; interval: 400; onTriggered: painted() }      // KDE's icon loader has heard of it by then
-    FileView { id: scheme; onTextChanged: { painted(); const m = text().match(/\[Colors:Selection\][^\[]*?DecorationFocus=(\d+),(\d+),(\d+)/); if (m && !Qt.colorEqual(Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1), accent)) foreign() } path: home + "/.config/kdeglobals"; watchChanges: true; printErrors: false; onFileChanged: reload() }
+    FileView { id: scheme; onTextChanged: { painted(); const m = text().match(/\[Colors:Selection\][^\[]*?DecorationFocus=(\d+),(\d+),(\d+)/); if (m && !Qt.colorEqual(Qt.rgba(m[1] / 255, m[2] / 255, m[3] / 255, 1), accent)) foreign() } path: home + "/.config/kdeglobals"; blockLoading: true; watchChanges: true; printErrors: false; onFileChanged: reload() }
 }

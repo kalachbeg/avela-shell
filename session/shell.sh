@@ -25,8 +25,11 @@ mine() { case $(who) in avela) return 0 ;; plasma) return 1 ;; *) [ -e "$keep" ]
 # DIR: writes the units there. They ask at every start whose turn it is, and without Avela's files the answer is always Plasma.
 units() {
   case $dir in *[\"\'\\\$\`%]*|*$'\n'*) die "Avela cannot start from a folder with such a name: $dir" ;; esac
-  local d=$1 qs; qs=$(command -v quickshell) || die "quickshell is missing."
+  local d=$1 qs blur=1 v; qs=$(command -v quickshell) || die "quickshell is missing."
+  # layers can ask for blur since KWin 6.7, see Material.qml
+  v=$(QT_QPA_PLATFORM=offscreen timeout 5 kwin_wayland --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1); case $v in [0-5].*|6.[0-6]) blur=0 ;; esac
   mkdir -p "$d/plasma-core.target.wants" "$d/plasma-plasmashell.service.d" "$d/avela-weather.service.d" "$d/avela-color.service.d" "$d/plasma-kwin_wayland.service.d" || return 1
+  # MALLOC_CONF: Quickshell keeps its memory with jemalloc. Small pages, few pools, and what is no longer used goes back after two seconds: a third less
   cat > "$d/avela-shell.service" <<U
 # written by Avela
 [Unit]
@@ -38,7 +41,7 @@ StartLimitBurst=3
 OnFailure=avela-shell-back.service
 [Service]
 Type=exec
-Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 AVELA_WAIT=${AVELA_WAIT:-20} AVELA_UNITS=1
+Environment="AVELA_DIR=$dir" "AVELA_LIVE=${AVELA_LIVE:-}" AVELA_SHELL=1 QS_DISABLE_CRASH_HANDLER=1 MALLOC_CONF=thp:never,narenas:2,background_thread:true,dirty_decay_ms:2000,muzzy_decay_ms:0 AVELA_WAIT=${AVELA_WAIT:-20} AVELA_UNITS=1 AVELA_BLUR=$blur
 ExecCondition="$self" mine
 ExecStartPre="$self" clear
 ExecStart=$qs -p "$dir/desktop/shell.qml"
@@ -135,7 +138,7 @@ back() {
 off() {
   stop_timer
   to_plasma || die "Plasma's panels did not start. Try: systemctl --user restart plasma-plasmashell"
-  "$dir/session/motion.sh" off; "$dir/session/glass.sh" off      # after a crash of the whole computer nobody has done it
+  "$dir/session/motion.sh" off; "$dir/session/glass.sh" off; "$dir/session/tiles.sh" off      # after a crash of the whole computer nobody has done it
   no_units "$run/systemd/user"; no_units "$conf/systemd/user"; ctl daemon-reload
   say "Plasma's panels are back."
 }
@@ -165,7 +168,7 @@ wait_bar() {
 }
 # the shell's helpers share its session id, programs it started have their own
 sweep() {      # the main process is gone by now and systemd no longer tells its number, so "wait" has noted it
-  "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1; "$dir/session/glass.sh" off </dev/null >/dev/null 2>&1
+  "$dir/session/motion.sh" off </dev/null >/dev/null 2>&1; "$dir/session/glass.sh" off </dev/null >/dev/null 2>&1; "$dir/session/tiles.sh" off </dev/null >/dev/null 2>&1
   local s p; while IFS= read -r s; do case $s in */*|.*|"") ;; *) [ "$(readlink "$run/systemd/user/$s")" != /dev/null ] || rm -f "$run/systemd/user/$s" ;; esac; done < <(cat "$conf/avela/rest" 2>/dev/null)
   s=$(cat "$run/avela/pid" 2>/dev/null); [[ $s =~ ^[0-9]+$ ]] && [ "$s" -gt 1 ] || return 0
   : > "$run/avela/pid"

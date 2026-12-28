@@ -20,7 +20,7 @@ for ((i = 0; i < ${#files[@]}; i += 40)); do
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 30 qml6 "$t/one.qml" -- "$t/qt.png" "${part[@]}" >/dev/null 2>&1
   for ((k = 0; k < ${#part[@]}; k++)); do
     rsvg-convert -w 64 -h 64 -b '#1f1f1a' "${part[k]}" -o "$t/r.png"
-    e=$(magick "$t/qt.png" -crop "64x64+$((k * 64))+0" +repage "$t/r.png" -metric RMSE -compare -format '%[distortion]' info:)
+    e=$(LC_ALL=C.UTF-8 magick "$t/qt.png" -crop "64x64+$((k * 64))+0" +repage "$t/r.png" -metric RMSE -compare -format '%[distortion]' info:)
     awk -v e="$e" -v f="${part[k]}" 'BEGIN { if (e > .05) { printf "%.3f %s\n", e, f; exit 1 } }' || bad=1
   done
 done

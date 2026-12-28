@@ -8,7 +8,7 @@ Widget {
     readonly property color pen: ink
     readonly property color soft: dim
     readonly property color mark: tint
-    readonly property var items: sample && !it.items ? [[T.tr("Water the plants"), true], [T.tr("Call grandma"), false], [T.tr("Buy avocados"), false], [T.tr("Read twenty pages"), false]].map(i => ({ t: i[0], d: i[1] })) : it.items ?? []
+    readonly property var items: sample && !it.items ? [[T.tr("Water the plants"), true], [T.tr("Call grandma"), false], [T.tr("Buy apples"), false], [T.tr("Read twenty pages"), false]].map(i => ({ t: i[0], d: i[1] })) : it.items ?? []
     readonly property int open: items.filter(i => !i.d).length
     readonly property bool big: look === "count"
     readonly property int side: big ? size === "l" ? 170 : 124 : 0      // what the count takes on the left

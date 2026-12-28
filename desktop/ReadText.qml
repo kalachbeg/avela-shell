@@ -7,8 +7,8 @@ import "I18n.js" as T
 // Words in a picture or a window become text to paste. Spectacle does it with tesseract; this only knows the way there.
 Singleton {
     id: root
-    readonly property string mine: { const n = Qt.locale().name.split("_")[0]; return { da: "dan", tr: "tur", de: "deu", fr: "fra", es: "spa", it: "ita", nl: "nld", sv: "swe", nb: "nor", nn: "nor", no: "nor", fi: "fin", pl: "pol", pt: "por", cs: "ces", ru: "rus", uk: "ukr", ar: "ara", el: "ell", hu: "hun", ro: "ron" }[n] ?? "eng" }
-    readonly property string language: { const n = Qt.locale().nativeLanguageName; return n.charAt(0).toUpperCase() + n.slice(1) }
+    readonly property string mine: { const n = T.here().name.split("_")[0]; return { da: "dan", tr: "tur", de: "deu", fr: "fra", es: "spa", it: "ita", nl: "nld", sv: "swe", nb: "nor", nn: "nor", no: "nor", fi: "fin", pl: "pol", pt: "por", cs: "ces", ru: "rus", uk: "ukr", ar: "ara", el: "ell", hu: "hun", ro: "ron" }[n] ?? "eng" }
+    readonly property string language: { const n = T.here().nativeLanguageName; return n.charAt(0).toUpperCase() + n.slice(1) }
     property bool asked: false
     property bool here: false        // Spectacle and tesseract are installed
     property var data: []            // the languages there is data for

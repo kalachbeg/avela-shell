@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "I18n.js" as T
 
 // Processor, memory and disk in use, straight from the kernel, and only while somebody looks.
 Singleton {
@@ -15,7 +16,7 @@ Singleton {
     property real taken: 0
     property real room: 0
     property var last: [0, 0]
-    function size(b) { const g = b / 1073741824; return Qt.locale().toString(g >= 1000 ? g / 1024 : g, "f", g < 10 || g >= 1000 ? 1 : 0) + (g >= 1000 ? " TB" : " GB") }
+    function size(b) { const g = b / 1073741824; return T.here().toString(g >= 1000 ? g / 1024 : g, "f", g < 10 || g >= 1000 ? 1 : 0) + (g >= 1000 ? " TB" : " GB") }
     FileView {
         id: stat; path: root.eyes ? "/proc/stat" : ""; printErrors: false
         onLoaded: { const n = text().split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number), all = n.reduce((a, b) => a + b, 0), idle = n[3] + n[4]; const d = all - root.last[0]; if (d > 0 && root.last[0]) root.cpu = 100 * (1 - (idle - root.last[1]) / d); root.last = [all, idle] }
@@ -35,7 +36,7 @@ Singleton {
     property real up: 0
     property var before: null
     onNetChanged: if (!net) before = null
-    function speed(b) { const k = b / 1024, m = k / 1024; return m >= 1 ? Qt.locale().toString(m, "f", m < 10 ? 1 : 0) + " MB/s" : Qt.locale().toString(k, "f", 0) + " kB/s" }
+    function speed(b) { const k = b / 1024, m = k / 1024; return m >= 1 ? T.here().toString(m, "f", m < 10 ? 1 : 0) + " MB/s" : T.here().toString(k, "f", 0) + " kB/s" }
     FileView {
         id: lines; path: root.net ? "/proc/net/dev" : ""; printErrors: false
         onLoaded: {

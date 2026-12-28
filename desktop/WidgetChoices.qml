@@ -19,7 +19,7 @@ ColumnLayout {
         property bool on: false
         property string name
         signal hit()
-        radius: 11; color: on ? Qt.alpha(Theme.fill, .34) : area.containsMouse ? Qt.alpha(Theme.ink, .13) : Qt.alpha(Theme.ink, .07); border { width: activeFocus || on ? 2 : 0; color: activeFocus ? Theme.ink : Theme.accent }
+        radius: 11; color: on ? Theme.picked : area.containsMouse ? Qt.alpha(Theme.ink, .13) : Qt.alpha(Theme.ink, .07); border { width: activeFocus || on ? 2 : 0; color: activeFocus ? Theme.ink : Theme.accent }
         Behavior on color { Tint {} }
         activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: name; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: hit()
         Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()

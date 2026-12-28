@@ -16,7 +16,7 @@ VideoOutput {
     onBestChanged: if (!shown || !go || file !== Live.video) change()
     function change() { if (file === best) return; shown = false; last = 0; file = best; turn() }
     function turn() { if (go) player.play(); else if (shown) player.pause() }
-    Connections { target: out.videoSink; function onVideoFrameChanged() { if (!out.shown && player.position > 0) { out.shown = true; out.turn() } } }
+    Connections { target: out.videoSink; function onVideoFrameChanged() { Beat.tap(); if (!out.shown && player.position > 0) { out.shown = true; out.turn() } } }
     MediaPlayer {
         id: player
         source: Picture.link(out.file); videoOutput: out; loops: MediaPlayer.Infinite

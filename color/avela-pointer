@@ -5,6 +5,7 @@ avela-pointer now               {"theme": ..., "size": ...}
 avela-pointer set THEME [SIZE]  use a theme; without a size the present one stays
 avela-pointer own NAME [SIZE]   use one of Avela's own, by its short name: avela, black, white, ...
 avela-pointer paint [#rrggbb]   draw Avela's own again, with the leaf in this colour
+avela-pointer first #rrggbb     only the first of them, for the very first login
 Of Avela's own only the first is drawn in full from the start. Another one is drawn when it is chosen; until then there are just its three pictures for the settings.
 """
 import functools, hashlib, json, os, re, struct, subprocess, sys, time, zlib
@@ -47,10 +48,13 @@ def pen():
     except ImportError: return None
     return drawn_pointers
 def own(): p = pen(); return {p.folder(k): k for k in p.SETS} if p else {}      # folder: short name
-def fresh(d): p = pen(); return bool(p) and read(d + '/drawn').split()[:1] == [p.mark()]
+def yours(): return (read(f'{HOLD}/{OWN}/drawn').split() + ['', ''])[1]      # the colour the first one was painted in; the tinted ones take it too
+def fresh(d):
+    p = pen(); was = read(d + '/drawn').split(); k = own().get(os.path.basename(d)); return bool(p) and was[:1] == [p.mark()] and (k not in p.TINTED or was[1:] == [yours()])
 def draw(theme, *accent, few=False):
     """one of Avela's own, in full where themes live or only what the settings show; False when it could not be drawn"""
     p = pen(); d = f'{KEEP}/few/{theme}' if few else f'{HOLD}/{theme}'
+    if own()[theme] in p.TINTED and yours(): accent = (yours(),)
     try: os.makedirs(os.path.dirname(d), exist_ok=True); p.wear(own()[theme], *accent); p.build(d, *((p.SHOWN, p.FEW) if few else ()))
     except (OSError, SystemExit): return False
     link = f'{HOME}/.icons/{theme}'      # KDE's settings look only here
@@ -62,12 +66,12 @@ def paint(*accent):
     if not own() or not draw(OWN, *accent): sys.exit('the pointers could not be drawn')
     for t in own():
         if t == OWN: continue
-        whole = os.path.isdir(f'{HOLD}/{t}') or t == was
+        whole = t == was or os.path.isdir(f'{HOLD}/{t}') and own()[t] not in pen().TINTED      # a tinted one that rests is drawn again when it is chosen
         if not fresh(f'{HOLD}/{t}' if whole else f'{KEEP}/few/{t}') and draw(t, few=not whole) and t == was: new = True
     if was == OWN or new: again()
 def ready(v):
     """the folder of a theme that can be used: one of Avela's own is drawn first when it never was"""
-    if v in own() and not os.path.isfile(f'{HOLD}/{v}/cursors/default') and not draw(v): return None
+    if v in own() and not (os.path.isfile(f'{HOLD}/{v}/cursors/default') and (own()[v] not in pen().TINTED or fresh(f'{HOLD}/{v}'))) and not draw(v): return None
     return pointer(v)
 
 # ---- small pictures
@@ -112,7 +116,7 @@ def themes():
         if d and t != 'default': found[t] = d
     for t in ours:      # not chosen so far: its small pictures are enough
         d = f'{KEEP}/few/{t}'
-        if t not in found and (fresh(d) or draw(t, few=True)): found[t] = d
+        if (t not in found or own()[t] in pen().TINTED and not fresh(found[t])) and (fresh(d) or draw(t, few=True)): found[t] = d
     for t, d in found.items():
         name = re.search(r'(?m)^Name=(.+)$', read(d + '/index.theme')); row = [t, pen().SETS[ours[t]][0] if t in ours else name[1].strip() if name else t]; many = [1, 0]
         for names in SHOW:
@@ -141,5 +145,6 @@ if __name__ == '__main__':
     if a == ['list']: print(json.dumps(themes()))
     elif a == ['now']: print(json.dumps(now()))
     elif a[:1] == ['set'] and len(a) in (2, 3) and (len(a) == 2 or a[2] in SIZES) and ready(a[1]): use(*a[1:])
+    elif a[:1] == ['first'] and len(a) == 2: draw(OWN, a[1]) or sys.exit(1)
     elif a[:1] == ['paint'] and len(a) < 3 and all(re.fullmatch('#[0-9a-f]{6}', x) for x in a[1:]): paint(*a[1:])
     else: sys.exit(__doc__)

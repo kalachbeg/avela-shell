@@ -1,0 +1,62 @@
+name Garuda
+natural a #8839ef
+for garuda
+
+[points still]
+............CDDDDDDDDDC
+...........CDDDDDDDDDDDC
+..........CDDA.......ADDC
+.........CDDA.........ADDC
+........GHHE...........EHHG
+.......GHHE......EE.....EHHG
+......GHHE......EHE......EHHG
+.....GHHE......EHHE.......EHHG
+....KLLI......ILLLLLLLLLLLLLLL
+...KLLI......ILLLLLLLLLLLLLLLL
+..KLLI......................LL
+.OPPM.......................PM
+OPPM........................M
+NPPN
+.NPPN...MPPPPPPPPPPPPPPPPPM
+..RTTR.QTTTTTTTTTTTTTTTTTQ
+...RTTR.QQQQQQQQQQQQQTTTQ
+....RTTR............STTQ
+.....RTTR..........STTQ
+......VXXV........WXXU
+.......VXXXXXXXXXXXXU
+........VXXXXXXXXXXU
+
+[large points still]
+...................CDDDDDDDDDDDDDC
+..................DDDDDDDDDDDDDDDDD
+.................DDDDDDDDDDDDDDDDDDD
+................DDDDA...........ADDDD
+...............DDDDA.............ADDDD
+..............DDDDA...............ADDDD
+.............HHHHE.................EHHHH
+............HHHHE...................EHHHH
+...........HHHHE..........EE.........EHHHH
+..........HHHHE..........EHF..........EHHHH
+.........HHHHE..........EHHF...........EHHHH
+........LLLLI..........ILLLJ............ILLLL
+.......LLLLI..........ILLLLLLLLLLLLLLLLLLLLLL
+......LLLLI..........ILLLLLLLLLLLLLLLLLLLLLLL
+.....LLLLI...........KLLLLLLLLLLLLLLLLLLLLLLL
+....KLLLI.................................LLL
+...KLLLI..................................LLJ
+..OPPPM...................................PN
+.OPPPM....................................M
+MPPPO
+.NPPPO
+..NPPPO......MOPOOOOOOOOOOOOOOOOOOOOOOOM
+...RTTTS....QTTTTTTTTTTTTTTTTTTTTTTTTTR
+....RTTTS..QTTTTTTTTTTTTTTTTTTTTTTTTTR
+.....RTTTS......................STTTR
+......RTTTS....................STTTR
+.......RTTTS..................STTTR
+........RTTTS................STTTR
+.........VXXXW..............WXXXV
+..........VXXXW............WXXXV
+...........VXXXXXXXXXXXXXXXXXXV
+............VXXXXXXXXXXXXXXXXV
+.............VXXXXXXXXXXXXXXV

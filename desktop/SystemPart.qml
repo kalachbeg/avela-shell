@@ -20,8 +20,8 @@ Rectangle {
         Rectangle { anchors.fill: parent; radius: 18; color: Theme.ink; opacity: head.containsMouse ? .05 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
         Icon { id: pic; x: 14; anchors.verticalCenter: parent.verticalCenter; implicitSize: 24; name: part.icon }
         Text { id: name; anchors { left: pic.right; leftMargin: 11; verticalCenter: parent.verticalCenter } text: part.title; color: Theme.ink; font.pixelSize: 13; font.weight: Font.DemiBold }
-        Text { anchors { left: name.right; leftMargin: 8; right: short.left; rightMargin: 8; baseline: name.baseline } text: part.sub; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
-        Text { id: short; anchors { right: arrow.left; rightMargin: 8; verticalCenter: parent.verticalCenter } text: part.value; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+        Text { anchors { left: name.right; leftMargin: 8; right: answer.left; rightMargin: 8; baseline: name.baseline } text: part.sub; color: Theme.dim; font.pixelSize: 11; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text { id: answer; anchors { right: arrow.left; rightMargin: 8; verticalCenter: parent.verticalCenter } text: part.value; color: Theme.ink; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
         Icon { id: arrow; anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter } implicitSize: 14; name: "go-down-symbolic"; opacity: head.containsMouse ? 1 : .6; rotation: part.folded ? -90 : 0; Behavior on rotation { Glide {} } }
     }
     Item {

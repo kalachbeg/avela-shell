@@ -60,7 +60,7 @@ Scope {
     }
 
     // ---- in plain words
-    function amount(b) { return Qt.locale().formattedDataSize(b, b < 1048576 * 1024 ? 0 : 1, Locale.DataSizeTraditionalFormat) }
+    function amount(b) { return T.here().formattedDataSize(b, b < 1048576 * 1024 ? 0 : 1, Locale.DataSizeTraditionalFormat) }
     readonly property string step: asking ? T.tr("Waiting for your password") : ({ check: T.tr("Looking whether it is safe"), lists: T.tr("Reading the lists"), download: T.tr("Downloading"), snapshot: T.tr("Making a way back"), install: T.tr("Installing"), finish: T.tr("Finishing") })[state.phase] ?? ""
     // [what happened, what to do, a command to type if there is one]
     function words(s) {

@@ -55,7 +55,6 @@ PanelWindow {
         width: grid.width + 20; height: Math.round(full * win.up); anchors { bottom: parent.bottom; bottomMargin: 34 } opacity: Math.min(1, win.up * 1.6)
         x: Math.max(8, Math.min(win.screen.width - width - 8, win.left + (win.at?.parent ? win.at.parent.x + win.at.x + win.at.width / 2 : 0) - width / 2))
         HoverHandler { id: hand; onHoveredChanged: if (hovered) gone.stop(); else if (!win.next) gone.restart() }
-        behind: Behind.at(win.screen, x, win.screen.height - 66 - full, width, full)
         Item {
             anchors.fill: parent; clip: win.up < 1
             Column {
@@ -66,9 +65,8 @@ PanelWindow {
                         model: ScriptModel { values: win.visible ? win.windows : []; objectProp: "id" }
                         Rectangle {
                             id: it; required property var modelData
-                            width: win.card; height: pic.height + 40; radius: 10
-                            color: modelData.active ? Qt.alpha(Theme.accent, area.containsMouse ? .3 : .22) : Qt.alpha(Theme.ink, area.containsMouse ? .13 : .06)
-                            Behavior on color { ColorAnimation { duration: 120 } }
+                            width: win.card; height: pic.height + 40; radius: 10; color: "transparent"
+                            Pane { anchors.fill: parent; radius: 10; lit: it.modelData.active ? (area.containsMouse ? 1 : .8) : area.containsMouse ? .45 : 0 }
                             Accessible.role: Accessible.Button; Accessible.name: modelData.title; Accessible.onPressAction: go()
                             function go() { Windows.show(modelData); win.open = false }
                             MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton; onClicked: e => { if (e.button === Qt.MiddleButton) Windows.close(it.modelData); else it.go() } }
@@ -81,7 +79,7 @@ PanelWindow {
                             }
                             ClippingRectangle {
                                 id: pic; x: 8; y: 32; width: parent.width - 16; height: Math.round(width * 9 / 16); radius: 6; color: Qt.alpha(Theme.ink, .05)
-                                Icon { anchors.centerIn: parent; implicitSize: 40; name: win.entry?.icon || win.app; visible: !(live.item?.ready ?? false) }
+                                Icon { anchors.centerIn: parent; implicitSize: 40; name: win.entry?.icon || Windows.icon(win.app); visible: !(live.item?.ready ?? false) }
                                 // a window that does not want to be in pictures keeps its icon
                                 Loader { id: live; anchors.fill: parent; active: !it.modelData.secret; Component.onCompleted: setSource("DockPicture.qml", { window: it.modelData.id }) }
                             }

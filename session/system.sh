@@ -1,32 +1,37 @@
 #!/bin/bash
 # The parts of Avela that belong to the whole computer. Run it as root.
 #   system.sh files           puts Avela in /usr/share/avela-versions and lets /usr/share/avela point to it
-#   system.sh session [--replace-session]   also adds "Avela" to the list of sessions on the login screen; changes nothing else
+#   system.sh session [--replace-session]   also adds "Avela" to the list of sessions on the login screen, and the scrolling with the middle button, which is off
 #   system.sh remove          takes both away again; Avela's own login screen too (session/login.sh), and the parts that work as root
 #   system.sh left            says what of all this is on the computer; needs no root, like
 #   system.sh idle            fails while Avela is running
 set -euo pipefail
 R=${AVELA_ROOT:-}      # a folder to work in instead of the computer, for tests
 case ${1:-} in left|idle) ;; *) [ -n "$R" ] || [ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; } ;; esac
-src=$(dirname "$(dirname "$(readlink -f "$0")")") to=/usr/share/avela entry=/usr/share/wayland-sessions/avela.desktop kept=/var/lib/avela sees=/usr/share/applications/avela-windows.desktop
+src=$(dirname "$(dirname "$(readlink -f "$0")")") to=/usr/share/avela entry=/usr/share/wayland-sessions/avela.desktop kept=/var/lib/avela sees=/usr/share/applications/avela-windows.desktop menu=/usr/share/applications/avela-settings.desktop
 . "$src/lib/common.sh"
 
 files() {
   [ "$src" != "$(readlink -f "$R$to")" ] || return 0
+  if [ -e "$R$to/packaged" ]; then echo "Avela came as a package. Remove that first: pacman -R $(cut -d" " -f1 "$R$to/packaged")" >&2; exit 1; fi
   # every version gets a folder of its own and the link moves at once: a running session keeps the one it started from
   local all=$R$to-versions new d; new=$all/$(date +%Y%m%d-%H%M%S)-$$; mkdir -p "$new"
   for d in $(. "$src/lib/common.sh" && echo "$everything"); do cp -rP --no-preserve=ownership "$src/$d" "$new/"; done
+  { sed -n 's/^## //p' "$src/CHANGELOG.md" | head -1; git -C "$src" rev-parse --short HEAD; } 2>/dev/null > "$new/version" || true      # for a report about a fault
   # root, and the login screen, must not be led out of this folder to files that somebody else can write
   find "$new" -type l -print0 | while IFS= read -r -d '' d; do case $(readlink -m "$d") in "$(readlink -m "$new")"/*) ;; *) echo "This copy of Avela has a link that leads out of it: $d" >&2; exit 1 ;; esac; done || { rm -r -- "$new"; exit 1; }
   # the login screen runs before anyone is logged in, so it needs icons of its own
-  HOME="$new/look" AVELA_NO_APPLY=1 python3 -Es "$new/icons/build.py" >/dev/null; find "$new" -name __pycache__ -prune -exec rm -r {} +
+  HOME="$new/look" AVELA_SIGNS_ONLY=1 python3 -Es "$new/icons/build.py" >/dev/null
+  # only the signs: the packs of program icons are 160 MB, and the links to them would name this very folder
+  d=$new/look/.local/share; rm -r -- "$d/avela"; rm -- "$d/icons/Avela/Brand" "$d/icons/Avela/Plate" "$d/icons/Avela/Small"
+  find "$new" -name __pycache__ -prune -exec rm -r {} +
   chmod -R u=rwX,go=rX "$new"
   if [ -d "$R$to" ] && [ ! -L "$R$to" ]; then mv "$R$to" "$all/before"; fi      # from the time before the versions
   ln -s "avela-versions/${new##*/}" "$R$to.new.$$"; mv -T "$R$to.new.$$" "$R$to"
   for d in "$all"/*; do [ "$d" = "$new" ] || in_use "$d" "$d" || rm -r -- "$d"; done
 }
 # does a program run from this folder?
-in_use() { cat /proc/[0-9]*/environ 2>/dev/null | tr '\0' '\n' | grep -qE "^AVELA_DIR=($1|$2)$"; }
+in_use() { [ -n "$(cat /proc/[0-9]*/environ 2>/dev/null | tr '\0' '\n' | grep -E "^AVELA_DIR=($1|$2)$")" ]; }      # without -q: it would leave early, and pipefail turns that into a no
 # does it draw a desktop? The programs that were opened in it go on without it
 draws() {
   local p; for p in /proc/[0-9]*; do
@@ -49,6 +54,21 @@ Type=Application
 X-Avela=installed
 X
 }
+# the settings in the start menu; it also gives their window its name and its icon
+menu() {
+  install -Dm644 /dev/stdin "$R$menu" <<X
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[da]=Indstillinger
+Name[tr]=Ayarlar
+Exec=$to/bin/avela settings
+TryExec=$to/bin/avela
+Icon=avela-settings
+Categories=Settings;
+StartupWMClass=avela-settings
+X
+}
 # KWin before 6.8 tells only the programs it knows from such a file which windows are open
 windows() {
   local v qs; v=$(plasma_version || true); qs=$(PATH=$PATH:/usr/local/bin command -v quickshell || true)
@@ -69,6 +89,7 @@ parts() {
 root|/usr/local/lib/avela/packages|installs updates from the settings
 remove|/usr/local/lib/avela/remove-work|removes programs
 charge|/usr/local/lib/avela/avela-charge|reads the battery of wireless devices
+scroll|/etc/libinput/plugins/60-avela-scroll.lua|scrolls with the held middle button
 X
 }
 left() {
@@ -84,12 +105,13 @@ idle() {
   done
 }
 remove() {
+  if [ -e "$R$to/packaged" ]; then echo "Avela came as a package, your package manager takes it away: pacman -R $(cut -d' ' -f1 "$R$to/packaged")" >&2; exit 1; fi
   if [ -e "$R/var/lib/avela-login/before" ] && [ -x "$src/session/login.sh" ]; then "$src/session/login.sh" off; fi
   if grep -qs "$to/" "$R/etc/greetd/config.toml"; then echo "greetd still uses $to, so it stays." >&2; exit 1; fi
   idle || exit 1
   local d; for d in $(parts | cut -d'|' -f1); do AVELA_ROOT=$R DESTDIR=$R "$src/session/$d/setup" --remove; done
   if ours; then rm -f "$R$entry"; fi
-  rm -f "$R$sees"
+  rm -f "$R$sees" "$R$menu"
   if [ -e "$R$kept/avela.desktop" ]; then [ -e "$R$entry" ] || mv "$R$kept/avela.desktop" "$R$entry"; rmdir "$R$kept" 2>/dev/null || true; fi      # the one from before
   if [ -L "$R$to" ]; then rm -f "$R$to"; elif [ -d "$R$to" ]; then rm -r -- "$R$to"; fi
   [ ! -d "$R$to-versions" ] || rm -r -- "$R$to-versions"
@@ -97,7 +119,7 @@ remove() {
 
 case ${1:-} in
   files) files ;;
-  session) files; windows; session "${2:-}" ;;
+  session) files; windows; menu; DESTDIR=$R "$src/session/scroll/setup"; session "${2:-}" ;;      # the scrolling sleeps inside KWin until somebody turns it on
   remove) remove ;;
   left) left ;;
   idle) idle ;;

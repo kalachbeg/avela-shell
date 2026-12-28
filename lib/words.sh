@@ -9,8 +9,8 @@ if [ ${#good} = 1 ]; then bad=✗ dot=•; else good=+ bad=x dot=-; fi
 wide=$(tput cols 2>/dev/null || echo 80); [ "$wide" -le 78 ] || wide=78
 # tell TEXT [FIRST LINE STARTS WITH] [COLOUR]: whole words, never cut at the edge
 tell() {
-  local first="${2-  }" line='' word more -; set -f; more=$(printf '%*s' ${#first} '')
-  for word in $1; do if [ -n "$line" ] && [ $((${#first} + ${#line} + 1 + ${#word})) -gt "$wide" ]; then printf '%s%s%s%s\n' "$first" "${3-}" "$line" "$plain"; first=$more line=$word; else line+=${line:+ }$word; fi; done
+  local first="${2-  }" line='' word more bare c -; set -f; bare=$first; for c in "$bold" "$green" "$plain"; do [ -z "$c" ] || bare=${bare//"$c"/}; done; more=$(printf '%*s' ${#bare} '')      # colours take no room
+  for word in $1; do if [ -n "$line" ] && [ $((${#bare} + ${#line} + 1 + ${#word})) -gt "$wide" ]; then printf '%s%s%s%s\n' "$first" "${3-}" "$line" "$plain"; first=$more line=$word; else line+=${line:+ }$word; fi; done
   printf '%s%s%s%s\n' "$first" "${3-}" "$line" "$plain"
 }
 title() { printf '\n  %s%s%s\n' "$bold" "$1" "$plain"; }
@@ -18,6 +18,7 @@ stop() { echo; tell "$1" "  "; [ -z "${2-}" ] || tell "$2" "  "; echo; exit 1; }
 hear() { local r; read -r r < /dev/tty || { echo; exit 130; }; printf -v "$1" %s "${r,,}"; }
 # sure QUESTION [no]: Enter takes the capital one
 sure() {
+  [ -z "${easy-}" ] || { [ "${2-}" != no ]; return; }      # the guide was asked to do as recommended
   local a k; read -r a k <<< "$(yes_no)"; [ "${2-}" != no ] || a=$k
   while :; do
     tell "$1 [$a]" "  "; printf '  > '; hear k
@@ -40,6 +41,7 @@ several() {
 # pick DEFAULT ANSWER...: the number goes to $choice, 0 is "skip"
 pick() {
   local d=$1 n=0 a; shift
+  [ -z "${easy-}" ] || { choice=$d; return 0; }
   for a in "$@"; do n=$((n+1)); tell "${a%%|*}" "  $n) " "$bold"; [[ $a != *"|"* ]] || tell "${a#*|}" "     " "$dim"; done
   tell "$(w "Enter takes %d, s leaves this step out." "Enter vælger %d, s springer trinnet over." "Enter %d seçer, s bu adımı atlar." | sed "s/%d/$d/")" "  " "$dim"
   while :; do

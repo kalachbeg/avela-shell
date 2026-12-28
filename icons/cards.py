@@ -1,5 +1,5 @@
 """Folders, files, devices and general programs for the packs paper and line, as plain shapes: white is card, black is cut away.
-usage: cards.py <folder of packs> [name...]      writes <folder>/{paper,line}/<kind>/<name>.webp; needs numpy, scipy, Pillow and rsvg-convert
+usage: cards.py <folder of packs> [name...]      writes <folder>/paper/<kind>/<name>.webp, and hardware, dialogs and weather for paper and glass, whose shapes are in lines.py; needs numpy, scipy, Pillow and rsvg-convert
 packs.py only takes the finished pictures, so nobody who installs Avela needs these."""
 import io,math,os,subprocess,sys
 W,B='#fff','#000'
@@ -226,6 +226,7 @@ if __name__=='__main__':
     from PIL import Image
     from scipy import ndimage as nd
     from concurrent.futures import ProcessPoolExecutor
+    import lines; lines.MORE={k.split()[0]:v for k,v in lines.MORE.items()}; KINDS['more']={n:lines.solid(n) for n in lines.MORE}
     M=768
     def shape(s):
         x=subprocess.run(['rsvg-convert','-w',str(M),'-h',str(M)],input=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 70 70"><rect x="-3" y="-3" width="70" height="70" fill="{B}"/>{s}</svg>'.encode(),capture_output=True,check=True).stdout
@@ -235,15 +236,14 @@ if __name__=='__main__':
         top=np.clip(nd.gaussian_filter(s,1),0,1); far=nd.distance_transform_edt(top<=.5); low=nd.gaussian_filter(nd.binary_fill_holes(far<=e).astype(np.float32),1.3); y=np.mgrid[0:M,0:M][0]/M
         dark=np.clip(np.roll(nd.gaussian_filter(top,4.4),6,0),0,1); g=(.60-.10*y)*(1-.42*dark); rim=np.clip(top-np.roll(top,7,0),0,1); g=g*(1-top)+np.clip(.955-.13*y+.06*rim,0,1)*top
         fall=np.roll(nd.gaussian_filter(low,5),4,0)*.34; al=low+fall*(1-low); return g*low/np.maximum(al,1e-4)*(al>1e-4),al
-    def line(s):
-        """a bright outline and a thin pane inside"""
-        b=nd.gaussian_filter(s,.8); deep=nd.distance_transform_edt(s>.5); edge=np.clip(11.5-deep,0,1)*b; y,x=np.mgrid[0:M,0:M]/M; t=(x+y)/2; return np.ones_like(s),np.maximum(b*(.34-.12*t),edge*(1-.18*t))
+    def glass(s):
+        b=nd.gaussian_filter(s,.8); y=np.mgrid[0:M,0:M][0]/M; return np.ones_like(s),b*(1-.38*y)
     def write(job):
         out,kind,name,s=job; a=shape(s)
-        for p,(g,al) in (('paper',paper(a)),('line',line(a))):
+        for p,(g,al) in (('paper',paper(a)),*([('clear',glass(a))] if kind=='more' else [])):
             k=M//192; small=lambda v:v.reshape(192,k,192,k).mean((1,3)); w=small(al); g=np.where(w>1e-4,small(g*al)/np.maximum(w,1e-4),0); d=f'{out}/{p}/{kind}'; os.makedirs(d,exist_ok=True)
             Image.fromarray((np.clip(np.dstack([g,g,g,w]),0,1)*255).round().astype(np.uint8),'RGBA').save(f'{d}/{name}.webp',quality=90,alpha_quality=95,method=6)
     if len(sys.argv)<2: sys.exit(__doc__)
     jobs=[(sys.argv[1],k,n,s) for k,v in KINDS.items() for n,s in v.items() if not sys.argv[2:] or n in sys.argv[2:]]
     from multiprocessing import get_context
-    with ProcessPoolExecutor(6,get_context('fork')) as e: print(len(list(e.map(write,jobs,chunksize=4))),'drawings for paper and line')
+    with ProcessPoolExecutor(6,get_context('fork')) as e: print(len(list(e.map(write,jobs,chunksize=4))),'drawings for paper')

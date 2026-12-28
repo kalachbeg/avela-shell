@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""tell on|off: says it to the scrolling inside KWin (60-avela-scroll.lua), which can hear nothing but devices: one appears for a moment with the word in its name.
+   tell ready: whether the running KWin has it"""
+import fcntl, glob, os, struct, sys, time
+def ready():
+    f = next((p for p in ('/etc/libinput/plugins/60-avela-scroll.lua', '/usr/lib/libinput/plugins/60-avela-scroll.lua') if os.path.isfile(p)), None)
+    if not f or not os.access('/dev/uinput', os.W_OK): return False
+    for p in glob.glob('/proc/[0-9]*/comm'):      # it is read when KWin starts, not later
+        try:
+            d = os.stat(os.path.dirname(p))      # the folder: files inside belong to root, as KWin has a right of its own (cap_sys_nice)
+            if open(p).read().strip() == 'kwin_wayland' and d.st_uid == os.getuid() and d.st_mtime > os.stat(f).st_ctime: return True
+        except OSError: pass
+    return False
+def say(word):
+    fd = os.open('/dev/uinput', os.O_WRONLY | os.O_CLOEXEC)
+    try:
+        for bit in (0x40045564, 1), (0x40045565, 240): fcntl.ioctl(fd, *bit)      # KEY_UNKNOWN, never pressed
+        fcntl.ioctl(fd, 0x405c5503, struct.pack('<4H80sI', 6, 0, 0, 1, f'Avela scroll {word}'.encode(), 0)); fcntl.ioctl(fd, 0x5501); time.sleep(.8)
+    finally: os.close(fd)
+if __name__ == '__main__':
+    w = sys.argv[1] if len(sys.argv) == 2 else ''
+    if w == 'ready': sys.exit(not ready())
+    if w not in ('on', 'off'): sys.exit(__doc__)
+    say(w)

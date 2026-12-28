@@ -54,7 +54,7 @@ python3 .github/check.py
 - Light: nothing measures, asks or draws while nobody looks at it. A panel that is closed costs nothing.
 - Nothing goes online unless the user asked for it.
 - What needs root is a small program of its own with a `setup` that also takes it away, like `session/root` and `session/remove`. It checks what it is given, does one thing and asks through polkit.
-- User-facing text goes through `T.tr("English text")`, with translations in `shell/I18n.js`. A new language is a new column.
+- User-facing text goes through `T.tr("English text")`, with translations in `shell/I18n.js`. A new language is a new column and a line in the list of tongues.
 - Icons are drawn in code in `icons/`. No logos of other projects in this repository.
 - Removing files in scripts: write `"${name:?}/…"`, so an empty variable can never hit the wrong folder.
 - Your contribution is published under GPL-3.0-or-later.

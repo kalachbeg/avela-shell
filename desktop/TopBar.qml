@@ -95,8 +95,8 @@ PanelWindow {
         }
         Text {
             id: time
-            anchors.centerIn: parent; color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold
-            text: Qt.locale().toString(clock.date, "ddd d. MMM  · ") + Qt.locale().toString(clock.date, Qt.locale().timeFormat(Locale.ShortFormat))
+            anchors.centerIn: parent; color: Theme.ink; font: ClockFace.font
+            text: T.here().toString(clock.date, "ddd d. MMM  · ") + T.here().toString(clock.date, T.here().timeFormat(Locale.ShortFormat))
         }
         ForecastSign { id: sky; anchors { left: time.right; leftMargin: 20; verticalCenter: time.verticalCenter } onHit: Ui.toggle("history", bar.screen, middle) }
 

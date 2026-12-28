@@ -5,7 +5,7 @@ import "I18n.js" as T
 // Nothing is asked before a name or a folder was chosen.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property string user: it.user ?? ""
     readonly property var folders: it.folders ?? []

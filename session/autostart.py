@@ -49,6 +49,9 @@ def application(n):
     for d in [os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share'] + (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') + [HOME + '/.local/share/flatpak/exports/share', '/var/lib/flatpak/exports/share']:
         p = f'{d}/applications/{n}'
         if read(p).get('Exec'): return p
+def picture(n, d):
+    """a Flatpak that starts by itself names no icon: the one it has in the menu"""
+    return next((i for x in (n, d.get('X-Flatpak', '') + '.desktop') if '/' not in x for i in [read(application(x) or '').get('Icon')] if i), '')
 def write(n, text):
     os.makedirs(MINE, exist_ok=True); t = f'{MINE}/.{n}.new'
     with open(t, 'w', encoding='utf-8', errors='surrogateescape') as f: f.write(text)
@@ -66,7 +69,7 @@ def change(path, value):
 def main(a):
     e = entries()
     if a == ['list']:
-        r = [{'id': n, 'name': local(d, 'Name') or n[:-8], 'icon': d.get('Icon', ''), 'about': local(d, 'Comment'), 'system': n not in ALSO and any(os.path.exists(f'{x}/{n}') for x in DIRS[1:]), 'on': on(d), 'mine': p.startswith(MINE + '/') and not any(os.path.exists(f'{x}/{n}') for x in DIRS[1:])} for n, p in e.items() for d, _ in [known(n, p)] if meant(n, p, d)]
+        r = [{'id': n, 'name': local(d, 'Name') or n[:-8], 'icon': d.get('Icon') or picture(n, d), 'about': local(d, 'Comment'), 'system': n not in ALSO and any(os.path.exists(f'{x}/{n}') for x in DIRS[1:]), 'on': on(d), 'mine': p.startswith(MINE + '/') and not any(os.path.exists(f'{x}/{n}') for x in DIRS[1:])} for n, p in e.items() for d, _ in [known(n, p)] if meant(n, p, d)]
         print(json.dumps(sorted(r, key=lambda x: x['name'].lower())))
     elif len(a) == 3 and a[0] == 'set' and a[1] in e and a[2] in ('true', 'false'):
         d, p = known(a[1], e[a[1]])

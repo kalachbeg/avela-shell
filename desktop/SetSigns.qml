@@ -20,7 +20,7 @@ SetCard {
         property bool on: card.st.mark === modelData
         property string title: named ? card.called(modelData) : ""
         property string file: card.drawn(modelData, card.st.coat)
-        width: 86; height: 86; radius: 18; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
+        width: 86; height: 86; radius: 18; color: on ? Theme.picked : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
         Behavior on color { Tint {} }
         activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: title || card.called(modelData) || T.tr("Start button") + " " + (index + 1); Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
         Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
@@ -35,6 +35,7 @@ SetCard {
         Layout.fillWidth: true; spacing: 10
         Repeater { model: card.st.marks.filter(m => !(m in card.st.systems) || !card.all && m === card.st.mark); Sign {} }
     }
+    SetSame { command: "avela color mark " + card.st.mark }
     Text { Layout.fillWidth: true; Layout.topMargin: 6; text: T.tr("Made of"); color: Theme.ink; font.pixelSize: 14 }
     Text { Layout.fillWidth: true; Layout.topMargin: -4; text: T.tr("Every one follows your colour, and with it the wallpaper"); color: Theme.dim; font.pixelSize: 12; wrapMode: Text.Wrap }
     Flow {
@@ -49,6 +50,7 @@ SetCard {
             }
         }
     }
+    SetSame { command: "avela color coat " + card.st.coat }
     SetLine { visible: card.others.length > 0; text: T.tr("Signs of other systems"); sub: T.tr("%1 of them, from %2 to %3").replace("%1", card.others.length).replace("%2", card.called(card.others[0])).replace("%3", card.called(card.others[card.others.length - 1]))
         SetPill { text: card.all ? T.tr("Hide") : T.tr("Show"); on: card.all; Accessible.name: T.tr("Signs of other systems") + ": " + text; onHit: card.all = !card.all } }
     Flow {

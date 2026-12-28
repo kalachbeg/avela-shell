@@ -57,11 +57,11 @@ Item {
         property point at
         property bool held: false
         property bool waited: false
-        property bool long: false      // held still for so long that they are arranged now
+        property bool lingered: false      // held still for so long that they are arranged now
         Timer { id: wait; interval: 220; onTriggered: hand.waited = true }
-        Timer { id: rest; interval: 650; onTriggered: { hand.long = true; Widgets.edit(frame.it.id) } }
+        Timer { id: rest; interval: 650; onTriggered: { hand.lingered = true; Widgets.edit(frame.it.id) } }
         function lift(p) { at = Qt.point(frame.place.x, frame.place.y); held = true; frame.board.held = frame }
-        onPressed: e => { const p = mapToItem(frame.board, e.x, e.y); from = p; waited = false; long = false; wait.restart(); if (!frame.editing) rest.restart(); frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false }
+        onPressed: e => { const p = mapToItem(frame.board, e.x, e.y); from = p; waited = false; lingered = false; wait.restart(); if (!frame.editing) rest.restart(); frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false }
         onPositionChanged: e => {
             if (!pressed) return
             const p = mapToItem(frame.board, e.x, e.y), far = Math.hypot(p.x - from.x, p.y - from.y)
@@ -71,7 +71,7 @@ Item {
         }
         onReleased: e => { wait.stop(); rest.stop(); if (held) { frame.board.land(frame, mapToItem(frame.board, e.x, e.y)); held = false; if (frame.editing) Widgets.chosen = frame.it.id } }
         onCanceled: { wait.stop(); rest.stop(); held = false; frame.board.held = null }
-        onClicked: e => { const p = mapToItem(frame.board, e.x, e.y); if (long || frame.held || Math.hypot(p.x - from.x, p.y - from.y) >= 8) return; if (frame.editing) Widgets.chosen = frame.chosen ? "" : frame.it.id; else frame.body?.hit() }
+        onClicked: e => { const p = mapToItem(frame.board, e.x, e.y); if (lingered || frame.held || Math.hypot(p.x - from.x, p.y - from.y) >= 8) return; if (frame.editing) Widgets.chosen = frame.chosen ? "" : frame.it.id; else frame.body?.hit() }
     }
     MouseArea { anchors.fill: parent; z: 1; acceptedButtons: Qt.RightButton; onClicked: e => { frame.forceActiveFocus(Qt.MouseFocusReason); frame.board.keyed = false; frame.menu(mapToItem(frame.board, e.x, e.y), false) } }
     HoverHandler { id: over; enabled: !frame.editing }

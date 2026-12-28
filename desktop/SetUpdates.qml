@@ -21,7 +21,7 @@ SetPage {
     readonly property bool busy: job.running || apps
     readonly property var agree: job.result?.kind === "agree" ? job.result.detail.map(w => w.split(":")) : []
     readonly property bool failed: !!job.result && job.result.result === "failed" && !agree.length
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     function day(t) { const w = new Date(t * 1000); return here.toString(w, "ddd d. MMM") + " " + here.toString(w, here.timeFormat(Locale.ShortFormat)) }
     function look(what) { help.run([what]) }
     property bool sure: false         // the list was seen, the last question is on the screen
@@ -58,8 +58,8 @@ SetPage {
 
     // ---- how it stands, and the one button
     Rectangle {
-        Layout.fillWidth: true; implicitHeight: Math.max(148, told.implicitHeight + 36); radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .22) }
-        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .26) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
+        Layout.fillWidth: true; implicitHeight: Math.max(148, told.implicitHeight + 36); radius: 18; border { width: 1; color: Qt.alpha(Theme.accent, .5) }
+        gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.accent, .46) } GradientStop { position: 1; color: Qt.alpha(Theme.ink, .05) } }
         SystemFace { id: face; x: 18; anchors.verticalCenter: parent.verticalCenter; width: 112; height: 112; mood: pg.busy ? "busy" : "calm"; awake: true; Accessible.role: Accessible.Graphic; Accessible.name: title }
         Column {
             id: told; anchors { left: face.right; leftMargin: 20; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } spacing: 4
@@ -101,6 +101,12 @@ SetPage {
     SetNote { text: job.error || pg.error || (pg.busy || pg.looking ? "" : pg.d.error === "no-tool" ? T.tr("The program checkupdates is missing. It comes with the package pacman-contrib.") : pg.lost.length ? T.tr("Could not be checked:") + " " + pg.lost.join(", ") + ". " + T.tr("What is listed for them may be old. Check the network and try again.") : "") }
     SetNote { bad: false; text: job.refused ? T.tr("The password was not given, so nothing was changed.") : "" }
 
+    SetCard {      // Debian, Ubuntu, Fedora ...: their own program does it, with the same password window
+        id: other; visible: pg.known && !pg.s.pacman
+        readonly property var app: { DesktopEntries.applications.values; return ["org.kde.discover", "org.gnome.Software", "update-manager"].map(i => DesktopEntries.byId(i)).find(a => a) ?? null }
+        SetLine { icon: "system-software-update"; text: T.tr("Updates of the system"); sub: other.app ? T.tr("%1 looks for them and installs them. What is listed here are the Flatpak programs.").replace("%1", other.app.name) : T.tr("They come with the program your system brought along for it.")
+            SetPill { visible: other.app !== null; on: true; text: T.tr("Show updates"); onHit: if (other.app.id === "org.kde.discover") Start.go(["plasma-discover", "--mode", "update"]); else Start.app(other.app) } }
+    }
     SetCard {
         icon: "dialog-question"; title: pg.waiting === 1 ? T.tr("Install this update?") : T.tr("Install these %1 updates?").replace("%1", pg.waiting); visible: pg.sure && pg.waiting > 0 && !pg.busy && !pg.looking
         Words { text: T.tr("The list is below. Nothing has been downloaded or changed yet. If something newer appears on the servers in the meantime, it comes along.") }
@@ -112,7 +118,8 @@ SetPage {
     // ---- the question that comes once
     SetCard {
         icon: "system-software-update"; title: T.tr("May Avela look for updates by itself?"); visible: Prefs.ready && Prefs.updates === ""
-        Words { text: T.tr("Then it asks the servers of your system a few times a day whether there is something new, also for Flatpak programs and packages from the AUR, and reads the news of Arch Linux. The servers see the address of your network and the names of your AUR packages, but no names, files or settings of yours. Nothing is installed without you.") }
+        Words { visible: !pg.s.pacman; text: T.tr("Then it asks a few times a day whether there is something new for your Flatpak programs. The servers see the address of your network, but no names, files or settings of yours. Nothing is installed without you.") }
+        Words { visible: pg.s.pacman; text: T.tr("Then it asks the servers of your system a few times a day whether there is something new, also for Flatpak programs and packages from the AUR, and reads the news of Arch Linux. The servers see the address of your network and the names of your AUR packages, but no names, files or settings of yours. Nothing is installed without you.") }
         Row { spacing: 8
             SetPill { on: true; text: T.tr("Yes, look by itself"); onHit: { Prefs.set("updates", "on"); pg.look("check") } }
             SetPill { text: T.tr("Only when I ask"); onHit: Prefs.set("updates", "off") } }
@@ -208,7 +215,8 @@ SetPage {
     SetCard {
         icon: "cpu"; title: T.tr("Firmware"); sub: T.tr("Software inside your devices"); visible: pg.d.firmware.length > 0
         Words { text: pg.d.firmware.map(p => `${p.title}  ${p.new}`).join("\n") }
-        Words { color: Theme.dim; font.pixelSize: 12; text: T.tr("Install it when the computer has power and time, in Discover or in a terminal:") }
+        SetLine { visible: DesktopEntries.byId("org.kde.discover") !== null; text: T.tr("Install it when the computer has power and time"); SetPill { text: T.tr("Open the store"); onHit: Start.go(["plasma-discover", "--mode", "update"]) } }
+        Words { color: Theme.dim; font.pixelSize: 12; text: T.tr("Or in a terminal:") }
         Command { text: "fwupdmgr update" }
     }
 
@@ -247,5 +255,4 @@ SetPage {
         SetLine { visible: Prefs.updates !== ""; text: T.tr("Look for updates by itself"); sub: T.tr("A few times a day, not on a connection you pay for by amount. A small sign in the bar tells you."); SetSwitch { name: parent.parent.text; on: Prefs.updates === "on"; onHit: Prefs.set("updates", on ? "off" : "on") } }
         visible: Prefs.updates !== ""
     }
-    SetCard { visible: pg.known && !pg.s.pacman; SetEmpty { icon: "system-software-update"; title: T.tr("Your system updates in its own way"); text: T.tr("Avela can only install updates on systems based on Arch Linux. Use the program your system came with.") } }
 }

@@ -9,6 +9,8 @@ HOME = os.path.expanduser('~')
 THEIRS, OURS = (sys.argv[1:] + [HOME + '/.config/plasma-org.kde.plasma.desktop-appletsrc', HOME + '/.config/avela-pins.json'][len(sys.argv) - 1:])[:2]
 KIND = {'browser': 'x-scheme-handler/https', 'filemanager': 'inode/directory', 'mailer': 'x-scheme-handler/mailto'}
 
+OWN = {'systemsettings': 'avela-settings'}      # Avela has settings of its own; KDE's stay in the start menu
+
 
 def program(entry):
     """The id of one entry of a task manager: "applications:ID.desktop", "preferred://browser" or a file."""
@@ -32,7 +34,7 @@ def main():
         return
     ids = []
     for line in re.findall(r'^launchers=(.*)$', text, re.M):
-        ids += [i for i in map(program, line.split(',')) if i]
+        ids += [OWN.get(i, i) for i in map(program, line.split(',')) if i]
     ids = list(dict.fromkeys(ids))
     if not ids:
         return
