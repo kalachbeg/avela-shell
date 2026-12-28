@@ -1,5 +1,5 @@
 """The mouse pointers of Avela as Xcursor themes. The first is cream with a dark outline and a leaf in your colour;
-a black and a white one are plain, with a soft shadow, and one is of clear glass. The others are for fun: a bee, a butterfly,
+a black and a white one are plain, with a soft shadow, and one is of clear glass. Two are white with a spider lily or a swirl in your colour. The others are for fun: a bee, a butterfly,
 a ladybird, the print of a paw, an avocado or a snowflake sits at the tail of the arrow, and a rocket and a paper plane point with their nose.
 usage: drawn_pointers.py <theme folder> [#accent] [set] [few]      needs rsvg-convert and magick
 The arrow, the hands and their friends are pictures in pointers/, which take the colours of the set; the rest is drawn here.
@@ -13,8 +13,10 @@ SIZES = (24, 32, 36, 48, 64, 72, 96); FEW = (32, 64); SHOWN = ('default', 'point
 WHOLE = {48: 2, 64: 2, 72: 6, 96: 12}      # a screen that doubles or triples takes these sizes, and its programs want them to divide evenly
 SEED = STONE[1]
 K = 1.0; LINE = 1; NOW = 'avela'      # pixels to a unit, the outline in pixels, the set that is drawn
-BODY, INK, LEAF, RED, SHADE = CREAM[0], DARK, '#9cb44a', BRICK[1], 0      # what a set is made of: body, outline, its colour, the one for no, how dark its shadow is
+BODY, INK, LEAF, RED, SHADE = CREAM[0], DARK, '#93b1d6', BRICK[1], 0      # what a set is made of: body, outline, its colour, the one for no, how dark its shadow is
 SIGN, PALE = INK, BODY      # what is written on its colour, and on the one for no
+TINTED = ('lily', 'swirl')      # a white arrow beside something in your colour; FLOWER is that colour, never too dark to be seen
+FLOWER = '#ff4a5f'
 CLEAR = {}; PANES = 0      # glass: how much each of its colours covers; the panes drawn so far
 
 # ---------- the pen: a layer is an outline around all its forms, then the forms themselves
@@ -70,7 +72,7 @@ FORM = {'arrow': (189, 290), 'hand': (212, 280), 'open': (237, 280), 'fist': (24
         'leaf': (259, 280), 'bee': (273, 280), 'bee2': (280, 256), 'butterfly': (280, 216), 'ladybird': (280, 277), 'paw': (280, 256), 'avocado': (205, 280), 'flake': (242, 280), 'rocket': (198, 280), 'flame': (180, 280), 'plane': (280, 247)}
 @functools.cache
 def picture(name):
-    f = f'{os.path.dirname(os.path.abspath(__file__))}/pointers/{name}.webp'; r = subprocess.run(['magick', f, '-strip', 'PNG32:-'], capture_output=True)
+    f = f'{os.path.dirname(os.path.abspath(__file__))}/pointers/{name}.webp'; r = subprocess.run(['env', 'LC_ALL=C.UTF-8', 'magick', f, '-strip', 'PNG32:-'], capture_output=True)
     if r.returncode: sys.exit('the pointers could not be drawn')
     return 'data:image/png;base64,' + base64.b64encode(r.stdout).decode()
 USED = set()
@@ -247,12 +249,48 @@ def comet(x, y, r, thick, i, of):
 def pair(i, of): return comet(16, 16, 8.4, 5, i, of)
 def paired(i, of): return comet(24, 24, 4.6, 3.2, i, of) + plain()
 
+# ---------- the friends drawn as lines, with a darker one under them for light grounds
+def lines(*what):
+    """(path, how thick)"""
+    return '<g opacity=".5">' + ''.join(stroke(d, w + (1.2 if K < 1.5 else 1.8) * LINE / K, '#000') for d, w in what) + '</g>' + ''.join(stroke(d, w, FLOWER) for d, w in what)
+def around(x, y, h, a, *p):
+    """a path of points given as (how far out, how far aside), in a drawing one unit high, turned by a"""
+    s, c = math.sin(math.radians(a)), math.cos(math.radians(a)); at_ = [(x + h * (u * s + v * c), y + h * (v * s - u * c)) for u, v in p]
+    return free(f'M {at_[0][0]:.3f} {at_[0][1]:.3f} ' + ' '.join('C ' + ' '.join(f'{q_[0]:.3f} {q_[1]:.3f}' for q_ in at_[i:i + 3]) for i in range(1, len(at_), 3)))
+def lily(x, y, h, open_=1):
+    """the red spider lily: petals that roll back, long threads that reach up past them, a bare stem"""
+    y += h * .1; w = max(.9 / K if K < 1.5 else .75, h * .042); fine = w * .8; o = [(around(x, y, h, 180, (0, 0), (.15, .02), (.3, .03), (.42, -.03)), w)]
+    small = h * K < 20      # few lines, or they run together
+    for a in ((50, 98) if small else (28, 66, 104)):
+        a *= .35 + .65 * open_; r = .36 if a > 90 * open_ else .4
+        for s in (1, -1): o.append((around(x, y, h, s * a, (0, 0), (.2, -.09 * s), (r + .04, -.05 * s), (r, .1 * s), (r - .02, .17 * s), (r - .12, .17 * s), (r - .12, .09 * s)), w))
+    tips = []
+    for a in ((22,) if small else (16, 46, 74)):
+        a *= .4 + .6 * open_
+        for s in (1, -1):
+            o.append((around(x, y, h, s * a, (0, 0), (.24, .1 * s), (.44, .08 * s), (.56, -.06 * s)), fine)); c, z = math.cos(math.radians(s * a)), math.sin(math.radians(s * a)); tips.append(dot(x + h * (.56 * z - .06 * s * c), y + h * (-.06 * s * z - .56 * c), w * .95))
+    return lines(*o) + ('' if small else ''.join(f'<path d="{d}" fill="{FLOWER}"/>' for d in tips))
+def swirl(x, y, h, a=0):
+    """five arms that bend the same way, each with a ring at its end"""
+    w = max(1 / K if K < 1.5 else .85, h * .055); o = []
+    for i in range(5):
+        b = a + 72 * i; s, c = math.sin(math.radians(b + 27)), math.cos(math.radians(b + 27)); r = h * .062
+        o += [(around(x, y, h, b, (.1, 0), (.2, -.12), (.36, -.1), (.36, .03), (.36, .1), (.29, .13), (.24, .1)), w), (dot(x + h * .45 * s, y - h * .45 * c, r if h * K >= 20 else .1), w * (.85 if h * K >= 20 else 1.7))]
+    return lines(*o)
+def breath(i, of): return .5 + .5 * math.cos(2 * math.pi * i / of)
+def flowering(i, of): return lily(16, 16, 23, breath(i, of))
+def budding(i=0, of=1): return lily(22, 21.6, 16.5, breath(i, of)) + plain()
+def spinning(i, of): return swirl(16, 16, 22, 72 * i / of)
+def whirling(i=0, of=1): return swirl(22.4, 22.4, 16, 72 * i / of) + plain()
+
 # ---------- the sets. name: what it is called, a few words (also in Danish and Turkish), its arrow, the one that waits and the one beside the arrow (how many pictures, how long each stays), and the same for an arrow that moves
 SETS = {
  'avela': ('Avela', ('Cream pointers with a leaf in your colour', 'Cremefarvede markører med et blad i din farve', 'Senin renginde yapraklı, krem imleçler'), leafed, (turning, 24, 40), (beside, 24, 40)),
  'black': ('Black', ('Black pointers with a fine white edge', 'Sorte markører med en fin hvid kant', 'İnce beyaz kenarlı siyah imleçler'), plain, (pair, 24, 36), (paired, 24, 36)),
  'white': ('White', ('White pointers with a fine black edge', 'Hvide markører med en fin sort kant', 'İnce siyah kenarlı beyaz imleçler'), plain, (pair, 24, 36), (paired, 24, 36)),
  'glass': ('Glass', ('Pointers of clear glass with a bright edge', 'Markører af klart glas med en lys kant', 'Parlak kenarlı, saydam cam imleçler'), plain, (pair, 24, 36), (paired, 24, 36)),
+ 'lily': ('Spider lily', ('White pointers with a spider lily in your colour', 'Hvide markører med en higanbana i din farve', 'Senin renginde higanbana çiçekli beyaz imleçler'), budding, (flowering, 24, 60), (budding, 24, 55)),
+ 'swirl': ('Swirl', ('White pointers with a swirl of five arms in your colour', 'Hvide markører med en hvirvel af fem arme i din farve', 'Senin renginde beş kollu fırıldaklı beyaz imleçler'), whirling, (spinning, 18, 45), (whirling, 18, 45)),
  'bee': ('Bee', ('An arrow with a bee at its tail', 'En pil med en bi ved halen', 'Kuyruğunda arı olan bir ok'), friend(bee), (alone(bee), 8, 60), (friend(bee), 8, 60), (8, 100)),
  'butterfly': ('Butterfly', ('An arrow with a butterfly at its tail', 'En pil med en sommerfugl ved halen', 'Kuyruğunda kelebek olan bir ok'), friend(butterfly), (alone(butterfly), 12, 55), (friend(butterfly), 12, 55), (12, 110)),
  'ladybird': ('Ladybird', ('An arrow with a ladybird at its tail', 'En pil med en mariehøne ved halen', 'Kuyruğunda uğur böceği olan bir ok'), friend(ladybird), (walking, 24, 55), (friend(ladybird), 8, 60), (8, 130)),
@@ -263,15 +301,19 @@ SETS = {
  'plane': ('Paper plane', ('A paper plane that points with its nose', 'Et papirfly, der peger med næsen', 'Burnuyla gösteren kâğıt bir uçak'), folded, (looping, 24, 45), (folded, 12, 50), (12, 110)),
 }
 # what each is made of: body, outline, its colour, the one for no, how dark its shadow is
-LOOKS = {'avela': (CREAM[0], DARK, '#9cb44a', BRICK[1], 0), 'black': ('#141416', '#ffffff', '#77777c', BRICK[1], .3), 'white': ('#ffffff', '#141416', '#a2a2a8', BRICK[1], .3), 'glass': ('#ffffff', '#fdfeff', '#eef2f7', '#ff7566', .26),
+LOOKS = {'avela': (CREAM[0], DARK, '#93b1d6', BRICK[1], 0), 'black': ('#141416', '#ffffff', '#77777c', BRICK[1], .3), 'white': ('#ffffff', '#141416', '#a2a2a8', BRICK[1], .3), 'glass': ('#ffffff', '#fdfeff', '#eef2f7', '#ff7566', .26),
+ 'lily': ('#ffffff', '#141416', '#ff4a5f', BRICK[1], .3), 'swirl': ('#ffffff', '#141416', '#ff4a5f', BRICK[1], .3),
  'bee': ('#fff6dc', '#2a2016', '#f5b82e', BRICK[1], 0), 'butterfly': ('#faf6ff', '#2a2140', VIOLET, BRICK[1], 0), 'ladybird': ('#fffaf3', '#241c1b', LADY, LADY, 0), 'paw': ('#fff5ea', '#3a2a24', PAD, BRICK[1], 0),
  'avocado': ('#f7f3cf', '#262f18', '#8fb347', BRICK[1], 0), 'rocket': ('#fafbff', '#1b2136', PORT, FIN, 0), 'snow': ('#f2faff', '#1b2d4b', '#8ccbf2', BRICK[1], 0), 'plane': ('#ffffff', '#27303c', '#7db9ea', BRICK[1], 0)}
 def light(c): return .3 * int(c[1:3], 16) + .59 * int(c[3:5], 16) + .11 * int(c[5:7], 16)
 def wear(name, accent=None):
     """the colours of a set; only the first one takes yours"""
-    global NOW, BODY, INK, LEAF, RED, SHADE, SIGN, PALE, CLEAR, TINT
+    global NOW, FLOWER, BODY, INK, LEAF, RED, SHADE, SIGN, PALE, CLEAR, TINT
     NOW = name; BODY, INK, LEAF, RED, SHADE = LOOKS[name]; CLEAR = {BODY: .22, LEAF: .6, RED: .9} if name == 'glass' else {}
     if accent and name == 'avela': LEAF = accent
+    if name in TINTED:
+        LEAF = FLOWER = accent or LEAF
+        while light(FLOWER) < 78: FLOWER = mix(FLOWER, '#ffffff', .08)
     dark, PALE = sorted((BODY, INK), key=light); SIGN = dark if light(LEAF) > 105 else PALE
     if CLEAR: SIGN = '#1c1e23'
     TINT = {} if CLEAR else {c: f'url(#t{i})' for i, c in enumerate(dict.fromkeys((BODY, LEAF, RED, SEED)))}
@@ -303,7 +345,7 @@ def sheet(size, names):
         some = cells[at:at + per]; W, H = cols * w, -(-len(some) // cols) * w
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" stroke-linejoin="round">{soft}{shared}' + ''.join(cell(i, s) for i, (_, s, _) in enumerate(some)) + '</svg>'
         a = subprocess.Popen(['rsvg-convert', '--unlimited'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        b = subprocess.Popen(['magick', 'png:-', '(', '+clone', '-background', 'black', '-alpha', 'remove', ')', '+swap', '-compose', 'CopyAlpha', '-composite', '-depth', '8', 'BGRA:-'], stdin=a.stdout, stdout=subprocess.PIPE); a.stdout.close()
+        b = subprocess.Popen(['env', 'LC_ALL=C.UTF-8', 'magick', 'png:-', '(', '+clone', '-background', 'black', '-alpha', 'remove', ')', '+swap', '-compose', 'CopyAlpha', '-composite', '-depth', '8', 'BGRA:-'], stdin=a.stdout, stdout=subprocess.PIPE); a.stdout.close()
         a.stdin.write(svg.encode()); a.stdin.close(); parts.append((W, H, a, b))
     return cells, w, per, parts
 def seen(al, W, X, Y, w):

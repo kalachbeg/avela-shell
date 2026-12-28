@@ -265,7 +265,7 @@ def look():
     dm = os.path.basename(os.path.realpath('/etc/systemd/system/display-manager.service'))
     if dm == 'sddm.service':
         v = [x for f in ['/etc/sddm.conf', *sorted(glob.glob('/etc/sddm.conf.d/*.conf'))] for x in re.findall(r'(?m)^Current=(.+)$', text(f))]
-        if v and not re.match('breeze|maldives|maya|elarun', v[-1]): add('login', 0, w('Login screen', 'Loginskærm', 'Giriş ekranı'), v[-1])
+        if v and not re.match('breeze|maldives|maya|elarun|k?ubuntu|debian', v[-1]): add('login', 0, w('Login screen', 'Loginskærm', 'Giriş ekranı'), v[-1])
     for n, u in bars().items(): add('bar', 0, w('Starts by itself', 'Starter af sig selv', 'Kendiliğinden başlar'), n, u)
     away = {}
     for p in listed():

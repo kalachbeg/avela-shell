@@ -11,6 +11,7 @@ main() {
     local get=; for a in "pacman -S --needed" "apt-get install" "dnf install" "zypper install"; do if [ -z "$get" ] && command -v "${a%% *}" >/dev/null; then get=$a; fi; done
     [ -n "$get" ] || stop "$(w "Avela is downloaded with git. Install git with the programs of your system, then run this again." "Avela hentes med git. Installer git med systemets egne programmer, og kør dette igen." "Avela git ile indirilir. Sisteminin programlarıyla git'i kur, sonra bunu yeniden çalıştır.")"
     w "Avela is downloaded with git, which is missing here. It is installed now, for that the administrator's password is needed." "Avela hentes med git, som mangler her. Det installeres nu, og dertil skal administratorens adgangskode bruges." "Avela git ile indirilir, burada ise yok. Şimdi kuruluyor, bunun için yönetici parolası gerekir."
+    if [ "$get" = "apt-get install" ]; then sudo apt-get update < /dev/tty || true; get="apt-get -o DPkg::Lock::Timeout=900 install -y"; fi      # just installed, the system does not know yet what there is, and may be renewing itself
     sudo $get git < /dev/tty
   fi
   if [ -d "$dir/.git" ]; then

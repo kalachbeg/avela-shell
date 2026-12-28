@@ -35,10 +35,10 @@ SetPage {
     function say(w) { return w ? words[w] ?? T.tr("That did not work.") : "" }
     function act(...args) { error = ""; help.run(args); if (["start", "check", "forget"].includes(args[0])) show(mine, true) }
     function option(name, v, text) { d = Object.assign({}, d, { [name]: v }); act("option", name, text) }
-    function size(n) { return Qt.locale().formattedDataSize(n, n < 1e9 ? 0 : 1, Locale.DataSizeTraditionalFormat) }
+    function size(n) { return T.here().formattedDataSize(n, n < 1e9 ? 0 : 1, Locale.DataSizeTraditionalFormat) }
     function day(s) {
-        const t = new Date(s * 1000), now = new Date(), at = t.toLocaleTimeString(Qt.locale(), Locale.ShortFormat), ago = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5)
-        return (ago === 0 ? T.tr("Today") : ago === 1 ? T.tr("Yesterday") : t.toLocaleDateString(Qt.locale(), Locale.LongFormat)) + ", " + at
+        const t = new Date(s * 1000), now = new Date(), at = t.toLocaleTimeString(T.here(), Locale.ShortFormat), ago = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5)
+        return (ago === 0 ? T.tr("Today") : ago === 1 ? T.tr("Yesterday") : t.toLocaleDateString(T.here(), Locale.LongFormat)) + ", " + at
     }
     function local(url) { return decodeURIComponent(url.toString().replace("file://", "")) }
     function look() { if (there) help.run(["list"]); else { sets = null; inside = null } }
@@ -88,7 +88,7 @@ SetPage {
             SetFace { icon: pg.d.last ? "emblem-success" : "preferences-system-backup"; lively: !!pg.d.last }
             SetLine {
                 text: pg.d.last ? T.tr("Last backup") + ": " + pg.day(pg.d.last.when) : T.tr("There is no complete backup yet")
-                sub: pg.d.last ? T.tr("%1 files, %2").replace("%1", Number(pg.d.last.files).toLocaleString(Qt.locale(), "f", 0)).replace("%2", pg.size(pg.d.last.bytes)) + " · " + T.tr("%1 of it new").replace("%1", pg.size(pg.d.last.fresh_bytes)) : pg.amount < 0 ? T.tr("Counting your files") : T.tr("About %1 will be copied").replace("%1", pg.size(pg.amount))
+                sub: pg.d.last ? T.tr("%1 files, %2").replace("%1", Number(pg.d.last.files).toLocaleString(T.here(), "f", 0)).replace("%2", pg.size(pg.d.last.bytes)) + " · " + T.tr("%1 of it new").replace("%1", pg.size(pg.d.last.fresh_bytes)) : pg.amount < 0 ? T.tr("Counting your files") : T.tr("About %1 will be copied").replace("%1", pg.size(pg.amount))
             }
         }
         ColumnLayout {
@@ -102,7 +102,7 @@ SetPage {
                 Rectangle { height: 8; radius: 4; width: run.part > 0 ? Math.max(8, parent.width * run.part) : 0; color: Theme.fill; Behavior on width { Glide { duration: Theme.slow } } }
             }
             Text { Layout.fillWidth: true; elide: Text.ElideMiddle; color: Theme.dim; font.pixelSize: 12; textFormat: Text.PlainText
-                text: run.j.phase === "count" ? T.tr("%1 files, %2").replace("%1", Number(run.j.files ?? 0).toLocaleString(Qt.locale(), "f", 0)).replace("%2", pg.size(run.j.bytes ?? 0)) : run.j.all_bytes ? T.tr("%1 of %2").replace("%1", pg.size(run.j.bytes ?? 0)).replace("%2", pg.size(run.j.all_bytes)) + (run.j.now && run.j.phase !== "check" ? " · " + run.j.now : "") : "" }
+                text: run.j.phase === "count" ? T.tr("%1 files, %2").replace("%1", Number(run.j.files ?? 0).toLocaleString(T.here(), "f", 0)).replace("%2", pg.size(run.j.bytes ?? 0)) : run.j.all_bytes ? T.tr("%1 of %2").replace("%1", pg.size(run.j.bytes ?? 0)).replace("%2", pg.size(run.j.all_bytes)) + (run.j.now && run.j.phase !== "check" ? " · " + run.j.now : "") : "" }
             Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 12; text: T.tr("You can close this window and go on working. Leave the disk connected.") }
         }
         SetNote { visible: text !== "" && !pg.busy; bad: !["stopped", "broken"].includes(pg.d.error); text: pg.job.error === "broken" && pg.job.what === "make" ? pg.words.broken : pg.say(pg.d.error) }
@@ -200,7 +200,7 @@ SetPage {
                     model: pg.every ? set.modelData.backups : set.modelData.backups.slice(0, 6)
                     SetLine {
                         id: one; required property var modelData; required property int index
-                        text: pg.day(modelData.when); sub: [T.tr("%1 files, %2").replace("%1", Number(modelData.files).toLocaleString(Qt.locale(), "f", 0)).replace("%2", pg.size(modelData.bytes)), modelData.bad ? T.tr("damaged files: %1").replace("%1", modelData.bad) : modelData.checked ? T.tr("checked") : ""].filter(x => x).join(" · ")
+                        text: pg.day(modelData.when); sub: [T.tr("%1 files, %2").replace("%1", Number(modelData.files).toLocaleString(T.here(), "f", 0)).replace("%2", pg.size(modelData.bytes)), modelData.bad ? T.tr("damaged files: %1").replace("%1", modelData.bad) : modelData.checked ? T.tr("checked") : ""].filter(x => x).join(" · ")
                         SetPill { text: T.tr("Look inside"); Accessible.name: text + ": " + one.text; onHit: pg.enter(set.modelData.set, one.modelData.name, one.modelData.when, "") }
                         SetPill { text: T.tr("Check"); Accessible.name: text + ": " + one.text; usable: !pg.busy && !pg.help.working && set.modelData.mine; onHit: pg.act("check", set.modelData.set, one.modelData.name) }
                         SetSure { visible: set.modelData.mine && set.modelData.backups.length > 1; opacity: one.index === 0 ? 0 : usable ? 1 : .4; word: T.tr("Delete"); usable: one.index > 0 && !pg.busy && !pg.help.working; onDone: pg.act("forget", set.modelData.set, one.modelData.name) }
@@ -236,7 +236,7 @@ SetPage {
         Text { visible: text !== ""; Layout.fillWidth: true; color: Theme.dim; font.pixelSize: 13; text: !pg.inside?.files ? T.tr("One moment") : !pg.inside.files.length ? T.tr("This folder is empty") : "" }
         Repeater {
             id: rows
-            readonly property var all: (pg.inside?.files ?? []).filter(f => !find.text || f.name.toLowerCase().includes(find.text.toLowerCase()))
+            readonly property var all: (pg.inside?.files ?? []).filter(f => !find.text || T.low(f.name).includes(T.low(find.text)))
             model: all.slice(0, 100)
             RowLayout {
                 id: file; required property var modelData

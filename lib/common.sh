@@ -95,8 +95,8 @@ qt_plugins() { local d; for d in /usr/lib/qt6/plugins /usr/lib64/qt6/plugins /us
 plasma_version() { QT_QPA_PLATFORM=offscreen kwin_wayland --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1; }
 older() { [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }      # older 6.7.4 6.8
 new_enough() {
-  local v; v=$(plasma_version || true); [ -n "$v" ] && older "$v" 6.7 || return 0
-  echo "Avela needs KDE Plasma 6.7 or newer. This computer has $v, so nothing was changed. A newer one comes with a newer version of $(. /etc/os-release; echo "${NAME:-your system}")." >&2; return 1
+  local v; v=$(plasma_version || true); [ -n "$v" ] && older "$v" 6.6 || return 0
+  echo "Avela needs KDE Plasma 6.6 or newer. This computer has $v, so nothing was changed. A newer one comes with a newer version of $(. /etc/os-release; echo "${NAME:-your system}")." >&2; return 1
 }
 
 # set_key FILE GROUP KEY VALUE : change a KDE setting and remember, once, what it was
@@ -141,7 +141,7 @@ script() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateS
 # Avela's own mouse pointers: the first one, and each of the others that was chosen once
 drop_pointers() {
   local n
-  for n in Avela-cursors Avela-cursors-{black,white,glass,bee,butterfly,ladybird,paw,avocado,rocket,snow,plane}; do
+  for n in Avela-cursors Avela-cursors-{black,white,glass,lily,swirl,bee,butterfly,ladybird,paw,avocado,rocket,snow,plane}; do
     if [ -L "$HOME/.icons/$n" ]; then rm -f "$HOME/.icons/$n"; fi
     rm -rf "${data:?}/icons/$n"
   done
@@ -149,7 +149,7 @@ drop_pointers() {
 }
 # the colours of GTK programs and of the text editors
 forget_colours() {
-  local v g f
+  local v g f here; here=$(dirname "${BASH_SOURCE[0]}")/../session
   for v in 3 4; do
     g=$HOME/.config/gtk-$v.0; rm -f "$g/avela.css"
     if [ -f "$g/gtk.css" ]; then sed -i --follow-symlinks '/^@import url("avela.css");$/d' "$g/gtk.css"; [ -s "$g/gtk.css" ] || rm -f "$g/gtk.css"; fi
@@ -157,6 +157,9 @@ forget_colours() {
   for f in kwriterc katerc; do
     if [ "$(kreadconfig6 --file $f --group "KTextEditor Renderer" --key "Color Theme")" = Avela ]; then for g in "Color Theme" "Auto Color Theme Selection"; do kwriteconfig6 --file $f --group "KTextEditor Renderer" --key "$g" --delete; done; fi
   done
+  # the browsers; an open one keeps its colours until somebody closes it, its own files come back all the same
+  for f in "$HOME"/.config/mozilla/firefox/*/chrome/avela.css "$HOME"/.mozilla/firefox/*/chrome/avela.css; do [ ! -e "$f" ] || "$here/firefox.sh" off "${f%/chrome/avela.css}" || true; done
+  [ ! -e "$HOME/.config/net.imput.helium/avela" ] || "$here/helium.sh" off || true
   rm -f "$data/org.kde.syntax-highlighting/themes/avela.theme"; rmdir -p --ignore-fail-on-non-empty "$data/org.kde.syntax-highlighting/themes" 2>/dev/null || true
 }
 # what the colour engine writes for the first time is noted, so that it can be taken away again
@@ -179,7 +182,8 @@ drop_look() {
   if grep -qs $'^kdeglobals\tGeneral\tColorScheme\t$' "$saved" && [ -e "$kde" ]; then      # nobody had chosen colours
     python3 -I - "$kde" <<'P'
 import re,sys,os
-p=os.path.realpath(sys.argv[1]); t=open(p,encoding='utf-8').read(); n=re.sub(r'(?ms)^\[(Colors:[^\n]*|WM)\]\n.*?(?=^\[|\Z)','',t)
+p=os.path.realpath(sys.argv[1]); t=open(p,encoding='utf-8').read(); n=re.sub(r'(?ms)^\[(Colors:[^\n]*|ColorEffects:[^\n]*|WM)\]\n.*?(?=^\[|\Z)','',t)
+n=re.sub(r'(?m)^(ColorSchemeHash|contrast|frameContrast)=.*\n?','',n); n=re.sub(r'(?m)^\[(General|KDE)\]\n\s*(?=^\[|\Z)','',n)      # what a scheme brings along
 open(p+'.avela','w',encoding='utf-8').write(n); os.replace(p+'.avela',p)
 P
   fi

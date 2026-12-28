@@ -22,7 +22,10 @@ Singleton {
     property bool drawn: false      // a bar has been on the screen; without a screen there is nothing to wait for
     signal lockAsked()
     function lock() { popup = ""; lockAsked() }
-    function toggle(name, on, item) { if (locked) return; if (popup === name) popup = ""; else { screen = on; hang(name, item); popup = name } }
+    // panels that are built when they are opened for the first time, and stay from then on: most of them are not opened in every session
+    property var used: []
+    function need(name) { if (!used.includes(name)) used = [...used, name] }
+    function toggle(name, on, item) { if (locked) return; if (popup === name) popup = ""; else { need(name); screen = on; hang(name, item); popup = name } }
     property var tray: null      // the tray item whose menu is open, and the middle of its icon on the screen
     property real trayX: 0
     function menu(item, x, on) { popup = ""; tray = item; trayX = x; screen = on; bare = false; from = [x - 16, x + 16]; popup = "tray" }

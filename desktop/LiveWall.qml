@@ -1,12 +1,12 @@
 import QtQuick
 
-// What moves above the wallpaper, on one screen. It rests behind a window that fills the screen; then the last picture stays and nothing is drawn.
+// What moves above the wallpaper, on one screen. It rests behind windows that hide the wallpaper; then the last picture stays and nothing is drawn.
 Item {
     id: wall
     required property Image picture
     required property var screen
     readonly property bool ready: picture.status === Image.Ready
-    readonly property bool playing: !Live.resting && !Windows.filled(screen)
+    readonly property bool playing: !Live.resting && !Windows.hidden(screen)
     // behind a game, on a locked screen and with nobody there the video gives its memory back after a while; it starts again from its first picture
     readonly property bool unseen: Ui.locked || Live.alone || Windows.covered(screen)
     property bool dropped: false

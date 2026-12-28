@@ -27,7 +27,7 @@ SetCard {
                 required property var modelData
                 readonly property bool on: card.theme === modelData[0]
                 readonly property string name: T.tr(modelData[1])
-                width: Math.floor((tiles.width - (tiles.across - 1) * tiles.spacing) / tiles.across); height: 92; radius: 18; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, near.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
+                width: Math.floor((tiles.width - (tiles.across - 1) * tiles.spacing) / tiles.across); height: 92; radius: 18; color: on ? Theme.picked : Qt.alpha(Theme.ink, near.containsMouse ? .1 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
                 Behavior on color { Tint {} }
                 activeFocusOnTab: true; Accessible.role: Accessible.RadioButton; Accessible.name: T.tr("Pointer") + ", " + name; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: pick()
                 Keys.onSpacePressed: pick(); Keys.onReturnPressed: pick(); Keys.onEnterPressed: pick()
@@ -53,5 +53,6 @@ SetCard {
             }
         }
     }
+    SetSame { command: { const m = /^Avela-cursors(?:-(\w+))?$/.exec(card.theme); return m ? "avela color pointer " + (m[1] ?? "avela") + " " + card.size : "" } }
     SetLine { text: T.tr("Pointer size"); SetChoice { model: [[24, T.tr("Normal")], [32, T.tr("Large")], [48, T.tr("Very large")]]; value: card.size; onPick: v => card.pick(card.theme, v) } }
 }

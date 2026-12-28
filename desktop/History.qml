@@ -22,8 +22,8 @@ PanelWindow {
         if (edit) editor.focusTitle(); else { month.go(today); month.forceActiveFocus() }      // a click outside does not throw away what is being written
     }
     SystemClock { id: clock; precision: SystemClock.Minutes }
-    readonly property var here: Qt.locale()
-    readonly property string today: Cal.iso(clock.date)      // Cal also starts the reminders with the session
+    readonly property var here: T.here()
+    readonly property string today: Cal.iso(clock.date)
     property bool edit: false
     onTodayChanged: if (!pop.on) month.go(today); else Cal.look()
     function when(d) { return Cal.iso(d) === today ? here.toString(d, here.timeFormat(Locale.ShortFormat)) : here.toString(d, "ddd d. MMM") }
@@ -77,7 +77,7 @@ PanelWindow {
                         ListView {
                             id: list; anchors { fill: parent; topMargin: 48; leftMargin: 12; rightMargin: 12; bottomMargin: 12 } clip: true; spacing: 6; boundsBehavior: Flickable.StopAtBounds
                             model: ScriptModel { values: HistoryLog.list; objectProp: "key" }
-                            displaced: Transition { Glide { property: "y" } }
+                            removeDisplaced: Transition { Glide { property: "y" } }      // only when one goes: a new card is on top at once, and the others would still lie under it
                             delegate: Rectangle {
                                 id: card
                                 required property var modelData

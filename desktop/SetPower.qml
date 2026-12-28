@@ -38,7 +38,7 @@ SetPage {
         When { visible: pg.st?.canSleep === true || pg.st?.sleep > 0; key: "sleep"; list: [900, 1800, 3600, 7200, 0]; text: T.tr("Go to sleep"); sub: pg.st?.action > 1 ? T.tr("Set to something other than sleep in Plasma") : "" }
         When { key: "lock"; list: [300, 600, 900, 1800, 0]; text: T.tr("Lock the screen"); sub: pg.battery ? T.tr("The same with and without the cable") : "" } }
     SetCard { icon: "preferences-system-performance"; title: T.tr("Speed and power use"); visible: pg.profiles
-        SetLine { text: T.tr("How the computer works"); SetChoice {
+        SetLine { text: T.tr("How the computer works"); sub: PowerProfiles.profile === PowerProfile.PowerSaver ? T.tr("Uses little power. Programs react much slower.") : PowerProfiles.profile === PowerProfile.Performance ? T.tr("Reacts at once. Uses more power.") : T.tr("Nearly as fast, and calmer when there is little to do."); SetChoice {
             Layout.maximumWidth: 420; value: PowerProfiles.profile; onPick: v => PowerProfiles.profile = v
             model: [[PowerProfile.PowerSaver, T.tr("Power saving")], [PowerProfile.Balanced, T.tr("Balanced")], ...(PowerProfiles.hasPerformanceProfile ? [[PowerProfile.Performance, T.tr("Performance")]] : [])] } } }
 

@@ -2,6 +2,7 @@
 //@ pragma IconTheme Avela
 import QtQuick
 import Quickshell
+import "I18n.js" as T
 
 // Avela as a shell of its own: everything on the screen except the windows. KWin manages those.
 ShellRoot {
@@ -16,25 +17,31 @@ ShellRoot {
             Dock { id: dock; screen: screen.modelData }
         }
     }
-    SystemPanel {}
-    Launchpad {}
-    Welcome {}
-    ControlPanel {}
-    PhonePanel {}
+    // what these panels do while they are closed: the first start, the reminders of the calendar, the history of the clipboard and its key
+    readonly property bool first: Prefs.ready && !Prefs.welcomed
+    onFirstChanged: if (first) Ui.need("welcome")
+    readonly property bool reminds: Cal.back
+    readonly property bool copies: Clip.known
+    Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
+    LazyLoader { active: Ui.used.includes("system"); SystemPanel {} }
+    LazyLoader { active: Ui.used.includes("launchpad"); Launchpad {} }
+    LazyLoader { active: Ui.used.includes("welcome"); Welcome {} }
+    LazyLoader { active: Ui.used.includes("control"); ControlPanel {} }
     VolumeHint {}
     Hint {}
     PlasmaKeys {}
     Binding { target: Hotkeys; property: "on"; value: true }
     Lock {}
     Notifications {}
-    History {}
-    Clipboard {}
+    LazyLoader { active: Ui.used.includes("history"); History {} }
+    LazyLoader { active: Ui.used.includes("clipboard"); Clipboard {} }
     TrayMenu {}
     DockMenu {}
     DeskPopup {}
-    WidgetGallery {}
+    LazyLoader { active: Ui.used.includes("widgets"); WidgetGallery {} }
     BackupWatch {}
     SystemGlass {}
+    Tiles {}
     Moods {}
     Binding { target: Colours; property: "keeper"; value: true }
 }

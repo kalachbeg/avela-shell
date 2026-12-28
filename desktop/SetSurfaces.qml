@@ -8,7 +8,7 @@ SetCard {
     id: card
     readonly property bool on: !Theme.material.plain
     icon: "preferences-desktop-theme"; title: T.tr("Glass"); sub: T.tr(on ? "Bar, dock, menus and windows let the wallpaper shine through." : "Everything is solid, and nothing is blurred.")
-    corner: SetSwitch { on: card.on; name: T.tr("Glass"); onHit: { if (card.on) { Prefs.set("pane", Theme.material.kind); Prefs.set("surface", "plain") } else Prefs.set("surface", Prefs.pane) } }
+    corner: SetSwitch { on: card.on; name: T.tr("Glass"); onHit: { if (card.on) { Prefs.set("pane", Theme.material.kind); Prefs.set("surface", "plain") } else { Prefs.set("surface", Prefs.pane) } } }
     property real clear: Math.max(.25, Prefs.clear)
     // the shell reads a file: a few times a second is enough while a slider moves
     function keep(v) { clear = Math.round(v * 100) / 100; if (!soon.running) soon.start() }
@@ -36,7 +36,7 @@ SetCard {
                     Grain { anchors.fill: parent; strength: stuff.grain }
                     Column {
                         x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 7
-                        Text { text: Qt.locale().toString(new Date(), Qt.locale().timeFormat(Locale.ShortFormat)); color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Text { text: T.here().toString(new Date(), T.here().timeFormat(Locale.ShortFormat)); color: Theme.ink; font.pixelSize: 15; font.weight: Font.DemiBold }
                         Row { spacing: 6; Rectangle { width: 34; height: 12; radius: 6; color: Theme.fill } Rectangle { width: 24; height: 12; radius: 6; color: Qt.alpha(Theme.ink, .14) } }
                     }
                 }

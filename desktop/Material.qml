@@ -8,10 +8,11 @@ QtObject {
     property real wish: 1       // how much shows through, .25 to 1: the share of what the text on it allows
     property real rough: .5     // how strong the grain is, 0 to 1
     property bool blurred: true      // while game mode rests the blur everything is denser: glass never shows things sharp
+    property bool able: true      // KWin before 6.7 cannot blur behind a layer: nothing shows through then, but the colour of what is behind stays in the glass
     property color base; property color ink; property color soft
     readonly property bool plain: kind === "plain"
     readonly property real part: plain ? 0 : Math.max(.25, Math.min(1, isFinite(wish) ? wish : 1)) * (blurred ? 1 : .25)
-    readonly property bool sheer: !plain      // something shows through, so what is behind has to be blurred
+    readonly property bool sheer: !plain && able      // something shows through, so what is behind has to be blurred
     readonly property real grain: kind === "noisy" ? .025 + .075 * Math.max(0, Math.min(1, isFinite(rough) ? rough : .5)) : 0      // opacity of the tile
 
     // ---- the light on its edge: strongest at the top, a quiet line at the sides, hardly any below; outside a fine dark line and a shadow
@@ -26,9 +27,9 @@ QtObject {
     // ---- the fill in front of "behind", the colour there that is hardest to read on; nothing known: the worst there can be
     readonly property color worst: night ? "#ffffff" : "#000000"
     readonly property color surface: fill(worst)
-    function fill(behind) { return Qt.alpha(base, 1 - part * most(behind)) }
+    function fill(behind) { return able ? Qt.alpha(base, 1 - part * most(behind)) : Qt.colorEqual(behind, worst) ? Qt.alpha(base, 1) : mix(base, behind, part * most(behind) * .55) }
     // for things that are drawn with a see-through of their own
-    function over(a) { return 1 - (1 - a) * part }
+    function over(a) { return able ? 1 - (1 - a) * part : 1 }
 
     // Text stays readable: 4.5 to 1 on a tile that lies on another, for quieter text too, see "quiet". As much shows through as that leaves room for.
     function lin(v) { return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }

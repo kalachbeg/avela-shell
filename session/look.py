@@ -13,7 +13,7 @@ are read, and the picture is written anew by this computer before anything shows
 import base64, binascii, fcntl, hashlib, json, os, re, resource, stat, subprocess, sys, tempfile, unicodedata
 HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); ENGINE = HERE + '/color/avela-color'
 PREFS = HOME + '/.config/avela-shell.json'; WIDGETS = HOME + '/.config/avela/widgets.json'; COLOUR = HOME + '/.config/avela-color.json'; WALLS = HOME + '/.local/share/wallpapers'; STATE = HOME + '/.local/state/avela'; BEFORE = STATE + '/look-before.json'
-OWN = HERE + '/assets/wallpapers/avela-glass-dark.jpg'
+OWN = HERE + '/assets/wallpapers/avela-ridges.jpg'
 FILE = 24 << 20; PICTURE = 12 << 20; SIDE = 10000; PIXELS = 50_000_000      # the most a file, its picture, a side and all points may be
 SHELL = {'bar': ('full', 'away', 'hidden'), 'dock': ('always', 'away', 'hidden'), 'weather': ('off', 'snow', 'rain'), 'fall': ('light', 'normal', 'heavy'), 'surface': ('glass', 'clear', 'noisy', 'plain')}
 SHARES = {'clear': 1, 'grain': .5}      # numbers from 0 to 1, with what they are when nothing was chosen
@@ -45,7 +45,7 @@ def status():
 def limits(): resource.setrlimit(resource.RLIMIT_AS, (3 << 30,) * 2); resource.setrlimit(resource.RLIMIT_CPU, (40, 40)); resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 def draw(kind, data, size, quality=90):
     """a picture drawn anew as a plain JPEG: what else was in it, such as a place or a name, is gone"""
-    try: r = subprocess.run(['magick', '-limit', 'thread', '2', '-limit', 'width', '32KP', '-limit', 'height', '32KP', '-limit', 'area', '256MP', '-limit', 'disk', '1GiB', kind + '-[0]', '-auto-orient', '-resize', size + '>', '-background', 'black', '-alpha', 'remove', '-alpha', 'off', '-colorspace', 'sRGB', '-strip', '-sampling-factor', '4:4:4', '-quality', str(quality), 'jpeg:-'],
+    try: r = subprocess.run(['env', 'LC_ALL=C.UTF-8', 'magick', '-limit', 'thread', '2', '-limit', 'width', '32KP', '-limit', 'height', '32KP', '-limit', 'area', '256MP', '-limit', 'disk', '1GiB', kind + '-[0]', '-auto-orient', '-resize', size + '>', '-background', 'black', '-alpha', 'remove', '-alpha', 'off', '-colorspace', 'sRGB', '-strip', '-sampling-factor', '4:4:4', '-quality', str(quality), 'jpeg:-'],
         input=data, capture_output=True, timeout=45, preexec_fn=limits, env={'PATH': os.environ.get('PATH', '/usr/bin'), 'LC_ALL': 'C.UTF-8'}, cwd='/')
     except (OSError, subprocess.TimeoutExpired): return b''
     return r.stdout if r.returncode == 0 and measure(r.stdout) and not (kind and r.stderr) else b''      # a file of ours gives no warnings
@@ -148,7 +148,7 @@ def shell(changes):
     d.update(changes); put(PREFS, json.dumps(d, indent=4, ensure_ascii=False).encode(), stat.S_IMODE(os.stat(PREFS).st_mode) if os.path.exists(PREFS) else 0o644)
 def now():
     st = status(); p = mine(PREFS); w = mine(WIDGETS)
-    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'coat', 'tones', 'ground')}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
+    return {'colour': {k: st[k] for k in ('mode', 'pick', 'lastPalette', 'custom', 'parts', 'style', 'mark', 'coat', 'tones', 'ground', 'power') if k in st}, 'shell': dict({k: p[k] if p.get(k) in v else {'bar': 'full', 'dock': 'away', 'weather': 'off', 'fall': 'normal', 'surface': 'glass'}[k] for k, v in SHELL.items()}, **{k: p[k] if share(p.get(k)) else v for k, v in SHARES.items()}, wallpaper=p['wallpaper'] if isinstance(p.get('wallpaper'), str) else ''), 'widgets': {'on': w.get('on') is not False, 'list': widgets(w.get('list'))}}, st
 def wear(look):
     shell(look['shell'])
     if look.get('widgets'): lay(look['widgets'])

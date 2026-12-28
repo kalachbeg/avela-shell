@@ -5,7 +5,7 @@ import "I18n.js" as T
 FocusScope {
     id: ask
     property bool blurred: false
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     property string day: Desk.data.day
     property date shown: { const d = Cal.day(Desk.data.day); return new Date(d.getFullYear(), d.getMonth(), 1) }
     readonly property int first: here.firstDayOfWeek % 7

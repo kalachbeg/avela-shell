@@ -2,6 +2,67 @@
 
 The newest is on top. Numbers follow one simple rule: the middle one goes up when something new arrives, the last one when something is repaired.
 
+## 0.3, 28 December 2026
+
+**New**
+
+- Colours as strong as the wallpaper has them, not a pale version, and a slider for how strong you want them. The main colour is found by itself, or take one of three suggestions, or your own from a palette.
+- The five ways to mix colours differ clearly now. Dark is black, and colour stays where something is chosen. Glass goes with every one of them.
+- The icon pack Drawing is made anew: one thin line, hollow inside, equally thick on programs, folders, settings, hardware and the weather. It turns dark on a light ground.
+- Windows can arrange themselves, in halves or one large and the others beside it, with room between them. Off until you want it, and then Super+Shift+Space sets a single window free.
+- A light round the windows in your main colour: a thin line, soft or wide. Off until you want it, and it costs nothing, because it takes the place of the shadow.
+- Ready arrangements for bar, dock and windows with one click, and one click back to your own.
+- The terminal takes its colours from the wallpaper and can greet you with the sign of 27 systems instead of a pet.
+- Pictures for your account: sixteen drawings, and whatever you put into `~/.config/avela/faces`. As they are, or in your main colour, and then they change with it.
+- Two more mouse pointers, white with a red spider lily or a swirl. The flower takes your colour.
+- Nine letterings for the clock in the bar, one of them made of pixels.
+- The buttons of a window can stand on the left.
+- Firefox and Helium in your colours, Firefox with glass if you like. Removing Avela gives them their own look back.
+- Videos from Wallpaper Engine that lie on your computer show up on the wallpaper page. Only what is rated for everyone.
+- Movement in three speeds: slow, medium, quick.
+- Kubuntu 26.04 and 26.10, tried on freshly installed ones: the same one command, and nothing has to be built.
+- A new first start, one calm step after the other: language, keyboard, wallpaper, glass or matte, icons, bar and dock, programs, the terminal, a pet. Everything changes while you watch, and Enter is enough to walk through. The programs you tick come in the background and are in the menu as soon as they are there.
+- Five new wallpapers with the sign of Avela: in stripes under the stars, on folds of blue, made of letters, in a few strokes, and plain with one line of text.
+- A page "Command line" in the settings, for those who like to type: it runs Avela's own commands and a few that only look, finishes words with Tab, and says in one sentence what each one does. Anything else is not run, but offered in a real terminal. One switch there shows under a setting how the same is done with a command.
+- `avela wallpaper`, `avela doctor`, `avela facts` and `avela help`.
+- "Report a fault" on the page "What is wrong?": it opens the page for it in your browser and shows useful facts to copy, without your name and your files. Nothing is sent by itself.
+- A sign of your own on glass: put `<name of the program>.svg` into `~/.config/avela/icons/glass`, and in the coloured pack it lies on a pane in the colour of your bar and windows, as clear as they are.
+
+**Better**
+
+- Firefox and other snaps on Ubuntu wear the icons of the pack you chose, and the dock opens Avela's own settings from the first day on.
+- In Turkish the installation stopped at the icons on some systems. It no longer does, and every search finds "İnternet" when you type "internet".
+- Where KWin cannot blur behind panels yet, before Plasma 6.7, they are solid and keep the colour of the wallpaper, so that nothing shines through sharp.
+- At the very first login the colours could stop following the wallpaper and turn beige: KDE's tool for colours crashed as long as there was no screen. It no longer does.
+- The settings need no terminal for ordinary things on Kubuntu, Ubuntu and Debian either: missing parts are installed with a button, updates and new programs open the store. The search knows the words from Windows, from "control panel" to "device manager".
+- The desktop itself takes about a third less memory, and gives back what an opened panel or page needed.
+- The terminal stays readable when a white page lies behind it: until now only the wallpaper was reckoned with.
+- The very first login is about 10 seconds shorter: only the icons in use are drawn before the desktop opens, the other five packs and the pointers while you already look around.
+- Avela for the whole computer takes 65 MB instead of 230: it carried every icon pack a second time for the login screen, which shows none of them.
+- Removing Avela takes the scrolling with the middle button away as well.
+- One rule for the coloured icon pack: a white sign on the program's own colours. 35 programs that stood on black or grey follow it now; black and white brands and signs of many colours stay as they are.
+- The speed of the mouse wheel can be set, and the held middle button can scroll, on by itself and faster the further the mouse is moved, as on Windows. It leaves the button alone in games and in programs that need it, such as Blender and Unity.
+- The weather in the bar is drawn in dots when the clock is written in dots, and in pixels with the pixel letters.
+- With the magnifier on, the icons of the dock are sharp while they rest.
+- The terminal speaks one language in every pack: a bright arrow and a grey cursor below it. WhatsApp is drawn anew.
+- Lighter: the page for the phone, which needed KDE Connect, is gone.
+- Lighter in memory: start menu, control panel, calendar and four other panels are built when they are opened for the first time. A new installation needs about 60 MB less.
+- The dock stays a second before it hides, and pushes a window up that fills the screen instead of covering it. Under the pointer an icon gets a small dot.
+- The settings begin with the everyday pages, the rest stands under Advanced. A settings window that was open during an update renews itself.
+- Icons take half the space on the disk: the packs you do not use lie in one file each and are opened when you choose them.
+- The first login draws the icons on all cores of the computer and is ready in a fraction of the time, and another colour reaches programs and icons sooner: the shape of a sign is measured once, not for every colour.
+- A new wallpaper colours the desktop within a second, and nothing starts in green any more.
+- "What is wrong?" also names programs that write to the disk without a break.
+- A program that is started again comes to the front.
+- The bin in the dock hears of changes from its folder and no longer starts a program every three seconds to look.
+- What Avela keeps about you, such as notes and lists, lies in folders that only you can open, also on systems where homes are open to others.
+- Snow, rain and moving wallpapers also rest when several windows side by side hide the wallpaper, not only behind one that fills the screen. Snow over a video falls in step with its pictures, which saves up to half of the drawing.
+
+**Gone**
+
+- The eight painted wallpapers with Avela's traveller. If one of them is your wallpaper, it stays where it is.
+- Green as the colour everything begins in. A new installation starts in the blue-grey of its first wallpaper, the two glass wallpapers, the logo and the pointer's leaf are blue-grey, and the rabbit greets in the terminal. The avocado look and the avocado figure are still there to choose, and whoever has them keeps them.
+
 ## 0.2, 27 December 2026
 
 **New**

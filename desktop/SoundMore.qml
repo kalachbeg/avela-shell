@@ -18,9 +18,9 @@ Item {
     Behavior on implicitHeight { enabled: more.still; Glide {} }
     Flickable {
         id: view; width: parent.width; height: more.whole; contentHeight: col.implicitHeight; boundsBehavior: Flickable.StopAtBounds; interactive: contentHeight > height + 1; opacity: more.open ? 1 : 0; Behavior on opacity { Glide { duration: Theme.quick } }
-        readonly property bool long: interactive
+        readonly property bool tall: interactive
         ColumnLayout {
-            id: col; width: view.width - (view.long ? 14 : 0); spacing: 8
+            id: col; width: view.width - (view.tall ? 14 : 0); spacing: 8
             SoundList { id: programs; on: more.open && more.visible; Layout.fillWidth: true }
             Text { visible: programs.count === 0; Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 4; horizontalAlignment: Text.AlignHCenter; text: T.tr("No program plays right now"); color: Theme.dim; font.pixelSize: 12 }
             Text { visible: outs.count > 1; Layout.topMargin: 2; text: T.tr("Heard on"); color: Theme.dim; font.pixelSize: 11 }

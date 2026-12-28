@@ -13,7 +13,7 @@ Singleton {
     readonly property string file: Picture.file
     onFileChanged: if (wanted) soon.restart()
     onWantedChanged: if (wanted) soon.restart()
-    Timer { id: soon; interval: 60; onTriggered: { if (run.running) { run.again = true; return } run.exec(["sh", "-c", 'exec magick -limit thread 2 -define jpeg:size=512x512 "-[0]" -resize "64x36^" -gravity center -extent 64x36 -colorspace gray -depth 8 -compress none pgm:- < "$1"', "sh", root.file]) } }
+    Timer { id: soon; interval: 60; onTriggered: { if (run.running) { run.again = true; return } run.exec(["sh", "-c", 'exec env LC_ALL=C.UTF-8 magick -limit thread 2 -define jpeg:size=512x512 "-[0]" -resize "64x36^" -gravity center -extent 64x36 -colorspace gray -depth 8 -compress none pgm:- < "$1"', "sh", root.file]) } }
     Process {
         id: run; property bool again: false
         stdout: StdioCollector { onStreamFinished: { const n = text.replace(/#.*\n/g, "").trim().split(/\s+/).slice(4).map(Number); if (n.length === root.across * root.down) root.patches = n.map(v => Math.pow(v / 255, 2.2)) } }

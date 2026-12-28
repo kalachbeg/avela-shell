@@ -8,8 +8,8 @@ Widget {
     readonly property date now: Widgets.now
     readonly property int hour: now.getHours()
     readonly property bool sleeps: !sample && (hour >= 23 || hour < 6)
-    readonly property bool twelve: /a/i.test(Qt.locale().timeFormat(Locale.ShortFormat))
-    readonly property string clock: twelve ? (hour % 12 || 12) + ":" + String(now.getMinutes()).padStart(2, "0") : Qt.locale().toString(now, Qt.locale().timeFormat(Locale.ShortFormat))
+    readonly property bool twelve: /a/i.test(T.here().timeFormat(Locale.ShortFormat))
+    readonly property string clock: twelve ? (hour % 12 || 12) + ":" + String(now.getMinutes()).padStart(2, "0") : T.here().toString(now, T.here().timeFormat(Locale.ShortFormat))
     readonly property color fur: ink
     readonly property color eye: Theme.material.mix(tint, back, .45)
     uses: true

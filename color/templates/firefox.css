@@ -1,0 +1,16 @@
+/* Avela: the colours of Firefox, written anew with every choice. Rules of your own go into userChrome.css, below the first line. */
+:root {
+  color-scheme: $scheme !important;
+  --color-accent-primary: $strong !important; --color-accent-primary-hover: color-mix(in srgb, $strong 88%, $text) !important; --color-accent-primary-active: color-mix(in srgb, $strong 76%, $text) !important; --color-accent-primary-selected: $strong !important;
+  --button-background-color-primary: $accent !important; --button-background-color-primary-hover: color-mix(in srgb, $accent 88%, $text) !important; --button-background-color-primary-active: color-mix(in srgb, $accent 76%, $text) !important; --button-text-color-primary: $on !important; --button-text-color-primary-hover: $on !important; --button-text-color-primary-active: $on !important;
+  --focus-outline-color: $strong !important; --link-color: $strong !important; --newtab-primary-element-text-color: $on !important;
+  --text-color: $text !important; --background-color-canvas: $view !important; --background-color-box: $card !important; --border-color: color-mix(in srgb, $text 16%, transparent) !important; --border-color-deemphasized: color-mix(in srgb, $text 10%, transparent) !important;
+  --button-background-color: color-mix(in srgb, $text 9%, transparent) !important; --button-background-color-hover: color-mix(in srgb, $text 15%, transparent) !important; --button-background-color-active: color-mix(in srgb, $text 21%, transparent) !important;
+  --newtab-background-color: $view !important; --newtab-background-color-secondary: $card !important; --newtab-text-primary-color: $text !important;
+  --toolbox-background-color: $side !important; --toolbox-background-color-inactive: $side !important; --toolbox-text-color: $text !important; --toolbox-text-color-inactive: color-mix(in srgb, $text 75%, $side) !important;
+  --toolbar-background-color: $window !important; --toolbar-text-color: $text !important; --toolbarbutton-icon-fill: $text !important; --toolbarbutton-icon-fill-attention: $strong !important;
+  --toolbar-field-background-color: $card !important; --toolbar-field-text-color: $text !important; --toolbar-field-background-color-focus: $card !important; --toolbar-field-text-color-focus: $text !important;
+  --tab-background-color-selected: $card !important; --tab-text-color-selected: $text !important; --chrome-content-separator-color: color-mix(in srgb, $text 10%, transparent) !important;
+  --panel-background-color: $card !important; --panel-text-color: $text !important; --popup-background-color: $card !important;
+  --sidebar-background-color: $side !important; --sidebar-text-color: $text !important; --sidebar-border-color: color-mix(in srgb, $text 10%, transparent) !important;
+}

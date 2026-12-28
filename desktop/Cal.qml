@@ -19,7 +19,7 @@ Singleton {
     property bool back: false       // it can still come back
     property string from: ""
     property string to: ""
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     // day -> its entries
     readonly property var days: { const r = {}; for (const e of entries) for (let d = day(e.first), n = 0; iso(d) <= e.last && n < 400; d = shift(d, 1), n++) { const k = iso(d); if (r[k]) r[k].push(e); else r[k] = [e] } return r }
     onChosenChanged: { one = days[chosen] ?? []; look() }

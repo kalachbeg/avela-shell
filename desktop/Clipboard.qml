@@ -17,9 +17,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    Hotkey { owner: "plasmashell"; name: "show-on-mouse-pos"; text: T.tr("Clipboard"); keys: ["Meta+V"]; onHit: Ui.toggle("clipboard", Windows.screen) }
-    readonly property bool known: Clip.known      // Clip starts with the session, not with the first look
-    readonly property var shown: { const q = find.text.trim().toLocaleLowerCase(); return q ? Clip.list.filter(e => (e.kind === "picture" ? T.tr("Picture") : e.text).toLocaleLowerCase().includes(q)) : Clip.list }
+    readonly property bool known: Clip.known
+    readonly property var shown: { const q = T.low(find.text.trim()); return q ? Clip.list.filter(e => T.low(e.kind === "picture" ? T.tr("Picture") : e.text).includes(q)) : Clip.list }
     onShownChanged: Qt.callLater(settle)
     property bool fresh: true      // nothing chosen yet: the newest is, also when the list changes just after opening
     function settle() { if (fresh) { list.currentIndex = 0; list.positionViewAtBeginning() } else list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex)) }
@@ -62,7 +61,7 @@ PanelWindow {
                 required property int index
                 readonly property bool on: list.currentIndex === index
                 readonly property bool picture: modelData.kind === "picture"
-                width: list.width; height: picture ? 116 : Math.max(44, words.implicitHeight + (under.visible ? 40 : 24)); radius: 12; color: on ? Qt.alpha(Theme.fill, .32) : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .06)
+                width: list.width; height: picture ? 116 : Math.max(44, words.implicitHeight + (under.visible ? 40 : 24)); radius: 12; color: on ? Theme.picked : Qt.alpha(Theme.ink, over.containsMouse ? .1 : .06)
                 Behavior on color { Tint {} }
                 Accessible.role: Accessible.ListItem; Accessible.name: picture ? T.tr("Picture") : modelData.text.slice(0, 200); Accessible.selected: on; Accessible.onPressAction: win.pick(modelData)
                 MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(card.modelData); onPositionChanged: if (win.moved) { win.fresh = false; list.currentIndex = card.index } }

@@ -23,9 +23,10 @@ IconImage {
     onNameChanged: { ordinary = false; other = true; Qt.callLater(() => { if (icon) icon.other = false }) }
     LazyLoader { active: icon.path && !icon.ordinary && !icon.other; Process { running: true; command: ["test", "-f", decodeURIComponent(icon.name.replace(/^file:\/\//, ""))]; onExited: code => icon.ordinary = code === 0 } }
     // icons by name only in the main thread: KDE's icon loader is not made for two, a change of the colours broke it and the shell with it
-    readonly property bool file: path && ordinary
+    readonly property bool file: path && ordinary && !own
     readonly property real shown: Math.max(implicitSize, width)      // some fill a place instead of having a size
-    readonly property string own: path ? "" : IconFiles.path(name, shown)      // one of the chosen pack
+    readonly property string snap: /^\/snap\/([\w.-]+)\//.exec(name)?.[1] ?? ""      // Ubuntu's snaps name a picture inside themselves, also when the pack has a drawing for the program
+    readonly property string own: path ? snap && IconFiles.path(snap, shown) : IconFiles.path(name, shown)      // one of the chosen pack
     asynchronous: file
     source: again || asynchronous !== file ? "" : own ? "file://" + own : name === "" || path && !file ? Quickshell.iconPath(fallback) : /^(\/|file:|image:)/.test(name) ? (name[0] === "/" ? "file://" + name : name) : Quickshell.iconPath(name, fallback)
     readonly property bool thin: Theme.turned && /-symbolic$/.test(name)      // drawn in the dark colour of text, but the login screen is never light

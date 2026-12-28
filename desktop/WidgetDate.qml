@@ -4,7 +4,7 @@ import "I18n.js" as T
 // The date: as a large number, as a leaf of a tear-off calendar, in its week, or in letters. A click opens the calendar.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property string weekday: Cal.big(here.dayName(now.getDay()))
     readonly property string month: Cal.big(here.standaloneMonthName(now.getMonth()))

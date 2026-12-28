@@ -18,7 +18,7 @@ ShellRoot {
     property string page: "ask"      // ask, sure, work, end, wrong
     property var ticked: []
     property bool meant: false
-    readonly property string day: d?.day ? Qt.locale().toString(new Date(d.day + "T12:00"), "d MMMM yyyy") : ""
+    readonly property string day: d?.day ? T.here().toString(new Date(d.day + "T12:00"), "d MMMM yyyy") : ""
     readonly property bool other: !!d?.desktop && !/KDE/.test(d.desktop)      // it was not Plasma
     readonly property var later: (now.later ?? "").split(" ").filter(x => x)
     readonly property var steps: away ? ["copy", "password", "panels", "settings", "parts", "files"] : ["copy", "panels", "settings"]

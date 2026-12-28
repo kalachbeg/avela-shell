@@ -47,5 +47,5 @@ tmp = os.environ.get('XDG_RUNTIME_DIR', '/tmp'); names = [f'{tmp}/avela-flakes-{
 for f, thick in zip(names, (False, True)):
     with open(f, 'wb') as o: o.write(drawing(thick))
 half = ['-colorspace', 'gray', '-resize', '25%']
-subprocess.run(['magick', '(', names[0], *half, ')', '(', '-clone', '0', '-blur', '0x4.5', '-evaluate', 'multiply', '1.5', ')', '(', names[1], *half, ')', '-set', 'colorspace', 'sRGB', '-combine', '-strip', '-depth', '8', '-define', 'png:color-type=2', '-define', 'png:exclude-chunks=date,time', HERE + '/flakes.png'], check=True)
+subprocess.run(['env', 'LC_ALL=C.UTF-8', 'magick', '(', names[0], *half, ')', '(', '-clone', '0', '-blur', '0x4.5', '-evaluate', 'multiply', '1.5', ')', '(', names[1], *half, ')', '-set', 'colorspace', 'sRGB', '-combine', '-strip', '-depth', '8', '-define', 'png:color-type=2', '-define', 'png:exclude-chunks=date,time', HERE + '/flakes.png'], check=True)
 for f in names: os.unlink(f)

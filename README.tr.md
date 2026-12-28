@@ -4,9 +4,9 @@
 
 <div align="center">
 
-![Önce çubuktaki menü, sonra başlat ekranı, sonra ayarlar açılıyor](docs/images/tour.gif)
+![Yeni kurulmuş bir Kubuntu'da Avela: çubuktaki menü, takvim, başlat ekranı, ayarlar ve bütün masaüstüne rengini veren dört duvar kâğıdı](docs/images/tour.gif)
 
-<sub>Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
+<sub>Yeni kurulmuş bir Kubuntu 26.10'da çekildi. Görseller <a href="#session">Avela'nın kendi masaüstünden</a>; o hâlâ <b>deneme aşamasında</b>. Plasma'nın üstündeki Avela benzer görünür ama aynısı değildir.</sub>
 
 </div>
 
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <img alt="KDE Plasma 6.8+" src="https://img.shields.io/badge/KDE%20Plasma-6.8%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
-  <img alt="Arch-based Linux" src="https://img.shields.io/badge/Linux-Arch--based-2f6be6?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="KDE Plasma 6.6+" src="https://img.shields.io/badge/KDE%20Plasma-6.6%2B-5a3fd8?style=flat-square&amp;labelColor=1b1a26">
+  <img alt="Kubuntu, Arch and more" src="https://img.shields.io/badge/Linux-Kubuntu%20%C2%B7%20Arch-2f6be6?style=flat-square&amp;labelColor=1b1a26">
   <img alt="English | Türkçe | Dansk" src="https://img.shields.io/badge/dil-English%20%7C%20Türkçe%20%7C%20Dansk-139a80?style=flat-square&amp;labelColor=1b1a26">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Lisans-GPL--3.0-e8651f?style=flat-square&amp;labelColor=1b1a26"></a>
   <a href="https://buymeacoffee.com/kalach"><img alt="Bana bir kahve ısmarla" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-e8395f?style=flat-square&amp;labelColor=1b1a26"></a>
@@ -67,13 +67,13 @@ Renkler, simgeler, aygıtlar ve bilgisayarın geri kalanı tek pencerede, arama 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/icon-packs.png" alt="Aynı on simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%"><br>
+<img src="docs/images/icon-packs.png" alt="Aynı on bir simge altı pakette: renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi" width="100%"><br>
 <b>Altı simge paketi</b><br>
 Renkli, aydınlık, koyu, cam, kâğıt ve ince çizgi; 300'e yakın program ve oyun bunlar için ayrı çizildi.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pointers.webp" alt="On iki fare imleci: ok, el ve bekleme imleci" width="100%"><br>
-<b>On iki fare imleci</b><br>
+<img src="docs/images/pointers.webp" alt="Fare imleçlerinden on ikisi: ok, el ve bekleme imleci" width="100%"><br>
+<b>On dört fare imleci</b><br>
 Sade siyah ve beyazdan arıya, uğur böceğine ve rokete kadar. Beklerken hareket ederler; eğlenceli olanlar okun yanında da biraz kıpırdar.
 </td>
 </tr>
@@ -107,7 +107,7 @@ Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bild
 | :-- | :-- | :-- |
 | **Ne görürsün?** | Plasma'nın panelleri, Avela görünümüyle | Plasma'nınkiler yerine Avela'nın kendi barı, dock'u, launchpad'i, bildirimleri ve ayarları |
 | **Pencereleri kim yönetir?** | her zamanki gibi KWin | her zamanki gibi KWin |
-| **Ne durumda?** | başlamak için doğru yer | deneme aşamasında, yenilikler burada |
+| **Ne durumda?** | panellerini korumak isteyenler için | rehberin önerdiği, henüz genç, yenilikler burada olur |
 | | [Kurulum](#install) | [Göz at](#session) |
 
 <a id="install"></a>
@@ -116,7 +116,7 @@ Yeni bir işletim sistemi değil. KDE Plasma'nın üstüne kurulur, KDE'den bild
 
 Tek komut yeter, gerisini terminaldeki rehber sorar: Avela [kendi başına bir masaüstü](#session) mü olsun yoksa şu anki Plasma'nın üstünde mi dursun, hangi programlar, hangi giriş ekranı.
 
-Wayland üzerinde **KDE Plasma 6.8 veya daha yenisi** gerekir. CachyOS, EndeavourOS, Manjaro ve Arch gibi Arch tabanlı sistemlerde Konsole'u aç ve yapıştır:
+Komut her yerde aynı: Kubuntu, Ubuntu, CachyOS, Manjaro, EndeavourOS, Arch. Wayland üzerinde **KDE Plasma 6.6 veya daha yenisi** gerekir; Kubuntu'da bu 26.04'ten beri var. Konsole'u aç, şunu yapıştır ve Enter'a bas:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash
@@ -130,6 +130,13 @@ Rehber
 
 Yarıda kesilirse aynı komut kaldığı yerden devam eder. Türkçe, İngilizce ve Danca konuşur.
 
+Sonra oturumu kapat, giriş ekranındaki listeden **Avela**'yı seç ve giriş yap. İlk açılış nasıl istediğini sakin adımlarla sorar: dil, klavye, duvar kâğıdı, cam ya da mat, simgeler, programlar, evcil hayvan. Bundan sonra terminale gerek yok.
+
+<p align="center">
+<img src="docs/images/first-start.webp" alt="Yeni kurulmuş Kubuntu 26.04'te ilk açılış: bir resim seç, masaüstü renklerini ondan alsın" width="80%"><br>
+<sub>İlk açılış, yeni kurulmuş bir Kubuntu 26.04'te</sub>
+</p>
+
 Bir betiği çalıştırmadan önce okumayı seviyorsan:
 
 ```sh
@@ -139,7 +146,7 @@ cd avela-shell
 ```
 
 > [!NOTE]
-> Avela henüz yeni ve şimdiye kadar yalnızca Arch tabanlı sistemlerde kullanıldı. Diğer dağıtımlarda paketleri kendisi kuramaz ama neyin eksik olduğunu söyler. Fedora, openSUSE veya Debian'da denersen nasıl gittiğini lütfen yaz.
+> Avela henüz genç. Arch tabanlı sistemlerde, Kubuntu 26.04 ve 26.10'da denendi. Kurucu Fedora, Debian ve openSUSE'yi de tanır ama onlar daha az denendi. Bir şey ters mi gitti ya da bir fikrin mi var? [Çekinmeden yaz](https://github.com/kalachbeg/avela-shell/issues), her bildirim işe yarar.
 
 <details>
 <summary><b>Neler kuruluyor?</b></summary>
@@ -172,7 +179,7 @@ Plasma'nın üstünde Avela böyle:
 - **Ayarlar:** En çok değiştirilen ayarlar on sade sayfada. Gerisi Sistem Ayarları'nda açılır.
 - **Launchpad:** Bütün programlar tam ekranda, dock'tan tek tık uzakta.
 
-**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Fare imlecinin on iki çeşidi var: senin renginde yapraklı olanı, siyahı, beyazı ve saydam camı; eğlencesine de arılı, kelebekli, uğur böcekli, patili, avokadolu ve kar taneli olanlar, bir roket ve bir kâğıt uçak. Cam bir levhadan gün doğumundaki kumullara kadar beş duvar kâğıdı da seni bekliyor.
+**Kendine göre ayarla.** Simgelerin altı paketi var: renkli, açık, koyu, saydam cam, kağıt ve ince çizgi. 300'e yakın program ve oyunun kendi çizimi var; küçük boyların her biri ayrıca çizildiği için net kalıyor. Başlat düğmesi kullandığın sistemin işaretini gösterir. 26 dağıtımın işareti hazır, yanında Avela'nın kendi işaretleri var, istersen kendi resmini de koyabilirsin. Fare imlecinin on dört çeşidi var: senin renginde yapraklı olanı, siyahı, beyazı ve saydam camı; eğlencesine de arılı, kelebekli, uğur böcekli, patili, avokadolu ve kar taneli olanlar, bir roket ve bir kâğıt uçak. Şafaktaki dağ sırtlarından yıldızların altındaki Avela işaretine kadar on duvar kâğıdı da seni bekliyor.
 
 Dahası da var: klasörler, dosya türleri, aygıtlar ve tepsi için simgeler, istersen ekran kenarına gelene kadar gizlenen bir üst bar ve pencerelerin arkasında yavaşça yağan kar veya yağmur.
 
@@ -193,8 +200,8 @@ Görseller [sayfanın üst kısmında](#look).
 - **Kendi sıran:** dock'ta bir programı basılı tut ve istediğin yere bırak.
 - **Kontrol paneli:** ağ, Bluetooth, her programın ses düzeyi, parlaklık, müzik, odaklanma sayacı ve oyun modu.
 - **Piller:** fare, klavye ve kulaklık, bilgisayara bildiriyorsa, ne kadar dolu olduğunu barda gösterir.
+- **Fare:** tekerleğin hızı ayarlanır, orta tuşa basılı tutunca sayfa kayar. Oyunlar ve Blender gibi programlar tuşu kendileri kullanır.
 - **Pano:** Super+V daha önce kopyaladıklarını geri getirir. Oturumu kapatınca unutulur.
-- **Telefonun:** KDE Connect ile pil, bildirimler ve dosyalar.
 
 **Bilgisayarının bakımı**
 
@@ -206,11 +213,15 @@ Görseller [sayfanın üst kısmında](#look).
 
 **Senin görünümün**
 
+- **Renkler duvar kâğıdından:** resimdeki kadar güçlü ya da senin istediğin kadar. Avela'nın bulduğu ana rengi, üç öneriden birini ya da kendi rengini seç. Terminal, Firefox ve Helium da bu renklere bürünebilir.
+- **Hazır düzenler:** bar, dock ve pencereler tek tıkla kurulur, tek tıkla kendi düzenine dönersin.
+- **Kendiliğinden dizilen pencereler:** yarı yarıya ya da biri büyük, ötekiler yanında. Sen isteyene kadar kapalıdır.
+- **Küçük şeyler:** saat için dokuz yazı biçimi, hesabın için resimler, solda ya da sağda pencere düğmeleri.
 - **Yüzeyler:** cam, kumlu cam ya da düz; arkasının ne kadar görüneceğine sen karar verirsin.
-- **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde sis ve ışık ya da senin bir videon. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
+- **Hareketli duvar kâğıtları:** Avela'nın kendi resimlerinde sis ve ışık, senin bir videon ya da bilgisayarındaki bir Wallpaper Engine videosu. Ekranı dolduran pencerelerin arkasında, oyunda ve pilde dururlar.
 - **Paylaş:** renkler, simgeler ve duvar kâğıdı tek dosyada. Başkasının görünümünü uygulamadan önce görürsün, sonra kendininkine dönebilirsin.
 
-Arch tabanlı bir sistemde böyle kurulur. Paket kurmadan önce sorar:
+Yalnızca bu bölümü kurmak için. Paket kurmadan önce sorar:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/kalachbeg/avela-shell/main/get.sh | bash -s -- --session
@@ -239,6 +250,7 @@ Bazı işleri yalnızca bilgisayarın yöneticisi yapabilir. Avela'nın her biri
 | `sudo /usr/share/avela/session/root/setup` | güncellemeleri ayarlardan kurmak |
 | `sudo /usr/share/avela/session/remove/setup` | programları ayarlardan kaldırmak |
 | `sudo /usr/share/avela/session/charge/setup` | Linux'un tanımadığı birkaç kablosuz alıcının pilini okumak |
+| `sudo /usr/share/avela/session/scroll/setup` | basılı tutulan orta tuşun Windows'taki gibi kendi kendine kaydırması; bir sonraki girişten itibaren. Avela'yı oturum olarak kurunca kendiliğinden gelir |
 
 İlk ikisi her işlemde parolanı sorar. Bir parçayı geri almak için sonuna `--remove` ekle; masaüstünün kendisini kaldırmadan önce yap bunu.
 
@@ -279,7 +291,7 @@ Hiçbirine mecbur değilsin, hepsi ayarlar penceresinde var. Terminali seviyorsa
 | <code>avela weather off&#124;snow&#124;rain</code> | pencerelerin arkasında hava: kapalı, kar, yağmur |
 | <code>avela color style normal&#124;light&#124;dark&#124;clear&#124;paper&#124;line</code> | simge paketi |
 | <code>avela color mark system&#124;avela&#124;own</code> | başlat düğmesindeki işaret; `system` dağıtımının işaretidir |
-| <code>avela color pointer black</code> | fare imleci: avela, black, white, glass, bee, butterfly, ladybird, paw, avocado, rocket, snow veya plane |
+| <code>avela color pointer black</code> | fare imleci: avela, black, white, glass, lily, swirl, bee, butterfly, ladybird, paw, avocado, rocket, snow veya plane |
 | <code>avela color auto</code> | rengi duvar kâğıdından alır |
 | <code>avela color custom '#8fbad6'</code> | kendi rengini kullanır |
 
@@ -408,7 +420,7 @@ Avela ücretsiz ve öyle kalacak. Gününü biraz güzelleştiriyorsa [bana bir 
 Yalnız bir parçasını mı istiyorsun? Simgelerin ve fare imleçlerinin kendi sayfası var, Avela olmadan da çalışırlar:
 
 - [Avela Icons](https://github.com/kalachbeg/avela-icons): altı simge paketi
-- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): on iki fare imleci takımı
+- [Avela Pointers](https://github.com/kalachbeg/avela-pointers): on dört fare imleci takımı
 
 Avela başkalarının emeği üzerinde duruyor. Bu projelerin arkasındaki herkese teşekkürler:
 

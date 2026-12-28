@@ -8,7 +8,7 @@ import glob, math, os, subprocess, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import tones
 COLOURS = {'rose': 5, 'orange': 52, 'gold': 88, 'green': 142, 'teal': 190, 'blue': 252, 'violet': 295, 'grey': None}
-WHOLE = {'dunes': 45, 'ridges': 255, 'waves': 300, 'glass-dark': 125, 'glass-light': 115}      # drawn in one colour, which moves as a whole: where it is now
+WHOLE = {'dunes': 45, 'ridges': 255, 'waves': 300, 'glass-dark': 259, 'glass-light': 259, 'stripes': 250, 'folds': 269, 'letters': 25, 'outline': 214, 'plain': 29}      # drawn in one colour, which moves as a whole: where it is now
 HERE = os.path.dirname(os.path.realpath(__file__)); TO = (os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share')) + '/avela/tinted'
 def ease(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
 def turned(L, C, h, to, whole):
@@ -36,7 +36,7 @@ def main(f, colour):
     if not (os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(own)):
         os.makedirs(os.path.dirname(out), exist_ok=True); t = f'{out}.{os.getpid()}.jpg'
         try:
-            subprocess.run(['nice', 'magick', own, 'ppm:-', '-hald-clut', '-quality', '90', '-strip', t], input=table(to, WHOLE.get(key)), check=True, timeout=60); os.replace(t, out)
+            subprocess.run(['nice', 'env', 'LC_ALL=C.UTF-8', 'magick', own, 'ppm:-', '-hald-clut', '-quality', '90', '-strip', t], input=table(to, WHOLE.get(key)), check=True, timeout=60); os.replace(t, out)
         finally:
             if os.path.exists(t): os.remove(t)
     os.utime(out); print(out)

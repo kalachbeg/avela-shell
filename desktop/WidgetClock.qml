@@ -7,7 +7,7 @@ import "Words.js" as Words
 // The clock in sixteen designs. It is drawn anew once a minute, with the second hand once a second.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property string form: here.timeFormat(Locale.ShortFormat)
     readonly property bool twelve: /a/i.test(form)
@@ -109,13 +109,13 @@ Widget {
         }
         Text { visible: me.size !== "s"; anchors.horizontalCenter: parent.horizontalCenter; y: dial.r * 1.36; text: me.here.dayName(me.now.getDay(), Locale.ShortFormat).replace(".", "") + " " + me.now.getDate(); color: me.dim; font.pixelSize: 17 * me.k; font.weight: Font.DemiBold; renderType: Text.CurveRendering }
         component Hand: Rectangle {
-            property real turn; property real wide; property real long; property real tail: 0
-            width: wide * me.k; height: (long + tail) * me.k; radius: width / 2; antialiasing: true; x: dial.r - width / 2; y: dial.r - long * me.k
-            transform: Rotation { origin { x: width / 2; y: long * me.k } angle: turn }
+            property real turn; property real wide; property real extent; property real tail: 0
+            width: wide * me.k; height: (extent + tail) * me.k; radius: width / 2; antialiasing: true; x: dial.r - width / 2; y: dial.r - extent * me.k
+            transform: Rotation { origin { x: width / 2; y: extent * me.k } angle: turn }
         }
-        Hand { turn: me.now.getHours() % 12 * 30 + dial.m / 2; wide: 11; long: 80; tail: 14; color: me.ink }
-        Hand { turn: dial.m * 6; wide: 7; long: 120; tail: 14; color: me.ink }
-        Hand { visible: me.seconds; turn: dial.s * 6; wide: 2; long: 132; tail: 26; color: me.tint }
+        Hand { turn: me.now.getHours() % 12 * 30 + dial.m / 2; wide: 11; extent: 80; tail: 14; color: me.ink }
+        Hand { turn: dial.m * 6; wide: 7; extent: 120; tail: 14; color: me.ink }
+        Hand { visible: me.seconds; turn: dial.s * 6; wide: 2; extent: 132; tail: 26; color: me.tint }
         Rectangle { anchors.centerIn: parent; width: 15 * me.k; height: width; radius: width / 2; color: me.tint; border { width: 2.5 * me.k; color: me.ink } }
     } }
 
@@ -126,9 +126,9 @@ Widget {
         readonly property real m: me.now.getMinutes()
         width: 320 * me.k; height: width
         Repeater { model: 4; Rectangle { required property int index; width: (index ? 7 : 13) * me.k; height: width; radius: width / 2; color: index ? me.dim : me.tint; antialiasing: true; x: plain.width / 2 + Math.sin(index * Math.PI / 2) * 132 * me.k - width / 2; y: plain.width / 2 - Math.cos(index * Math.PI / 2) * 132 * me.k - height / 2 } }
-        component Stick: Rectangle { property real turn; property real long; width: 17 * me.k; height: long * me.k + width / 2; radius: width / 2; antialiasing: true; x: plain.width / 2 - width / 2; y: plain.width / 2 - long * me.k; transform: Rotation { origin { x: 8.5 * me.k; y: long * me.k } angle: turn } }
-        Stick { turn: plain.m * 6; long: 112; color: Qt.alpha(me.ink, me.ground === "none" ? .55 : .36) }
-        Stick { turn: me.now.getHours() % 12 * 30 + plain.m / 2; long: 70; color: me.ink }
+        component Stick: Rectangle { property real turn; property real extent; width: 17 * me.k; height: extent * me.k + width / 2; radius: width / 2; antialiasing: true; x: plain.width / 2 - width / 2; y: plain.width / 2 - extent * me.k; transform: Rotation { origin { x: 8.5 * me.k; y: extent * me.k } angle: turn } }
+        Stick { turn: plain.m * 6; extent: 112; color: Qt.alpha(me.ink, me.ground === "none" ? .55 : .36) }
+        Stick { turn: me.now.getHours() % 12 * 30 + plain.m / 2; extent: 70; color: me.ink }
         Rectangle { anchors.centerIn: parent; width: 7 * me.k; height: width; radius: width / 2; color: me.back }
     } }
 
@@ -243,15 +243,15 @@ Widget {
     // ---- square dials: marks along the edge, longer into the corners
     component Marks: Repeater {
         id: marks
-        property real side: 320; property real inset: 16; property real thin: 3; property real short: 11; property real long: 11
+        property real side: 320; property real inset: 16; property real thin: 3; property real minor: 11; property real extent: 11
         model: 60
         Rectangle {
             required property int index
             readonly property real a: index * Math.PI / 30
             readonly property bool major: index % 5 === 0
             readonly property real reach: (marks.side / 2 - marks.inset) / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a)))
-            readonly property real len: major ? marks.long : marks.short
-            width: marks.thin * (major && marks.long > marks.short ? 1.5 : 1); height: len; radius: width / 2; antialiasing: true; color: major ? me.ink : Qt.alpha(me.ink, .45); rotation: index * 6
+            readonly property real len: major ? marks.extent : marks.minor
+            width: marks.thin * (major && marks.extent > marks.minor ? 1.5 : 1); height: len; radius: width / 2; antialiasing: true; color: major ? me.ink : Qt.alpha(me.ink, .45); rotation: index * 6
             x: marks.side / 2 + Math.sin(a) * (reach - len / 2) - width / 2; y: marks.side / 2 - Math.cos(a) * (reach - len / 2) - height / 2
         }
     }
@@ -275,11 +275,11 @@ Widget {
         width: 320 * me.k; height: width
         Item {
             width: 320; height: 320; scale: me.k; transformOrigin: Item.TopLeft
-            Marks { short: 7; long: 20; thin: 2.6 }
+            Marks { minor: 7; extent: 20; thin: 2.6 }
             Repeater { model: 4; Figure { required property int index; text: ["12", "3", "6", "9"][index]; size: 32; family: me.face("grotesk"); weight: me.weight("grotesk"); color: me.ink; x: 160 + [0, 94, 0, -94][index] - width / 2; y: 160 + [-94, 0, 94, 0][index] - height / 2 } }
-            component Rod: Rectangle { property real turn; property real long; property real tail: 0; height: long + tail; radius: width / 2; antialiasing: true; x: 160 - width / 2; y: 160 - long; transform: Rotation { origin { x: width / 2; y: long } angle: turn } }
-            Rod { turn: me.now.getHours() % 12 * 30 + st.m / 2; long: 66; tail: 14; width: 11; color: me.ink }
-            Rod { turn: st.m * 6; long: 118; tail: 18; width: 7; color: me.tint }
+            component Rod: Rectangle { property real turn; property real extent; property real tail: 0; height: extent + tail; radius: width / 2; antialiasing: true; x: 160 - width / 2; y: 160 - extent; transform: Rotation { origin { x: width / 2; y: extent } angle: turn } }
+            Rod { turn: me.now.getHours() % 12 * 30 + st.m / 2; extent: 66; tail: 14; width: 11; color: me.ink }
+            Rod { turn: st.m * 6; extent: 118; tail: 18; width: 7; color: me.tint }
             Rectangle { anchors.centerIn: parent; width: 17; height: 17; radius: 8.5; color: me.tint; Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: me.back } }
         }
     } }

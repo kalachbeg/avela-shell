@@ -23,7 +23,7 @@ SetPage {
             Text { width: parent.width; text: parent.parent.name; color: Theme.dim; font.pixelSize: 12; elide: Text.ElideRight }
             Text { width: parent.width; text: parent.parent.text; color: Theme.ink; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight } }
     }
-    SetCard { SetGround {} SetMatch {} }
+    SetCard { SetGround {} SetMatch {} SetSame { command: "avela color ground " + pg.st.ground } }
     Rectangle {
         Layout.fillWidth: true; radius: 18; implicitHeight: shot.height + 24; border { width: 1; color: Qt.alpha(pg.tint, .22) }
         gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.alpha(Theme.ink, .055) } GradientStop { position: 1; color: Qt.alpha(pg.tint, .2) } }
@@ -43,16 +43,23 @@ SetPage {
 
     SetCard {
         icon: "preferences-desktop-color"; title: T.tr("Colours"); sub: Colours.matching ? T.tr("Five ways to mix the colours of your wallpaper") : T.tr("Choose one, and how to mix its shades")
+        SetAccent { Layout.fillWidth: true }
         SetColours { Layout.fillWidth: true }
         SetSets { Layout.fillWidth: true; brief: pg.narrow; columns: wide < 420 ? 3 : 5 }
+        SetSame { command: "avela color tones " + (pg.st.tones || "natural") }
+        SetStrength { across: pg.wide }
+        SetSame { command: "avela color power " + (pg.st.power ?? 100) }
     }
     ColourParts { Layout.fillWidth: true }
     SetSurfaces {}
     SetCard {
         icon: "preferences-desktop-icons"; title: T.tr("Icon style"); sub: T.tr("Folders take on your colour, programs keep their own."); visible: pg.st.styles.length > 1
         WelcomeIcons { Layout.fillWidth: true; Layout.preferredHeight: pg.narrow ? 440 : 290; lines: pg.narrow ? 3 : 2; across: 4; size: 30; spacing: 10 }
+        SetSame { command: "avela color style " + pg.st.style }
     }
     SetSigns {}
+    SetBrowsers {}
     SetShare { id: share; onSeen: pg.show(share, true) }
-    SetCard { icon: "preferences-desktop-animations"; title: T.tr("Movement"); visible: SetKde.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetKde.s.animations; onHit: SetKde.set("animations", !on) } } }
+    SetCard { icon: "preferences-desktop-animations"; title: T.tr("Movement"); visible: SetKde.s.ready; SetLine { text: T.tr("Animations"); sub: T.tr("Windows open, close and slide softly"); SetSwitch { name: T.tr("Animations"); on: SetKde.s.animations; onHit: SetKde.set("animations", !on) } }
+        SetLine { visible: SetKde.s.animations; text: T.tr("How fast"); SetChoice { model: [[1.5, T.tr("Slow")], [1, T.tr("Medium")], [.6, T.tr("Quick")]]; value: SetKde.s.pace > 1.2 ? 1.5 : SetKde.s.pace < .85 ? .6 : 1; onPick: v => SetKde.set("pace", v) } } }
 }

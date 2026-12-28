@@ -1,9 +1,48 @@
 #!/bin/bash
-# avela status | avela bar full|away|hidden | avela dock always|away|hidden | avela weather off|snow|rain | avela settings | avela shell on|off|status
-# avela look save FILE | open FILE | back
-# avela on      after "Back to my old desktop"
-# avela color auto [n] | palette [hex] | custom [hex] | status
-# avela pet [NAME] [say "TEXT"] | --watch | list | tip | help
+# What it can do stands below, once: "avela help" prints it, and the page Command line of the settings makes its list from it (session/commands.py).
+# #= a group; #: runs anywhere; #! only in a terminal. Capitals stand for a name, [ ] may be left out. A new sentence goes into shell/I18n.js too.
+#= Desktop
+#: status -- Shows how the bar, the dock and the weather are set
+#: bar full|away|hidden -- The bar at the top: always there, making way for windows, or hidden
+#: dock always|away|hidden -- The dock: always there, making way for windows, or hidden
+#: weather off|snow|rain -- Snow or rain on the desktop, behind the windows
+#: wallpaper [PICTURE] -- Puts one of Avela's pictures on the desktop. Without a name it says which one is there
+#: settings [PAGE] -- Opens a page of the settings
+#= Colours and icons
+#: color auto [0-5] -- Takes the colours from the wallpaper. A number takes another colour of the picture
+#: color palette [COLOUR] -- One of the ready colours
+#: color custom [COLOUR] -- Any colour of your own, such as #8fbad6
+#: color set SET -- A ready set of colours that go together
+#: color tones natural|calm|vivid|dark|two -- How the shades are mixed
+#: color power 0-200 -- How strong the colours are. 100 is as they were mixed
+#: color ground dark|light -- Dark or light
+#: color part folders|icons|text|terminal|surface COLOUR|follow -- A colour of its own for one part, or the main one again
+#: color reset -- Every part takes the main colour again
+#: color style STYLE -- Another pack of icons
+#: color mark SIGN -- The sign on the start button
+#: color coat plain|icons|colour|light|dark|glass|ice|clear -- What the sign on the start button is made of
+#: color glow off|line|soft|wide -- A light round the windows
+#: color pointer POINTER [24|32|48] -- Another mouse pointer, and its size
+#: color status -- Shows how the colours are set
+#: look back -- Puts the look from before back on
+#! look save FILE -- Keeps your whole look in one file
+#! look open FILE -- Shows a look from a file and asks before it is used
+#= Help
+#: doctor [TOPIC] -- Looks for what is wrong and says what to do. Nothing is changed
+#: facts -- What helps others when you report a fault, without your name
+#: help -- Shows all commands
+#: pet [PET] -- Shows the figure of your terminal, or another one
+#: pet say TEXT -- Lets the figure say something
+#: pet list -- All figures there are
+#: pet tip -- Something useful to know about the terminal
+#! pet --watch -- The figure stays until you press a key
+#= The desktop itself
+#: shell status -- Says whether Avela draws the desktop
+#! shell on -- Avela's own bar and dock in place of those of Plasma
+#! shell off -- Back to the bar and the start menu of Plasma
+#! on -- After "Back to my old desktop": Avela again
+#! exe FILE -- Shows what can be done with a program made for Windows
+export MALLOC_CONF=thp:never,narenas:2,background_thread:true,dirty_decay_ms:2000,muzzy_decay_ms:0      # for the windows opened here: see session/shell.sh
 D=~/.local/share/avela/shell; C=~/.config/avelarc
 get() { kreadconfig6 --file "$C" --group UI --key "$1" --default "$2"; }
 put() { kwriteconfig6 --file "$C" --group UI --key "$1" "$2"; }
@@ -45,8 +84,10 @@ dock() {
   plasma "panels().filter(p=>p.location=='bottom'&&p.widgets().some(w=>w.type=='avela.launchpad'||w.type=='avela.trash')).forEach(p=>{p.hiding='$h'})"
 }
 
+here=$(dirname "$(dirname "$(readlink -f "$0")")")
 if ours; then case "$1 $2" in
 "dock always"|"dock away"|"dock hidden"|"bar full"|"bar away"|"bar hidden"|"weather off"|"weather snow"|"weather rain") once; choice "$1" "$2"; exit ;;
+"wallpaper "*) f=$(python3 -I "$here/session/commands.py" picture "${2:-}") || exit 1; [ -n "${2:-}" ] || { echo "$f"; exit; }; once; choice wallpaper "$f"; exit ;;
 "status ") choice status "$(kreadconfig6 --file kwinrc --group NightColor --key Active --default false)"; exit ;;
 esac; fi
 case "$1 $2" in
@@ -73,6 +114,9 @@ case "$1 $2" in
     exit
   fi
   exec env QT_WAYLAND_DISABLED_INTERFACES=xdg_toplevel_icon_manager_v1 "$qml" $D/Settings.qml ;;
+"wallpaper "*) echo "Here the wallpaper belongs to Plasma: right click on the desktop." >&2; exit 1 ;;
+"doctor "*|"facts ") exec python3 -I "$here/session/commands.py" "$@" ;;
+"help "|"--help "|"-h ") sed -nE 's/^#= (.*)/\n\1/p; s/^#[:!] (.*) -- (.*)/  avela \1\n      \2/p' "$0" ;;
 "exe "*) d=$(dirname "$(dirname "$(readlink -f "$0")")"); AVELA_FILE=$(realpath -- "$2") exec quickshell -p "$d/desktop/exe.qml" ;;      # a program for Windows was opened
-*) echo "avela status | bar full|away|hidden | dock always|away|hidden | weather off|snow|rain | color auto|palette|custom | look save|open|back | settings | shell on|off|status | pet" >&2; exit 1 ;;
+*) echo "avela: ${*:-nothing} is not one of its commands. avela help shows them." >&2; exit 1 ;;
 esac

@@ -14,7 +14,7 @@ Column {
     property real asked: 0
     property var known: ({})
     property var order: []
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property real most: Math.max(1, ...order.map(id => known[id]?.[by] ?? 0))
     spacing: 2
 
@@ -63,7 +63,7 @@ Column {
                 Accessible.role: Accessible.ListItem; Accessible.name: title + ", " + amount.text
                 Rectangle { anchors { fill: parent; leftMargin: -8; rightMargin: -8 } radius: 12; color: Theme.ink; opacity: row.sure ? .1 : on.hovered ? .06 : 0; Behavior on opacity { Glide { duration: Theme.quick } } }
                 HoverHandler { id: on }
-                Icon { id: pic; anchors.verticalCenter: parent.verticalCenter; implicitSize: 26; name: row.entry?.icon || row.me.name || "application-x-executable" }
+                Icon { id: pic; anchors.verticalCenter: parent.verticalCenter; implicitSize: 26; name: row.entry?.icon || ({ Avela: "avela-settings", kwin_wayland: "kwin", kwin_x11: "kwin" })[row.me.name] || row.me.name || fallback; fallback: "applications-system" }      // what works in the background has no picture of its own: a wheel says so
                 Item {
                     anchors { left: pic.right; leftMargin: 11; right: parent.right; rightMargin: 30; verticalCenter: parent.verticalCenter } height: 26
                     visible: !row.sure

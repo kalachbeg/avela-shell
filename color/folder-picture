@@ -37,6 +37,7 @@ def drawing(name):
                     if not s: continue
                     m=re.search(r'data:image/png;base64,([A-Za-z0-9+/=\s]+)',s)
                     if t=='Avela' and m: return base64.b64decode(m[1]),'png',True
+                    if t=='Avela' and 'viewBox="0 0 70 70"' in s: return s.encode(),'svg',True      # the pack of lines
                     return s.encode(),'svg',False
             m=re.search(r'(?m)^Inherits=(.*)',read(f'{root}{t}/index.theme')); todo+=[x.strip() for x in m[1].split(',')] if m else []
     return None,'',False
@@ -72,7 +73,7 @@ def small(f,size,tmp,i):
         return None
     return f if size<40e6 else None
 def readable(f):
-    try: return subprocess.run(['magick','identify','-ping','-format','%w',f+'[0]'],capture_output=True,timeout=6).stdout.strip().isdigit()
+    try: return subprocess.run(['env','LC_ALL=C.UTF-8','magick','identify','-ping','-format','%w',f+'[0]'],capture_output=True,timeout=6).stdout.strip().isdigit()
     except (OSError,subprocess.TimeoutExpired): return False
 def main(d,size,out):
     d=os.path.realpath(d); N=max(32,min(1024,int(size))); files=inside(d)
@@ -90,19 +91,19 @@ def main(d,size,out):
         if not show: return 1
         px=lambda v: str(round(v*N)); y0,y1,y2=round(BACK*N),round(FRONT*N),round(END*N); line=max(1,round(N/90))
         # middle, top, width, height, turn; the last one lies in front
-        places={1:[(.5,.115,.66,.44,-2)],2:[(.335,.13,.42,.42,-7),(.655,.105,.42,.42,5)],3:[(.3,.15,.36,.4,-9),(.7,.15,.36,.4,8),(.5,.085,.4,.42,-1)]}[len(show)]
-        a=['magick','-background','none','(',kind+':-','-colorspace','sRGB','-type','TrueColorAlpha','-resize',f'{N}x{N}!','+repage',')',
+        places={1:[(.5,.115,.66,.44,-2)],2:[(.335,.13,.42,.42,-7),(.655,.105,.42,.42,5)],3:[(.3,.15,.36,.4,-9),(.7,.15,.36,.4,8),(.5,.085,.4,.42,-1)]}[len(show)]; clear=ours and kind=='svg'      # one looks through the front of a drawn folder: the pictures end where it begins
+        a=['env','LC_ALL=C.UTF-8','magick','-background','none','(',*(['-density',str(round(N*1.5))] if kind=='svg' else []),kind+':-','-colorspace','sRGB','-type','TrueColorAlpha','-resize',f'{N}x{N}!','+repage',')',
            '(','-clone','0','-crop',f'{N}x{y0}+0+0','+repage','-extent',f'{N}x{N}',')',
            '(','-clone','0','-crop',f'{N}x1+0+{y0-1}','+repage','-resize',f'{N}x{y1-y0+round(.05*N)}!','-repage',f'{N}x{N}+0+{y0}','-coalesce','+repage',')']
         for f,(x,y,w,h,turn) in zip(show,places):
             if not ours: y+=.26; h*=.9      # a folder we do not know has no front of its own: they lie on it
             w,h=round(w*N),round(h*N); a+=['(',f+'[0]','-auto-orient','-resize',f'{w}x{h}^','-gravity','north' if len(show)>1 else 'center','-extent',f'{w}x{h}','-bordercolor','white','-border',str(line),
-               '-bordercolor','#00000050','-border','1','-background','none','-rotate',str(turn),'+repage','-gravity','none','-set','page',f'{N}x{N}+%[fx:round({x}*{N}-w/2)]+{round(y*N)}',')']
+               '-bordercolor','#00000050','-border','1','-background','none','-rotate',str(turn),'+repage','-gravity','none','-set','page',f'{N}x{N}+%[fx:round({x}*{N}-w/2)]+{round(y*N)}',*(['-crop',f'{N}x{y1}+0+0'] if clear else []),')']
         if ours: a+=['(','-clone','0','-crop',f'{N}x{y2-y0}+0+{y0}','+repage','-resize',f'{N}x{y2-y1}!','-set','page',f'{N}x{N}+0+{y1}',')']
         a+=['-delete','0' if ours else '1,2','-layers','flatten','-crop',f'{N}x{N}+0+0','+repage','-strip','png:'+out]
         r=subprocess.run(a,input=icon,stderr=subprocess.PIPE,timeout=15)
         if r.returncode or not os.path.exists(out): sys.stderr.write(r.stderr.decode(errors='replace')); return 1
-        with open(HOME+'/.cache/avela-folders','a') as h: h.write(label(d)+'\n')      # KDE keeps it under this name; the colour engine throws it away when the folders change
+        with open(HOME+'/.cache/avela-folders','a') as h: h.write(label(d)+' file://'+quote(d,safe="/!$&'()*+;=:@~")+'\n')      # KDE keeps it under this name; the colour engine throws it away when the folders change
         return 0
     finally:
         for p in made:

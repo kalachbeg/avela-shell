@@ -9,6 +9,7 @@ SetCard {
     id: card
     signal chosen(string file)
     property string trouble: ""
+    function play(f) { if (look.running) return; trouble = ""; look.file = f; look.running = true }
     icon: "video-x-generic"; title: T.tr("Moving wallpaper"); sub: T.tr("Rests behind full windows, in games and on battery")
     SetLine { text: T.tr("Living pictures"); sub: T.tr("Mist and light move in Avela's own pictures"); SetSwitch { name: T.tr("Living pictures"); on: Live.moving; onHit: Live.set("moving", !on) } }
     SetLine {
@@ -19,7 +20,7 @@ SetCard {
     SetNote { text: card.trouble }
     FileDialog {
         id: ask; title: T.tr("Choose a video"); nameFilters: [T.tr("Videos") + " (*.mp4 *.m4v *.mkv *.webm *.mov *.avi *.ogv *.gif *.webp)"]
-        onAccepted: { card.trouble = ""; look.file = decodeURIComponent(selectedFile.toString().replace("file://", "")); look.running = true }
+        onAccepted: card.play(decodeURIComponent(selectedFile.toString().replace("file://", "")))
     }
     Process {
         id: look

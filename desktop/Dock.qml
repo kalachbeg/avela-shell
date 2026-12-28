@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -17,9 +18,12 @@ PanelWindow {
     readonly property bool away: free && !held && !carrying && !peek.visible && Ui.popup !== "dock"
     readonly property rect ledge: away ? Qt.rect(0, 0, 0, 0) : Qt.rect(start - 10, screen.height - 60, end - start + 20, 52)      // on the screen, for the rain
     property bool held: false
-    HoverHandler { id: over; onHoveredChanged: if (hovered) { late.stop(); dock.held = true } else late.restart() }
-    Timer { id: late; interval: 350; onTriggered: dock.held = false }
-    exclusiveZone: free ? 0 : 60
+    HoverHandler { id: over; onHoveredChanged: { late.stop(); soon.stop(); if (!hovered) late.restart(); else if (dock.away) soon.restart(); else dock.held = true } }
+    Timer { id: soon; interval: 110; onTriggered: dock.held = true }      // as in the top bar: a pointer that only passes by does not call it
+    Timer { id: late; interval: 1000; onTriggered: dock.held = false }      // it stays a second: a pointer that slips off for a moment does not make it and the window below jump
+    // the same when a window begins to fill the screen: that one comes to rest first
+    onFreeChanged: if (free && !over.hovered) { held = true; late.restart() }
+    exclusiveZone: free && (away || !full) ? 0 : 60      // a window that fills the screen moves up for it, as it does for the bar
     readonly property int above: 44      // room over the dock for icons that jump or grow
     mask: Region { x: face.x; width: face.width; y: dock.above + (dock.away ? 58 : dock.swell > 0 ? -14 : 0); height: dock.away ? 2 : dock.swell > 0 ? 74 : 60 }
     implicitHeight: above + 60
@@ -112,7 +116,7 @@ PanelWindow {
         id: body; width: parent.width; height: 52
         y: dock.above + (dock.away ? 62 : 0)
         visible: y < dock.above + 61
-        Behavior on y { NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Theme.ms(dock.away ? 320 : 240); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
         Surface {
             id: face; x: dock.warp(dock.start - 10); width: dock.warp(dock.end + 10) - x; height: 52; rim.room: 8
             behind: Behind.at(dock.screen, dock.start - 10, dock.screen.height - 60, dock.end - dock.start + 20, 52)
@@ -160,9 +164,11 @@ PanelWindow {
         Spot {
             place: dock.count - 1
             icon: trash.full ? "avela-trash-full" : "avela-trash"; name: T.tr("Trash"); onHit: Start.go(["dolphin", "--new-window", "trash:/"])
-            onMenu: dock.below(this, [{ text: T.tr("Open the trash"), icon: "document-open-symbolic", run: hit }, ...(trash.full ? [{ text: T.tr("Empty the trash"), icon: "edit-delete-symbolic", sure: true, run: () => { Quickshell.execDetached(["ktrash6", "--empty"]); trash.full = false } }] : [])])
-            Process { id: trash; property bool full: false; command: ["sh", "-c", "ls -A \"${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files\" 2>/dev/null | head -1"]; stdout: StdioCollector { onStreamFinished: trash.full = text.trim() !== "" } }
-            Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: trash.running = true }
+            onMenu: dock.below(this, [{ text: T.tr("Open the trash"), icon: "document-open-symbolic", run: hit }, ...(trash.full ? [{ text: T.tr("Empty the trash"), icon: "edit-delete-symbolic", sure: true, run: () => { Quickshell.execDetached(["ktrash6", "--empty"]) } }] : [])])
+            // the folder tells by itself when something comes or goes; it has to be there for that, also after somebody took all of it away
+            FolderListModel { id: trash; property bool right: false; property int had: 0; readonly property bool full: right && count > 0; folder: Picture.link(Prefs.folder + "/bin"); showDirs: true; showHidden: true; showOnlyReadable: false; sortField: FolderListModel.Unsorted; onCountChanged: { const gone = right && had > 0 && !count; had = count; if (gone) there.running = true } }      // an empty folder says so each time it is read, that alone is no reason to look      // "right": of a folder that is missing it would show another one
+            Timer { interval: 60000; running: true; repeat: true; onTriggered: if (!trash.full) there.running = true }      // an empty one that was taken away says nothing
+            Process { id: there; readonly property string at: (Quickshell.env("XDG_DATA_HOME") || Theme.home + "/.local/share") + "/Trash"; running: true; command: ["mkdir", "-p", "-m", "700", at, at + "/files", at + "/info"]; onExited: code => { if (code || trash.right && trash.count) return; trash.folder = Picture.link(at + "/files") + (String(trash.folder).endsWith("/") ? "" : "/"); trash.right = true } }      // the same folder in other words, or it would not look again
         }
     }
 }

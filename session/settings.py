@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the settings app needs to know about the computer and KDE's settings, and the way to change them. The values live where KDE keeps them, so they are the same in Plasma.
-settings.py state | info | layouts | pictures      read, as JSON
-settings.py set KEY VALUE                           KEY: animations, speed, accel, natural, touchnatural, layout,
+settings.py state | info | layouts | pictures | engine      read, as JSON
+settings.py set KEY VALUE                           KEY: animations, pace, buttons (left or right), speed, accel, natural, touchnatural, layout,
                                                     layouts (all of them, the main one first, as in dk,tr(f)), layoutkey (true: Alt+Shift switches)
 settings.py screen NAME MODE SCALE                  MODE as in 1920x1080@60
 """
@@ -57,6 +57,13 @@ def device(touchpad, **values):
             r = subprocess.run(['busctl', '--user', 'set-property', '--', KWIN, path, 'org.kde.KWin.InputDevice', k, sig[type(v)], str(v).lower()], capture_output=True, text=True)
             if r.returncode and 'upport' not in r.stderr: print(r.stderr.strip(), file=sys.stderr)      # some cannot do it
 
+def middle(v):
+    """the held middle button: Avela's own scrolling when the running KWin has it (session/scroll), else what KWin can do, which stops with the mouse"""
+    tell = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'scroll', 'tell')
+    own = KWIN == 'org.kde.KWin' and subprocess.run([sys.executable, '-I', tell, 'ready'], capture_output=True).returncode == 0
+    device(False, scrollOnButtonDown=v == 'true' and not own)
+    if own: subprocess.run([sys.executable, '-I', tell, 'on' if v == 'true' else 'off'])
+
 # ---- the keyboard: kxkbrc, as KDE's own page writes it. Other languages in the list stay, the chosen one becomes the first
 def keyboard():
     if conf('kxkbrc', 'Layout', 'Use') == 'true': lay, var = conf('kxkbrc', 'Layout', 'LayoutList'), conf('kxkbrc', 'Layout', 'VariantList')
@@ -95,12 +102,32 @@ def animations(v):
         keep('kdeglobals', 'KDE', 'AnimationDurationFactor', '0')
     elif not factor(): keep('kdeglobals', 'KDE', 'AnimationDurationFactor', read(SPEED).strip() or None)
 
+def pace(v): keep('kdeglobals', 'KDE', 'AnimationDurationFactor', f'{float(v):g}')
+
+# ---- the side of the window buttons: ours on the left is close, minimise, maximise; on the right it is KDE's own order, or the one from before
+FRAME = ('kwinrc', 'org.kde.kdecoration2'); ORDER = os.path.dirname(SPEED) + '/window-buttons'
+def side(): return 'left' if 'X' in conf(*FRAME, 'ButtonsOnLeft') else 'right'
+def buttons(v):
+    if v == side(): return
+    if v == 'left':
+        os.makedirs(os.path.dirname(ORDER), exist_ok=True); open(ORDER, 'w').write(json.dumps([conf(*FRAME, 'ButtonsOnLeft'), conf(*FRAME, 'ButtonsOnRight')])); new = 'XIA', 'SM'
+    else:
+        try: new = json.loads(read(ORDER))
+        except ValueError: new = '', ''
+        if 'X' in new[0]: new = '', ''
+    for k, x in zip(('ButtonsOnLeft', 'ButtonsOnRight'), new): keep(*FRAME, k, x or None)
+    subprocess.run(['busctl', '--user', 'call', KWIN, '/KWin', 'org.kde.KWin', 'reconfigure'], capture_output=True)
+
 def flag(v): return v in ('true', 'false')
 KEYS = {
     'animations': (flag, animations),
+    'pace': (lambda v: re.fullmatch(r'[0-3](\.[0-9]{1,2})?', v) and float(v) >= .2, pace),
+    'buttons': (lambda v: v in ('left', 'right'), buttons),
     'speed': (lambda v: re.fullmatch(r'-?[01](\.[0-9]{1,2})?', v) and abs(float(v)) <= 1, lambda v: device(False, pointerAcceleration=float(v))),
     'accel': (flag, lambda v: device(False, **{'pointerAccelerationProfileAdaptive' if v == 'true' else 'pointerAccelerationProfileFlat': True})),
     'natural': (flag, lambda v: device(False, naturalScroll=v == 'true')),
+    'wheel': (lambda v: re.fullmatch(r'[0-3](\.[0-9]{1,2})?', v) and .25 <= float(v) <= 3, lambda v: device(False, scrollFactor=float(v))),
+    'middle': (flag, middle),
     'touchnatural': (flag, lambda v: device(True, naturalScroll=v == 'true')),
     'layout': (lambda v: re.fullmatch(r'\w+(\([\w-]+\))?', v, re.A) and any(x[0] == v for x in layouts()), layout),
     'layouts': (split, lambda v: boards(split(v))),
@@ -133,8 +160,8 @@ def state():
     s = [{'name': o['name'], 'width': (m := mode_of(o))['size']['width'], 'height': m['size']['height'], 'rate': round(m['refreshRate'], 2), 'scale': o['scale'], 'modes': list(dict.fromkeys(map(spell, o['modes'])))} for o in screens()]
     d = devices(); one = lambda pad: next((p for p, q in d if q == pad), None); lay, var = keyboard()[0]
     get = lambda p, *n: (props(p, 'org.kde.KWin.InputDevice', *n) if p else []) or [0.0] * len(n)
-    speed, flat, natural = get(one(False), 'pointerAcceleration', 'pointerAccelerationProfileFlat', 'naturalScroll')
-    return {'ready': True, 'screens': s, 'animations': factor() > 0, 'speed': speed, 'accel': not flat, 'natural': bool(natural), 'touchnatural': bool(get(one(True), 'naturalScroll')[0]), 'touchpad': bool(one(True)),
+    speed, flat, natural, wheel = get(one(False), 'pointerAcceleration', 'pointerAccelerationProfileFlat', 'naturalScroll', 'scrollFactor')
+    return {'ready': True, 'screens': s, 'animations': factor() > 0, 'pace': factor(), 'buttons': side(), 'speed': speed, 'accel': not flat, 'natural': bool(natural), 'wheel': wheel or 1.0, 'touchnatural': bool(get(one(True), 'naturalScroll')[0]), 'touchpad': bool(one(True)),
             'layout': f'{lay}({var})' if var else lay, 'layouts': ','.join(f'{a}({b})' if b else a for a, b in keyboard()), 'layoutkey': switch()}
 def info():
     cpu = re.search(r'model name\s*: (.*)', read('/proc/cpuinfo')); mem = re.search(r'MemTotal:\s+(\d+)', read('/proc/meminfo')); st = os.statvfs('/')
@@ -171,9 +198,30 @@ def pictures():
         return f
     return [[f, small(f)] for f in list(dict.fromkeys(r))[:400]]
 
+def engine():
+    """[video, small picture, name]: what was subscribed to in Wallpaper Engine. Only videos: its scenes and web pages need the program itself"""
+    r = {}; roots = [HOME + x for x in ('/.local/share/Steam', '/.steam/steam', '/.var/app/com.valvesoftware.Steam/.local/share/Steam')]
+    for s in list(roots): roots += re.findall(r'"path"\s+"([^"]+)"', read(s + '/steamapps/libraryfolders.vdf'))
+    for s in dict.fromkeys(os.path.realpath(x) for x in roots):
+        for d in (s + '/steamapps/workshop/content/431960', s + '/steamapps/common/wallpaper_engine/projects/myprojects'):
+            try: e = [x.path for x in os.scandir(d) if x.is_dir()]
+            except OSError: continue
+            for p in e:
+                def inside(n, good):      # the list comes from strangers: a file of this folder, nothing else
+                    f = os.path.realpath(os.path.join(p, n)) if isinstance(n, str) and n else ''
+                    return f if f.startswith(os.path.realpath(p) + '/') and f.lower().endswith(good) and os.path.isfile(f) else ''
+                try:
+                    with open(p + '/project.json', encoding='utf-8-sig') as f: j = json.load(f)
+                    if str(j.get('type')).lower() != 'video': continue
+                    if str(j.get('contentrating') or 'Everyone').lower() != 'everyone': continue      # nothing for adults only on the settings page
+                    v = inside(j.get('file'), ('.mp4', '.m4v', '.mkv', '.webm', '.mov', '.avi', '.ogv'))
+                    if v: r[v] = [v, inside(j.get('preview'), ('.jpg', '.jpeg', '.png', '.gif', '.webp')), str(j.get('title') or os.path.basename(v))[:120]]
+                except (OSError, ValueError, AttributeError): continue
+    return sorted(r.values(), key=lambda x: x[2].lower())[:400]
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['set'] and len(a) == 3: change(*a[1:])
     elif a[:1] == ['screen'] and len(a) == 4: screen(*a[1:])
-    elif len(a) == 1 and a[0] in ('state', 'info', 'layouts', 'pictures'): print(json.dumps(globals()[a[0]]()))
+    elif len(a) == 1 and a[0] in ('state', 'info', 'layouts', 'pictures', 'engine'): print(json.dumps(globals()[a[0]]()))
     else: sys.exit(__doc__)

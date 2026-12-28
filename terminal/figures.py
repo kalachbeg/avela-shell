@@ -1,6 +1,6 @@
 """The little figures of the terminal: reads them from text files, gives them colours and turns them into characters.
 
-A figure is a text file, ours in terminal/pets, your own in ~/.config/avela/pets. It starts with a few lines about it, then come its pictures:
+A figure is a text file, ours in terminal/pets and, for the signs of systems, terminal/signs, your own in ~/.config/avela/pets. It starts with a few lines about it, then come its pictures:
     name Cat | Kat | Kedi        its name, or one for each language: English | Danish | Turkish
     natural a #e6a05c q #cc6677  its own colours, for when it does not follow yours
     move still 900 blink 120     what it does and for how many thousandths of a second, over and over
@@ -10,13 +10,14 @@ A figure is a text file, ours in terminal/pets, your own in ~/.config/avela/pets
     [points still]               drawn with points instead: each letter is a colour and a dot is nothing, two lines make one line of text
     [large points still]         the large size; without one the small picture is used for both
 Colours: a main, h lighter, d darker, f pale, c cream, s its shadow, w white, k black, p pink, q red, o orange, y yellow, b brown, e light brown, u dark brown, l leaf, n its shadow, z quiet
+         A to X: signs with soft edges, six shades from light to deep, each a quarter, a half, three quarters and full
 Nothing in such a file is run, and signs that could steer a terminal are left out.
 """
 import os, re, unicodedata
-HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.realpath(__file__)); OURS = HERE + '/pets'; THEIRS = HOME + '/.config/avela/pets'
+HOME = os.path.expanduser('~'); HERE = os.path.dirname(os.path.realpath(__file__)); OURS = HERE + '/pets'; SIGNS_AT = HERE + '/signs'; THEIRS = HOME + '/.config/avela/pets'
 STATE = HOME + '/.local/state/avela/terminal'; SCHEME = HOME + '/.local/share/konsole/AvelaMat.colorscheme'
-FIRST = 'avocado cat dog fox rabbit owl penguin frog hedgehog axolotl duck ghost dragon'.split()
-INKS = 'ahdfcswkpqoybeulnz'; POSES = ('still', 'blink', 'nod', 'wave', 'sleep', 'sleep2'); LANGS = ('en', 'da', 'tr')
+FIRST = 'cat rabbit dog fox owl penguin frog hedgehog axolotl duck ghost dragon avocado'.split()
+SOFT = 'ABCDEFGHIJKLMNOPQRSTUVWX'; INKS = 'ahdfcswkpqoybeulnz' + SOFT; POSES = ('still', 'blink', 'nod', 'wave', 'sleep', 'sleep2'); LANGS = ('en', 'da', 'tr')
 HEAD = re.compile(r'\[((?:small|large|points|letters)(?: (?:small|large|points|letters))* )?(%s|\d{1,2})( ink)?(?: from (\d{1,2}))?\]' % '|'.join(POSES))
 WIDE, HIGH, LONG = 60, 40, 64 << 10      # signs across, lines down, bytes in a file
 
@@ -31,12 +32,20 @@ def plain(t):
     t = t.expandtabs(4); return t if t.isascii() and t.isprintable() else ''.join(c if c == ' ' or unicodedata.category(c)[0] not in 'CMZ' and unicodedata.east_asian_width(c) not in 'WF' else '' if unicodedata.category(c)[0] in 'CM' else ' ' for c in t)
 
 # ---- the files
+def signs():
+    """name -> its file: the signs of the systems, that of this computer first, then Avela's own"""
+    here = re.findall(r'(?m)^ID(?:_LIKE)?="?([^"\n]*)', read('/etc/os-release')); here = ' '.join(here).split()
+    try: all = sorted(f[:-4] for f in os.listdir(SIGNS_AT) if f.endswith('.txt'))
+    except OSError: return {}
+    ids = {n: (re.search(r'(?m)^for (.*)', read(f'{SIGNS_AT}/{n}.txt')) or ['', ''])[1].split() for n in all}
+    chosen = (re.search(r'"mark": "(\w+)"', read(HOME + '/.config/avela-color.json')) or ['', ''])[1]      # on the start button
+    mine = chosen if chosen in all else next((n for i in here for n in all if i in ids[n]), ''); return {n: f'{SIGNS_AT}/{n}.txt' for n in sorted(all, key=lambda n: (n != mine, n != 'avela', n))}
 def files():
     """name -> its file; one of your own with the name of ours comes first"""
     r = {n: f'{OURS}/{n}.txt' for n in FIRST if os.path.isfile(f'{OURS}/{n}.txt')}
     try: own = sorted(f for f in os.listdir(THEIRS) if re.fullmatch(r'[\w-]{1,40}\.txt', f))
     except OSError: own = []
-    r.update({f[:-4]: f'{THEIRS}/{f}' for f in own if os.path.isfile(f'{THEIRS}/{f}')}); return r
+    r.update(signs()); r.update({f[:-4]: f'{THEIRS}/{f}' for f in own if os.path.isfile(f'{THEIRS}/{f}')}); return r
 def load(name, path=None):
     """{'title', 'own', 'natural', 'move', 'pics': {(size, kind): {pose: picture}}}; a picture is a list of lines, with letters a pair: lines and inks. None: nothing to show"""
     path = path or files().get(name)
@@ -68,7 +77,7 @@ def load(name, path=None):
             got[p] = rows if kind == 'points' else (rows, whole(p, True, inks))
         got.setdefault('still', got[first]); pics[size, kind] = even(got, kind)
     if not pics: return None
-    lang = LANGS.index(language()); return {'name': name, 'title': (title[lang] if lang < len(title) else '') or title[0] or name, 'own': path.startswith(THEIRS + '/'), 'natural': natural, 'move': move, 'pics': pics}
+    lang = LANGS.index(language()); return {'name': name, 'title': (title[lang] if lang < len(title) else '') or title[0] or name, 'own': path.startswith(THEIRS + '/'), 'sign': path.startswith(SIGNS_AT + '/'), 'natural': natural, 'move': move, 'pics': pics}
 def even(got, kind):
     """every picture gets the same size"""
     if kind == 'points':
@@ -76,7 +85,7 @@ def even(got, kind):
         return {p: [''.join(c if c in INKS else '.' for c in r).ljust(w, '.') for r in rows + [''] * (h - len(rows))] for p, rows in got.items()}
     w = max(len(r) for rows, _ in got.values() for r in rows); h = max(len(rows) for rows, _ in got.values())
     return {p: ([r.ljust(w) for r in rows + [''] * (h - len(rows))], [''.join(c if c in INKS else 'a' for c in r[:w].ljust(w)) for r in (inks + [''] * h)[:h]]) for p, (rows, inks) in got.items()}
-SIGNS = dict(a='#', h='*', d='%', f='=', c=':', s='-', k='@', w='o', p='~', q='+', b='&', e='o', o='=', y='+', l='%', n='#', u='@', z='z'); STRONG = 'kwuqpyobenlzdhasfc'
+SIGNS = dict(a='#', h='*', d='%', f='=', c=':', s='-', k='@', w='o', p='~', q='+', b='&', e='o', o='=', y='+', l='%', n='#', u='@', z='z'); SIGNS.update({c: ' -+#'[i % 4] for i, c in enumerate(SOFT)}); STRONG = 'kwuqpyobenlzdhasfc' + ''.join(SOFT[3 - i::4] for i in range(4))
 def typed(rows):
     """a drawing of points as typewriter art: a sign for each colour"""
     a, b = [], []
@@ -117,16 +126,21 @@ def seen(c, ground, need):
 def terminal():
     """(main colour, ground, text) of the terminal as the colour engine painted it"""
     t = read(SCHEME); c = lambda n, d: (lambda m: hx(map(int, m.groups())) if m else d)(re.search(r'(?m)^\[%s\]\nColor=(\d+),(\d+),(\d+)' % n, t))
-    m = re.fullmatch(r'#[0-9a-f]{6}', read(STATE + '/colour').strip()); return m[0] if m else c('Color2', '#c6c452'), c('Background', '#1c1b1a'), c('Foreground', '#f0eae2')
+    m = re.fullmatch(r'#[0-9a-f]{6}', read(STATE + '/colour').strip()); return m[0] if m else c('Color2', '#93b1d6'), c('Background', '#1c1b1a'), c('Foreground', '#f0eae2')
+def row(base):
+    """the eight dots: the colours of the terminal as they are now; an open Konsole would still show the old ones"""
+    t = read(SCHEME); c = lambda n: (lambda m: hx(map(int, m.groups())) if m else base[2])(re.search(r'(?m)^\[Color%s\]\nColor=(\d+),(\d+),(\d+)' % n, t)); return [c(n) for n in '15423687' if n != '8'] + [mix(base[1], base[2], .6)]
 FIXED = dict(c='#f0ead2', s='#d5caa8', k='#2a231c', w='#ffffff', p='#f0a39a', q='#d9776c', b='#8a5636', e='#c08a5e', o='#f0a040', y='#f6d55c', u='#6b5340', l='#8fb84a', n='#6f9638')
 def palette(fig, wish, kind, base=None):
     """a colour for each letter. wish: follow, natural or one of your own"""
     main, ground, ink = base or terminal(); dark = lum(ground) < .18; own = fig['natural'] if wish == 'natural' else {}
     a = seen(wish if wish[0] == '#' else own.get('a', main), ground, 2.2)
     r = {**FIXED, 'a': a, 'h': mix(a, '#ffffff', .28), 'd': mix(a, '#140c0a', .28), 'f': mix(a, '#faf4d6', .6), 'z': mix(ground, ink, .6), **{k: v for k, v in own.items() if k != 'a'}}
+    way = [mix(a, '#ffffff', .24), mix(a, '#ffffff', .12), a, a, mix(a, '#140c0a', .1), mix(a, '#140c0a', .2)]
+    for i, c in enumerate(SOFT): r[c] = mix(ground, seen(way[i // 4], ground, 2.2), (i % 4 + 1) / 4)
     if not dark: r.update(c=own.get('c', '#e9dfbd'), s=own.get('s', '#c9bb92'))      # cream would be lost on a light page
     if kind == 'letters':      # thin lines need more; what is black or white in a drawing is the colour of the text here
-        r.update(k=ink, w=ink); r = {k: seen(v, ground, 3.4 if k in 'uz' else 4) for k, v in r.items()}
+        r.update(k=ink, w=ink); r.update({c: r[SOFT[i | 3]] for i, c in enumerate(SOFT)}); r = {k: seen(v, ground, 3.4 if k in 'uz' else 4) for k, v in r.items()}
     return r
 
 # ---- characters

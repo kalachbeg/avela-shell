@@ -1,0 +1,46 @@
+# Avela as a desktop of its own, chosen on the login screen. Try it here:  cd packaging/arch && makepkg
+pkgname=avela-desktop
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='A calm desktop with bar, dock and glass that takes the colours of your wallpaper, on KWin'
+arch=(any)
+url='https://github.com/kalachbeg/avela-shell'
+license=(GPL-3.0-or-later)
+options=(!strip)      # only pictures and scripts, nothing to strip
+source=("avela-shell::git+$url.git#tag=v$pkgver")
+sha256sums=(SKIP)
+makedepends=(git)
+
+# the same as on_its_own and nice in lib/packages.sh; packaging/check compares them
+depends=(quickshell plasma-workspace kwin layer-shell-qt plasma-desktop plasma-integration systemsettings kscreen powerdevil polkit-kde-agent kwallet kwallet-pam xdg-desktop-portal-kde xdg-desktop-portal-gtk python python-gobject imagemagick libwebp librsvg xorg-xcursorgen qt6-declarative qt6-svg qt6-wayland qt6-tools kconfig libnotify kde-cli-tools glib2 wl-clipboard xdg-utils procps-ng pipewire pipewire-pulse wireplumber noto-fonts)
+optdepends=(
+  'networkmanager'
+  'plasma-nm'
+  'bluez'
+  'bluedevil'
+  'upower'
+  'power-profiles-daemon'
+  'brightnessctl'
+  'ddcutil'
+  'bubblewrap'
+  'spectacle'
+  'dolphin'
+  'konsole'
+  'kate'
+  'ark'
+  'gwenview'
+)
+
+package() {
+  local d
+  cd avela-shell
+  AVELA_ROOT=$pkgdir session/system.sh session
+  # pacman keeps one version, so the folder of its own that the installer makes is not needed
+  d=$(readlink -f "$pkgdir/usr/share/avela"); rm "$pkgdir/usr/share/avela"
+  mv "$d" "$pkgdir/usr/share/avela"; rmdir "$pkgdir/usr/share/avela-versions"
+  # what a package brings belongs into /usr/lib; /etc is for the administrator
+  install -d "$pkgdir/usr/lib/libinput"; mv "$pkgdir/etc/libinput/plugins" "$pkgdir/usr/lib/libinput/plugins"; rmdir "$pkgdir/etc/libinput" "$pkgdir/etc"
+  echo "avela-desktop $pkgver" > "$pkgdir/usr/share/avela/packaged"
+  install -d "$pkgdir/usr/bin"; ln -s ../share/avela/bin/avela "$pkgdir/usr/bin/avela"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

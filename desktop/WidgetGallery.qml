@@ -44,8 +44,8 @@ PanelWindow {
         property string size: Widgets.kind(kind).first
         readonly property var it: Widgets.kind(kind)
         // what was typed is looked for in the names of the kinds and of their designs
-        readonly property string asked: find.text.trim().toLocaleLowerCase()
-        readonly property var kinds: Widgets.kinds.filter(k => !asked || [k.name, ...k.looks.map(l => l[1])].some(n => n.toLocaleLowerCase().includes(asked)))
+        readonly property string asked: T.low(find.text.trim())
+        readonly property var kinds: Widgets.kinds.filter(k => !asked || [k.name, ...k.looks.map(l => l[1])].some(n => T.low(n).includes(asked)))
         onKindsChanged: if (kinds.length && !kinds.some(k => k.id === kind)) kind = kinds[0].id
         onKindChanged: { size = it.first; view.contentY = 0 }
         function start() { find.text = ""; list.positionViewAtIndex(Math.max(0, kinds.findIndex(k => k.id === kind)), ListView.Contain); Qt.callLater(() => row(kind)?.forceActiveFocus()) }
@@ -62,7 +62,7 @@ PanelWindow {
                 required property var modelData
                 required property int index
                 readonly property bool on: page.kind === modelData.id
-                width: list.width; height: 40; radius: 11; color: on ? Qt.alpha(Theme.fill, .32) : over.containsMouse ? Qt.alpha(Theme.ink, .08) : "transparent"; border { width: activeFocus ? 2 : 0; color: Theme.ink }
+                width: list.width; height: 40; radius: 11; color: on ? Theme.picked : over.containsMouse ? Qt.alpha(Theme.ink, .08) : "transparent"; border { width: activeFocus ? 2 : 0; color: Theme.ink }
                 Behavior on color { Tint {} }
                 activeFocusOnTab: on; Accessible.role: Accessible.PageTab; Accessible.name: modelData.name; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: page.kind = modelData.id
                 function step(d) { const n = (index + d + list.count) % list.count; list.positionViewAtIndex(n, ListView.Contain); list.itemAtIndex(n)?.forceActiveFocus(); page.kind = page.kinds[n].id }

@@ -2,12 +2,25 @@
 # Gives this user what Avela draws with: icons, signs, wallpapers and terminal colours. Does nothing when all is up to date.
 # Plasma's own look stays as it is: colours and icons of the programs are only chosen for someone who never used Plasma.
 #   AVELA_KEEP_LOOK=1  never chooses them
+#   AVELA_QUICK=1      at the very first login only what is seen at once; the desktop calls "prepare rest" when it is there
 set -u
 [ ! -e "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" ] || export AVELA_KEEP_LOOK=1
 src=$(dirname "$(dirname "$(readlink -f "$0")")") data=$HOME/.local/share state=$HOME/.local/state/avela
 python3 -I "$src/session/pins.py"      # the programs pinned in Plasma's panel come along, once
+for d in "$HOME/.config/avela" "$state"; do [ ! -d "$d" ] || chmod go-rwx "$d"; done      # your notes and lists are in there: nobody else on this computer reads them, also where homes are open
 mkdir -p "$data/flatpak/exports/share/applications"      # programs fetched for this user are only noticed at once in a folder that is there when the shell starts
-now=$(cat "$src"/icons/*.{py,sh} "$src"/icons/packs/names.txt <(cd "$src/icons/packs" && ls -l --time-style=+ */*/ | awk '{ print $5, $NF }') "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/terminal/{*.py,greet.sh,pets/*,tips/*} "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
+# LC_ALL: the order of the files is another one in every language, and a login may speak another than the terminal
+icons=$(export LC_ALL=C; cat "$src"/icons/*.{py,sh} "$src"/icons/packs/names.txt <(cd "$src/icons/packs" && ls -l --time-style=+ */*/ | awk '{ print $5, $NF }') | sha256sum | cut -c1-16)
+if [ "${1:-}" = rest ]; then      # broken off halfway it begins again at the next login
+  [ -e "$state/rest" ] || exit 0
+  exec 9> "$state/rest.lock"; flock -n 9 || exit 0
+  unset AVELA_QUICK; export PYTHONDONTWRITEBYTECODE=1; own=$data/avela/icons first=$(cat "$state/rest")
+  others=; for p in normal light dark clear paper line; do [ "$p" = "$first" ] || others="$others $p"; done
+  { python3 "$src/icons/packs.py" "$own" $others && python3 "$src/icons/plates.py" &&
+    flock "$state/apply.lock" python3 "$src/icons/packed.py" "$own" "$(basename "$(readlink "$data/icons/Avela/Brand")")" && "$src/color/avela-color" again folders pointer; } > "$state/rest.log" 2>&1 || exit 1
+  echo "$icons" > "$state/drawn"; rm -f "$state/rest"; exit 0
+fi
+now=$(export LC_ALL=C; cat <(echo "$icons") "$src"/color/avela-{color,pointer} "$src"/color/tones.py "$src"/color/templates/hicolor/*.svg "$src"/terminal/{*.py,greet.sh,pets/*,tips/*} "$src"/session/avela-{exe,look}.desktop "$src/session/avela-look.xml" <(ls "$src/assets/wallpapers") | sha256sum | cut -c1-16)
 [ "$(cat "$state/prepared" 2>/dev/null)" != "$now" ] || [ ! -e "$data/icons/Avela/index.theme" ] || exit 0
 # from here on something changes: the way back comes first. In the window for trying out all of it goes into a copy anyway
 [ -n "${AVELA_WINDOW:-}" ] || (cd "$src" && . lib/common.sh && save_first "$(coming)") || exit 1
@@ -15,9 +28,10 @@ mkdir -p "$state"
 (. "$src/lib/common.sh"; note_new)
 mkdir -p "$data"/{avela/icons,wallpapers,konsole,color-schemes,icons/hicolor/scalable/apps} "$HOME/.config"
 cp "$src"/color/templates/hicolor/*.svg "$data/icons/hicolor/scalable/apps/"
-if [ -d "$HOME/.config/avela/hicolor" ]; then cp "$HOME"/.config/avela/hicolor/*.svg "$data/icons/hicolor/scalable/apps/" 2>/dev/null; fi
+# not your own start sign: another one may be chosen now, and the colour engine puts the right one there
+for f in "$HOME"/.config/avela/hicolor/*.svg; do case $f in */avela-start*|*'*.svg') ;; *) cp "$f" "$data/icons/hicolor/scalable/apps/" ;; esac; done
 [ -e "$HOME/.config/avela-color.json" ] || echo '{"style": "normal"}' > "$HOME/.config/avela-color.json"
-for f in "$src"/assets/wallpapers/*.jpg; do [ -e "$data/wallpapers/${f##*/}" ] || cp "$f" "$data/wallpapers/"; done
+for f in "$src"/assets/wallpapers/*.jpg; do cmp -s "$f" "$data/wallpapers/${f##*/}" || cp "$f" "$data/wallpapers/"; done      # also one that was drawn anew
 # the colour engine writes these later, so what is there stays
 [ -e "$data/color-schemes/AvelaMat.colors" ] || cp "$src/color/templates/AvelaMat.colors" "$data/color-schemes/"
 [ -e "$data/konsole/AvelaMat.colorscheme" ] || cp "$src/color/templates/konsole.colorscheme" "$data/konsole/AvelaMat.colorscheme"
@@ -60,7 +74,17 @@ if str({x:dict(k[x]) for x in k})!=before:
     os.replace(t,f)
 P
 fi
-AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
+# drawing all icons takes most of a minute: only when they changed, or the first login after an update would wait for it
+draw() {
+  [ "$(cat "$state/drawn" 2>/dev/null)" != "$icons" ] || [ ! -e "$data/icons/Avela/index.theme" ] || [ ! -d "$data/avela/icons/styles" ] || return 0
+  local p; rm -f "$state/drawn" "$state/rest"
+  if [ -n "${AVELA_QUICK:-}" ] && [ ! -d "$data/avela/icons/styles" ]; then
+    p=$(sed -n 's/.*"style": *"\([a-z]*\)".*/\1/p' "$HOME/.config/avela-color.json" | head -1); case $p in light|dark|clear|paper|line) ;; *) p=normal ;; esac
+    AVELA_PACKS=$p AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" && echo "$p" > "$state/rest"; return
+  fi
+  unset AVELA_QUICK; AVELA_NO_APPLY=1 PYTHONDONTWRITEBYTECODE=1 python3 "$src/icons/build.py" && echo "$icons" > "$state/drawn"
+}
+draw > "$state/prepare.log" 2>&1 && "$src/color/avela-color" --force >> "$state/prepare.log" 2>&1 && echo "$now" > "$state/prepared"
 (. "$src/lib/common.sh"; folder_pictures "$src")      # only with our icons
 # our pointer, once, and only where you have not chosen one
 if [ ! -e "$state/pointer" ] && [ -e "$data/icons/Avela-cursors/index.theme" ]; then

@@ -5,11 +5,13 @@ ready.py list       {store, arch, items: [{key, there, text, hint, command, do, 
 """
 import glob, json, os, re, shutil, subprocess, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-import programs as P
+import admin as A, programs as P
 def out(*args):
     try: return subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='replace', timeout=15, env={**os.environ, 'LC_ALL': 'C.UTF-8'}).stdout
     except (OSError, subprocess.TimeoutExpired): return ''
-def install(*names): return 'sudo pacman -Syu --needed ' + ' '.join(names)      # the whole system goes along: Arch does not allow only a part of it
+def install(*names):
+    if A.packer() == 'apt': return 'sudo apt install ' + ' '.join(dict.fromkeys(A.DEB.get(n, n) for n in names))
+    return 'sudo pacman -Syu --needed ' + ' '.join(names)      # the whole system goes along: Arch does not allow only a part of it
 def service(n):
     try: return subprocess.run(['systemctl', 'is-active', '--quiet', n], timeout=5).returncode == 0
     except (OSError, subprocess.TimeoutExpired): return True
@@ -27,20 +29,21 @@ def graphics(cards, arch, icd):
     elif any(v == '0x10de' and d in ('nouveau', '') for v, d in cards):
         r.update(there='part', hint="The free driver is in use. NVIDIA's own one is faster in games. Which one fits depends on the card.")
         if shutil.which('chwd'): r['command'] = 'sudo chwd -a'; r['do'] = ['driver']      # the tool of CachyOS picks the right one
+        elif shutil.which('ubuntu-drivers'): r['command'] = 'sudo ubuntu-drivers install'; r['do'] = ['driver']
         elif arch: r['command'] = install('nvidia-open'); r['do'] = ['install', 'nvidia-open']; r['hint'] = "The free driver is in use. NVIDIA's own one is faster in games. This command is for cards from the GTX 16 series on; older ones need another package."
     else:
         need = [p for v, p, f in (('0x1002', 'vulkan-radeon', 'radeon'), ('0x8086', 'vulkan-intel', 'intel'), ('0x10de', 'nvidia-utils', 'nvidia')) if any(c[0] == v for c in cards) and not any(f in x for x in icd)]
         if need: r.update(there='part', hint='Pictures work, but the part for 3D games (Vulkan) is missing.', command=install(*need) if arch else '', do=['install', *need] if arch else [])
     return r
 def look():
-    apps = P.programs(); arch = bool(shutil.which('pacman')); ids = {n[:-8].lower() for n, e in apps.items() if e['ok']}; r = [graphics(driver(), arch, [os.path.basename(x) for x in glob.glob('/usr/share/vulkan/icd.d/*') + glob.glob('/etc/vulkan/icd.d/*')])]
-    def item(key, there, hint, *names, **more): r.append({'key': key, 'there': 'yes' if there else 'no', 'text': '', 'hint': '' if there else hint, 'command': install(*names) if names and arch and not there else '', 'do': ['install', *names] if names and arch and not there else [], **more})
+    apps = P.programs(); arch = A.packer() == 'pacman'; can = bool(A.packer()); ids = {n[:-8].lower() for n, e in apps.items() if e['ok']}; r = [graphics(driver(), arch, [os.path.basename(x) for x in glob.glob('/usr/share/vulkan/icd.d/*') + glob.glob('/etc/vulkan/icd.d/*')])]
+    def item(key, there, hint, *names, **more): r.append({'key': key, 'there': 'yes' if there else 'no', 'text': '', 'hint': '' if there else hint, 'command': install(*names) if names and can and not there else '', 'do': ['install', *names] if names and can and not there else [], **more})
     lib = lambda n: any(glob.glob(f'{d}/gstreamer-1.0/{n}') for d in ('/usr/lib', '/usr/lib64', '/usr/lib/x86_64-linux-gnu'))
     item('codecs', shutil.which('ffmpeg') and lib('libgstlibav.so'), 'Some films and songs may not play.', 'ffmpeg', 'gst-libav', 'gst-plugins-good', 'gst-plugins-bad', 'gst-plugins-ugly')
     item('steam', 'steam' in ids or 'com.valvesoftware.steam' in ids, 'Needed only if you play games from Steam.', id='com.valvesoftware.Steam')
     item('printing', any(os.path.exists(d + '/cups.service') for d in ('/usr/lib/systemd/system', '/lib/systemd/system', '/etc/systemd/system')), 'Needed only if you have a printer.', 'cups', 'cups-pdf')
     if r[-1]['command']: r[-1]['command'] += ' && sudo systemctl enable --now cups.service'
-    elif arch and r[-1]['there'] == 'yes' and not service('cups.service') and not service('cups.socket'): r[-1].update(there='part', hint='The print service is installed but turned off.', command='sudo systemctl enable --now cups.service', do=['start', 'cups'])
+    elif can and r[-1]['there'] == 'yes' and not service('cups.service') and not service('cups.socket'): r[-1].update(there='part', hint='The print service is installed but turned off.', command='sudo systemctl enable --now cups.service', do=['start', 'cups'])
     item('emoji', out('fc-list', ':charset=1f600', 'family').strip(), 'Small pictures in messages show as empty boxes.', 'noto-fonts-emoji')
     item('cjk', all(out('fc-list', ':lang=' + l, 'family').strip() for l in ('ja', 'zh-cn', 'ko')), 'Chinese, Japanese and Korean show as empty boxes.', 'noto-fonts-cjk')
     flat = bool(shutil.which('flatpak')); hub = any('dl.flathub.org' in l for l in out('flatpak', 'remotes', '--columns=url').splitlines()) if flat else False

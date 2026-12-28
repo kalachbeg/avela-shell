@@ -85,7 +85,7 @@ def main(a):
     fig = F.load(name) if re.fullmatch(r'[\w-]{1,40}', name) else None
     if not fig: fig = next((f for n in F.files() if (f := F.load(n)) and f['title'].lower() == name), None)      # its name in your language
     if not fig and rest: print(say('who') % F.plain(name)[:40], file=sys.stderr); return 1
-    show(fig or F.load('avocado'), st, words, watch, corner); return 0
+    show(fig or F.load('cat'), st, words, watch, corner); return 0
 if __name__ == '__main__':
     try: sys.exit(main(sys.argv[1:]))
     except (KeyboardInterrupt, BrokenPipeError): sys.exit(130)

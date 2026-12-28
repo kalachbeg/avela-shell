@@ -4,7 +4,7 @@ import "I18n.js" as T
 // The date with what comes next, the month, the week, or today as large as it gets.
 Widget {
     id: me
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property date now: Widgets.now
     readonly property string today: Cal.iso(now)
     // what is over is no longer next

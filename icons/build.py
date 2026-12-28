@@ -4,7 +4,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import apps,sys_,pref,panel,tray,actions,brand_set,colour as c2
 from fit16 import fit
 from lib import svg
-from packs import SIZES
+from packs import FILES,ROOM,SIZES
 OWN=os.path.expanduser('~/.local/share/avela/icons')      # this user's part: the masters for the colour engine, the other styles, the marks of programs
 T=os.path.expanduser('~/.local/share/icons/Avela'); N=T+'.new'; shutil.rmtree(N,ignore_errors=True)
 def al(d,a):
@@ -22,7 +22,7 @@ for k in sets['places']:       # small folder signs for every special folder
     if k.startswith('folder') and k+'-symbolic' not in panel.N: actions.A.setdefault(k+'-symbolic',actions.FOL)
 BOX={'emblems':22}         # drawn on this grid, the others on 48
 seen=set(); tot=0
-subprocess.run([sys.executable,'packs.py',OWN],check=True)      # the packs of icons, ready beside the theme
+subprocess.run([sys.executable,'packs.py',OWN,*os.environ.get('AVELA_PACKS','').split()],check=True)      # the packs of icons, ready beside the theme; only some of them at the very first login (session/prepare)
 first={}
 def put(d,k,t):            # the same drawing under another name is only a link
     global tot
@@ -47,11 +47,14 @@ for d,_ in STYLE: os.makedirs(f'{N}/Style/{d}/scalable')
 try: now=json.load(open(os.path.expanduser('~/.config/avela-color.json'))).get('style')
 except (OSError,ValueError): now=None
 now=now if os.path.isdir(f'{OWN}/brands/{now}') else 'clear' if now=='glass' else 'normal'
-os.symlink(f'{OWN}/brands/{now}',N+'/Brand'); os.symlink(f'{OWN}/plates/{now}',N+'/Plate')      # the colour engine turns these to the chosen style
-dirs=[(f'Brand/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'Plate/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
+os.symlink(f'{OWN}/brands/{now}',N+'/Brand'); os.symlink(f'{OWN}/plates/{now}',N+'/Plate'); os.symlink(f'{OWN}/small/{now}',N+'/Small')      # the colour engine turns these to the chosen style
+SMALL=[(f'Small/{k}/{s}',c) for k,c in (('places','Places'),('devices','Devices')) for v in ROOM.values() for s in v]+[(f'Small/mimes/{s}','MimeTypes') for s in FILES]+[('Small/emblems/scalable','Emblems')]      # first of all: folders and drives that were drawn for small sizes
+dirs=SMALL+[(f'Brand/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[(f'Style/{d}/scalable',c) for d,c in STYLE]+[(f'Plate/{s}','Applications') for s in (*map(str,SIZES),'scalable')]+[('apps/scalable','Applications'),('places/scalable','Places'),('mimes/scalable','MimeTypes'),('devices/scalable','Devices'),('preferences/scalable','Categories'),('emblems/scalable','Emblems'),('weather/scalable','Status')]+[(f'{d}/{n}',c) for n in(16,18,20,22) for d,c in(('status','Status'),('actions','Actions'))]
 more='Conflux,' if any(os.path.isdir(d+'/icons/Conflux') for d in (os.path.expanduser('~/.local/share'),'/usr/share')) else ''      # for what we have no picture of, when it is here
 o='[Icon Theme]\nName=Avela\nComment=The icons of the Avela desktop\nInherits='+more+'breeze-dark,hicolor\nExample=folder\nFollowsColorScheme=true\nDirectories='+','.join(d for d,_ in dirs)+'\n'
 for d,c in dirs:
+    if d.startswith('Small'):
+        o+=f'\n[{d}]\nContext={c}\n'+('Size=8\nMinSize=8\nMaxSize=256\nType=Scalable\n' if d.endswith('scalable') else f'Size={d[-2:]}\nMinSize={8 if d[-2:]=="16" else 19}\nMaxSize={18 if d[-2:]=="16" else 26}\nType=Scalable\n' if 'mimes' in d else f'Size={d[-2:]}\nType=Fixed\n'); continue
     if d[-3:] in('/16','/18','/20'): o+=f'\n[{d}]\nContext={c}\nSize={d[-2:]}\nType=Fixed\n'; continue
     if d.startswith(('Brand','Plate')):
         s=d[6:]; low,high=(SIZES[-1]+1,1024) if s=='scalable' else (([7]+list(SIZES))[SIZES.index(int(s))]+1,s); o+=f'\n[{d}]\nContext={c}\nSize={64 if s=="scalable" else s}\nMinSize={low}\nMaxSize={high}\nType=Scalable\n'; continue
@@ -62,6 +65,7 @@ for d,_ in STYLE:       # what an earlier version drew and the packs do not have
     for f in os.listdir(f'{N}/Style/{d}/scalable'):
         if f not in keep: os.remove(f'{N}/Style/{d}/scalable/{f}')
 open(N+'/index.theme','w').write(o); O=T+'.old'; shutil.rmtree(O,ignore_errors=True); os.path.exists(T) and shutil.move(T,O); os.rename(N,T); shutil.rmtree(O,ignore_errors=True); print(tot,'icons')
+if os.environ.get('AVELA_SIGNS_ONLY'): sys.exit()      # for the login screen: it shows no programs
 K=OWN+'/masters'; shutil.rmtree(K,ignore_errors=True); fam='a88560 b28d66 866a4d c4a27c 86694d 5f4a37'.split(); full=re.compile(r'/(places|mimes|devices|apps|preferences)/')      # every colour in these can follow
 for r,ds,fs in os.walk(T):
     if r==T and 'Style' in ds: ds.remove('Style')
@@ -71,4 +75,5 @@ for r,ds,fs in os.walk(T):
         if f.endswith('.svg') and (full.search(p[len(T):]) or any(x in open(p).read() for x in fam)):
             q=os.path.join(K,os.path.relpath(p,T)); os.makedirs(os.path.dirname(q),exist_ok=True); shutil.copy(p,q)
 subprocess.run([sys.executable,'plates.py'])      # programs nobody drew for get a plate round their own icon
+subprocess.run([sys.executable,'packed.py',OWN,os.path.basename(os.readlink(T+'/Brand'))])      # the packs not in use lie in one file each
 if not os.environ.get('AVELA_NO_APPLY'): subprocess.run(['../color/avela-color','--force'])

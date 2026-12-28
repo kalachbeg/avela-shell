@@ -1,7 +1,7 @@
 import QtQuick
 
 // One icon of the dock. A small sign below it tells that the program is open: a dot for each window, three at most, and the
-// first one becomes a line in your colour while the program is in front. The rounded field behind it is only for the pointer.
+// first one becomes a line in your colour while the program is in front. Under the pointer there is a dot in your colour, also for one that is closed.
 MouseArea {
     id: b
     property string icon
@@ -49,18 +49,16 @@ MouseArea {
     Behavior on there { id: soft; NumberAnimation { duration: Theme.ms(220); easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     Component.onCompleted: if (fresh && Theme.pace) { soft.enabled = false; there = 0; soft.enabled = true; there = 1 }
     onGoneChanged: there = gone ? 0 : 1
-    Rectangle {
-        anchors { fill: parent; leftMargin: 6; rightMargin: 6; topMargin: 3; bottomMargin: 3 } radius: 12
-        color: Theme.ink; opacity: b.carried ? 0 : b.pressed ? .16 : b.containsMouse ? .1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.ms(140) } }
-    }
+    // at rest the drawing made for this size, sharp to the pixel; the finer one squeezed into it had ragged lines. It stays below until the finer one has taken over
+    Loader { active: b.big; anchors { centerIn: parent; verticalCenterOffset: pic.anchors.verticalCenterOffset } sourceComponent: Icon { implicitSize: 30; name: b.icon; visible: pic.fine < 1; scale: pic.scale * pic.implicitSize / 30; opacity: b.there } }
     Icon {
         id: pic
+        readonly property real fine: b.big ? Math.min(1, b.near * 5) : 1
         property real jump: 0
-        property real push: b.carried ? 1.18 : b.pressed ? .92 : 1
+        property real push: b.carried ? 1.18 : b.pressed ? .92 : b.containsMouse && !b.big ? 1.1 : 1
         readonly property real grown: 1 + .55 * b.near      // upwards, its foot stays where it is
         anchors { centerIn: parent; verticalCenterOffset: -2 - 15 * (grown - 1) - jump } implicitSize: b.big ? 48 : 30; name: b.icon
-        scale: 30 / implicitSize * grown * push * (.4 + .6 * b.there); opacity: b.there
+        scale: 30 / implicitSize * grown * push * (.4 + .6 * b.there); opacity: b.there * fine
         Behavior on push { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } }
         SequentialAnimation on jump {
             running: b.starting && Theme.pace > 0; loops: Animation.Infinite; alwaysRunToEnd: true
@@ -76,12 +74,15 @@ MouseArea {
     Row {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 } spacing: 3
         Repeater {
-            model: b.open ? Math.max(1, Math.min(3, b.count)) : 0
+            model: b.open ? Math.max(1, Math.min(3, b.count)) : 1
             Rectangle {
                 required property int index
                 readonly property bool line: b.active && index === 0
-                width: line ? 16 : 4; height: 4; radius: 2
-                color: line ? Theme.accent : Qt.alpha(Theme.ink, .5)
+                readonly property bool under: b.containsMouse && !b.carried
+                width: line ? 16 : 4; height: 4; radius: 2; opacity: b.open || under ? 1 : 0; scale: opacity ? 1 : .2
+                color: line || under ? Theme.accent : Qt.alpha(Theme.ink, .5)
+                Behavior on opacity { NumberAnimation { duration: Theme.ms(140) } }
+                Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
                 Behavior on width { NumberAnimation { duration: Theme.ms(200); easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: Theme.ms(200) } }
             }

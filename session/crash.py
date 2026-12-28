@@ -10,7 +10,7 @@ import json, os, platform, pwd, re, socket, subprocess, sys, time
 HOME, PROC, CGROUPS = os.path.expanduser('~'), '/proc', '/sys/fs/cgroup'
 DUMP, FULL, OOMD = 'fc2e22bc6ee647b6b90729ab34a250b1', 'fe6faa94e7774663a0da52717891d8ef', 'd989611b15e44c9dbf31e3c81256e4ed'      # the kinds of lines systemd writes
 KINDS = [f'MESSAGE_ID={DUMP}', '+', f'MESSAGE_ID={FULL}', '+', f'MESSAGE_ID={OOMD}']
-FIELDS = 'MESSAGE,MESSAGE_ID,COREDUMP_EXE,COREDUMP_COMM,COREDUMP_PID,COREDUMP_UID,COREDUMP_SIGNAL,COREDUMP_SIGNAL_NAME,COREDUMP_USER_UNIT,COREDUMP_CGROUP,COREDUMP_TIMESTAMP,USER_UNIT,_UID,_BOOT_ID'
+FIELDS = 'MESSAGE,MESSAGE_ID,COREDUMP_EXE,COREDUMP_COMM,COREDUMP_PID,COREDUMP_UID,COREDUMP_SIGNAL,COREDUMP_SIGNAL_NAME,COREDUMP_USER_UNIT,COREDUMP_CGROUP,COREDUMP_ENVIRON,COREDUMP_TIMESTAMP,USER_UNIT,_UID,_BOOT_ID'
 RUNNERS = re.compile(r'^(python|perl|ruby|node|java|bash|dash|zsh|fish|sh|gjs|electron|wine|bwrap|env|qml|quickshell)[\d.]*$')
 WHY = {4: 'It hit an error inside itself and could not go on.', 5: 'It hit an error inside itself and could not go on.', 6: 'It noticed that something was wrong inside and stopped itself.', 7: 'It could not read something it needed, maybe a file that changed or a disk that was taken out.',
        8: 'It hit an error inside itself and could not go on.', 9: 'Something else on the computer stopped it.', 11: 'It hit an error inside itself and could not go on.', 24: 'It used the processor longer than allowed.', 25: 'A file it wrote became larger than allowed.', 31: 'It tried something the system does not allow, and was stopped.'}
@@ -99,6 +99,8 @@ def tell(d, all, full=True):
     if not e and not exe: return None
     n = e['name'] if e else os.path.basename(exe); sig = d.get('COREDUMP_SIGNAL', '')
     r = dict(id=e['id'] if e else '', name=n, icon=e['icon'] if e else '', app=bool(e and e['app']), why=WHY.get(int(sig) if sig.isdigit() else 0, WHY[11]) if dump else MEMORY, time=round(when))
+    # started without a screen, by a script or for its version only: nobody saw a window close
+    if dump and d.get('COREDUMP_ENVIRON') and not re.search(r'(?m)^(WAYLAND_)?DISPLAY=.', d['COREDUMP_ENVIRON']): r['app'] = False
     if full:
         group = d.get('COREDUMP_CGROUP') if dump else out('systemctl', '--user', 'show', '--value', '-p', 'ControlGroup', '--', u).strip()
         r['gone'] = not runs_on(group or '', {os.path.basename(exe), e['exe'] if e else ''} - {''}, d.get('COREDUMP_PID')); r['details'] = details(d, exe, when)

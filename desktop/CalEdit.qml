@@ -23,7 +23,7 @@ CalCard {
     property bool trouble: false
     readonly property string date: lit === "end" ? endDay : lit === "until" && until ? until : startDay
     signal closed(string day)      // the day of a saved entry, else empty
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
 
     function open(entry, day, words) {
         e = entry; id = entry?.id ?? ""; sending = sure = trouble = false; lit = "start"
@@ -39,8 +39,8 @@ CalCard {
     function focusTitle() { title.input.forceActiveFocus() }
     function span() { return Math.round((Cal.day(endDay) - Cal.day(startDay)) / 864e5) * 1440 + endMin - startMin }
     function setStart(d, m) {      // the length stays
-        const long = Math.max(0, span()), t = m + (whole ? 0 : long)
-        endDay = Cal.iso(Cal.shift(Cal.day(d), whole ? Math.round(long / 1440) : Math.floor(t / 1440))); if (!whole) endMin = t % 1440
+        const lasts = Math.max(0, span()), t = m + (whole ? 0 : lasts)
+        endDay = Cal.iso(Cal.shift(Cal.day(d), whole ? Math.round(lasts / 1440) : Math.floor(t / 1440))); if (!whole) endMin = t % 1440
         startDay = d; startMin = m; if (until && until < d) until = d
     }
     function setEnd(d, m) {

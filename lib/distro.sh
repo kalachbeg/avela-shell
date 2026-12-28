@@ -34,15 +34,21 @@ esac
 # what lib/build.sh makes, and the same from others; Avela's login screen is only tried on Arch
 if [ -n "$tool" ]; then aur=(avela-darkly avela-better-blur avela-quickshell darkly kwin-effects-better-blur-dx quickshell); greeter=(); fi
 
+# a fresh Ubuntu renews itself in the background, and until that is through nobody else gets in: wait for it, up to a quarter of an hour
+apt_() { sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=900 -o Acquire::Retries=3 "$@"; }
+renew() { local i; for ((i = 0; i < 90; i++)); do if sudo apt-get -o Acquire::Retries=3 update; then return 0; fi; sudo sh -c 'command -v fuser >/dev/null && fuser -s /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock' || return 1; sleep 10; done; return 1; }
+
+# a part of KDE that moved into another package, as in Ubuntu 26.10: what counts is that it is there
+module() { [[ $1 = qml6-module-org-kde-* ]] && compgen -G "/usr/lib/*/qt6/qml/org/kde/${1#qml6-module-org-kde-}/qmldir" >/dev/null; }
 lacking() {
   local p; for p in "$@"; do case $tool in
-    apt-get) [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || { [ "$p" = quickshell ] && command -v quickshell >/dev/null; } || echo "$p" ;;      # Avela's own package of it does as well
+    apt-get) [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || { [ "$p" = quickshell ] && command -v quickshell >/dev/null; } || module "$p" || echo "$p" ;;      # Avela's own package of it does as well
     *) rpm -q --whatprovides "$p" >/dev/null 2>&1 || echo "$p" ;;
   esac; done
 }
 offered() {
   local p; case $tool in
-    apt-get) for p in "$@"; do ! apt-cache show "$p" 2>/dev/null | grep -q '^Version:' || echo "$p"; done ;;
+    apt-get) for p in "$@"; do [ -z "$(apt-cache show "$p" 2>/dev/null | sed -n '/^Version:/p')" ] || echo "$p"; done ;;      # read to the end: grep -q leaves early, and with pipefail a package in several versions then seems to be missing
     dnf) for p in "$@"; do [ -z "$(dnf -q repoquery --whatprovides "$p" 2>/dev/null)" ] || echo "$p"; done ;;
     zypper) for p in "$@"; do ! zypper -q search --match-exact --provides "$p" >/dev/null 2>&1 || echo "$p"; done ;;
   esac
@@ -50,15 +56,15 @@ offered() {
 fetch() {
   local there p none=() quiet=(); [ $yes = 0 ] || quiet=(-y)
   [ -n "${AVELA_SNAPSHOT:-}" ] || save_system "${new:-install}"
-  if [ $tool = apt-get ]; then sudo apt-get update || true; [ $yes = 0 ] || quiet+=(--no-remove); fi
+  if [ $tool = apt-get ]; then renew || true; [ $yes = 0 ] || quiet+=(--no-remove); fi
   [ $tool != zypper ] || sudo zypper --non-interactive refresh > /dev/null || true      # only root may renew its lists, and without them nothing seems to be there
   mapfile -t there < <(offered "$@"); for p in "$@"; do [[ " ${there[*]} " = *" $p "* ]] || none+=("$p"); done
   [ ${#none[@]} = 0 ] || note "Your system does not have these, so they are left out: ${none[*]}"
   [ ${#there[@]} -gt 0 ] || return 1
-  sudo $tool install "${quiet[@]}" "${there[@]}" < /dev/tty && return 0
+  if [ $tool = apt-get ]; then apt_ install "${quiet[@]}" "${there[@]}" < /dev/tty && return 0; else sudo $tool install "${quiet[@]}" "${there[@]}" < /dev/tty && return 0; fi
   [ $? = 100 ] && [ $tool = apt-get ] || return 1
   note "They do not go together at the moment, as happens in Debian testing and sid. One by one:"
-  for p in "${there[@]}"; do sudo apt-get install -y --no-remove "$p" < /dev/tty > /dev/null 2>&1 || none+=("$p"); done
+  for p in "${there[@]}"; do apt_ install -y --no-remove "$p" < /dev/tty > /dev/null 2>&1 || none+=("$p"); done
   [ ${#none[@]} = 0 ] || { note "These could not be installed: ${none[*]}"; return 1; }
 }
 held() {

@@ -28,7 +28,7 @@ PanelWindow {
     property var cards: []
     property var downs: []
     property var ups: []
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property int hour: clock.date.getHours()
     SystemClock { id: clock; precision: SystemClock.Minutes; enabled: win.open }
 

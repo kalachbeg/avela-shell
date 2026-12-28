@@ -8,9 +8,9 @@ FocusScope {
     property var chosen: Desk.data.chosen
     readonly property var all: Desk.data.all()
     readonly property var found: {
-        const q = find.text.trim().toLocaleLowerCase(), mine = chosen.map(id => all.find(a => a.id === id) ?? { id: id, text: Desk.data.name(id), sub: "" })
+        const q = T.low(find.text.trim()), mine = chosen.map(id => all.find(a => a.id === id) ?? { id: id, text: Desk.data.name(id), sub: "" })
         if (!q) return [...mine, ...all.filter(a => !chosen.includes(a.id))]
-        const rank = a => { const n = [a.text, a.also ?? ""].map(t => t.toLocaleLowerCase()); return n.some(t => t.startsWith(q)) ? 0 : n.some(t => t.includes(q)) ? 1 : (a.sub ?? "").toLocaleLowerCase().includes(q) ? 2 : 3 }
+        const rank = a => { const n = [a.text, a.also ?? ""].map(t => T.low(t)); return n.some(t => t.startsWith(q)) ? 0 : n.some(t => t.includes(q)) ? 1 : T.low(a.sub ?? "").includes(q) ? 2 : 3 }
         return all.map(a => [rank(a), a]).filter(x => x[0] < 3).sort((x, y) => x[0] - y[0]).map(x => x[1])
     }
     property int at: 0

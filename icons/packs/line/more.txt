@@ -1,0 +1,52 @@
+weather-clear weather-clear-wind
+weather-clear-night weather-clear-wind-night
+weather-few-clouds weather-few-clouds-wind
+weather-few-clouds-night weather-few-clouds-wind-night
+weather-clouds weather-clouds-wind
+weather-clouds-night weather-clouds-wind-night
+weather-many-clouds weather-many-clouds-wind weather-overcast weather-overcast-wind
+weather-fog weather-mist
+weather-windy
+weather-hail
+weather-none-available
+weather-showers weather-rain
+weather-showers-scattered weather-freezing-scattered-rain
+weather-snow
+weather-snow-scattered
+weather-freezing-rain weather-snow-rain
+weather-storm weather-freezing-storm
+weather-showers-scattered-storm weather-freezing-scattered-rain-storm
+weather-snow-storm weather-snow-scattered-storm
+weather-showers-day weather-rain-day
+weather-showers-scattered-day weather-freezing-scattered-rain-day
+weather-snow-day
+weather-snow-scattered-day
+weather-freezing-rain-day weather-snow-rain-day
+weather-storm-day weather-freezing-storm-day
+weather-showers-scattered-storm-day weather-freezing-scattered-rain-storm-day
+weather-snow-storm-day weather-snow-scattered-storm-day
+weather-showers-night weather-rain-night
+weather-showers-scattered-night weather-freezing-scattered-rain-night
+weather-snow-night
+weather-snow-scattered-night
+weather-freezing-rain-night weather-snow-rain-night
+weather-storm-night weather-freezing-storm-night
+weather-showers-scattered-storm-night weather-freezing-scattered-rain-storm-night
+weather-snow-storm-night weather-snow-scattered-storm-night
+cpu
+video-card
+memory
+input-touchpad
+printer-network
+face-smile
+emblem-success emblem-checked
+applications-other applications-all
+applications-utilities
+applications-office
+dialog-warning
+dialog-information
+dialog-question
+dialog-password
+system-run
+system-reboot
+system-suspend redshift-status-on

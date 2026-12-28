@@ -51,6 +51,7 @@ watch() {
   echo "The login screen did not come up in $wait seconds." | systemd-cat -t avela-login -p err
   all=$(pgrep -P "$1" -x 'kwin_wayland|dbus-daemon'); kill -TERM $all; sleep 3; kill -KILL $all "$1" 2>/dev/null
 }
+export MALLOC_CONF=thp:never,narenas:2,background_thread:true,dirty_decay_ms:2000,muzzy_decay_ms:0      # memory: see shell.sh
 # KWin alone, without the part that starts it again: when it stops, greetd shows a new login screen
 run=(dbus-run-session -- kwin_wayland --no-lockscreen --no-global-shortcuts --no-kactivities --socket avela-login --exit-with-session "quickshell -p $AVELA_DIR/desktop/login.qml")
 if [ -n "${AVELA_TRY:-}" ]; then wait=20; "${run[@]}" > "$t/log" 2>&1 & p=$!; watch $p; wait $p; [ -e "$AVELA_READY" ] && exit; cat "$t/log" >&2; exit 1; fi

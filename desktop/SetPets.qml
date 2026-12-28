@@ -14,7 +14,7 @@ SetPage {
         property bool on: false
         property bool hanging: false
         signal hit()
-        width: 104; height: 84; radius: 14; color: on ? Qt.alpha(Theme.accent, .15) : Qt.alpha(Theme.ink, over.containsMouse ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
+        width: 104; height: 84; radius: 14; color: on ? Theme.picked : Qt.alpha(Theme.ink, over.containsMouse ? .09 : .04); border { width: on || activeFocus ? 2 : 1; color: activeFocus ? Theme.ink : on ? Theme.accent : Theme.line }
         Behavior on color { Tint {} }
         activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: text; Accessible.checkable: true; Accessible.checked: on; Accessible.focusable: true; Accessible.onPressAction: hit()
         Keys.onSpacePressed: hit(); Keys.onReturnPressed: hit(); Keys.onEnterPressed: hit()

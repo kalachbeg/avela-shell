@@ -7,7 +7,7 @@ More names go in ~/.config/avela/logos, one per line: icon-name alias alias"""
 import colorsys,glob,os,re,shutil,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-from packs import GLASS,PACKS,SHARE,SIZES as SHOWN,svg
+from packs import GLASS,INK,PACKS,WIDTH,SHARE,SIZES as SHOWN,svg
 H=os.path.expanduser; OWN=H('~/.local/share/avela/icons'); OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else OWN+'/plates'; THEME=H('~/.local/share/icons/Avela'); BRANDS=OWN+'/brands'
 DATA=list(dict.fromkeys([H(os.environ.get('XDG_DATA_HOME') or '~/.local/share')]+[d.rstrip('/') for d in (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':') if d]
     +['/var/lib/flatpak/exports/share',H('~/.local/share/flatpak/exports/share'),'/var/lib/snapd/desktop']))
@@ -41,7 +41,7 @@ def own(n,ours=True):
                 if os.path.isfile(f'{d}/icons/hicolor/{s}/apps/{n}.{e}'): return f'{d}/icons/hicolor/{s}/apps/{n}.{e}'
     return next((f'{d}/pixmaps/{n}.{e}' for d in DATA for e in ('svg','png','xpm') if os.path.isfile(f'{d}/pixmaps/{n}.{e}')),
         next((f'{THEME}/{d}/scalable/{n}.svg' for d in ('apps','preferences') if ours and os.path.isfile(f'{THEME}/{d}/scalable/{n}.svg')),None))
-def run(*a): return subprocess.run(['magick',*a],capture_output=True,text=True)
+def run(*a): return subprocess.run(['env','LC_ALL=C.UTF-8','magick',*a],capture_output=True,text=True)
 def hls(c): return colorsys.rgb_to_hls(*[int(c[i:i+2],16)/255 for i in (0,2,4)])
 def lum(c): return sum(w*int(c[i:i+2],16) for w,i in ((.2126,0),(.7152,2),(.0722,4)))
 def of(h,l,s): return '#%02x%02x%02x'%tuple(round(v*255) for v in colorsys.hls_to_rgb(h,l,s))
@@ -64,6 +64,7 @@ def drawing(n,src,tmp):
     fill,c,edge,w,h=v; tile=fill>=.86 and abs(w-h)<=.08*max(w,h); pic=f'{tmp}/{n}.png'; r={}; hue,l,s=hls(c)
     k=120 if fill>=.7 and abs(w-h)<=.08*max(w,h) else 111      # a round sign may be a little larger than a ragged one
     for p in PACKS[:4]:
+        if not os.path.isfile(f'{BRANDS}/{p}/plate.png'): continue      # this pack is not drawn yet, see session/prepare
         plate=f'{BRANDS}/{p}/plate.png'; o=f'{tmp}/{n}.{p}.png'; mid=['-gravity','center','-background','none','-compose','over','-extent','192x192']
         if p=='clear':
             grey=['(',pic,'-resize','168x168!' if tile else f'{k}x{k}',*mid,')','(','-clone','0','-background',f'#{c}' if tile else 'black','-alpha','remove','-colorspace','Gray',
@@ -84,7 +85,8 @@ def drawing(n,src,tmp):
             if z=='scalable' or p!='clear' and int(z) in SHARE: continue
             r[p][z]=f'{tmp}/{n}.{p}.{z}.png'
             if on(f'{BRANDS}/clear/{z}/plate.png',r[p][z],px) if p=='clear' else run(o,'-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+r[p][z]).returncode: return None
-    r['paper']={}; r['line']={}
+    if 'clear' not in r: return r      # paper and line are made from its sign
+    r['paper']={}; r['line']={}; r['line-ink']={}
     card=f'{tmp}/{n}.card.png'      # the shape in white card on a grey sheet, which shows at its edge and through its holes
     if run('-size','192x192','(',sign,'-alpha','extract','-trim','+repage','-resize','168x168','-background','black','-gravity','center','-extent','192x192','-level','35%,65%','-write','mpr:t','+delete',')',
         '(','mpr:t','-morphology','Dilate','Disk:6','-threshold','50%','-fill','#888','-draw','color 0,0 floodfill','-fill','white','+opaque','#888','-fill','black','-opaque','#888','-blur','0x.9','-write','mpr:b','+delete',')',
@@ -93,18 +95,19 @@ def drawing(n,src,tmp):
     for z,px in PIXELS.items():
         o=r['paper'][z]=f'{tmp}/{n}.paper.{z}.png'
         if run(card,'-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
-    wide=f'{tmp}/{n}.wide.png'      # only the drawing: a bright outline, thin inside
-    if run(sign,'-alpha','extract','-trim','+repage','-resize','165x165','-background','black','-gravity','center','-extent','192x192','-threshold','57%','-write','mpr:m','(','+clone','-morphology','EdgeIn','Disk:5.5',')','(','mpr:m','-evaluate','multiply','.28',')','-delete','0','-compose','Lighten','-composite','-blur','0x.6',wide).returncode: return None
-    for z,px in PIXELS.items():
-        o=r['line'][z]=f'{tmp}/{n}.line.{z}.png'
-        if run('-size','192x192','xc:white',wide,'-alpha','off','-compose','CopyOpacity','-composite','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
+    for z,px in PIXELS.items():      # one line around the shape, as thick as in the drawings of lines.py; what is narrower than two lines becomes one
+        o=r['line'][z]=f'{tmp}/{n}.line.{z}.png'; w=WIDTH.get(int(z) if z.isdigit() else 96)*192/(int(z) if z.isdigit() else 96)
+        if run('-size','192x192','xc:white','(',sign,'-alpha','extract','-trim','+repage','-resize','186x186','-background','black','-gravity','center','-extent','192x192','-threshold','57%','-morphology','Close',f'Disk:{w*.5:.1f}','-morphology','EdgeIn',f'Disk:{w:.1f}','-blur','0x.6',')',
+            '-alpha','off','-compose','CopyOpacity','-composite','-filter','Lanczos','-resize',f'{px}x{px}','-strip','PNG32:'+o).returncode: return None
+        d=r['line-ink'][z]=f'{tmp}/{n}.ink.{z}.png'
+        if run(o,'-fill',INK,'-colorize','100','-strip','PNG32:'+d).returncode: return None
     return r
 if __name__=='__main__':
     if not os.path.isdir(THEME): sys.exit('The icon theme is not built yet: run build.py first.')
     have=known(); todo={n:(own(n),a) for n,a in programs().items() if n not in have}; new=OUT+'.new'; shutil.rmtree(new,ignore_errors=True)
-    for pack in PACKS:
+    for pack in (*PACKS,'line-ink'):
         for s in PIXELS:
-            if pack not in GLASS and s.isdigit() and int(s) in SHARE: os.makedirs(f'{new}/{pack}',exist_ok=True); os.symlink(str(SHARE[int(s)]),f'{new}/{pack}/{s}')
+            if pack in PACKS[:3] and s.isdigit() and int(s) in SHARE: os.makedirs(f'{new}/{pack}',exist_ok=True); os.symlink(str(SHARE[int(s)]),f'{new}/{pack}/{s}')
             else: os.makedirs(f'{new}/{pack}/{s}')
     with tempfile.TemporaryDirectory(dir=os.path.dirname(OUT)) as tmp, ThreadPoolExecutor(4) as pool:
         got=list(pool.map(lambda q: (q[0],drawing(q[0],q[1][0],tmp)) if q[1][0] else (q[0],None),todo.items()))

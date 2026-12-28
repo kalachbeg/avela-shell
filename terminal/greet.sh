@@ -26,7 +26,7 @@ fact() {
     dots) v='●  ●  ●  ●  ●  ●  ●  ●' ;;
     uptime) read -r s _ < /proc/uptime; s=$((${s%.*} / 60)); [ $s -lt 1440 ] || v="$((s / 1440)) $days "; [ $s -lt 60 ] || v="$v$((s / 60 % 24)) $hours "; [ $s -ge 1440 ] || v="$v$((s % 60)) $minutes"; v=${v% } ;;
     memory) kb; gb $((all - free)); s=$v; gb "$all"; v="$s / $v GB" ;;
-    disk) s=$(df -Pk "$HOME" 2>/dev/null); s=${s##*$nl}; set -f; set -- $s; set +f; gb "${4:-0}"; v="$v GB $left" ;;
+    disk) s=$(df -Pk "$HOME" 2>/dev/null); s=${s##*$nl}; set -f; set -- $s; set +f; gb "${2:-0}"; k=$v; gb "${4:-0}"; v="$v / $k GB $left" ;;
     battery) for s in /sys/class/power_supply/BAT*/capacity; do [ ! -r "$s" ] || { read -r v < "$s"; v="$v%"; break; }; done ;;
     updates) v=$updates ;;
     time) v=$now ;;

@@ -5,6 +5,7 @@ account.py name NAME            through AccountsService
 account.py face FILE | noface   ~/.face for Avela, and AccountsService for login screens
 account.py password             the old and the new one, one line each, from standard input
 account.py language NAME|""     kept in plasma-localerc, where KDE keeps it too; counts from the next login
+account.py back JSON            language and formats as "was" of info told them
 """
 import json, os, pty, pwd, re, select, shutil, subprocess, sys, termios, time
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -40,11 +41,14 @@ def languages():
 def more(ready):
     if not (os.path.exists('/etc/locale.gen') and os.path.exists('/usr/bin/locale-gen')): return []
     return [[l + '.UTF-8', f'{NAMES[l[:2]]} ({l[3:]})', l in ('tr_TR', 'da_DK', 'en_US')] for l in MORE if l + '.UTF-8' not in [x[0] for x in ready]]
+KEPT = {'Formats': r'LANG|LC_[A-Z]+', 'Translations': 'LANGUAGE'}      # what counts in plasma-localerc
+def was(text):
+    g = programs.groups(text); return {n: {k: v for k, v in g.get(n, {}).items() if re.fullmatch(rx, k)} for n, rx in KEPT.items()}
 def info():
     code, out, _ = run('getent', 'passwd', str(os.getuid())); full = (out.split(':') + [''] * 5)[4].split(',')[0].strip()
-    chosen = programs.groups(programs.read(LANGUAGE)).get('Formats', {}).get('LANG', '')
+    old = was(programs.read(LANGUAGE)); chosen = old['Formats'].get('LANG', '')
     now = os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or ''
-    return {'user': ME.pw_name, 'name': full or ME.pw_name, 'service': bool(account()), 'face': any(os.path.isfile(f) for f in FACES), 'wallet': os.path.exists(HOME + '/.local/share/kwalletd/kdewallet.kwl'), 'languages': (l := languages()), 'more': more(l), 'language': chosen, 'now': re.sub(r'(?i)\.utf-?8', '.UTF-8', now)}
+    return {'user': ME.pw_name, 'name': full or ME.pw_name, 'service': bool(account()), 'face': any(os.path.isfile(f) for f in FACES), 'wallet': os.path.exists(HOME + '/.local/share/kwalletd/kdewallet.kwl'), 'languages': (l := languages()), 'more': more(l), 'language': chosen, 'was': old, 'now': re.sub(r'(?i)\.utf-?8', '.UTF-8', now)}
 
 def name(n):
     n = ' '.join(n.split())
@@ -117,13 +121,21 @@ def language(l):
             if k.startswith('LC_'): t = programs.put(t, 'Formats', k, lambda _: None)      # the formats go along
         return programs.put(programs.put(t, 'Formats', 'LANG', lambda _: l or None), 'Translations', 'LANGUAGE', lambda _: short or None)
     programs.keep(LANGUAGE, text)
+def back(j):
+    try: want = {n: {k: v for k, v in json.loads(j)[n].items() if re.fullmatch(rx, k) and re.fullmatch(r'[\w.@:-]*', v, re.A)} for n, rx in KEPT.items()}
+    except (ValueError, KeyError, TypeError, AttributeError): raise Trouble('That did not work.')
+    def text(t):
+        for n, old in was(t).items():
+            for k in {**old, **want[n]}: t = programs.put(t, n, k, lambda _: want[n].get(k))
+        return t
+    programs.keep(LANGUAGE, text)
 
 if __name__ == '__main__':
     a = sys.argv[1:]; r = {}
     try:
         if a == ['password']: password(*(sys.stdin.readline().rstrip('\n') for _ in range(2)))
         elif a == ['noface']: noface()
-        elif len(a) == 2 and a[0] in ('name', 'face', 'language'): {'name': name, 'face': face, 'language': language}[a[0]](a[1])
+        elif len(a) == 2 and a[0] in ('name', 'face', 'language', 'back'): {'name': name, 'face': face, 'language': language, 'back': back}[a[0]](a[1])
         elif a != ['info']: sys.exit(__doc__)
     except Trouble as e: r = {'error': str(e)}
     print(json.dumps({**info(), **r}))

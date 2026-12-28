@@ -17,7 +17,7 @@ SetPage {
     property var found: []
     readonly property var help: SetHelp.printers
     readonly property var admin: SetHelp.admin
-    readonly property string todo: !d.arch ? "" : d.service === "missing" ? "sudo pacman -Syu --needed cups && sudo systemctl enable --now cups.service" : d.service === "off" ? "sudo systemctl enable --now cups.service" : ""
+    readonly property string todo: d.service === "off" ? "sudo systemctl enable --now cups.service" : d.service === "missing" && SetHelp.packer ? SetHelp.fetch("cups") + " && sudo systemctl enable --now cups.service" : ""
     function look() { if (!help.now) help.run(["list"]) }
     function act(...args) { error = ""; good = ""; help.run(args) }
     function search() { found = []; looked = false; SetHelp.search.run(["found"]) }
@@ -40,13 +40,13 @@ SetPage {
         visible: pg.d.service === "missing" || pg.d.service === "off"
         SetEmpty {
             icon: "printer"; title: pg.d.service === "off" ? T.tr("The print service is not running") : T.tr("Printing is not set up on this computer")
-            text: pg.d.service === "off" ? T.tr("CUPS is installed but turned off. Once it is started, your printers appear here by themselves.") : T.tr("The print service CUPS is missing. Once it is there and started, your printers appear here by themselves.")
+            text: pg.d.service === "off" ? T.tr("It is installed but turned off. Once it is started, your printers appear here by themselves.") : T.tr("The part that prints is missing. Once it is there, your printers appear here by themselves.")
         }
         SetNote { text: T.tr(pg.wrong) }
         SetWait { visible: pg.admin.working; step: pg.admin.step; word: T.tr("This takes a few seconds") }
         SetWays {
             visible: pg.todo !== "" && !pg.admin.working; word: pg.d.service === "off" ? T.tr("Start it now") : T.tr("Install it now"); command: pg.todo
-            about: pg.d.service === "off" ? T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.") : T.tr("sudo means: with the rights of the administrator. pacman -Syu brings the system up to date and installs the package, && goes on when that went well, and systemctl starts the service.")
+            about: pg.d.service === "off" ? T.tr("sudo means: with the rights of the administrator. systemctl looks after the services. enable --now starts one now, and from now on with the computer.") : SetHelp.says + " " + T.tr("&& goes on when that went well, and systemctl starts the service.")
             onDone: { pg.wrong = ""; pg.admin.run(pg.d.service === "off" ? ["start", "cups"] : ["install", "cups"]) }
         }
     }
@@ -110,7 +110,7 @@ SetPage {
                 property var j: ({ name: "", printer: "", size: 0 })
                 readonly property var fresh: pg.d.jobs.find(j => j.id === modelData)
                 onFreshChanged: if (fresh) j = fresh
-                text: j.name || T.tr("Untitled"); sub: (pg.d.printers.find(p => p.id === j.printer)?.name ?? j.printer) + " · " + Qt.locale().formattedDataSize(j.size, 0, Locale.DataSizeTraditionalFormat)
+                text: j.name || T.tr("Untitled"); sub: (pg.d.printers.find(p => p.id === j.printer)?.name ?? j.printer) + " · " + T.here().formattedDataSize(j.size, 0, Locale.DataSizeTraditionalFormat)
                 SetPill { text: T.tr("Cancel printing"); Accessible.name: T.tr("Cancel printing") + ": " + job.text; usable: !pg.help.working; onHit: pg.act("cancel", job.modelData) }
             }
         }

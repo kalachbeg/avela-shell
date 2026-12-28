@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "I18n.js" as T
 
 // How far other towns are from Greenwich time, for the world clock. session/zones.py is asked once for each, and again only when summer time begins or ends there.
 Singleton {
@@ -19,9 +20,9 @@ Singleton {
     // names that are written another way; everything else is called as in the list of the system
     readonly property var names: ({ da: { Copenhagen: "København", Moscow: "Moskva", Rome: "Rom", Lisbon: "Lissabon", Vienna: "Wien", Prague: "Prag", Warsaw: "Warszawa", Athens: "Athen", Brussels: "Bruxelles", Bucharest: "Bukarest", "Mexico City": "Mexico City", Kolkata: "Kolkata", Singapore: "Singapore" },
         tr: { London: "Londra", Copenhagen: "Kopenhag", Moscow: "Moskova", Rome: "Roma", Lisbon: "Lizbon", Vienna: "Viyana", Prague: "Prag", Warsaw: "Varşova", Athens: "Atina", Brussels: "Brüksel", Bucharest: "Bükreş", Kolkata: "Kalküta", Singapore: "Singapur", Cairo: "Kahire", Sofia: "Sofya", Tehran: "Tahran", Baghdad: "Bağdat", Damascus: "Şam", Riyadh: "Riyad", Seoul: "Seul", Stockholm: "Stokholm", Istanbul: "İstanbul", Jerusalem: "Kudüs", Tbilisi: "Tiflis", Baku: "Bakü", Tashkent: "Taşkent" } })
-    function town(zone) { const n = zone.split("/").pop().replace(/_/g, " "); return names[Qt.locale().name.slice(0, 2)]?.[n] ?? n }
+    function town(zone) { const n = zone.split("/").pop().replace(/_/g, " "); return names[T.here().name.slice(0, 2)]?.[n] ?? n }
     // ---- all of them, for the list to choose from; read when it is opened
     property var towns: []
     function list() { if (!towns.length && !all.running) all.running = true }
-    Process { id: all; command: ["python3", "-I", Prefs.folder + "/session/zones.py", "towns", Qt.locale().name.slice(0, 2)]; stdout: StdioCollector { onStreamFinished: { try { root.towns = JSON.parse(text).map(t => ({ id: t[0], text: root.town(t[0]), sub: t[2], also: t[1] })).sort((a, b) => a.text.localeCompare(b.text)) } catch (e) { console.warn("zones:", e) } } } }
+    Process { id: all; command: ["python3", "-I", Prefs.folder + "/session/zones.py", "towns", T.here().name.slice(0, 2)]; stdout: StdioCollector { onStreamFinished: { try { root.towns = JSON.parse(text).map(t => ({ id: t[0], text: root.town(t[0]), sub: t[2], also: t[1] })).sort((a, b) => a.text.localeCompare(b.text)) } catch (e) { console.warn("zones:", e) } } } }
 }

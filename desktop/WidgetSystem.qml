@@ -162,7 +162,7 @@ Widget {
         function span(s) { const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60; return (d ? d + T.tr("d") + " " : "") + (d || h ? h + T.tr("h") + " " : "") + m + T.tr("m") }
         Item { width: page.width; height: 22; Mono { text: T.tr("Running for"); color: me.tint; font.weight: Font.Bold } Mono { anchors.right: parent.right; text: page.span(me.sample ? 47340 : Usage.uptime) } }
         Head { name: "CPU"; value: me.sample ? 31 : Usage.cpu }
-        Repeater { model: 3; Pair { required property int index; readonly property var e: me.sample ? [["firefox", 1.9], ["kwin_wayland", 1.5], ["elisa", .9]][index] : Usage.busiest[index]; name: e?.[0] ?? "·"; value: e ? Qt.locale().toString(e[1], "f", 1) + "%" : "" } }
+        Repeater { model: 3; Pair { required property int index; readonly property var e: me.sample ? [["firefox", 1.9], ["kwin_wayland", 1.5], ["elisa", .9]][index] : Usage.busiest[index]; name: e?.[0] ?? "·"; value: e ? T.here().toString(e[1], "f", 1) + "%" : "" } }
         Head { name: "RAM"; value: me.sample ? 47 : Usage.ram }
         Repeater { model: 3; Pair { required property int index; readonly property var e: me.sample ? [["firefox", 1.6e9], ["plasmashell", 6.4e8], ["elisa", 3.1e8]][index] : Usage.largest[index]; name: e?.[0] ?? "·"; value: e ? e[1] > 1e9 ? Usage.size(e[1]) : Math.round(e[1] / 1048576) + " MB" : "" } }
         Head { visible: me.graphics; name: "GPU"; value: me.sample ? 22 : Usage.gpu }

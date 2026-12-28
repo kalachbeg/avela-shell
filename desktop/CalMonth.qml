@@ -10,7 +10,7 @@ CalCard {
     property int went: 1
     signal picked(string day)
     signal typed(string letter)
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property int first: here.firstDayOfWeek % 7
     readonly property date start: Cal.shift(month, -((month.getDay() - first + 7) % 7))
     implicitHeight: grid.y + grid.height + 12

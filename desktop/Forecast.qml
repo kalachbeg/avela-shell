@@ -11,7 +11,7 @@ Singleton {
     readonly property var town: st.town
     readonly property bool bar: st.bar && !!town
     readonly property bool fits: !!st.now
-    readonly property var here: Qt.locale()
+    readonly property var here: T.here()
     readonly property bool fahrenheit: here.measurementSystem === Locale.ImperialUSSystem
     readonly property bool open: Ui.popup === "history"
     property int eyes: 0            // so many widgets on the desktop show it

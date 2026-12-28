@@ -39,11 +39,15 @@ SetPage {
                 Row { Say { text: "> "; color: fig.it?.colours.a ?? Theme.accent } Rectangle { width: cell.advanceWidth; height: cell.font.pixelSize * 1.2; color: pg.st.ink ?? Theme.ink; opacity: .8 } }
             }
         }
-        SetLine { text: T.tr("Greeting"); SetChoice { model: [["before", T.tr("Avela's sign")], ["pet", T.tr("A figure")], ["none", T.tr("Nothing")]]; value: Pets.greeting; onPick: v => Pets.set("greeting", v) } }
+        SetLine { text: T.tr("Greeting"); SetChoice { model: [["before", T.tr("Avela's sign")], ["pet", T.tr("A sign or a figure")], ["none", T.tr("Nothing")]]; value: Pets.greeting; onPick: v => Pets.set("greeting", v) } }
         SetLine { visible: pg.pet && pg.st.konsole === false; text: T.tr("Konsole opens with another profile"); sub: T.tr("The greeting belongs to the profile Avela"); SetPill { text: T.tr("Use it"); onHit: Pets.run("konsole") } }
         SetNote { bad: false; text: pg.pet && pg.st.greeter?.length ? T.tr("%1 greets you as well, from %2. Then the figure stands still.").replace("%1", pg.st.greeter[0]).replace("%2", pg.st.greeter[1]) : "" }
     }
     SetCard { visible: pg.pet; icon: "avela-start"; title: T.tr("Figure"); sub: T.tr("Click one to take it")
+        Text { text: T.tr("Signs of systems"); color: Theme.dim; font.pixelSize: 13 }
+        PetGallery { Layout.fillWidth: true; signs: true; most: allSigns.on ? 99 : Math.max(5, columns) }
+        SetPill { id: allSigns; text: T.tr(on ? "Show fewer" : "Show all"); onHit: on = !on }
+        Text { text: T.tr("Little figures"); color: Theme.dim; font.pixelSize: 13; Layout.topMargin: 6 }
         PetGallery { Layout.fillWidth: true }
         SetLine { text: T.tr("Size"); SetChoice { model: [["small", T.tr("Small")], ["large", T.tr("Large")]]; value: pg.kept.size; onPick: v => Pets.set("size", v) } }
         SetLine { text: T.tr("Drawn with"); SetChoice { model: [["points", T.tr("Blocks")], ["letters", T.tr("Letters")]]; value: pg.kept.drawing; onPick: v => Pets.set("drawing", v) } }
