@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Avela Shell. Linux, made simple and beautiful." width="100%">
+  <img src="assets/banner.png" alt="Avela. Make yourself at home. The dock with a cat, a fox, a duck and a penguin on it." width="100%">
 </p>
 
 <div align="center">
 
-![Avela on a freshly installed Kubuntu: the menu of the bar, the calendar, the launchpad, the settings, and four wallpapers that give the whole desktop their colours](docs/images/tour.gif)
+![Avela on a desktop in daily use: widgets, the menu of the bar, the calendar, and wallpapers that give the whole desktop their colours](docs/images/tour.gif)
 
-<sub>Taken on a freshly installed Kubuntu 26.10. The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
+<sub>Taken on the desktop its maker uses every day. The pictures show <a href="#session">Avela's own desktop</a>, which is still <b>experimental</b>. Avela on your Plasma looks similar but is not the same.</sub>
 
 </div>
 
@@ -84,7 +84,7 @@ From plain black and white to a bee, a ladybird and a rocket. They move while yo
 Twenty-three kinds, from a poster clock to a cat that knows the time. Arrange them right on the desktop. None is there until you add it.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/pets.webp" alt="A cat, a dog, a fox and others on the dock" width="100%"><br>
+<img src="docs/images/pets.webp" alt="A cat, a fox, a penguin and a duck with ducklings on the dock" width="100%"><br>
 <b>Your pet</b><br>
 Cats, dogs, a fox, rabbits, a duck, a penguin and a hedgehog live on the dock or in the bar, if you want them. They play, sleep and like to be stroked.
 </td>
@@ -133,8 +133,8 @@ Broken off halfway, the same command goes on from there. It speaks English, Dani
 Then log out, choose **Avela** in the list on the login screen and log in. The first start asks how you would like it, one calm step after the other: language, keyboard, wallpaper, glass or matte, icons, programs, a pet. No terminal needed any more.
 
 <p align="center">
-<img src="docs/images/first-start.webp" alt="The first start on a fresh Kubuntu 26.04: choose a picture, and the desktop takes its colours" width="80%"><br>
-<sub>The first start, on a freshly installed Kubuntu 26.04</sub>
+<img src="docs/images/first-start.webp" alt="The first start on a fresh Kubuntu 26.10: choose a picture, and the desktop takes its colours" width="80%"><br>
+<sub>The first start, on a freshly installed Kubuntu 26.10</sub>
 </p>
 
 If you like to read a script before you run it:

@@ -8,7 +8,7 @@ import "I18n.js" as T
 Singleton {
     id: root
     property string found: ""
-    readonly property string own: link(Prefs.folder + "/assets/wallpapers/avela-ridges.jpg")
+    readonly property string own: link(Prefs.folder + "/assets/wallpapers/avela-folds.jpg")
     function link(file) { return "file://" + file.split("/").map(encodeURIComponent).join("/") }      // names may hold # or %
     readonly property url source: Prefs.wallpaper ? link(Prefs.wallpaper) : found ? link(found) : own
     readonly property string file: decodeURIComponent(source.toString().replace("file://", ""))

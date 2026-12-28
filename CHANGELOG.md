@@ -30,6 +30,7 @@ The newest is on top. Numbers follow one simple rule: the middle one goes up whe
 
 **Better**
 
+- The start buttons of Arch and Artix have smooth edges in glass, ice and clear, no steps. The bucket of the dock is the bin everywhere in the coloured pack, whiter in the light one and of graphite in the dark one.
 - Firefox and other snaps on Ubuntu wear the icons of the pack you chose, and the dock opens Avela's own settings from the first day on.
 - In Turkish the installation stopped at the icons on some systems. It no longer does, and every search finds "İnternet" when you type "internet".
 - Where KWin cannot blur behind panels yet, before Plasma 6.7, they are solid and keep the colour of the wallpaper, so that nothing shines through sharp.
@@ -61,7 +62,7 @@ The newest is on top. Numbers follow one simple rule: the middle one goes up whe
 **Gone**
 
 - The eight painted wallpapers with Avela's traveller. If one of them is your wallpaper, it stays where it is.
-- Green as the colour everything begins in. A new installation starts in the blue-grey of its first wallpaper, the two glass wallpapers, the logo and the pointer's leaf are blue-grey, and the rabbit greets in the terminal. The avocado look and the avocado figure are still there to choose, and whoever has them keeps them.
+- Green as the colour everything begins in. A new installation starts in the blue of its first wallpaper, with the sign of Avela on folds of paper; the two glass wallpapers, the logo and the pointer's leaf are blue-grey, and the rabbit greets in the terminal. The avocado look and the avocado figure are still there to choose, and whoever has them keeps them.
 
 ## 0.2, 27 December 2026
 

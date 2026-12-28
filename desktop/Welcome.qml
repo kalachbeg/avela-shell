@@ -85,7 +85,7 @@ PanelWindow {
         before = now()
         prefer()
     }
-    function prefer() { if (before && !again && !Prefs.wallpaper && Picture.found.startsWith("/usr/share/")) Prefs.set("wallpaper", Theme.home + "/.local/share/wallpapers/avela-ridges.jpg") }      // nobody chose the one that came with the system; a picture of your own stays
+    function prefer() { if (before && !again && !Prefs.wallpaper && Picture.found.startsWith("/usr/share/")) Prefs.set("wallpaper", Theme.home + "/.local/share/wallpapers/avela-folds.jpg") }      // nobody chose the one that came with the system; a picture of your own stays
     Connections { target: Colours; function onRead() { win.remember() } }
     Connections { target: Picture; function onFoundChanged() { win.prefer() } }
     property var friend: null      // greeting and figure of the terminal; its step fills this in, nobody else asks for them
